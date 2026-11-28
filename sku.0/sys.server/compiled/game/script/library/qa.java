@@ -153,6 +153,7 @@ public class qa extends script.base_script
     public static final String DAMAGE_TOOL_TITLE = "DAMAGE AMOUNT";
     public static final String FROG_STRING = "object/tangible/terminal/terminal_character_builder.iff";
     public static final String KASHYYYK_FROG_STRING = "object/tangible/terminal/terminal_kashyyyk_content.iff";
+    public static final String WOD_FROG_STRING = "object/tangible/terminal/terminal_wod_test.iff";
     public static void qaToolMainMenu(obj_id player) throws InterruptedException
     {
         qa.refreshMenu(player, QATOOL_PROMPT, QATOOL_TITLE, QATOOL_MAIN_MENU, "toolMainMenu", true, "qatool.pid");
@@ -1033,7 +1034,7 @@ public class qa extends script.base_script
             {
                 for (obj_id invItem : invItems) {
                     String templateName = getTemplateName(invItem);
-                    if (!(templateName.equals(FROG_STRING)) && !(templateName.equals(KASHYYYK_FROG_STRING))) {
+                    if (!(templateName.equals(FROG_STRING)) && !(templateName.equals(KASHYYYK_FROG_STRING)) && !(templateName.equals(WOD_FROG_STRING))) {
                         itemsVector.add(invItem);
                     }
                 }

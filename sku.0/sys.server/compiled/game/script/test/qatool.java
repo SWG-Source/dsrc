@@ -104,6 +104,7 @@ public class qatool extends script.base_script
         "* (command driven tool) qabag -- Creates the QA bag into your inventory ",
         " qange -- Allows the tester to receive a respec token.",
         " frog -- Allows the tester to spawn character builder terminals directly into the tester inventory.",
+        " wodfrog -- Allows the tester to spawn only the WOD testing terminal.",
         " qaquest -- QA version of a quest tool.  Should provide tester with a list of current quests that are yet to be completed. Allows tester to complete ground and space quests.",
         " qaprofession -- Tester can use this tool to research stats, roadmap and other data. A report can be created based off of the tool data.",
         "* (command driven tool) qalootlogger <Creature Name> <number of iterations> -- Spawns the supplied creature specified number of times and loots it, default is 25",
@@ -1760,6 +1761,11 @@ public class qatool extends script.base_script
             giveTesterAFrog(self);
             return SCRIPT_CONTINUE;
         }
+        else if ((toLower(command)).equals("wodfrog"))
+        {
+            giveTesterWodFrog(self);
+            return SCRIPT_CONTINUE;
+        }
         else if ((toLower(command)).equals("lootsearch") || (toLower(command)).equals("lootnamesearch"))
         {
             String argumentString = null;
@@ -2586,8 +2592,29 @@ public class qatool extends script.base_script
         {
             createObject("object/tangible/terminal/terminal_character_builder.iff", inventory, "");
             createObject("object/tangible/terminal/terminal_kashyyyk_content.iff", inventory, "");
+            createObject("object/tangible/terminal/terminal_wod_test.iff", inventory, "");
             sendSystemMessageTestingOnly(self, "Frog Tools Issued.");
             qa.refreshMenu(self, PROMPT, TITLE, QATOOL_MAIN_MENU, "toolMainMenu", true, SCRIPT_VAR + ".pid");
+        }
+    }
+    public void giveTesterWodFrog(obj_id self) throws InterruptedException
+    {
+        obj_id inventory = utils.getInventoryContainer(self);
+        if (getVolumeFree(inventory) <= 0)
+        {
+            sendSystemMessageTestingOnly(self, "Your Inventory is Full, please make room and try again.");
+        }
+        else
+        {
+            obj_id terminal = createObject("object/tangible/terminal/terminal_wod_test.iff", inventory, "");
+            if (isIdValid(terminal))
+            {
+                sendSystemMessageTestingOnly(self, "WOD Frog Tool Issued.");
+            }
+            else
+            {
+                sendSystemMessageTestingOnly(self, "The WOD Frog Tool could not be created.");
+            }
         }
     }
     public void initializeXpTool(obj_id self) throws InterruptedException
