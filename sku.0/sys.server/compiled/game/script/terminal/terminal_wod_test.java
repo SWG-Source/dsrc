@@ -114,7 +114,10 @@ public class terminal_wod_test extends script.base_script
 
     public int OnObjectMenuRequest(obj_id self, obj_id player, menu_info mi) throws InterruptedException
     {
-        mi.addRootMenu(menu_info_types.ITEM_USE, new string_id("", ""));
+        if (canUse(player))
+        {
+            mi.addRootMenu(menu_info_types.ITEM_USE, new string_id("", ""));
+        }
         return SCRIPT_CONTINUE;
     }
 
@@ -136,12 +139,7 @@ public class terminal_wod_test extends script.base_script
 
     public boolean canUse(obj_id player) throws InterruptedException
     {
-        if (isGod(player))
-        {
-            return true;
-        }
-        String enabled = getConfigSetting("CharacterBuilder", "wodEnabled");
-        return enabled != null && (enabled.equals("1") || toLower(enabled).equals("true"));
+        return isIdValid(player) && isPlayer(player) && isGod(player) && getGodLevel(player) >= 50;
     }
 
     public void showMainMenu(obj_id player) throws InterruptedException

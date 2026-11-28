@@ -2599,6 +2599,11 @@ public class qatool extends script.base_script
     }
     public void giveTesterWodFrog(obj_id self) throws InterruptedException
     {
+        if (!isPlayer(self) || !isGod(self) || getGodLevel(self) < 50)
+        {
+            sendSystemMessageTestingOnly(self, "You do not have the appropriate access level to issue the WOD Frog Tool.");
+            return;
+        }
         obj_id inventory = utils.getInventoryContainer(self);
         if (getVolumeFree(inventory) <= 0)
         {
