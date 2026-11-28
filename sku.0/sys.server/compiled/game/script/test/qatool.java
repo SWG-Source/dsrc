@@ -2584,16 +2584,27 @@ public class qatool extends script.base_script
     public void giveTesterAFrog(obj_id self) throws InterruptedException
     {
         obj_id inventory = utils.getInventoryContainer(self);
-        if (getVolumeFree(inventory) <= 0)
+        if (getVolumeFree(inventory) < 3)
         {
-            sendSystemMessageTestingOnly(self, "Your Inventory is Full, please make room and try again.");
+            sendSystemMessageTestingOnly(self, "Three free inventory slots are required to issue the General, Kashyyyk, and WOD Frog Tools.");
         }
         else 
         {
-            createObject("object/tangible/terminal/terminal_character_builder.iff", inventory, "");
-            createObject("object/tangible/terminal/terminal_kashyyyk_content.iff", inventory, "");
-            createObject("object/tangible/terminal/terminal_wod_test.iff", inventory, "");
-            sendSystemMessageTestingOnly(self, "Frog Tools Issued.");
+            obj_id generalFrog = createObject("object/tangible/terminal/terminal_character_builder.iff", inventory, "");
+            obj_id kashyyykFrog = createObject("object/tangible/terminal/terminal_kashyyyk_content.iff", inventory, "");
+            obj_id wodFrog = createObject("object/tangible/terminal/terminal_wod_test.iff", inventory, "");
+            if (isIdValid(generalFrog) && isIdValid(kashyyykFrog) && isIdValid(wodFrog))
+            {
+                sendSystemMessageTestingOnly(self, "General, Kashyyyk, and WOD Frog Tools Issued.");
+            }
+            else
+            {
+                String failedTools = "";
+                if (!isIdValid(generalFrog)) failedTools += " General";
+                if (!isIdValid(kashyyykFrog)) failedTools += " Kashyyyk";
+                if (!isIdValid(wodFrog)) failedTools += " WOD";
+                sendSystemMessageTestingOnly(self, "Failed to issue these Frog Tools:" + failedTools + ". Check the server log for missing templates.");
+            }
             qa.refreshMenu(self, PROMPT, TITLE, QATOOL_MAIN_MENU, "toolMainMenu", true, SCRIPT_VAR + ".pid");
         }
     }
