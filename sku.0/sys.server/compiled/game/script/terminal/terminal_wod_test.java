@@ -393,18 +393,41 @@ public class terminal_wod_test extends script.base_script
         String[] items = getRewardItems(category);
         if (!validSelection(player, params, items.length)) return SCRIPT_CONTINUE;
         String itemName = items[sui.getListboxSelectedRow(params)];
-        obj_id bag = getRewardBag(player, true);
-        if (!isIdValid(bag))
+        obj_id destination;
+        if (category == 0)
         {
-            sendSystemMessageTestingOnly(player, "Unable to create the WOD Test Rewards bag. Make room in inventory.");
-            return SCRIPT_CONTINUE;
+            destination = utils.getInventoryContainer(player);
+            if (!isIdValid(destination))
+            {
+                sendSystemMessageTestingOnly(player, "Unable to find the character inventory for WOD tokens.");
+                return SCRIPT_CONTINUE;
+            }
         }
-        obj_id item = static_item.createNewItemFunction(itemName, bag);
+        else
+        {
+            destination = getRewardBag(player, true);
+            if (!isIdValid(destination))
+            {
+                sendSystemMessageTestingOnly(player, "Unable to create the WOD Test Rewards bag. Make room in inventory.");
+                return SCRIPT_CONTINUE;
+            }
+        }
+        obj_id item = category == 0
+            ? static_item.createNewItemFunction(itemName, destination, 100)
+            : static_item.createNewItemFunction(itemName, destination);
         if (isIdValid(item))
         {
             setObjVar(item, "frog.item", 1);
-            logAction(player, "Issued static item " + itemName);
-            sendSystemMessageTestingOnly(player, "Issued " + itemName + " to the WOD Test Rewards bag.");
+            if (category == 0)
+            {
+                logAction(player, "Issued 100 of static item " + itemName + " directly to inventory");
+                sendSystemMessageTestingOnly(player, "Issued 100 " + itemName + " tokens directly to inventory.");
+            }
+            else
+            {
+                logAction(player, "Issued static item " + itemName);
+                sendSystemMessageTestingOnly(player, "Issued " + itemName + " to the WOD Test Rewards bag.");
+            }
         }
         else
         {
