@@ -27,14 +27,22 @@ public class wod_spider_queen_death extends script.base_script
     {
         obj_id inv = utils.getInventoryContainer(self);
         int lootChance = rand(1, 100);
+        String itemName = null;
         if (lootChance <= 15)
         {
-            static_item.createNewItemFunction(NS_BACKPACK_SCHEMATIC, inv);
+            itemName = NS_BACKPACK_SCHEMATIC;
         }
         if (lootChance > 15 && lootChance <= 30)
         {
-            static_item.createNewItemFunction(SMC_BACKPACK_SCHEMATIC, inv);
+            itemName = SMC_BACKPACK_SCHEMATIC;
         }
+        if (itemName == null)
+        {
+            CustomerServiceLog("wod_themepark", "wod_boss_loot: boss=spider_queen bossId=" + self + " roll=" + lootChance + " result=no_special_drop");
+            return SCRIPT_CONTINUE;
+        }
+        obj_id reward = static_item.createNewItemFunction(itemName, inv);
+        CustomerServiceLog("wod_themepark", "wod_boss_loot: boss=spider_queen bossId=" + self + " roll=" + lootChance + " item=" + itemName + " created=" + isIdValid(reward) + " rewardId=" + reward);
         return SCRIPT_CONTINUE;
     }
 }

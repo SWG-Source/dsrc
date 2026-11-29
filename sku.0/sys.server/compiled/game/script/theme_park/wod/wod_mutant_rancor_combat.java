@@ -200,9 +200,10 @@ public class wod_mutant_rancor_combat extends script.base_script
     {
         obj_id inv = utils.getInventoryContainer(self);
         int lootChance = rand(1, 100);
+        String itemName = null;
         if (lootChance <= 5)
         {
-            static_item.createNewItemFunction(NS_BICEP_SCHEMATIC, inv);
+            itemName = NS_BICEP_SCHEMATIC;
         }
         if (lootChance > 5 && lootChance <= 20)
         {
@@ -212,7 +213,7 @@ public class wod_mutant_rancor_combat extends script.base_script
             {
                 toAppend = "r";
             }
-            static_item.createNewItemFunction(SMC_BICEP_SCHEMATIC + toAppend, inv);
+            itemName = SMC_BICEP_SCHEMATIC + toAppend;
         }
         if (lootChance > 20 && lootChance <= 35)
         {
@@ -222,8 +223,15 @@ public class wod_mutant_rancor_combat extends script.base_script
             {
                 toAppend = "r";
             }
-            static_item.createNewItemFunction(SMC_BRACER_SCHEMATIC + toAppend, inv);
+            itemName = SMC_BRACER_SCHEMATIC + toAppend;
         }
+        if (itemName == null)
+        {
+            CustomerServiceLog("wod_themepark", "wod_boss_loot: boss=mutant_rancor bossId=" + self + " roll=" + lootChance + " result=no_special_drop");
+            return SCRIPT_CONTINUE;
+        }
+        obj_id reward = static_item.createNewItemFunction(itemName, inv);
+        CustomerServiceLog("wod_themepark", "wod_boss_loot: boss=mutant_rancor bossId=" + self + " roll=" + lootChance + " item=" + itemName + " created=" + isIdValid(reward) + " rewardId=" + reward);
         return SCRIPT_CONTINUE;
     }
 }
