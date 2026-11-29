@@ -4873,6 +4873,13 @@ item_wod_smc_schematic_tril			string:loot_schematic.schematic=object/draft_schem
 item_wod_smc_schematic_hut			string:loot_schematic.schematic=object/draft_schematic/structure/wod_sm_hut.iff,int:loot_schematic.uses=1,string:loot_schematic.skill_req=class_structures_phase1_novice								
 item_wod_smc_schematic_wall			string:loot_schematic.schematic=object/draft_schematic/furniture/city/wod_sm_wall.iff,int:loot_schematic.uses=1,string:loot_schematic.skill_req=class_structures_phase1_novice								
 item_wod_smc_herb_reward_jar											
+item_wod_bossloot_smc_backpack			"string:loot_schematic.schematic=object/draft_schematic/clothing/clothing_backpack_singing_mtn_01.iff,int:loot_schematic.uses=1,string:loot_schematic.skill_req=class_domestics_phase4_novice"
+item_wod_bossloot_ns_backpack			"string:loot_schematic.schematic=object/draft_schematic/clothing/clothing_backpack_nightsister_01.iff,int:loot_schematic.uses=1,string:loot_schematic.skill_req=class_domestics_phase4_novice"
+item_wod_bossloot_smc_bicep_l			"string:loot_schematic.schematic=object/draft_schematic/clothing/clothing_armor_smc_s01_bicep_l.iff,int:loot_schematic.uses=1,string:loot_schematic.skill_req=class_domestics_phase4_novice"
+item_wod_bossloot_smc_bracer_l			"string:loot_schematic.schematic=object/draft_schematic/clothing/clothing_armor_smc_s01_bracer_l.iff,int:loot_schematic.uses=1,string:loot_schematic.skill_req=class_domestics_phase4_novice"
+item_wod_bossloot_smc_bicep_r			"string:loot_schematic.schematic=object/draft_schematic/clothing/clothing_armor_smc_s01_bicep_r.iff,int:loot_schematic.uses=1,string:loot_schematic.skill_req=class_domestics_phase4_novice"
+item_wod_bossloot_smc_bracer_r			"string:loot_schematic.schematic=object/draft_schematic/clothing/clothing_armor_smc_s01_bracer_r.iff,int:loot_schematic.uses=1,string:loot_schematic.skill_req=class_domestics_phase4_novice"
+item_wod_bossloot_ns_bracer			"string:loot_schematic.schematic=object/draft_schematic/clothing/clothing_armor_nightsister_bicep_r_s01.iff,int:loot_schematic.uses=1,string:loot_schematic.skill_req=class_domestics_phase4_novice"
 wod_potted_plant_schem_01			string:loot_schematic.schematic=object/draft_schematic/furniture/wod_potted_plant_schem_01.iff,int:loot_schematic.uses=1,string:loot_schematic.skill_req=class_structures_phase1_novice								
 wod_potted_plant_schem_02			string:loot_schematic.schematic=object/draft_schematic/furniture/wod_potted_plant_schem_02.iff,int:loot_schematic.uses=1,string:loot_schematic.skill_req=class_structures_phase1_novice								
 wod_potted_plant_schem_03			string:loot_schematic.schematic=object/draft_schematic/furniture/wod_potted_plant_schem_03.iff,int:loot_schematic.uses=1,string:loot_schematic.skill_req=class_structures_phase1_novice								

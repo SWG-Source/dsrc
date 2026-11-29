@@ -344,7 +344,7 @@ public class terminal_wod_test extends script.base_script
             "WOD Tokens", "Tree Schematics", "Nightsister Vendor Items",
             "Singing Mountain Vendor Items", "Boss Rewards"
         };
-        showList(player, "Issued items are placed in a dedicated WOD Test Rewards bag.", "WOD Test Rewards", options, "handleRewardMenu");
+        showList(player, "Tokens and boss rewards go directly to inventory. Other items are placed in a dedicated WOD Test Rewards bag.", "WOD Test Rewards", options, "handleRewardMenu");
     }
 
     public int handleRewardMenu(obj_id self, dictionary params) throws InterruptedException
@@ -394,12 +394,12 @@ public class terminal_wod_test extends script.base_script
         if (!validSelection(player, params, items.length)) return SCRIPT_CONTINUE;
         String itemName = items[sui.getListboxSelectedRow(params)];
         obj_id destination;
-        if (category == 0)
+        if (category == 0 || category == 4)
         {
             destination = utils.getInventoryContainer(player);
             if (!isIdValid(destination))
             {
-                sendSystemMessageTestingOnly(player, "Unable to find the character inventory for WOD tokens.");
+                sendSystemMessageTestingOnly(player, "Unable to find the character inventory for this WOD reward.");
                 return SCRIPT_CONTINUE;
             }
         }
@@ -422,6 +422,11 @@ public class terminal_wod_test extends script.base_script
             {
                 logAction(player, "Issued 100 of static item " + itemName + " directly to inventory");
                 sendSystemMessageTestingOnly(player, "Issued 100 " + itemName + " tokens directly to inventory.");
+            }
+            else if (category == 4)
+            {
+                logAction(player, "Issued boss reward static item " + itemName + " directly to inventory");
+                sendSystemMessageTestingOnly(player, "Issued boss reward " + itemName + " directly to inventory.");
             }
             else
             {
