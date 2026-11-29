@@ -125,7 +125,6 @@ public class crafting_altars extends script.base_script
             toCompare3 = 2;
             toCompare4 = 2;
         }
-        debugSpeakMsg(player, "values: 1;" + value1 + ";" + toCompare1 + ", 2;" + value2 + ";" + toCompare2 + ", 3;" + value3 + ";" + toCompare3 + ", 4;" + value4 + ";" + toCompare4);
         if (value1 >= toCompare1 && value2 >= toCompare2 && value3 >= toCompare3 && value4 >= toCompare4)
         {
             groundquests.sendSignal(player, "repairedAltar");

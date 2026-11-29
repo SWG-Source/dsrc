@@ -52,7 +52,7 @@ public class wod_sm_witch_herbs extends script.base_script
     }
     public boolean wod_sm_witch_herbs_condition_QuestIsActiveTPHerbsSM(obj_id player, obj_id npc) throws InterruptedException
     {
-        return groundquests.isQuestActive(player, "wod_themepark_ns_herb_gathering") || groundquests.isQuestActive(player, "wod_themepark_sm_herb_gathering");
+        return groundquests.isQuestActive(player, "wod_themepark_ns_herb_gathering") || groundquests.isQuestActive(player, "wod_themepark_herb_gathering");
     }
     public boolean wod_sm_witch_herbs_condition_onReturnTPHerbsSMOnce(obj_id player, obj_id npc) throws InterruptedException
     {
