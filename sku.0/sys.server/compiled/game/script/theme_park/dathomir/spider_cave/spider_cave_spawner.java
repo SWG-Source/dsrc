@@ -101,11 +101,11 @@ public class spider_cave_spawner extends script.base_script
         if (npc_type.equals("cave_gaping_spider_recluse_queen"))
         {
             spawnGiantSpider(self);
-            messageTo(self, "spawnSpiderQueen", null, rand(600, 1200), false);
+            messageTo(self, "spawnSpiderQueen", null, 900, false);
         }
         if (npc_type.equals("spider_nightsister_elder"))
         {
-            messageTo(self, "spawnNightsisterElder", null, rand(1200, 1800), false);
+            messageTo(self, "spawnNightsisterElder", null, 900, false);
         }
         return SCRIPT_CONTINUE;
     }
