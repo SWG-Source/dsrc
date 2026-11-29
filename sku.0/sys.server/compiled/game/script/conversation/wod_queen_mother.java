@@ -25,6 +25,42 @@ public class wod_queen_mother extends script.base_script
     {
         return true;
     }
+    public boolean wod_queen_mother_condition_isGodBossTester(obj_id player, obj_id npc) throws InterruptedException
+    {
+        return isIdValid(player) && isGod(player) && getGodLevel(player) >= 50;
+    }
+    public boolean wod_queen_mother_action_startGodBossTest(obj_id player, obj_id npc) throws InterruptedException
+    {
+        obj_id[] objects = trial.getObjectsInDungeonWithObjVar(npc, "event_wave_controller");
+        if (objects == null || objects.length < 1 || !isIdValid(objects[0]))
+        {
+            sendSystemMessageTestingOnly(player, "The spider queen wave controller could not be found. No quest state was changed.");
+            CustomerServiceLog("wodFrog", "Spider queen boss test request failed: player=" + player + " reason=missing_controller npc=" + npc);
+            return false;
+        }
+        dictionary dict = new dictionary();
+        dict.put("player", player);
+        dict.put("questCrc", questGetQuestId("quest/wod_queen_mother_boss_fight"));
+        dict.put("taskId", 2);
+        CustomerServiceLog("wodFrog", "Spider queen boss test requested: player=" + player + " npc=" + npc + " controller=" + objects[0]);
+        messageTo(objects[0], "waveEventControllerNPCStartTest", dict, 0, false);
+        return true;
+    }
+    public boolean wod_queen_mother_action_resetGodBossTest(obj_id player, obj_id npc) throws InterruptedException
+    {
+        obj_id[] objects = trial.getObjectsInDungeonWithObjVar(npc, "event_wave_controller");
+        if (objects == null || objects.length < 1 || !isIdValid(objects[0]))
+        {
+            sendSystemMessageTestingOnly(player, "The spider queen wave controller could not be found. No quest state was changed.");
+            CustomerServiceLog("wodFrog", "Spider queen boss test reset failed: player=" + player + " reason=missing_controller npc=" + npc);
+            return false;
+        }
+        dictionary dict = new dictionary();
+        dict.put("player", player);
+        CustomerServiceLog("wodFrog", "Spider queen boss test reset requested: player=" + player + " npc=" + npc + " controller=" + objects[0]);
+        messageTo(objects[0], "waveEventControllerNPCTestReset", dict, 0, false);
+        return true;
+    }
     public boolean wod_queen_mother_condition_spiderBossCurrentlyBusy(obj_id player, obj_id npc) throws InterruptedException
     {
         obj_id[] objects = trial.getObjectsInDungeonWithObjVar(npc, "event_wave_controller");
@@ -222,6 +258,35 @@ public class wod_queen_mother extends script.base_script
         }
         return SCRIPT_CONTINUE;
     }
+    public int wod_queen_mother_handleGodBossTestBranch(obj_id player, obj_id npc, string_id response) throws InterruptedException
+    {
+        if (!wod_queen_mother_condition_isGodBossTester(player, npc))
+        {
+            utils.removeScriptVar(player, "conversation.wod_queen_mother.branchId");
+            return SCRIPT_CONTINUE;
+        }
+        if (response.equals("god_boss_test_start"))
+        {
+            boolean requested = wod_queen_mother_action_startGodBossTest(player, npc);
+            utils.removeScriptVar(player, "conversation.wod_queen_mother.branchId");
+            npcEndConversationWithMessage(player, new string_id(c_stringFile, requested ? "god_boss_test_requested" : "god_boss_test_unavailable"));
+            return SCRIPT_CONTINUE;
+        }
+        if (response.equals("god_boss_test_reset"))
+        {
+            boolean requested = wod_queen_mother_action_resetGodBossTest(player, npc);
+            utils.removeScriptVar(player, "conversation.wod_queen_mother.branchId");
+            npcEndConversationWithMessage(player, new string_id(c_stringFile, requested ? "god_boss_reset_requested" : "god_boss_test_unavailable"));
+            return SCRIPT_CONTINUE;
+        }
+        if (response.equals("god_boss_test_continue"))
+        {
+            utils.removeScriptVar(player, "conversation.wod_queen_mother.branchId");
+            utils.setScriptVar(player, "conversation.wod_queen_mother.godBypass", true);
+            return OnStartNpcConversation(npc, player);
+        }
+        return SCRIPT_CONTINUE;
+    }
     public int OnInitialize(obj_id self) throws InterruptedException
     {
         if ((!isTangible(self)) || (isPlayer(self)))
@@ -262,6 +327,23 @@ public class wod_queen_mother extends script.base_script
         if (ai_lib.isInCombat(npc) || ai_lib.isInCombat(player))
         {
             return SCRIPT_OVERRIDE;
+        }
+        boolean bypassGodTools = utils.hasScriptVar(player, "conversation.wod_queen_mother.godBypass");
+        if (bypassGodTools)
+        {
+            utils.removeScriptVar(player, "conversation.wod_queen_mother.godBypass");
+        }
+        if (wod_queen_mother_condition_isGodBossTester(player, npc) && !bypassGodTools)
+        {
+            string_id[] responses =
+            {
+                new string_id(c_stringFile, "god_boss_test_start"),
+                new string_id(c_stringFile, "god_boss_test_reset"),
+                new string_id(c_stringFile, "god_boss_test_continue")
+            };
+            utils.setScriptVar(player, "conversation.wod_queen_mother.branchId", 100);
+            npcStartConversation(player, npc, "wod_queen_mother", new string_id(c_stringFile, "god_boss_test_greeting"), responses);
+            return SCRIPT_CONTINUE;
         }
         if (wod_queen_mother_condition_onReturnEverybodyHatesSpiderclan(player, npc))
         {
@@ -338,6 +420,10 @@ public class wod_queen_mother extends script.base_script
         }
         obj_id npc = self;
         int branchId = utils.getIntScriptVar(player, "conversation.wod_queen_mother.branchId");
+        if (branchId == 100 && wod_queen_mother_handleGodBossTestBranch(player, npc, response) == SCRIPT_CONTINUE)
+        {
+            return SCRIPT_CONTINUE;
+        }
         if (branchId == 1 && wod_queen_mother_handleBranch1(player, npc, response) == SCRIPT_CONTINUE)
         {
             return SCRIPT_CONTINUE;

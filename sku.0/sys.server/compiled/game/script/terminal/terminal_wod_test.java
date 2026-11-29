@@ -18,6 +18,7 @@ public class terminal_wod_test extends script.base_script
         "Nightsister Quests",
         "Singing Mountain Quests",
         "Warps",
+        "Boss Testing",
         "Test Rewards",
         "Reset and Cleanup"
     };
@@ -163,8 +164,9 @@ public class terminal_wod_test extends script.base_script
             case 2: showQuestMenu(player, "Nightsister", NS_QUESTS); break;
             case 3: showQuestMenu(player, "Singing Mountain", SM_QUESTS); break;
             case 4: showWarpMenu(player); break;
-            case 5: showRewardMenu(player); break;
-            case 6: showResetMenu(player); break;
+            case 5: showBossTestMenu(player); break;
+            case 6: showRewardMenu(player); break;
+            case 7: showResetMenu(player); break;
             default: cleanScriptVars(player); break;
         }
         return SCRIPT_CONTINUE;
@@ -334,6 +336,52 @@ public class terminal_wod_test extends script.base_script
         else if (idx == 1) warpPlayer(player, "dathomir", -4086, 131, -136, null, 0, 0, 0, "", false);
         else warpPlayer(player, "dathomir", 164, 430, 4489, null, 0, 0, 0, "", false);
         logAction(player, "Warped to WOD destination index " + idx);
+        return SCRIPT_CONTINUE;
+    }
+
+    public void showBossTestMenu(obj_id player) throws InterruptedException
+    {
+        String[] options =
+        {
+            "Warp to Kyrisa (Mutant Rancor)",
+            "Warp to Spiderclan Matron (Spider Queen)"
+        };
+        showList(player,
+            "These warps lead to the production boss NPCs. Form a group, speak to the NPC, and choose the god-mode boss test response. Boss tests do not alter quests.",
+            "WOD Boss Testing", options, "handleBossTestMenu");
+    }
+
+    public int handleBossTestMenu(obj_id self, dictionary params) throws InterruptedException
+    {
+        obj_id player = sui.getPlayerId(params);
+        if (!validSelection(player, params, 2)) return SCRIPT_CONTINUE;
+        int idx = sui.getListboxSelectedRow(params);
+        obj_id building = obj_id.getObjId(idx == 0 ? 4115630 : 9725637);
+        String cellName = idx == 0 ? "r11" : "r27";
+        if (!isIdValid(building) || !exists(building))
+        {
+            sendSystemMessageTestingOnly(player, "The WOD boss cave is not currently available. No quest state was changed.");
+            logAction(player, "Boss test warp failed: missing building " + building);
+            return SCRIPT_CONTINUE;
+        }
+        obj_id cell = getCellId(building, cellName);
+        if (!isIdValid(cell) || !exists(cell))
+        {
+            sendSystemMessageTestingOnly(player, "The WOD boss cave cell is not currently available. No quest state was changed.");
+            logAction(player, "Boss test warp failed: missing cell " + cellName + " in " + building);
+            return SCRIPT_CONTINUE;
+        }
+        location world = getLocation(building);
+        if (idx == 0)
+        {
+            warpPlayer(player, world.area, world.x, world.y, world.z, building, cellName, -83.0f, -101.0f, -105.0f, "", false);
+            logAction(player, "Warped to Kyrisa for quest-neutral mutant rancor testing");
+        }
+        else
+        {
+            warpPlayer(player, world.area, world.x, world.y, world.z, building, cellName, 25.0f, -67.0f, -75.0f, "", false);
+            logAction(player, "Warped to Spiderclan Matron for quest-neutral spider queen testing");
+        }
         return SCRIPT_CONTINUE;
     }
 
