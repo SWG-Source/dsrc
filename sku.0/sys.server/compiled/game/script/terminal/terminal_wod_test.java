@@ -366,8 +366,23 @@ public class terminal_wod_test extends script.base_script
             return SCRIPT_CONTINUE;
         }
         utils.setScriptVar(player, SCRIPT_VAR + ".rewardCategory", category);
-        showList(player, "Select one static item to issue.", title, items, "handleRewardSelect");
+        showList(player, "Select one static item to issue.", title, getRewardDisplayItems(items), "handleRewardSelect");
         return SCRIPT_CONTINUE;
+    }
+
+    public String[] getRewardDisplayItems(String[] itemNames) throws InterruptedException
+    {
+        String[] displayItems = new String[itemNames.length];
+        for (int i = 0; i < itemNames.length; i++)
+        {
+            String localizedName = localize(new string_id("static_item_n", itemNames[i]));
+            if (localizedName == null || localizedName.length() == 0)
+            {
+                localizedName = "[MISSING NAME]";
+            }
+            displayItems[i] = localizedName + "  { " + itemNames[i] + " }";
+        }
+        return displayItems;
     }
 
     public int handleRewardSelect(obj_id self, dictionary params) throws InterruptedException
