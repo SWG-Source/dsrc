@@ -219,8 +219,7 @@ public class terminal_wod_test extends script.base_script
         {
             return false;
         }
-        // Reuse the established test-center gate so production configs remain closed by default.
-        String enabled = toLower(getConfigSetting("CharacterBuilder", "builderEnabled"));
+        String enabled = toLower(getConfigSetting("CraftingQa", "enabled"));
         return enabled != null && (enabled.equals("true") || enabled.equals("1"));
     }
 
