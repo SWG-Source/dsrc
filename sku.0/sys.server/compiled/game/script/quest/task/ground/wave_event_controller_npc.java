@@ -22,6 +22,9 @@ public class wave_event_controller_npc extends script.base_script
     public static final String PLAYER_SCRIPT_VAR = "waveEventPlayer";
     public static final String PLAYER_LEVEL_SCRIPT_VAR = "waveEventPlayerLevel";
     public static final String CHILDRENLIST_SCRIPT_VAR = "waveEventChildrenList";
+    public static final String TEST_MODE_SCRIPT_VAR = "waveEventTestMode";
+    public static final String TEST_QUEST_CRC_SCRIPT_VAR = "waveEventTestQuestCrc";
+    public static final String TEST_TASK_ID_SCRIPT_VAR = "waveEventTestTaskId";
     public static final boolean LOGGING = false;
     public int waveEventControllerNPCStart(obj_id self, dictionary params) throws InterruptedException
     {
@@ -49,13 +52,98 @@ public class wave_event_controller_npc extends script.base_script
         }
         return SCRIPT_CONTINUE;
     }
+    public int waveEventControllerNPCStartTest(obj_id self, dictionary params) throws InterruptedException
+    {
+        if (params == null || params.isEmpty())
+        {
+            return SCRIPT_CONTINUE;
+        }
+        obj_id player = params.getObjId("player");
+        int questCrc = params.getInt("questCrc");
+        int taskId = params.getInt("taskId");
+        if (!isIdValid(player) || !exists(player) || !isPlayer(player) || !isGod(player) || getGodLevel(player) < 50)
+        {
+            return SCRIPT_CONTINUE;
+        }
+        obj_id playerGroup = getGroupObject(player);
+        if (!isIdValid(playerGroup))
+        {
+            sendSystemMessageTestingOnly(player, "WOD boss tests require a group so the production encounter ownership rules remain active.");
+            CustomerServiceLog("wodFrog", "Boss test rejected: player=" + player + " reason=no_group controller=" + self);
+            return SCRIPT_CONTINUE;
+        }
+        if (taskId < 0)
+        {
+            sendSystemMessageTestingOnly(player, "The WOD boss test supplied invalid encounter data.");
+            CustomerServiceLog("wodFrog", "Boss test rejected: player=" + player + " reason=invalid_encounter_data controller=" + self + " questCrc=" + questCrc + " taskId=" + taskId);
+            return SCRIPT_CONTINUE;
+        }
+        String expectedTemplate = groundquests.getTaskStringDataEntry(questCrc, taskId, "SERVER_TEMPLATE");
+        if (expectedTemplate == null || expectedTemplate.length() == 0 || !expectedTemplate.equals(getTemplateName(self)))
+        {
+            sendSystemMessageTestingOnly(player, "The WOD boss test controller does not match the requested production encounter.");
+            CustomerServiceLog("wodFrog", "Boss test rejected: player=" + player + " reason=controller_template_mismatch controller=" + self + " expected=" + expectedTemplate + " actual=" + getTemplateName(self));
+            return SCRIPT_CONTINUE;
+        }
+        if (utils.hasScriptVar(self, WAVE_SCRIPT_VAR) && utils.getIntScriptVar(self, WAVE_SCRIPT_VAR) > 0)
+        {
+            obj_id owner = utils.getObjIdScriptVar(self, PLAYER_SCRIPT_VAR);
+            sendSystemMessageTestingOnly(player, "This boss encounter is already underway for " + owner + ".");
+            CustomerServiceLog("wodFrog", "Boss test rejected: player=" + player + " reason=encounter_busy controller=" + self + " owner=" + owner);
+            return SCRIPT_CONTINUE;
+        }
+        utils.setScriptVar(self, TEST_MODE_SCRIPT_VAR, true);
+        utils.setScriptVar(self, TEST_QUEST_CRC_SCRIPT_VAR, questCrc);
+        utils.setScriptVar(self, TEST_TASK_ID_SCRIPT_VAR, taskId);
+        CustomerServiceLog("wodFrog", "Boss test starting: player=" + player + " controller=" + self + " questCrc=" + questCrc + " taskId=" + taskId);
+        waveEventBegin(self, player, 0);
+        if (!utils.hasScriptVar(self, WAVE_SCRIPT_VAR) || utils.getIntScriptVar(self, WAVE_SCRIPT_VAR) <= 0)
+        {
+            sendSystemMessageTestingOnly(player, "The WOD boss test failed to start. No quest state was changed.");
+            CustomerServiceLog("wodFrog", "Boss test failed to start: player=" + player + " controller=" + self + " questCrc=" + questCrc + " taskId=" + taskId);
+            clearEventArea(self);
+        }
+        return SCRIPT_CONTINUE;
+    }
+    public int waveEventControllerNPCTestReset(obj_id self, dictionary params) throws InterruptedException
+    {
+        if (params == null || params.isEmpty())
+        {
+            return SCRIPT_CONTINUE;
+        }
+        obj_id player = params.getObjId("player");
+        obj_id owner = utils.getObjIdScriptVar(self, PLAYER_SCRIPT_VAR);
+        if (!isIdValid(player) || !exists(player) || !isGod(player) || getGodLevel(player) < 50)
+        {
+            return SCRIPT_CONTINUE;
+        }
+        if (!utils.hasScriptVar(self, TEST_MODE_SCRIPT_VAR) || !isIdValid(owner) || !owner.equals(player))
+        {
+            sendSystemMessageTestingOnly(player, "You do not own an active WOD boss test on this controller.");
+            CustomerServiceLog("wodFrog", "Boss test reset rejected: player=" + player + " controller=" + self + " owner=" + owner);
+            return SCRIPT_CONTINUE;
+        }
+        CustomerServiceLog("wodFrog", "Boss test reset: player=" + player + " controller=" + self);
+        sendSystemMessageTestingOnly(player, "Resetting your WOD boss test encounter.");
+        clearEventArea(self);
+        return SCRIPT_CONTINUE;
+    }
     public void waveEventBegin(obj_id self, obj_id player, int playerLevel) throws InterruptedException
     {
         int wave = 1;
         float delay = waveEventGetWaveDelay(self, player, wave);
         if (delay > -1)
         {
+            boolean testMode = utils.hasScriptVar(self, TEST_MODE_SCRIPT_VAR);
+            int testQuestCrc = testMode ? utils.getIntScriptVar(self, TEST_QUEST_CRC_SCRIPT_VAR) : -1;
+            int testTaskId = testMode ? utils.getIntScriptVar(self, TEST_TASK_ID_SCRIPT_VAR) : -1;
             clearEventArea(self);
+            if (testMode)
+            {
+                utils.setScriptVar(self, TEST_MODE_SCRIPT_VAR, true);
+                utils.setScriptVar(self, TEST_QUEST_CRC_SCRIPT_VAR, testQuestCrc);
+                utils.setScriptVar(self, TEST_TASK_ID_SCRIPT_VAR, testTaskId);
+            }
             dictionary webster = trial.getSessionDict(self);
             messageTo(self, "defaultEventReset", webster, 600, false);
             utils.setScriptVar(self, WAVE_SCRIPT_VAR, wave);
@@ -90,6 +178,13 @@ public class wave_event_controller_npc extends script.base_script
     public dictionary getwaveEventQuestData(obj_id self, obj_id player) throws InterruptedException
     {
         dictionary webster = new dictionary();
+        if (utils.hasScriptVar(self, TEST_MODE_SCRIPT_VAR))
+        {
+            webster.put("waveEventTaskFound", true);
+            webster.put("waveEventQuestCrc", utils.getIntScriptVar(self, TEST_QUEST_CRC_SCRIPT_VAR));
+            webster.put("waveEventTaskId", utils.getIntScriptVar(self, TEST_TASK_ID_SCRIPT_VAR));
+            return webster;
+        }
         int questCrc = -1;
         int taskId = -1;
         boolean taskFound = false;
@@ -324,6 +419,10 @@ public class wave_event_controller_npc extends script.base_script
         {
             return SCRIPT_CONTINUE;
         }
+        if (utils.hasScriptVar(self, TEST_MODE_SCRIPT_VAR))
+        {
+            CustomerServiceLog("wodFrog", "Boss test timed out: controller=" + self + " owner=" + utils.getObjIdScriptVar(self, PLAYER_SCRIPT_VAR));
+        }
         clearEventArea(self);
         return SCRIPT_CONTINUE;
     }
@@ -332,6 +431,12 @@ public class wave_event_controller_npc extends script.base_script
         obj_id player = utils.getObjIdScriptVar(self, PLAYER_SCRIPT_VAR);
         if (!isValidId(player))
         {
+            clearEventArea(self);
+            return SCRIPT_CONTINUE;
+        }
+        if (utils.hasScriptVar(self, TEST_MODE_SCRIPT_VAR))
+        {
+            CustomerServiceLog("wodFrog", "Boss test completed without quest mutation: player=" + player + " controller=" + self);
             clearEventArea(self);
             return SCRIPT_CONTINUE;
         }
@@ -372,6 +477,9 @@ public class wave_event_controller_npc extends script.base_script
         utils.removeScriptVar(self, PLAYER_SCRIPT_VAR);
         utils.removeScriptVar(self, PLAYER_LEVEL_SCRIPT_VAR);
         utils.removeScriptVar(self, CHILDRENLIST_SCRIPT_VAR);
+        utils.removeScriptVar(self, TEST_MODE_SCRIPT_VAR);
+        utils.removeScriptVar(self, TEST_QUEST_CRC_SCRIPT_VAR);
+        utils.removeScriptVar(self, TEST_TASK_ID_SCRIPT_VAR);
         trial.bumpSession(self);
         obj_id[] objects = trial.getChildrenInRange(self, self, 1000.0f);
         if (objects == null || objects.length == 0)
