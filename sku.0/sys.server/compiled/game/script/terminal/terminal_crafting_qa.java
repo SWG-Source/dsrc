@@ -20,7 +20,44 @@ public class terminal_crafting_qa extends script.base_script
         "WOD Crafting Status",
         "WOD Crafting Warps",
         "Altar Requirements",
+        "QA Utilities",
         "Cleanup QA Supplies"
+    };
+
+    public static final String[] QA_UTILITY_OPTIONS =
+    {
+        "Storage Chests"
+    };
+
+    public static final String[] STORAGE_CHEST_OPTIONS =
+    {
+        "Complete Storage Set (6 chests)",
+        "Plain Chest",
+        "Cheap Chest",
+        "Technical Chest",
+        "Elegant Chest",
+        "Rustic Chest",
+        "Modern Chest"
+    };
+
+    public static final String[] STORAGE_CHEST_TEMPLATES =
+    {
+        "object/tangible/furniture/plain/plain_chest_s01.iff",
+        "object/tangible/furniture/cheap/chest_s01.iff",
+        "object/tangible/furniture/technical/chest_s01.iff",
+        "object/tangible/furniture/elegant/chest_s01.iff",
+        "object/tangible/furniture/rustic/chest_rustic_s01.iff",
+        "object/tangible/furniture/modern/chest_modern_style_01.iff"
+    };
+
+    public static final String[] STORAGE_CHEST_NAMES =
+    {
+        "QA Storage Chest - Plain",
+        "QA Storage Chest - Cheap",
+        "QA Storage Chest - Technical",
+        "QA Storage Chest - Elegant",
+        "QA Storage Chest - Rustic",
+        "QA Storage Chest - Modern"
     };
 
     public static final String[] RESOURCE_CATEGORIES =
@@ -164,7 +201,8 @@ public class terminal_crafting_qa extends script.base_script
             case 4: showCraftingQaStatus(player); break;
             case 5: showCraftingQaWarps(player); break;
             case 6: showAltarRequirements(player); break;
-            case 7: confirmCraftingQaCleanup(player); break;
+            case 7: showQaUtilitiesMenu(player); break;
+            case 8: confirmCraftingQaCleanup(player); break;
             default: cleanScriptVars(player); break;
         }
         return SCRIPT_CONTINUE;
@@ -297,6 +335,75 @@ public class terminal_crafting_qa extends script.base_script
         logCraftingQa(player, "Issued equipment option " + idx + " created=" + created);
         sendSystemMessageTestingOnly(player, "Created " + created + " Crafting QA supply items.");
         showCraftingEquipmentMenu(player);
+        return SCRIPT_CONTINUE;
+    }
+
+    public void showQaUtilitiesMenu(obj_id player) throws InterruptedException
+    {
+        if (!canUseCraftingQa(player)) return;
+        showList(player,
+            "General-purpose tools for preparing QA characters and test spaces.",
+            "Crafting QA Utilities", QA_UTILITY_OPTIONS, "handleQaUtilitySelect");
+    }
+
+    public int handleQaUtilitySelect(obj_id self, dictionary params) throws InterruptedException
+    {
+        obj_id player = sui.getPlayerId(params);
+        if (!validCraftingSelection(player, params, QA_UTILITY_OPTIONS.length)) return SCRIPT_CONTINUE;
+        if (sui.getListboxSelectedRow(params) == 0) showStorageChestMenu(player);
+        return SCRIPT_CONTINUE;
+    }
+
+    public void showStorageChestMenu(obj_id player) throws InterruptedException
+    {
+        if (!canUseCraftingQa(player)) return;
+        showList(player,
+            "Each chest is permanent player furniture with capacity for 50 items. Chests are not removed by Cleanup QA Supplies.",
+            "QA Storage Chests", STORAGE_CHEST_OPTIONS, "handleStorageChestSelect");
+    }
+
+    public int handleStorageChestSelect(obj_id self, dictionary params) throws InterruptedException
+    {
+        obj_id player = sui.getPlayerId(params);
+        if (!validCraftingSelection(player, params, STORAGE_CHEST_OPTIONS.length) || !beginCraftingQaIssue(player)) return SCRIPT_CONTINUE;
+
+        int selection = sui.getListboxSelectedRow(params);
+        int firstChest = selection == 0 ? 0 : selection - 1;
+        int chestCount = selection == 0 ? STORAGE_CHEST_TEMPLATES.length : 1;
+        obj_id inventory = utils.getInventoryContainer(player);
+        if (!isIdValid(inventory) || getVolumeFree(inventory) < chestCount)
+        {
+            sendSystemMessageTestingOnly(player, "You need " + chestCount + " free inventory slot" + (chestCount == 1 ? "" : "s") + " for that storage selection.");
+            showStorageChestMenu(player);
+            return SCRIPT_CONTINUE;
+        }
+
+        obj_id[] createdChests = new obj_id[chestCount];
+        int created = 0;
+        for (int i = 0; i < chestCount; i++)
+        {
+            int chestIndex = firstChest + i;
+            obj_id chest = createObject(STORAGE_CHEST_TEMPLATES[chestIndex], inventory, "");
+            if (!isIdValid(chest)) break;
+            setName(chest, STORAGE_CHEST_NAMES[chestIndex]);
+            createdChests[created++] = chest;
+        }
+
+        if (created != chestCount)
+        {
+            for (int i = 0; i < created; i++)
+            {
+                if (isIdValid(createdChests[i]) && exists(createdChests[i])) destroyObject(createdChests[i]);
+            }
+            logCraftingQa(player, "Storage chest issue failed selection=" + selection + " rolledBack=" + created);
+            sendSystemMessageTestingOnly(player, "Unable to create the complete storage selection. No chests were issued.");
+        }
+        else
+        {
+            logCraftingQa(player, "Issued storage chests selection=" + selection + " created=" + created);
+            sendSystemMessageTestingOnly(player, "Created " + created + " permanent QA storage chest" + (created == 1 ? "." : "s."));
+        }
+        showStorageChestMenu(player);
         return SCRIPT_CONTINUE;
     }
 
