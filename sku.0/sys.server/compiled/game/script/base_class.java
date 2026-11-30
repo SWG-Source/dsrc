@@ -14194,6 +14194,15 @@ public class base_class
         return getObjIdWithNull(_createResourceCrate(getLongWithNull(resourceType), amount, getLongWithNull(destination)));
     }
     /**
+     * Creates a depleted, crate-local QA resource type for an exact leaf resource class.
+     * The generated type never enters a planetary resource pool.
+     */
+    private static native long _createQaResourceCrate(String resourceClass, int amount, int attributeValue, long destination, long sourcePlayer);
+    public static obj_id createQaResourceCrate(String resourceClass, int amount, int attributeValue, obj_id destination, obj_id sourcePlayer)
+    {
+        return getObjIdWithNull(_createQaResourceCrate(resourceClass, amount, attributeValue, getLongWithNull(destination), getLongWithNull(sourcePlayer)));
+    }
+    /**
      * Finds all the resources, derived from a given resource class, at a given location with a density/efficiency within a given range.
      * @param loc The location to look for resources in. Make sure this is a world location, and to include the scene id!
      * @param minDensity The minimum density the resource type must have
@@ -14915,6 +14924,16 @@ public class base_class
         public static obj_id makeCraftedItem(String draftSchematic, float qualityPercent, obj_id container)
         {
             return getObjIdWithNull(_makeCraftedItem(draftSchematic, qualityPercent, getLongWithNull(container)));
+        }
+
+        /**
+         * Creates a genuine factory crate from a manufacturing schematic and fills it
+         * with the requested number of identical components.
+         */
+        private static native long _createFactoryCrate(long manufacturingSchematic, int count, long destination);
+        public static obj_id createFactoryCrate(obj_id manufacturingSchematic, int count, obj_id destination)
+        {
+            return getObjIdWithNull(_createFactoryCrate(getLongWithNull(manufacturingSchematic), count, getLongWithNull(destination)));
         }
 
         /**

@@ -10,7 +10,20 @@ public class terminal_crafting_qa extends script.base_script
     public static final String CRAFTING_QA_ITEM_OBJVAR = "crafting_qa.item";
     public static final String CRAFTING_QA_COOLDOWN = SCRIPT_VAR + ".issueCooldown";
     public static final int CRAFTING_QA_RESOURCE_AMOUNT = 100000;
+    public static final int CRAFTING_QA_RESOURCE_QUALITY = 1000;
     public static final float CRAFTING_QA_MAX_QUALITY_PERCENT = 100.0f;
+    public static final String SYNTHETIC_CLOTH_SCHEMATIC = "object/draft_schematic/clothing/component/clothing_synthetic_cloth.iff";
+
+    public static final String[] FACTORY_COMPONENT_OPTIONS =
+    {
+        "Synthetic Cloth Factory Crate (25 identical components)",
+        "Maximum-Quality Synthetic Cloth Manufacturing Schematic"
+    };
+
+    public static final String[] INGREDIENT_KIT_OPTIONS =
+    {
+        "Singing Mountain Clan Mask"
+    };
 
     public static final String[] CRAFTING_EQUIPMENT_OPTIONS =
     {
@@ -64,7 +77,10 @@ public class terminal_crafting_qa extends script.base_script
     {
         "Character Presets",
         "Crafting Equipment",
-        "Best Resources",
+        "Best Currently Spawned Resources",
+        "Exact Maximum Resources",
+        "Factory Components",
+        "Schematic Ingredient Kits",
         "WOD Schematics",
         "WOD Crafting Status",
         "WOD Crafting Warps",
@@ -246,12 +262,15 @@ public class terminal_crafting_qa extends script.base_script
             case 0: showCraftingProfessionMenu(player); break;
             case 1: showCraftingEquipmentMenu(player); break;
             case 2: showBestResourceCategories(player); break;
-            case 3: showWodSchematicCategories(player); break;
-            case 4: showCraftingQaStatus(player); break;
-            case 5: showCraftingQaWarps(player); break;
-            case 6: showAltarRequirements(player); break;
-            case 7: showQaUtilitiesMenu(player); break;
-            case 8: confirmCraftingQaCleanup(player); break;
+            case 3: showExactResourceCategories(player); break;
+            case 4: showFactoryComponentMenu(player); break;
+            case 5: showIngredientKitMenu(player); break;
+            case 6: showWodSchematicCategories(player); break;
+            case 7: showCraftingQaStatus(player); break;
+            case 8: showCraftingQaWarps(player); break;
+            case 9: showAltarRequirements(player); break;
+            case 10: showQaUtilitiesMenu(player); break;
+            case 11: confirmCraftingQaCleanup(player); break;
             default: cleanScriptVars(player); break;
         }
         return SCRIPT_CONTINUE;
@@ -637,6 +656,166 @@ public class terminal_crafting_qa extends script.base_script
         return SCRIPT_CONTINUE;
     }
 
+    public void showExactResourceCategories(obj_id player) throws InterruptedException
+    {
+        showList(player,
+            "Creates a 100,000-unit QA crate for an exact leaf resource class with every applicable stat at 1000. These depleted QA types never enter planetary resource pools.",
+            "Exact Maximum Resources", RESOURCE_CATEGORIES, "handleExactResourceCategory");
+    }
+
+    public int handleExactResourceCategory(obj_id self, dictionary params) throws InterruptedException
+    {
+        obj_id player = sui.getPlayerId(params);
+        if (!validCraftingSelection(player, params, RESOURCE_BASE_TYPES.length)) return SCRIPT_CONTINUE;
+        int idx = sui.getListboxSelectedRow(params);
+        String[] classes = getLeafResourceChildClasses(RESOURCE_BASE_TYPES[idx]);
+        if (classes == null || classes.length == 0) classes = new String[] { RESOURCE_BASE_TYPES[idx] };
+        utils.setBatchScriptVar(player, SCRIPT_VAR + ".exactResourceClasses", classes);
+        showList(player, "Select the exact internal resource class. Availability in the live resource cycle is not required.",
+            RESOURCE_CATEGORIES[idx] + " - Exact Classes", classes, "handleExactResourceSelect");
+        return SCRIPT_CONTINUE;
+    }
+
+    public int handleExactResourceSelect(obj_id self, dictionary params) throws InterruptedException
+    {
+        obj_id player = sui.getPlayerId(params);
+        String[] classes = utils.getStringBatchScriptVar(player, SCRIPT_VAR + ".exactResourceClasses");
+        if (classes == null || !validCraftingSelection(player, params, classes.length) || !beginCraftingQaIssue(player)) return SCRIPT_CONTINUE;
+        obj_id inventory = utils.getInventoryContainer(player);
+        String resourceClass = classes[sui.getListboxSelectedRow(params)];
+        obj_id crate = isIdValid(inventory) && getVolumeFree(inventory) >= 1
+            ? createQaResourceCrate(resourceClass, CRAFTING_QA_RESOURCE_AMOUNT, CRAFTING_QA_RESOURCE_QUALITY, inventory, player)
+            : null;
+        if (isIdValid(crate))
+        {
+            setObjVar(crate, CRAFTING_QA_ITEM_OBJVAR, 1);
+            logCraftingQa(player, "Issued exact maximum resource class=" + resourceClass + " amount=" + CRAFTING_QA_RESOURCE_AMOUNT);
+            sendSystemMessageTestingOnly(player, "Issued 100,000 units of QA " + resourceClass + " with applicable stats at 1000.");
+        }
+        else
+        {
+            logCraftingQa(player, "FAILED exact maximum resource class=" + resourceClass);
+            sendSystemMessageTestingOnly(player, "Unable to create exact QA resource " + resourceClass + ". Verify that it is a leaf resource class and that inventory has room.");
+        }
+        showExactResourceCategories(player);
+        return SCRIPT_CONTINUE;
+    }
+
+    public void showFactoryComponentMenu(obj_id player) throws InterruptedException
+    {
+        showList(player,
+            "Factory crates are genuine server factory crates. Every component in a crate is produced from one maximum-quality manufacturing schematic and is therefore identical.",
+            "Factory Components", FACTORY_COMPONENT_OPTIONS, "handleFactoryComponentSelect");
+    }
+
+    public int handleFactoryComponentSelect(obj_id self, dictionary params) throws InterruptedException
+    {
+        obj_id player = sui.getPlayerId(params);
+        if (!validCraftingSelection(player, params, FACTORY_COMPONENT_OPTIONS.length) || !beginCraftingQaIssue(player)) return SCRIPT_CONTINUE;
+        obj_id inventory = utils.getInventoryContainer(player);
+        int selection = sui.getListboxSelectedRow(params);
+        int requiredSlots = selection == 0 ? 2 : 1;
+        if (!isIdValid(inventory) || getVolumeFree(inventory) < requiredSlots)
+        {
+            sendSystemMessageTestingOnly(player, "You need " + requiredSlots + " free character inventory slot" + (requiredSlots == 1 ? "." : "s."));
+            showFactoryComponentMenu(player);
+            return SCRIPT_CONTINUE;
+        }
+
+        obj_id schematic = createMaximumQualityManufacturingSchematic(SYNTHETIC_CLOTH_SCHEMATIC, inventory);
+        if (!isIdValid(schematic))
+        {
+            sendSystemMessageTestingOnly(player, "Unable to create the Synthetic Cloth manufacturing schematic.");
+            showFactoryComponentMenu(player);
+            return SCRIPT_CONTINUE;
+        }
+
+        if (selection == 1)
+        {
+            setObjVar(schematic, CRAFTING_QA_ITEM_OBJVAR, 1);
+            logCraftingQa(player, "Issued maximum-quality manufacturing schematic=" + SYNTHETIC_CLOTH_SCHEMATIC);
+            sendSystemMessageTestingOnly(player, "Issued a maximum-quality Synthetic Cloth manufacturing schematic.");
+        }
+        else
+        {
+            obj_id crate = createFactoryCrate(schematic, 25, inventory);
+            destroyObject(schematic);
+            if (isIdValid(crate))
+            {
+                setObjVar(crate, CRAFTING_QA_ITEM_OBJVAR, 1);
+                logCraftingQa(player, "Issued factory crate schematic=" + SYNTHETIC_CLOTH_SCHEMATIC + " count=25");
+                sendSystemMessageTestingOnly(player, "Issued a genuine factory crate containing 25 identical maximum-quality Synthetic Cloth components.");
+            }
+            else
+            {
+                logCraftingQa(player, "FAILED factory crate schematic=" + SYNTHETIC_CLOTH_SCHEMATIC + " count=25");
+                sendSystemMessageTestingOnly(player, "Unable to create the Synthetic Cloth factory crate. No item was issued.");
+            }
+        }
+        showFactoryComponentMenu(player);
+        return SCRIPT_CONTINUE;
+    }
+
+    public void showIngredientKitMenu(obj_id player) throws InterruptedException
+    {
+        showList(player,
+            "Issues exact recipe inputs without creating the finished item. Resource quantities match the schematic, and component requirements are supplied as genuine factory crates.",
+            "Schematic Ingredient Kits", INGREDIENT_KIT_OPTIONS, "handleIngredientKitSelect");
+    }
+
+    public int handleIngredientKitSelect(obj_id self, dictionary params) throws InterruptedException
+    {
+        obj_id player = sui.getPlayerId(params);
+        if (!validCraftingSelection(player, params, INGREDIENT_KIT_OPTIONS.length) || !beginCraftingQaIssue(player)) return SCRIPT_CONTINUE;
+        obj_id inventory = utils.getInventoryContainer(player);
+        if (!isIdValid(inventory) || getVolumeFree(inventory) < 5)
+        {
+            sendSystemMessageTestingOnly(player, "You need five free character inventory slots while the four-part mask kit is assembled.");
+            showIngredientKitMenu(player);
+            return SCRIPT_CONTINUE;
+        }
+
+        obj_id[] issued = new obj_id[4];
+        int created = 0;
+        issued[created] = createQaResourceCrate("copper_diatium", 40, CRAFTING_QA_RESOURCE_QUALITY, inventory, player);
+        if (isIdValid(issued[created])) created++;
+        if (created == 1)
+        {
+            issued[created] = createQaResourceCrate("petrochem_inert_polymer", 10, CRAFTING_QA_RESOURCE_QUALITY, inventory, player);
+            if (isIdValid(issued[created])) created++;
+        }
+        if (created == 2)
+        {
+            issued[created] = createQaResourceCrate("hide_bristley_dathomir", 30, CRAFTING_QA_RESOURCE_QUALITY, inventory, player);
+            if (isIdValid(issued[created])) created++;
+        }
+        if (created == 3)
+        {
+            obj_id schematic = createMaximumQualityManufacturingSchematic(SYNTHETIC_CLOTH_SCHEMATIC, inventory);
+            if (isIdValid(schematic))
+            {
+                issued[created] = createFactoryCrate(schematic, 2, inventory);
+                destroyObject(schematic);
+                if (isIdValid(issued[created])) created++;
+            }
+        }
+
+        if (created != issued.length)
+        {
+            destroyCreatedQaItems(issued, created);
+            logCraftingQa(player, "SMC Mask ingredient kit FAILED rolledBack=" + created);
+            sendSystemMessageTestingOnly(player, "Unable to assemble the complete SMC Mask ingredient kit. All partial supplies were removed.");
+        }
+        else
+        {
+            for (obj_id item : issued) setObjVar(item, CRAFTING_QA_ITEM_OBJVAR, 1);
+            logCraftingQa(player, "Issued SMC Mask ingredient kit: copper_diatium=40 petrochem_inert_polymer=10 synthetic_cloth=2 hide_bristley_dathomir=30");
+            sendSystemMessageTestingOnly(player, "Issued the SMC Mask kit: 40 Ditanium Copper, 10 Polymer, a factory crate of 2 identical Synthetic Cloth, and 30 Dathomirian Bristley Hide.");
+        }
+        showIngredientKitMenu(player);
+        return SCRIPT_CONTINUE;
+    }
+
     public void showWodSchematicCategories(obj_id player) throws InterruptedException
     {
         String[] options =
@@ -832,6 +1011,43 @@ public class terminal_crafting_qa extends script.base_script
         obj_id item = makeCraftedItem(draftSchematic, CRAFTING_QA_MAX_QUALITY_PERCENT, destination);
         if (isIdValid(item)) setObjVar(item, CRAFTING_QA_ITEM_OBJVAR, 1);
         return item;
+    }
+
+    public obj_id createMaximumQualityManufacturingSchematic(String draftSchematic, obj_id destination) throws InterruptedException
+    {
+        obj_id schematic = createSchematic(draftSchematic, destination);
+        if (!isIdValid(schematic)) return null;
+
+        draft_schematic.attribute[] attributes = getAllSchematicAttributes(schematic);
+        if (attributes != null && attributes.length > 0)
+        {
+            for (draft_schematic.attribute attribute : attributes)
+            {
+                attribute.resourceMaxValue = attribute.maxValue;
+                attribute.currentValue = attribute.maxValue;
+            }
+            if (!setSchematicAttributes(schematic, attributes))
+            {
+                destroyObject(schematic);
+                return null;
+            }
+        }
+
+        draft_schematic.attribute[] experimental = getAllSchematicExperimentalAttributes(schematic);
+        if (experimental != null && experimental.length > 0)
+        {
+            for (draft_schematic.attribute attribute : experimental)
+            {
+                attribute.resourceMaxValue = attribute.maxValue;
+                attribute.currentValue = attribute.maxValue;
+            }
+            if (!setSchematicExperimentalAttributes(schematic, experimental))
+            {
+                destroyObject(schematic);
+                return null;
+            }
+        }
+        return schematic;
     }
 
     public void destroyCreatedQaItems(obj_id[] items, int count) throws InterruptedException
