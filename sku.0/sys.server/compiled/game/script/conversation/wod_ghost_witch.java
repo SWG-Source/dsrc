@@ -30,7 +30,7 @@ public class wod_ghost_witch extends script.base_script
     }
     public boolean wod_ghost_witch_condition_onReturnTPRecon(obj_id player, obj_id npc) throws InterruptedException
     {
-        return groundquests.isTaskActive(player, "wod_themepark_ns_recon", "ghostSpeak") || groundquests.isTaskActive(player, "wod_themepark_sm_recon", "ghostSpeak") || groundquests.hasCompletedQuest(player, "wod_themepark_ns_recon") || groundquests.hasCompletedQuest(player, "wod_themepark_sm_recon");
+        return groundquests.isTaskActive(player, "wod_themepark_ns_recon", "ghostSpeak") || groundquests.isTaskActive(player, "wod_themepark_sm_recon", "ghostSpeak");
     }
     public boolean wod_ghost_witch_condition_onReturnTPSister3(obj_id player, obj_id npc) throws InterruptedException
     {
@@ -72,11 +72,37 @@ public class wod_ghost_witch extends script.base_script
     }
     public boolean wod_ghost_witch_condition_completedTPAllSisters(obj_id player, obj_id npc) throws InterruptedException
     {
-        return groundquests.hasCompletedQuest(player, "wod_sister3") && (groundquests.isTaskActive(player, "wod_ns_ghost_reward", "returnFromRecon") || groundquests.hasCompletedQuest(player, "wod_ns_ghost_reward") || groundquests.isTaskActive(player, "wod_sm_ghost_reward", "returnFromRecon") || groundquests.hasCompletedQuest(player, "wod_sm_ghost_reward"));
+        if (!groundquests.hasCompletedQuest(player, "wod_sister3") || !hasObjVar(player, "wod_prologue_quests"))
+        {
+            return false;
+        }
+        int status = getIntObjVar(player, "wod_prologue_quests");
+        if (status > 7)
+        {
+            return groundquests.isTaskActive(player, "wod_ns_ghost_reward", "returnFromRecon") || groundquests.hasCompletedQuest(player, "wod_ns_ghost_reward");
+        }
+        if (status < -7)
+        {
+            return groundquests.isTaskActive(player, "wod_sm_ghost_reward", "returnFromRecon") || groundquests.hasCompletedQuest(player, "wod_sm_ghost_reward");
+        }
+        return false;
     }
     public boolean wod_ghost_witch_condition_finishedThirdGrantReturn(obj_id player, obj_id npc) throws InterruptedException
     {
-        return groundquests.hasCompletedQuest(player, "wod_sister3") && (!questIsQuestActive(questGetQuestId("quest/wod_ns_ghost_reward"), player) || !questIsQuestActive(questGetQuestId("quest/wod_sm_ghost_reward"), player));
+        if (!groundquests.hasCompletedQuest(player, "wod_sister3") || !hasObjVar(player, "wod_prologue_quests"))
+        {
+            return false;
+        }
+        int status = getIntObjVar(player, "wod_prologue_quests");
+        if (status > 7)
+        {
+            return !questIsQuestActive(questGetQuestId("quest/wod_ns_ghost_reward"), player) && !groundquests.hasCompletedQuest(player, "wod_ns_ghost_reward");
+        }
+        if (status < -7)
+        {
+            return !questIsQuestActive(questGetQuestId("quest/wod_sm_ghost_reward"), player) && !groundquests.hasCompletedQuest(player, "wod_sm_ghost_reward");
+        }
+        return false;
     }
     public void wod_ghost_witch_action_sendReturnedSignalTPSister1(obj_id player, obj_id npc) throws InterruptedException
     {
@@ -1087,6 +1113,35 @@ public class wod_ghost_witch extends script.base_script
         {
             return SCRIPT_OVERRIDE;
         }
+        if (wod_ghost_witch_condition_onReturnTPRecon(player, npc))
+        {
+            string_id message = new string_id(c_stringFile, "s_33");
+            int numberOfResponses = 0;
+            boolean hasResponse = false;
+            boolean hasResponse0 = false;
+            if (wod_ghost_witch_condition__defaultCondition(player, npc))
+            {
+                ++numberOfResponses;
+                hasResponse = true;
+                hasResponse0 = true;
+            }
+            if (hasResponse)
+            {
+                int responseIndex = 0;
+                string_id responses[] = new string_id[numberOfResponses];
+                if (hasResponse0)
+                {
+                    responses[responseIndex++] = new string_id(c_stringFile, "s_35");
+                }
+                utils.setScriptVar(player, "conversation.wod_ghost_witch.branchId", 20);
+                npcStartConversation(player, npc, "wod_ghost_witch", message, responses);
+            }
+            else
+            {
+                chat.chat(npc, player, message);
+            }
+            return SCRIPT_CONTINUE;
+        }
         if (wod_ghost_witch_condition_completedTPAllSisters(player, npc))
         {
             string_id message = new string_id(c_stringFile, "s_113");
@@ -1288,35 +1343,6 @@ public class wod_ghost_witch extends script.base_script
                     responses[responseIndex++] = new string_id(c_stringFile, "s_102");
                 }
                 utils.setScriptVar(player, "conversation.wod_ghost_witch.branchId", 17);
-                npcStartConversation(player, npc, "wod_ghost_witch", message, responses);
-            }
-            else 
-            {
-                chat.chat(npc, player, message);
-            }
-            return SCRIPT_CONTINUE;
-        }
-        if (wod_ghost_witch_condition_onReturnTPRecon(player, npc))
-        {
-            string_id message = new string_id(c_stringFile, "s_33");
-            int numberOfResponses = 0;
-            boolean hasResponse = false;
-            boolean hasResponse0 = false;
-            if (wod_ghost_witch_condition__defaultCondition(player, npc))
-            {
-                ++numberOfResponses;
-                hasResponse = true;
-                hasResponse0 = true;
-            }
-            if (hasResponse)
-            {
-                int responseIndex = 0;
-                string_id responses[] = new string_id[numberOfResponses];
-                if (hasResponse0)
-                {
-                    responses[responseIndex++] = new string_id(c_stringFile, "s_35");
-                }
-                utils.setScriptVar(player, "conversation.wod_ghost_witch.branchId", 20);
                 npcStartConversation(player, npc, "wod_ghost_witch", message, responses);
             }
             else 
