@@ -14194,13 +14194,13 @@ public class base_class
         return getObjIdWithNull(_createResourceCrate(getLongWithNull(resourceType), amount, getLongWithNull(destination)));
     }
     /**
-     * Creates a depleted, crate-local QA resource type for an exact leaf resource class.
-     * The generated type never enters a planetary resource pool.
+     * Grants a depleted QA resource stack for an exact leaf resource class.
+     * The reusable resource type never enters a planetary resource pool.
      */
-    private static native long _createQaResourceCrate(String resourceClass, int amount, int attributeValue, long destination, long sourcePlayer);
-    public static obj_id createQaResourceCrate(String resourceClass, int amount, int attributeValue, obj_id destination, obj_id sourcePlayer)
+    private static native long _grantQaResource(String resourceClass, int amount, int attributeValue, long destination, long sourcePlayer);
+    public static obj_id grantQaResource(String resourceClass, int amount, int attributeValue, obj_id destination, obj_id sourcePlayer)
     {
-        return getObjIdWithNull(_createQaResourceCrate(resourceClass, amount, attributeValue, getLongWithNull(destination), getLongWithNull(sourcePlayer)));
+        return getObjIdWithNull(_grantQaResource(resourceClass, amount, attributeValue, getLongWithNull(destination), getLongWithNull(sourcePlayer)));
     }
     /**
      * Finds all the resources, derived from a given resource class, at a given location with a density/efficiency within a given range.

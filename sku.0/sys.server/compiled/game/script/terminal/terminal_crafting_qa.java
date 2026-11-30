@@ -9,7 +9,8 @@ public class terminal_crafting_qa extends script.base_script
     public static final String CRAFTING_QA_BAG_OBJVAR = "crafting_qa.bag";
     public static final String CRAFTING_QA_ITEM_OBJVAR = "crafting_qa.item";
     public static final String CRAFTING_QA_COOLDOWN = SCRIPT_VAR + ".issueCooldown";
-    public static final int CRAFTING_QA_RESOURCE_AMOUNT = 100000;
+    public static final int BEST_RESOURCE_AMOUNT = 100000;
+    public static final int CRAFTING_QA_RESOURCE_AMOUNT = 50000;
     public static final int CRAFTING_QA_RESOURCE_QUALITY = 1000;
     public static final float CRAFTING_QA_MAX_QUALITY_PERCENT = 100.0f;
     public static final String SYNTHETIC_CLOTH_SCHEMATIC = "object/draft_schematic/clothing/component/clothing_synthetic_cloth.iff";
@@ -613,7 +614,7 @@ public class terminal_crafting_qa extends script.base_script
 
     public void showBestResourceCategories(obj_id player) throws InterruptedException
     {
-        showList(player, "Each selection creates one 100,000-unit crate from the best available resource in that class.",
+        showList(player, "Each selection creates one 100,000-unit stack from the best available resource in that class.",
             "Crafting QA Resources", RESOURCE_CATEGORIES, "handleBestResourceCategory");
     }
 
@@ -639,12 +640,12 @@ public class terminal_crafting_qa extends script.base_script
         obj_id[] resourceTypes = craftinglib.getAllResourceChildren(resourceClass);
         obj_id best = resourceTypes == null || resourceTypes.length == 0 ? null : craftinglib.findBestResourceByAverage(resourceTypes);
         obj_id crate = isIdValid(best)
-            ? createResourceCrate(best, CRAFTING_QA_RESOURCE_AMOUNT, utils.getInventoryContainer(player))
+            ? createResourceCrate(best, BEST_RESOURCE_AMOUNT, utils.getInventoryContainer(player))
             : null;
         if (isIdValid(crate))
         {
             setObjVar(crate, CRAFTING_QA_ITEM_OBJVAR, 1);
-            logCraftingQa(player, "Issued resource class " + resourceClass + " amount=" + CRAFTING_QA_RESOURCE_AMOUNT);
+            logCraftingQa(player, "Issued resource class " + resourceClass + " amount=" + BEST_RESOURCE_AMOUNT);
             sendSystemMessageTestingOnly(player, "Issued 100,000 units of the best available " + resourceClass + ".");
         }
         else
@@ -659,7 +660,7 @@ public class terminal_crafting_qa extends script.base_script
     public void showExactResourceCategories(obj_id player) throws InterruptedException
     {
         showList(player,
-            "Creates a 100,000-unit QA crate for an exact leaf resource class with every applicable stat at 1000. These depleted QA types never enter planetary resource pools.",
+            "Grants a 50,000-unit QA resource stack directly to inventory for an exact leaf resource class. Every applicable stat is 1000, and these depleted QA types never enter planetary resource pools.",
             "Exact Maximum Resources", RESOURCE_CATEGORIES, "handleExactResourceCategory");
     }
 
@@ -670,9 +671,11 @@ public class terminal_crafting_qa extends script.base_script
         int idx = sui.getListboxSelectedRow(params);
         String[] classes = getLeafResourceChildClasses(RESOURCE_BASE_TYPES[idx]);
         if (classes == null || classes.length == 0) classes = new String[] { RESOURCE_BASE_TYPES[idx] };
+        String[] classNames = getResourceClassNames(classes);
+        if (classNames == null || classNames.length != classes.length) classNames = classes;
         utils.setBatchScriptVar(player, SCRIPT_VAR + ".exactResourceClasses", classes);
-        showList(player, "Select the exact internal resource class. Availability in the live resource cycle is not required.",
-            RESOURCE_CATEGORIES[idx] + " - Exact Classes", classes, "handleExactResourceSelect");
+        showList(player, "Select the exact resource type. Availability in the live resource cycle is not required.",
+            RESOURCE_CATEGORIES[idx] + " - Exact Types", classNames, "handleExactResourceSelect");
         return SCRIPT_CONTINUE;
     }
 
@@ -683,14 +686,14 @@ public class terminal_crafting_qa extends script.base_script
         if (classes == null || !validCraftingSelection(player, params, classes.length) || !beginCraftingQaIssue(player)) return SCRIPT_CONTINUE;
         obj_id inventory = utils.getInventoryContainer(player);
         String resourceClass = classes[sui.getListboxSelectedRow(params)];
-        obj_id crate = isIdValid(inventory) && getVolumeFree(inventory) >= 1
-            ? createQaResourceCrate(resourceClass, CRAFTING_QA_RESOURCE_AMOUNT, CRAFTING_QA_RESOURCE_QUALITY, inventory, player)
+        obj_id resourceStack = isIdValid(inventory) && getVolumeFree(inventory) >= 1
+            ? grantQaResource(resourceClass, CRAFTING_QA_RESOURCE_AMOUNT, CRAFTING_QA_RESOURCE_QUALITY, inventory, player)
             : null;
-        if (isIdValid(crate))
+        if (isIdValid(resourceStack))
         {
-            setObjVar(crate, CRAFTING_QA_ITEM_OBJVAR, 1);
+            setObjVar(resourceStack, CRAFTING_QA_ITEM_OBJVAR, 1);
             logCraftingQa(player, "Issued exact maximum resource class=" + resourceClass + " amount=" + CRAFTING_QA_RESOURCE_AMOUNT);
-            sendSystemMessageTestingOnly(player, "Issued 100,000 units of QA " + resourceClass + " with applicable stats at 1000.");
+            sendSystemMessageTestingOnly(player, "Issued 50,000 units of QA " + resourceClass + " directly to inventory with applicable stats at 1000.");
         }
         else
         {
@@ -777,16 +780,16 @@ public class terminal_crafting_qa extends script.base_script
 
         obj_id[] issued = new obj_id[4];
         int created = 0;
-        issued[created] = createQaResourceCrate("copper_diatium", 40, CRAFTING_QA_RESOURCE_QUALITY, inventory, player);
+        issued[created] = grantQaResource("copper_diatium", 40, CRAFTING_QA_RESOURCE_QUALITY, inventory, player);
         if (isIdValid(issued[created])) created++;
         if (created == 1)
         {
-            issued[created] = createQaResourceCrate("petrochem_inert_polymer", 10, CRAFTING_QA_RESOURCE_QUALITY, inventory, player);
+            issued[created] = grantQaResource("petrochem_inert_polymer", 10, CRAFTING_QA_RESOURCE_QUALITY, inventory, player);
             if (isIdValid(issued[created])) created++;
         }
         if (created == 2)
         {
-            issued[created] = createQaResourceCrate("hide_bristley_dathomir", 30, CRAFTING_QA_RESOURCE_QUALITY, inventory, player);
+            issued[created] = grantQaResource("hide_bristley_dathomir", 30, CRAFTING_QA_RESOURCE_QUALITY, inventory, player);
             if (isIdValid(issued[created])) created++;
         }
         if (created == 3)
