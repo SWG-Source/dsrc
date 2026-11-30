@@ -10,6 +10,55 @@ public class terminal_crafting_qa extends script.base_script
     public static final String CRAFTING_QA_ITEM_OBJVAR = "crafting_qa.item";
     public static final String CRAFTING_QA_COOLDOWN = SCRIPT_VAR + ".issueCooldown";
     public static final int CRAFTING_QA_RESOURCE_AMOUNT = 100000;
+    public static final float CRAFTING_QA_MAX_QUALITY_PERCENT = 100.0f;
+
+    public static final String[] CRAFTING_EQUIPMENT_OPTIONS =
+    {
+        "Complete WOD Crafting Kit",
+        "Maximum-Quality Crafting Stations & Tools",
+        "Five Resource Deeds",
+        "Blixtev's Ultra Crafting Suit"
+    };
+
+    public static final String[] MAX_QUALITY_CRAFTING_OPTIONS =
+    {
+        "Complete Set (11 items)",
+        "Weapon Crafting Station",
+        "Structure Crafting Station",
+        "Clothing Crafting Station",
+        "Food Crafting Station",
+        "Generic Crafting Tool",
+        "Weapon Crafting Tool",
+        "Structure Crafting Tool",
+        "Clothing Crafting Tool",
+        "Food Crafting Tool",
+        "Ship Crafting Tool",
+        "Ship Crafting Station"
+    };
+
+    public static final String[] MAX_QUALITY_CRAFTING_SCHEMATICS =
+    {
+        "object/draft_schematic/item/item_weapon_station.iff",
+        "object/draft_schematic/item/item_structure_station.iff",
+        "object/draft_schematic/item/item_clothing_station.iff",
+        "object/draft_schematic/item/item_food_station.iff",
+        "object/draft_schematic/item/item_generic_tool.iff",
+        "object/draft_schematic/item/item_weapon_tool.iff",
+        "object/draft_schematic/item/item_structure_tool.iff",
+        "object/draft_schematic/item/item_clothing_tool.iff",
+        "object/draft_schematic/item/item_food_tool.iff",
+        "object/draft_schematic/item/item_space_tool.iff",
+        "object/draft_schematic/item/item_space_station.iff"
+    };
+
+    public static final String[] WOD_CRAFTING_EQUIPMENT_SCHEMATICS =
+    {
+        "object/draft_schematic/item/item_generic_tool.iff",
+        "object/draft_schematic/item/item_clothing_tool.iff",
+        "object/draft_schematic/item/item_structure_tool.iff",
+        "object/draft_schematic/item/item_clothing_station.iff",
+        "object/draft_schematic/item/item_structure_station.iff"
+    };
 
     public static final String[] CRAFTING_QA_OPTIONS =
     {
@@ -289,42 +338,35 @@ public class terminal_crafting_qa extends script.base_script
 
     public void showCraftingEquipmentMenu(obj_id player) throws InterruptedException
     {
-        String[] options =
-        {
-            "Complete WOD Crafting Kit",
-            "Five Resource Deeds",
-            "Ultra Crafting Suit"
-        };
-        showList(player, "All supplies are tagged for QA cleanup and placed in the Crafting QA Supplies bag.",
-            "Crafting QA Equipment", options, "handleCraftingEquipmentSelect");
+        showList(player, "Crafted stations and tools are made through their real schematics at 100% quality. All supplies are tagged for QA cleanup and placed in the Crafting QA Supplies bag.",
+            "Crafting QA Equipment", CRAFTING_EQUIPMENT_OPTIONS, "handleCraftingEquipmentSelect");
     }
 
     public int handleCraftingEquipmentSelect(obj_id self, dictionary params) throws InterruptedException
     {
         obj_id player = sui.getPlayerId(params);
-        if (!validCraftingSelection(player, params, 3) || !beginCraftingQaIssue(player)) return SCRIPT_CONTINUE;
+        if (!validCraftingSelection(player, params, CRAFTING_EQUIPMENT_OPTIONS.length)) return SCRIPT_CONTINUE;
+        int idx = sui.getListboxSelectedRow(params);
+        if (idx == 1)
+        {
+            showMaxQualityCraftingMenu(player);
+            return SCRIPT_CONTINUE;
+        }
+        if (!beginCraftingQaIssue(player)) return SCRIPT_CONTINUE;
         obj_id bag = getCraftingQaBag(player, true);
         if (!isIdValid(bag)) return SCRIPT_CONTINUE;
-        int idx = sui.getListboxSelectedRow(params);
         int created = 0;
         if (idx == 0)
         {
-            String[] templates =
+            created = issueCompleteWodCraftingKit(player, bag);
+            if (created < 0)
             {
-                "object/tangible/crafting/station/generic_tool.iff",
-                "object/tangible/crafting/station/clothing_tool.iff",
-                "object/tangible/crafting/station/structure_tool.iff",
-                "object/tangible/crafting/station/clothing_station.iff",
-                "object/tangible/crafting/station/structure_station.iff"
-            };
-            for (String template : templates) if (isIdValid(createQaObject(template, bag))) created++;
-            if (isIdValid(createQaStaticItem("item_god_craftingsuit_06_01", bag))) created++;
-            for (int i = 0; i < 5; i++)
-            {
-                if (isIdValid(createQaObject("object/tangible/veteran_reward/resource.iff", bag))) created++;
+                logCraftingQa(player, "Complete WOD crafting kit failed");
+                showCraftingEquipmentMenu(player);
+                return SCRIPT_CONTINUE;
             }
         }
-        else if (idx == 1)
+        else if (idx == 2)
         {
             for (int i = 0; i < 5; i++)
             {
@@ -336,6 +378,99 @@ public class terminal_crafting_qa extends script.base_script
         sendSystemMessageTestingOnly(player, "Created " + created + " Crafting QA supply items.");
         showCraftingEquipmentMenu(player);
         return SCRIPT_CONTINUE;
+    }
+
+    public void showMaxQualityCraftingMenu(obj_id player) throws InterruptedException
+    {
+        if (!canUseCraftingQa(player)) return;
+        showList(player,
+            "Each item is made through its real draft schematic at 100% quality, producing the maximum 15.0 crafting effectiveness.",
+            "Maximum-Quality Crafting Equipment", MAX_QUALITY_CRAFTING_OPTIONS, "handleMaxQualityCraftingSelect");
+    }
+
+    public int handleMaxQualityCraftingSelect(obj_id self, dictionary params) throws InterruptedException
+    {
+        obj_id player = sui.getPlayerId(params);
+        if (!validCraftingSelection(player, params, MAX_QUALITY_CRAFTING_OPTIONS.length) || !beginCraftingQaIssue(player)) return SCRIPT_CONTINUE;
+        obj_id bag = getCraftingQaBag(player, true);
+        if (!isIdValid(bag)) return SCRIPT_CONTINUE;
+
+        int selection = sui.getListboxSelectedRow(params);
+        int firstSchematic = selection == 0 ? 0 : selection - 1;
+        int itemCount = selection == 0 ? MAX_QUALITY_CRAFTING_SCHEMATICS.length : 1;
+        if (getVolumeFree(bag) < itemCount)
+        {
+            sendSystemMessageTestingOnly(player, "You need " + itemCount + " free slot" + (itemCount == 1 ? "" : "s") + " in the Crafting QA Supplies bag.");
+            showMaxQualityCraftingMenu(player);
+            return SCRIPT_CONTINUE;
+        }
+
+        obj_id[] createdItems = new obj_id[itemCount];
+        int created = 0;
+        for (int i = 0; i < itemCount; i++)
+        {
+            obj_id item = createQaCraftedItem(MAX_QUALITY_CRAFTING_SCHEMATICS[firstSchematic + i], bag);
+            if (!isIdValid(item)) break;
+            createdItems[created++] = item;
+        }
+
+        if (created != itemCount)
+        {
+            destroyCreatedQaItems(createdItems, created);
+            logCraftingQa(player, "Maximum-quality crafting equipment failed selection=" + selection + " rolledBack=" + created);
+            sendSystemMessageTestingOnly(player, "Unable to create the complete crafting equipment selection. No items were issued.");
+        }
+        else
+        {
+            logCraftingQa(player, "Issued maximum-quality crafting equipment selection=" + selection + " created=" + created);
+            sendSystemMessageTestingOnly(player, "Created " + created + " crafting equipment item" + (created == 1 ? "" : "s") + " at 100% quality (15.0 effectiveness).");
+        }
+        showMaxQualityCraftingMenu(player);
+        return SCRIPT_CONTINUE;
+    }
+
+    public int issueCompleteWodCraftingKit(obj_id player, obj_id bag) throws InterruptedException
+    {
+        int itemCount = WOD_CRAFTING_EQUIPMENT_SCHEMATICS.length + 6;
+        if (getVolumeFree(bag) < itemCount)
+        {
+            sendSystemMessageTestingOnly(player, "You need " + itemCount + " free slots in the Crafting QA Supplies bag for the complete WOD crafting kit.");
+            return -1;
+        }
+
+        obj_id[] createdItems = new obj_id[itemCount];
+        int created = 0;
+        for (String schematic : WOD_CRAFTING_EQUIPMENT_SCHEMATICS)
+        {
+            obj_id item = createQaCraftedItem(schematic, bag);
+            if (!isIdValid(item))
+            {
+                destroyCreatedQaItems(createdItems, created);
+                sendSystemMessageTestingOnly(player, "Unable to create the complete WOD crafting kit. No items were issued.");
+                return -1;
+            }
+            createdItems[created++] = item;
+        }
+        obj_id suit = createQaStaticItem("item_god_craftingsuit_06_01", bag);
+        if (!isIdValid(suit))
+        {
+            destroyCreatedQaItems(createdItems, created);
+            sendSystemMessageTestingOnly(player, "Unable to create the complete WOD crafting kit. No items were issued.");
+            return -1;
+        }
+        createdItems[created++] = suit;
+        for (int i = 0; i < 5; i++)
+        {
+            obj_id deed = createQaObject("object/tangible/veteran_reward/resource.iff", bag);
+            if (!isIdValid(deed))
+            {
+                destroyCreatedQaItems(createdItems, created);
+                sendSystemMessageTestingOnly(player, "Unable to create the complete WOD crafting kit. No items were issued.");
+                return -1;
+            }
+            createdItems[created++] = deed;
+        }
+        return created;
     }
 
     public void showQaUtilitiesMenu(obj_id player) throws InterruptedException
@@ -640,6 +775,22 @@ public class terminal_crafting_qa extends script.base_script
         obj_id item = createObject(template, destination, "");
         if (isIdValid(item)) setObjVar(item, CRAFTING_QA_ITEM_OBJVAR, 1);
         return item;
+    }
+
+    public obj_id createQaCraftedItem(String draftSchematic, obj_id destination) throws InterruptedException
+    {
+        obj_id item = makeCraftedItem(draftSchematic, CRAFTING_QA_MAX_QUALITY_PERCENT, destination);
+        if (isIdValid(item)) setObjVar(item, CRAFTING_QA_ITEM_OBJVAR, 1);
+        return item;
+    }
+
+    public void destroyCreatedQaItems(obj_id[] items, int count) throws InterruptedException
+    {
+        if (items == null) return;
+        for (int i = 0; i < count && i < items.length; i++)
+        {
+            if (isIdValid(items[i]) && exists(items[i])) destroyObject(items[i]);
+        }
     }
 
     public obj_id createQaStaticItem(String itemName, obj_id destination) throws InterruptedException
