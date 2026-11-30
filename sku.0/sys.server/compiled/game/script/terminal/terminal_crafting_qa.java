@@ -338,7 +338,7 @@ public class terminal_crafting_qa extends script.base_script
 
     public void showCraftingEquipmentMenu(obj_id player) throws InterruptedException
     {
-        showList(player, "Crafted stations and tools are made through their real schematics at 100% quality. All supplies are tagged for QA cleanup and placed in the Crafting QA Supplies bag.",
+        showList(player, "Crafted stations and tools are made through their real schematics at 100% quality. Equipment is tagged for QA cleanup and placed directly in character inventory.",
             "Crafting QA Equipment", CRAFTING_EQUIPMENT_OPTIONS, "handleCraftingEquipmentSelect");
     }
 
@@ -353,12 +353,16 @@ public class terminal_crafting_qa extends script.base_script
             return SCRIPT_CONTINUE;
         }
         if (!beginCraftingQaIssue(player)) return SCRIPT_CONTINUE;
-        obj_id bag = getCraftingQaBag(player, true);
-        if (!isIdValid(bag)) return SCRIPT_CONTINUE;
+        obj_id inventory = utils.getInventoryContainer(player);
+        if (!isIdValid(inventory))
+        {
+            sendSystemMessageTestingOnly(player, "Unable to access character inventory.");
+            return SCRIPT_CONTINUE;
+        }
         int created = 0;
         if (idx == 0)
         {
-            created = issueCompleteWodCraftingKit(player, bag);
+            created = issueCompleteWodCraftingKit(player, inventory);
             if (created < 0)
             {
                 logCraftingQa(player, "Complete WOD crafting kit failed");
@@ -368,12 +372,31 @@ public class terminal_crafting_qa extends script.base_script
         }
         else if (idx == 2)
         {
-            for (int i = 0; i < 5; i++)
+            created = issueResourceDeeds(player, inventory, 5);
+            if (created < 0)
             {
-                if (isIdValid(createQaObject("object/tangible/veteran_reward/resource.iff", bag))) created++;
+                logCraftingQa(player, "Five resource deeds failed");
+                showCraftingEquipmentMenu(player);
+                return SCRIPT_CONTINUE;
             }
         }
-        else if (isIdValid(createQaStaticItem("item_god_craftingsuit_06_01", bag))) created++;
+        else
+        {
+            if (getVolumeFree(inventory) < 1)
+            {
+                sendSystemMessageTestingOnly(player, "You need one free character inventory slot for Blixtev's Ultra Crafting Suit.");
+                showCraftingEquipmentMenu(player);
+                return SCRIPT_CONTINUE;
+            }
+            if (isIdValid(createQaStaticItem("item_god_craftingsuit_06_01", inventory))) created++;
+            else
+            {
+                logCraftingQa(player, "Blixtev's Ultra Crafting Suit failed");
+                sendSystemMessageTestingOnly(player, "Unable to create Blixtev's Ultra Crafting Suit.");
+                showCraftingEquipmentMenu(player);
+                return SCRIPT_CONTINUE;
+            }
+        }
         logCraftingQa(player, "Issued equipment option " + idx + " created=" + created);
         sendSystemMessageTestingOnly(player, "Created " + created + " Crafting QA supply items.");
         showCraftingEquipmentMenu(player);
@@ -384,7 +407,7 @@ public class terminal_crafting_qa extends script.base_script
     {
         if (!canUseCraftingQa(player)) return;
         showList(player,
-            "Each item is made through its real draft schematic at 100% quality, producing the maximum 15.0 crafting effectiveness.",
+            "Each item is made through its real draft schematic at 100% quality, placed directly in character inventory, and produces the maximum 15.0 crafting effectiveness.",
             "Maximum-Quality Crafting Equipment", MAX_QUALITY_CRAFTING_OPTIONS, "handleMaxQualityCraftingSelect");
     }
 
@@ -392,15 +415,19 @@ public class terminal_crafting_qa extends script.base_script
     {
         obj_id player = sui.getPlayerId(params);
         if (!validCraftingSelection(player, params, MAX_QUALITY_CRAFTING_OPTIONS.length) || !beginCraftingQaIssue(player)) return SCRIPT_CONTINUE;
-        obj_id bag = getCraftingQaBag(player, true);
-        if (!isIdValid(bag)) return SCRIPT_CONTINUE;
+        obj_id inventory = utils.getInventoryContainer(player);
+        if (!isIdValid(inventory))
+        {
+            sendSystemMessageTestingOnly(player, "Unable to access character inventory.");
+            return SCRIPT_CONTINUE;
+        }
 
         int selection = sui.getListboxSelectedRow(params);
         int firstSchematic = selection == 0 ? 0 : selection - 1;
         int itemCount = selection == 0 ? MAX_QUALITY_CRAFTING_SCHEMATICS.length : 1;
-        if (getVolumeFree(bag) < itemCount)
+        if (getVolumeFree(inventory) < itemCount)
         {
-            sendSystemMessageTestingOnly(player, "You need " + itemCount + " free slot" + (itemCount == 1 ? "" : "s") + " in the Crafting QA Supplies bag.");
+            sendSystemMessageTestingOnly(player, "You need " + itemCount + " free character inventory slot" + (itemCount == 1 ? "" : "s") + " for that crafting equipment selection.");
             showMaxQualityCraftingMenu(player);
             return SCRIPT_CONTINUE;
         }
@@ -409,7 +436,7 @@ public class terminal_crafting_qa extends script.base_script
         int created = 0;
         for (int i = 0; i < itemCount; i++)
         {
-            obj_id item = createQaCraftedItem(MAX_QUALITY_CRAFTING_SCHEMATICS[firstSchematic + i], bag);
+            obj_id item = createQaCraftedItem(MAX_QUALITY_CRAFTING_SCHEMATICS[firstSchematic + i], inventory);
             if (!isIdValid(item)) break;
             createdItems[created++] = item;
         }
@@ -429,12 +456,12 @@ public class terminal_crafting_qa extends script.base_script
         return SCRIPT_CONTINUE;
     }
 
-    public int issueCompleteWodCraftingKit(obj_id player, obj_id bag) throws InterruptedException
+    public int issueCompleteWodCraftingKit(obj_id player, obj_id inventory) throws InterruptedException
     {
         int itemCount = WOD_CRAFTING_EQUIPMENT_SCHEMATICS.length + 6;
-        if (getVolumeFree(bag) < itemCount)
+        if (getVolumeFree(inventory) < itemCount)
         {
-            sendSystemMessageTestingOnly(player, "You need " + itemCount + " free slots in the Crafting QA Supplies bag for the complete WOD crafting kit.");
+            sendSystemMessageTestingOnly(player, "You need " + itemCount + " free character inventory slots for the complete WOD crafting kit.");
             return -1;
         }
 
@@ -442,7 +469,7 @@ public class terminal_crafting_qa extends script.base_script
         int created = 0;
         for (String schematic : WOD_CRAFTING_EQUIPMENT_SCHEMATICS)
         {
-            obj_id item = createQaCraftedItem(schematic, bag);
+            obj_id item = createQaCraftedItem(schematic, inventory);
             if (!isIdValid(item))
             {
                 destroyCreatedQaItems(createdItems, created);
@@ -451,7 +478,7 @@ public class terminal_crafting_qa extends script.base_script
             }
             createdItems[created++] = item;
         }
-        obj_id suit = createQaStaticItem("item_god_craftingsuit_06_01", bag);
+        obj_id suit = createQaStaticItem("item_god_craftingsuit_06_01", inventory);
         if (!isIdValid(suit))
         {
             destroyCreatedQaItems(createdItems, created);
@@ -461,11 +488,34 @@ public class terminal_crafting_qa extends script.base_script
         createdItems[created++] = suit;
         for (int i = 0; i < 5; i++)
         {
-            obj_id deed = createQaObject("object/tangible/veteran_reward/resource.iff", bag);
+            obj_id deed = createQaObject("object/tangible/veteran_reward/resource.iff", inventory);
             if (!isIdValid(deed))
             {
                 destroyCreatedQaItems(createdItems, created);
                 sendSystemMessageTestingOnly(player, "Unable to create the complete WOD crafting kit. No items were issued.");
+                return -1;
+            }
+            createdItems[created++] = deed;
+        }
+        return created;
+    }
+
+    public int issueResourceDeeds(obj_id player, obj_id inventory, int itemCount) throws InterruptedException
+    {
+        if (getVolumeFree(inventory) < itemCount)
+        {
+            sendSystemMessageTestingOnly(player, "You need " + itemCount + " free character inventory slots for the resource deeds.");
+            return -1;
+        }
+        obj_id[] createdItems = new obj_id[itemCount];
+        int created = 0;
+        for (int i = 0; i < itemCount; i++)
+        {
+            obj_id deed = createQaObject("object/tangible/veteran_reward/resource.iff", inventory);
+            if (!isIdValid(deed))
+            {
+                destroyCreatedQaItems(createdItems, created);
+                sendSystemMessageTestingOnly(player, "Unable to create all resource deeds. No deeds were issued.");
                 return -1;
             }
             createdItems[created++] = deed;
