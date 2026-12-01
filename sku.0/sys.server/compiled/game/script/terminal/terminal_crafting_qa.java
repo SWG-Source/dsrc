@@ -14,11 +14,14 @@ public class terminal_crafting_qa extends script.base_script
     public static final int CRAFTING_QA_RESOURCE_QUALITY = 1000;
     public static final float CRAFTING_QA_MAX_QUALITY_PERCENT = 100.0f;
     public static final String SYNTHETIC_CLOTH_SCHEMATIC = "object/draft_schematic/clothing/component/clothing_synthetic_cloth.iff";
+    public static final String COMPONENT_DISPENSER_SCRIPT = "item.crafting_qa_component_dispenser";
+    public static final String COMPONENT_DISPENSER_OBJVAR = "crafting_qa.componentDispenser";
+    public static final String COMPONENT_DISPENSER_NO_FACTORY_OBJVAR = "crafting_qa.noFactory";
+    public static final int COMPONENT_DISPENSER_CAPACITY = 500;
 
     public static final String[] FACTORY_COMPONENT_OPTIONS =
     {
-        "Synthetic Cloth Factory Crate (25 identical components)",
-        "Maximum-Quality Synthetic Cloth Manufacturing Schematic"
+        "Synthetic Cloth Dispenser (500 identical components)"
     };
 
     public static final String[] INGREDIENT_KIT_OPTIONS =
@@ -80,7 +83,7 @@ public class terminal_crafting_qa extends script.base_script
         "Crafting Equipment",
         "Best Currently Spawned Resources",
         "Exact Maximum Resources",
-        "Factory Components",
+        "Component Dispensers",
         "Schematic Ingredient Kits",
         "WOD Schematics",
         "WOD Crafting Status",
@@ -761,8 +764,8 @@ public class terminal_crafting_qa extends script.base_script
     public void showFactoryComponentMenu(obj_id player) throws InterruptedException
     {
         showList(player,
-            "Factory crates are genuine server factory crates. Every component in a crate is produced from one maximum-quality manufacturing schematic and is therefore identical.",
-            "Factory Components", FACTORY_COMPONENT_OPTIONS, "handleFactoryComponentSelect");
+            "Creates permanent admin-only QA component dispensers. Each dispenser is one unique 500-unit production batch; its 100%-quality output is identical within that batch and prohibited from factory use.",
+            "Component Dispensers", FACTORY_COMPONENT_OPTIONS, "handleFactoryComponentSelect");
     }
 
     public int handleFactoryComponentSelect(obj_id self, dictionary params) throws InterruptedException
@@ -770,8 +773,7 @@ public class terminal_crafting_qa extends script.base_script
         obj_id player = sui.getPlayerId(params);
         if (!validCraftingSelection(player, params, FACTORY_COMPONENT_OPTIONS.length) || !beginCraftingQaIssue(player)) return SCRIPT_CONTINUE;
         obj_id inventory = utils.getInventoryContainer(player);
-        int selection = sui.getListboxSelectedRow(params);
-        int requiredSlots = selection == 0 ? 2 : 1;
+        int requiredSlots = 2;
         if (!isIdValid(inventory) || getVolumeFree(inventory) < requiredSlots)
         {
             sendSystemMessageTestingOnly(player, "You need " + requiredSlots + " free character inventory slot" + (requiredSlots == 1 ? "." : "s."));
@@ -787,27 +789,41 @@ public class terminal_crafting_qa extends script.base_script
             return SCRIPT_CONTINUE;
         }
 
-        if (selection == 1)
+        String batchId = schematic.toString();
+        setObjVar(schematic, CRAFTING_QA_ITEM_OBJVAR, 1);
+        setObjVar(schematic, COMPONENT_DISPENSER_OBJVAR, 1);
+        setObjVar(schematic, COMPONENT_DISPENSER_NO_FACTORY_OBJVAR, 1);
+        setObjVar(schematic, "crafting_qa.product", "Synthetic Cloth");
+        setObjVar(schematic, "crafting_qa.batchId", batchId);
+        setObjVar(schematic, "crafting_qa.draftSchematic", SYNTHETIC_CLOTH_SCHEMATIC);
+        setObjVar(schematic, "crafting_qa.capacity", COMPONENT_DISPENSER_CAPACITY);
+
+        obj_id dispenser = createFactoryCrate(schematic, 1, inventory);
+        destroyObject(schematic);
+        if (isIdValid(dispenser))
         {
-            setObjVar(schematic, CRAFTING_QA_ITEM_OBJVAR, 1);
-            logCraftingQa(player, "Issued maximum-quality manufacturing schematic=" + SYNTHETIC_CLOTH_SCHEMATIC);
-            sendSystemMessageTestingOnly(player, "Issued a maximum-quality Synthetic Cloth manufacturing schematic.");
-        }
-        else
-        {
-            obj_id crate = createFactoryCrate(schematic, 25, inventory);
-            destroyObject(schematic);
-            if (isIdValid(crate))
+            setCount(dispenser, COMPONENT_DISPENSER_CAPACITY);
+            setName(dispenser, "QA Synthetic Cloth Dispenser");
+            if (!hasScript(dispenser, COMPONENT_DISPENSER_SCRIPT))
             {
-                setObjVar(crate, CRAFTING_QA_ITEM_OBJVAR, 1);
-                logCraftingQa(player, "Issued factory crate schematic=" + SYNTHETIC_CLOTH_SCHEMATIC + " count=25");
-                sendSystemMessageTestingOnly(player, "Issued a genuine factory crate containing 25 identical maximum-quality Synthetic Cloth components.");
+                attachScript(dispenser, COMPONENT_DISPENSER_SCRIPT);
+            }
+            if (getCount(dispenser) == COMPONENT_DISPENSER_CAPACITY && hasScript(dispenser, COMPONENT_DISPENSER_SCRIPT))
+            {
+                logCraftingQa(player, "Issued component dispenser=" + dispenser + " batch=" + batchId + " schematic=" + SYNTHETIC_CLOTH_SCHEMATIC + " count=" + COMPONENT_DISPENSER_CAPACITY);
+                sendSystemMessageTestingOnly(player, "Issued a QA Synthetic Cloth Dispenser with batch identifier " + batchId + " and 500 identical 100%-quality components.");
             }
             else
             {
-                logCraftingQa(player, "FAILED factory crate schematic=" + SYNTHETIC_CLOTH_SCHEMATIC + " count=25");
-                sendSystemMessageTestingOnly(player, "Unable to create the Synthetic Cloth factory crate. No item was issued.");
+                destroyObject(dispenser);
+                logCraftingQa(player, "FAILED component dispenser initialization schematic=" + SYNTHETIC_CLOTH_SCHEMATIC);
+                sendSystemMessageTestingOnly(player, "Unable to initialize the Synthetic Cloth dispenser. No item was issued.");
             }
+        }
+        else
+        {
+            logCraftingQa(player, "FAILED component dispenser creation schematic=" + SYNTHETIC_CLOTH_SCHEMATIC);
+            sendSystemMessageTestingOnly(player, "Unable to create the Synthetic Cloth dispenser. No item was issued.");
         }
         showFactoryComponentMenu(player);
         return SCRIPT_CONTINUE;
