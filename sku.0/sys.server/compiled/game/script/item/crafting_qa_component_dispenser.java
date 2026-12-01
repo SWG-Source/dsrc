@@ -83,7 +83,7 @@ public class crafting_qa_component_dispenser extends script.base_script
         else if (item == menu_info_types.SERVER_MENU8)
         {
             sui.inputbox(self, player,
-                "Enter a quantity from 1 to " + Math.min(getCount(self), getVolumeFree(utils.getInventoryContainer(player))) + ".",
+                "Enter a quantity from 1 to " + getCount(self) + ".",
                 "Custom Withdrawal", "handleCustomWithdraw", 3, false, "1");
         }
         else if (item == menu_info_types.SERVER_MENU2)
@@ -120,7 +120,7 @@ public class crafting_qa_component_dispenser extends script.base_script
         obj_id inventory = utils.getInventoryContainer(player);
         int remaining = getCount(self);
         int free = isIdValid(inventory) ? getVolumeFree(inventory) : 0;
-        if (amount <= 0 || amount > remaining || amount > free)
+        if (!isIdValid(inventory) || amount <= 0 || amount > remaining)
         {
             sendSystemMessageTestingOnly(player,
                 "Unable to withdraw " + amount + ". Remaining units: " + remaining + "; free inventory slots: " + free + ".");
