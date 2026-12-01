@@ -14948,19 +14948,6 @@ public class base_class
         }
 
         /**
-         * Extracts items from a tagged Crafting QA component dispenser. The native
-         * implementation requires active god mode at level 50 or higher and only
-         * permits delivery to the requesting player's inventory.
-         *
-         * @return the number of items successfully extracted
-         */
-        private static native int _extractQaComponentDispenser(long player, long dispenser, int count, long destination);
-        public static int extractQaComponentDispenser(obj_id player, obj_id dispenser, int count, obj_id destination)
-        {
-            return _extractQaComponentDispenser(getLongWithNull(player), getLongWithNull(dispenser), count, getLongWithNull(destination));
-        }
-
-        /**
          * Gets a list of objects that can be repaired by a given repair tool.
          * @param player        the player whose objects to get
          * @param tool          the repair tool
