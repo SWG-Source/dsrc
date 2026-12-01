@@ -12,14 +12,6 @@ public class crafting_qa_component_dispenser extends script.base_script
     public static final String DRAFT_SCHEMATIC_OBJVAR = "crafting_qa.draftSchematic";
     public static final String NO_FACTORY_OBJVAR = "crafting_qa.noFactory";
     public static final int CAPACITY = 500;
-    public static final String[] WITHDRAW_OPTIONS =
-    {
-        "Withdraw 1",
-        "Withdraw 2",
-        "Withdraw 5",
-        "Withdraw 10",
-        "Custom Quantity"
-    };
 
     public crafting_qa_component_dispenser()
     {
@@ -51,7 +43,12 @@ public class crafting_qa_component_dispenser extends script.base_script
             return SCRIPT_CONTINUE;
         }
 
-        mi.addRootMenu(menu_info_types.SERVER_MENU1, new string_id("Dispense Components"));
+        int dispenseMenu = mi.addRootMenu(menu_info_types.SERVER_MENU3, new string_id("Dispense Components"));
+        mi.addSubMenu(dispenseMenu, menu_info_types.SERVER_MENU4, new string_id("Withdraw 1"));
+        mi.addSubMenu(dispenseMenu, menu_info_types.SERVER_MENU5, new string_id("Withdraw 2"));
+        mi.addSubMenu(dispenseMenu, menu_info_types.SERVER_MENU6, new string_id("Withdraw 5"));
+        mi.addSubMenu(dispenseMenu, menu_info_types.SERVER_MENU7, new string_id("Withdraw 10"));
+        mi.addSubMenu(dispenseMenu, menu_info_types.SERVER_MENU8, new string_id("Custom Quantity"));
         if (getCount(self) < CAPACITY)
         {
             mi.addRootMenu(menu_info_types.SERVER_MENU2, new string_id("Refill to 500"));
@@ -67,9 +64,27 @@ public class crafting_qa_component_dispenser extends script.base_script
             return SCRIPT_CONTINUE;
         }
 
-        if (item == menu_info_types.SERVER_MENU1)
+        if (item == menu_info_types.SERVER_MENU4)
         {
-            showWithdrawMenu(self, player);
+            withdraw(self, player, 1);
+        }
+        else if (item == menu_info_types.SERVER_MENU5)
+        {
+            withdraw(self, player, 2);
+        }
+        else if (item == menu_info_types.SERVER_MENU6)
+        {
+            withdraw(self, player, 5);
+        }
+        else if (item == menu_info_types.SERVER_MENU7)
+        {
+            withdraw(self, player, 10);
+        }
+        else if (item == menu_info_types.SERVER_MENU8)
+        {
+            sui.inputbox(self, player,
+                "Enter a quantity from 1 to " + Math.min(getCount(self), getVolumeFree(utils.getInventoryContainer(player))) + ".",
+                "Custom Withdrawal", "handleCustomWithdraw", 3, false, "1");
         }
         else if (item == menu_info_types.SERVER_MENU2)
         {
@@ -77,37 +92,6 @@ public class crafting_qa_component_dispenser extends script.base_script
                 "Refill this " + getProduct(self) + " dispenser from " + getCount(self) + " to " + CAPACITY + " units?",
                 sui.YES_NO, "Refill QA Component Dispenser", "handleConfirmRefill");
         }
-        return SCRIPT_CONTINUE;
-    }
-
-    public void showWithdrawMenu(obj_id self, obj_id player) throws InterruptedException
-    {
-        if (!isValidDispenser(self) || !canUse(player)) return;
-        sui.listbox(self, player,
-            "Select how many identical 100%-quality " + getProduct(self) + " components to withdraw. Remaining: " + getCount(self) + ".",
-            sui.OK_CANCEL, "QA Component Dispenser", WITHDRAW_OPTIONS, "handleWithdrawSelect", false, false);
-    }
-
-    public int handleWithdrawSelect(obj_id self, dictionary params) throws InterruptedException
-    {
-        obj_id player = sui.getPlayerId(params);
-        if (!isValidDispenser(self) || !canUse(player) || sui.getIntButtonPressed(params) != sui.BP_OK)
-        {
-            return SCRIPT_CONTINUE;
-        }
-
-        int selection = sui.getListboxSelectedRow(params);
-        if (selection < 0 || selection >= WITHDRAW_OPTIONS.length) return SCRIPT_CONTINUE;
-        if (selection == 4)
-        {
-            sui.inputbox(self, player,
-                "Enter a quantity from 1 to " + Math.min(getCount(self), getVolumeFree(utils.getInventoryContainer(player))) + ".",
-                "Custom Withdrawal", "handleCustomWithdraw", 3, false, "1");
-            return SCRIPT_CONTINUE;
-        }
-
-        int[] amounts = { 1, 2, 5, 10 };
-        withdraw(self, player, amounts[selection]);
         return SCRIPT_CONTINUE;
     }
 
