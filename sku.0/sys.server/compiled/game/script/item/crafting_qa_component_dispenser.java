@@ -143,17 +143,12 @@ public class crafting_qa_component_dispenser extends script.base_script
             return;
         }
 
-        int extracted = extractQaComponentDispenser(player, self, amount, inventory);
-        logAction(player, self, "withdraw requested=" + amount + " extracted=" + extracted + " remaining=" + getCount(self));
-        if (extracted == amount)
+        boolean queued = queueCommand(player, getStringCrc("extractobject"), self, Integer.toString(amount), COMMAND_PRIORITY_DEFAULT);
+        logAction(player, self, "withdraw requested=" + amount + " queued=" + queued + " remaining=" + getCount(self));
+        if (!queued)
         {
             sendSystemMessageTestingOnly(player,
-                "Withdrew " + extracted + " identical 100%-quality " + getProduct(self) + " component" + (extracted == 1 ? "" : "s") + ".");
-        }
-        else
-        {
-            sendSystemMessageTestingOnly(player,
-                "Only " + extracted + " of " + amount + " requested components could be withdrawn.");
+                "Unable to queue the withdrawal of " + amount + " " + getProduct(self) + " component" + (amount == 1 ? "" : "s") + ".");
         }
     }
 
