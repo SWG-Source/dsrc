@@ -90,6 +90,33 @@ public class terminal_crafting_qa extends script.base_script
         "Cleanup QA Supplies"
     };
 
+    public static final String[] CRAFTING_PROFESSION_OPTIONS =
+    {
+        "Level 90 Domestic Trader",
+        "Level 90 Structures Trader",
+        "Level 90 Munitions Trader",
+        "Level 90 Engineering Trader",
+        "Level 90 Entertainer"
+    };
+
+    public static final String[] CRAFTING_PROFESSION_LABELS =
+    {
+        "Domestic Trader",
+        "Structures Trader",
+        "Munitions Trader",
+        "Engineering Trader",
+        "Entertainer"
+    };
+
+    public static final String[] CRAFTING_PROFESSION_TEMPLATES =
+    {
+        "trader_0a",
+        "trader_0b",
+        "trader_0c",
+        "trader_0d",
+        "entertainer_1a"
+    };
+
     public static final String[] QA_UTILITY_OPTIONS =
     {
         "Storage Chests"
@@ -128,14 +155,14 @@ public class terminal_crafting_qa extends script.base_script
 
     public static final String[] RESOURCE_CATEGORIES =
     {
-        "Creature Resources", "Flora Resources", "Chemical", "Water",
-        "Mineral", "Gas", "Energy", "Asteroid"
+        "Asteroid", "Chemical", "Creature Resources", "Energy",
+        "Flora Resources", "Gas", "Mineral", "Water"
     };
 
     public static final String[] RESOURCE_BASE_TYPES =
     {
-        "creature_resources", "flora_resources", "chemical", "water",
-        "mineral", "gas", "energy", "Asteroid"
+        "Asteroid", "chemical", "creature_resources", "energy",
+        "flora_resources", "gas", "mineral", "water"
     };
 
     public static final String[] TREE_SCHEMATICS =
@@ -279,26 +306,19 @@ public class terminal_crafting_qa extends script.base_script
 
     public void showCraftingProfessionMenu(obj_id player) throws InterruptedException
     {
-        String[] options =
-        {
-            "Level 90 Domestic Trader",
-            "Level 90 Structures Trader",
-            "Level 90 Entertainer"
-        };
         showList(player,
             "WARNING: A preset replaces the character's current ground profession, level progression, and expertise. Use a disposable test character.",
-            "Crafting QA Character Presets", options, "handleCraftingProfessionSelect");
+            "Crafting QA Character Presets", CRAFTING_PROFESSION_OPTIONS, "handleCraftingProfessionSelect");
     }
 
     public int handleCraftingProfessionSelect(obj_id self, dictionary params) throws InterruptedException
     {
         obj_id player = sui.getPlayerId(params);
-        if (!validCraftingSelection(player, params, 3)) return SCRIPT_CONTINUE;
+        if (!validCraftingSelection(player, params, CRAFTING_PROFESSION_TEMPLATES.length)) return SCRIPT_CONTINUE;
         int idx = sui.getListboxSelectedRow(params);
-        String[] labels = { "Domestic Trader", "Structures Trader", "Entertainer" };
         utils.setScriptVar(player, SCRIPT_VAR + ".craftingProfession", idx);
         sui.msgbox(getSelf(), player,
-            "Replace this character's current ground profession with a level 90 " + labels[idx] + "?\n\nThis cannot restore the previous skill or expertise allocation.",
+            "Replace this character's current ground profession with a level 90 " + CRAFTING_PROFESSION_LABELS[idx] + "?\n\nThis cannot restore the previous skill or expertise allocation.",
             sui.YES_NO, "Confirm QA Profession Change", "handleConfirmCraftingProfession");
         return SCRIPT_CONTINUE;
     }
@@ -312,22 +332,20 @@ public class terminal_crafting_qa extends script.base_script
             return SCRIPT_CONTINUE;
         }
         int idx = utils.getIntScriptVar(player, SCRIPT_VAR + ".craftingProfession");
-        String[] templates = { "trader_0a", "trader_0b", "entertainer_1a" };
-        String[] labels = { "Domestic Trader", "Structures Trader", "Entertainer" };
-        if (idx < 0 || idx >= templates.length) return SCRIPT_CONTINUE;
+        if (idx < 0 || idx >= CRAFTING_PROFESSION_TEMPLATES.length) return SCRIPT_CONTINUE;
         String oldTemplate = getSkillTemplate(player);
         revokeGroundProfessionSkills(player);
         int combatXp = getExperiencePoints(player, "combat_general");
         if (combatXp != 0) grantExperiencePoints(player, "combat_general", -combatXp);
         skill.recalcPlayerPools(player, true);
-        setSkillTemplate(player, templates[idx]);
+        setSkillTemplate(player, CRAFTING_PROFESSION_TEMPLATES[idx]);
         respec.autoLevelPlayer(player, 90, false);
         utils.fullExpertiseReset(player, true);
         skill.setPlayerStatsForLevel(player, 90);
         expertise.autoAllocateExpertiseByLevel(player, false);
         removeIfPresent(player, "expertise_reset");
-        logCraftingQa(player, "Profession preset " + oldTemplate + " -> " + templates[idx]);
-        sendSystemMessageTestingOnly(player, "Crafting QA preset applied: level 90 " + labels[idx] + ".");
+        logCraftingQa(player, "Profession preset " + oldTemplate + " -> " + CRAFTING_PROFESSION_TEMPLATES[idx]);
+        sendSystemMessageTestingOnly(player, "Crafting QA preset applied: level 90 " + CRAFTING_PROFESSION_LABELS[idx] + ".");
         showCraftingQaMenu(player);
         return SCRIPT_CONTINUE;
     }
@@ -625,9 +643,12 @@ public class terminal_crafting_qa extends script.base_script
         int idx = sui.getListboxSelectedRow(params);
         String[] classes = getResourceChildClasses(RESOURCE_BASE_TYPES[idx]);
         if (classes == null || classes.length == 0) classes = new String[] { RESOURCE_BASE_TYPES[idx] };
+        String[] classNames = getResourceClassNames(classes);
+        if (classNames == null || classNames.length != classes.length) classNames = classes.clone();
+        sortResourceClassesByDisplayName(classes, classNames);
         utils.setBatchScriptVar(player, SCRIPT_VAR + ".resourceClasses", classes);
         showList(player, "Select a resource class. Descendant resource types are included automatically.",
-            RESOURCE_CATEGORIES[idx], classes, "handleBestResourceSelect");
+            RESOURCE_CATEGORIES[idx], classNames, "handleBestResourceSelect");
         return SCRIPT_CONTINUE;
     }
 
@@ -672,7 +693,8 @@ public class terminal_crafting_qa extends script.base_script
         String[] classes = getLeafResourceChildClasses(RESOURCE_BASE_TYPES[idx]);
         if (classes == null || classes.length == 0) classes = new String[] { RESOURCE_BASE_TYPES[idx] };
         String[] classNames = getResourceClassNames(classes);
-        if (classNames == null || classNames.length != classes.length) classNames = classes;
+        if (classNames == null || classNames.length != classes.length) classNames = classes.clone();
+        sortResourceClassesByDisplayName(classes, classNames);
         utils.setBatchScriptVar(player, SCRIPT_VAR + ".exactResourceClasses", classes);
         showList(player, "Select the exact resource type. Availability in the live resource cycle is not required.",
             RESOURCE_CATEGORIES[idx] + " - Exact Types", classNames, "handleExactResourceSelect");
@@ -702,6 +724,38 @@ public class terminal_crafting_qa extends script.base_script
         }
         showExactResourceCategories(player);
         return SCRIPT_CONTINUE;
+    }
+
+    public void sortResourceClassesByDisplayName(String[] resourceClasses, String[] displayNames)
+    {
+        if (resourceClasses == null || displayNames == null || resourceClasses.length != displayNames.length) return;
+        for (int i = 1; i < displayNames.length; i++)
+        {
+            String resourceClass = resourceClasses[i];
+            String displayName = displayNames[i];
+            int j = i - 1;
+            while (j >= 0 && compareResourceDisplayRows(displayNames[j], resourceClasses[j], displayName, resourceClass) > 0)
+            {
+                resourceClasses[j + 1] = resourceClasses[j];
+                displayNames[j + 1] = displayNames[j];
+                j--;
+            }
+            resourceClasses[j + 1] = resourceClass;
+            displayNames[j + 1] = displayName;
+        }
+    }
+
+    public int compareResourceDisplayRows(String leftName, String leftClass, String rightName, String rightClass)
+    {
+        if (leftName == null) leftName = "";
+        if (rightName == null) rightName = "";
+        int result = leftName.compareToIgnoreCase(rightName);
+        if (result != 0) return result;
+        result = leftName.compareTo(rightName);
+        if (result != 0) return result;
+        if (leftClass == null) leftClass = "";
+        if (rightClass == null) rightClass = "";
+        return leftClass.compareToIgnoreCase(rightClass);
     }
 
     public void showFactoryComponentMenu(obj_id player) throws InterruptedException
