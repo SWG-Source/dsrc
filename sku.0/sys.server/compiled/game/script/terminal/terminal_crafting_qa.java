@@ -773,7 +773,7 @@ public class terminal_crafting_qa extends script.base_script
         obj_id player = sui.getPlayerId(params);
         if (!validCraftingSelection(player, params, FACTORY_COMPONENT_OPTIONS.length) || !beginCraftingQaIssue(player)) return SCRIPT_CONTINUE;
         obj_id inventory = utils.getInventoryContainer(player);
-        int requiredSlots = 2;
+        int requiredSlots = 1;
         if (!isIdValid(inventory) || getVolumeFree(inventory) < requiredSlots)
         {
             sendSystemMessageTestingOnly(player, "You need " + requiredSlots + " free character inventory slot" + (requiredSlots == 1 ? "." : "s."));
@@ -781,28 +781,11 @@ public class terminal_crafting_qa extends script.base_script
             return SCRIPT_CONTINUE;
         }
 
-        obj_id schematic = createMaximumQualityManufacturingSchematic(SYNTHETIC_CLOTH_SCHEMATIC, inventory);
-        if (!isIdValid(schematic))
-        {
-            sendSystemMessageTestingOnly(player, "Unable to create the Synthetic Cloth manufacturing schematic.");
-            showFactoryComponentMenu(player);
-            return SCRIPT_CONTINUE;
-        }
-
-        String batchId = schematic.toString();
-        setObjVar(schematic, CRAFTING_QA_ITEM_OBJVAR, 1);
-        setObjVar(schematic, COMPONENT_DISPENSER_OBJVAR, 1);
-        setObjVar(schematic, COMPONENT_DISPENSER_NO_FACTORY_OBJVAR, 1);
-        setObjVar(schematic, "crafting_qa.product", "Synthetic Cloth");
-        setObjVar(schematic, "crafting_qa.batchId", batchId);
-        setObjVar(schematic, "crafting_qa.draftSchematic", SYNTHETIC_CLOTH_SCHEMATIC);
-        setObjVar(schematic, "crafting_qa.capacity", COMPONENT_DISPENSER_CAPACITY);
-
-        obj_id dispenser = createFactoryCrate(schematic, 1, inventory);
-        destroyObject(schematic);
+        obj_id dispenser = createQaComponentDispenser(SYNTHETIC_CLOTH_SCHEMATIC, COMPONENT_DISPENSER_CAPACITY, inventory);
         if (isIdValid(dispenser))
         {
-            setCount(dispenser, COMPONENT_DISPENSER_CAPACITY);
+            String batchId = getStringObjVar(dispenser, "crafting_qa.batchId");
+            setObjVar(dispenser, "crafting_qa.product", "Synthetic Cloth");
             setName(dispenser, "QA Synthetic Cloth Dispenser");
             if (!hasScript(dispenser, COMPONENT_DISPENSER_SCRIPT))
             {

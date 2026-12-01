@@ -14937,6 +14937,17 @@ public class base_class
         }
 
         /**
+         * Creates a permanent maximum-quality Crafting QA component dispenser.
+         * Resource ingredients and a player-visible manufacturing schematic are not
+         * required. All items extracted from the dispenser share one crafted batch id.
+         */
+        private static native long _createQaComponentDispenser(String draftSchematic, int capacity, long destination);
+        public static obj_id createQaComponentDispenser(String draftSchematic, int capacity, obj_id destination)
+        {
+            return getObjIdWithNull(_createQaComponentDispenser(draftSchematic, capacity, getLongWithNull(destination)));
+        }
+
+        /**
          * Extracts items from a tagged Crafting QA component dispenser. The native
          * implementation requires active god mode at level 50 or higher and only
          * permits delivery to the requesting player's inventory.
