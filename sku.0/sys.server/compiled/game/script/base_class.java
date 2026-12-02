@@ -14941,10 +14941,10 @@ public class base_class
          * Resource ingredients and a player-visible manufacturing schematic are not
          * required. All items extracted from the dispenser share one crafted batch id.
          */
-        private static native long _createQaComponentDispenser(String draftSchematic, int capacity, long destination);
-        public static obj_id createQaComponentDispenser(String draftSchematic, int capacity, obj_id destination)
+        private static native long _createQaComponentDispenser(String draftSchematic, String dispenserTemplate, int capacity, long destination);
+        public static obj_id createQaComponentDispenser(String draftSchematic, String dispenserTemplate, int capacity, obj_id destination)
         {
-            return getObjIdWithNull(_createQaComponentDispenser(draftSchematic, capacity, getLongWithNull(destination)));
+            return getObjIdWithNull(_createQaComponentDispenser(draftSchematic, dispenserTemplate, capacity, getLongWithNull(destination)));
         }
 
         /**

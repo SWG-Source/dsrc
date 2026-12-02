@@ -20,7 +20,47 @@ public class terminal_crafting_qa extends script.base_script
 
     public static final String[] FACTORY_COMPONENT_OPTIONS =
     {
-        "Synthetic Cloth Dispenser (500 identical components)"
+        "Armor Padding Dispenser (500 identical components)",
+        "Cargo Pocket Dispenser (500 identical components)",
+        "Fiberplast Panel Dispenser (500 identical components)",
+        "Jewelry Setting Dispenser (500 identical components)",
+        "Metal Fasteners Dispenser (500 identical components)",
+        "Reinforced Fiberplast Panel Dispenser (500 identical components)",
+        "Shoe Sole Dispenser (500 identical components)",
+        "Synthetic Cloth Dispenser (500 identical components)",
+        "Trim Dispenser (500 identical components)"
+    };
+
+    public static final String[] FACTORY_COMPONENT_PRODUCTS =
+    {
+        "Armor Padding", "Cargo Pocket", "Fiberplast Panel", "Jewelry Setting", "Metal Fasteners",
+        "Reinforced Fiberplast Panel", "Shoe Sole", "Synthetic Cloth", "Trim"
+    };
+
+    public static final String[] FACTORY_COMPONENT_SCHEMATICS =
+    {
+        "object/draft_schematic/clothing/component/clothing_padding_segment.iff",
+        "object/draft_schematic/clothing/component/clothing_cargo_pocket.iff",
+        "object/draft_schematic/clothing/component/clothing_fiberplast_panel.iff",
+        "object/draft_schematic/clothing/component/clothing_jewelry_setting.iff",
+        "object/draft_schematic/clothing/component/clothing_metal_fasteners.iff",
+        "object/draft_schematic/clothing/component/clothing_reinforced_fiber_panels.iff",
+        "object/draft_schematic/clothing/component/clothing_shoe_sole.iff",
+        "object/draft_schematic/clothing/component/clothing_synthetic_cloth.iff",
+        "object/draft_schematic/clothing/component/clothing_trim.iff"
+    };
+
+    public static final String[] FACTORY_COMPONENT_TEMPLATES =
+    {
+        "object/factory/crafting_qa_dispenser_armor_padding.iff",
+        "object/factory/crafting_qa_dispenser_cargo_pocket.iff",
+        "object/factory/crafting_qa_dispenser_fiberplast_panel.iff",
+        "object/factory/crafting_qa_dispenser_jewelry_setting.iff",
+        "object/factory/crafting_qa_dispenser_metal_fasteners.iff",
+        "object/factory/crafting_qa_dispenser_reinforced_fiberplast_panel.iff",
+        "object/factory/crafting_qa_dispenser_shoe_sole.iff",
+        "object/factory/crafting_qa_dispenser_synthetic_cloth.iff",
+        "object/factory/crafting_qa_dispenser_trim.iff"
     };
 
     public static final String[] INGREDIENT_KIT_OPTIONS =
@@ -771,6 +811,10 @@ public class terminal_crafting_qa extends script.base_script
     {
         obj_id player = sui.getPlayerId(params);
         if (!validCraftingSelection(player, params, FACTORY_COMPONENT_OPTIONS.length) || !beginCraftingQaIssue(player)) return SCRIPT_CONTINUE;
+        int selection = sui.getListboxSelectedRow(params);
+        String product = FACTORY_COMPONENT_PRODUCTS[selection];
+        String schematic = FACTORY_COMPONENT_SCHEMATICS[selection];
+        String dispenserTemplate = FACTORY_COMPONENT_TEMPLATES[selection];
         obj_id inventory = utils.getInventoryContainer(player);
         int requiredSlots = 1;
         if (!isIdValid(inventory) || getVolumeFree(inventory) < requiredSlots)
@@ -780,27 +824,27 @@ public class terminal_crafting_qa extends script.base_script
             return SCRIPT_CONTINUE;
         }
 
-        obj_id dispenser = createQaComponentDispenser(SYNTHETIC_CLOTH_SCHEMATIC, COMPONENT_DISPENSER_CAPACITY, inventory);
+        obj_id dispenser = createQaComponentDispenser(schematic, dispenserTemplate, COMPONENT_DISPENSER_CAPACITY, inventory);
         if (isIdValid(dispenser))
         {
             String batchId = getStringObjVar(dispenser, "crafting_qa.batchId");
-            setObjVar(dispenser, "crafting_qa.product", "Synthetic Cloth");
+            setObjVar(dispenser, "crafting_qa.product", product);
             if (getCount(dispenser) == COMPONENT_DISPENSER_CAPACITY)
             {
-                logCraftingQa(player, "Issued component dispenser=" + dispenser + " batch=" + batchId + " schematic=" + SYNTHETIC_CLOTH_SCHEMATIC + " count=" + COMPONENT_DISPENSER_CAPACITY);
-                sendSystemMessageTestingOnly(player, "Issued a QA Synthetic Cloth Dispenser with batch identifier " + batchId + " and 500 identical 100%-quality components.");
+                logCraftingQa(player, "Issued component dispenser=" + dispenser + " batch=" + batchId + " schematic=" + schematic + " template=" + dispenserTemplate + " count=" + COMPONENT_DISPENSER_CAPACITY);
+                sendSystemMessageTestingOnly(player, "Issued a QA " + product + " Dispenser with batch identifier " + batchId + " and 500 identical 100%-quality components.");
             }
             else
             {
                 destroyObject(dispenser);
-                logCraftingQa(player, "FAILED component dispenser initialization schematic=" + SYNTHETIC_CLOTH_SCHEMATIC);
-                sendSystemMessageTestingOnly(player, "Unable to initialize the Synthetic Cloth dispenser. No item was issued.");
+                logCraftingQa(player, "FAILED component dispenser initialization schematic=" + schematic + " template=" + dispenserTemplate);
+                sendSystemMessageTestingOnly(player, "Unable to initialize the " + product + " dispenser. No item was issued.");
             }
         }
         else
         {
-            logCraftingQa(player, "FAILED component dispenser creation schematic=" + SYNTHETIC_CLOTH_SCHEMATIC);
-            sendSystemMessageTestingOnly(player, "Unable to create the Synthetic Cloth dispenser. No item was issued.");
+            logCraftingQa(player, "FAILED component dispenser creation schematic=" + schematic + " template=" + dispenserTemplate);
+            sendSystemMessageTestingOnly(player, "Unable to create the " + product + " dispenser. No item was issued.");
         }
         showFactoryComponentMenu(player);
         return SCRIPT_CONTINUE;
