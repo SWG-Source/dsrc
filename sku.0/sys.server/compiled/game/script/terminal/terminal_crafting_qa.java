@@ -786,7 +786,10 @@ public class terminal_crafting_qa extends script.base_script
         {
             String batchId = getStringObjVar(dispenser, "crafting_qa.batchId");
             setObjVar(dispenser, "crafting_qa.product", "Synthetic Cloth");
-            setName(dispenser, "QA Synthetic Cloth Dispenser");
+            setObjVar(dispenser, "crafting_qa.stringKey", "synthetic_cloth");
+            setName(dispenser, "");
+            setName(dispenser, new string_id("crafting_qa_dispenser_n", "synthetic_cloth"));
+            setDescriptionStringId(dispenser, new string_id("crafting_qa_dispenser_d", "synthetic_cloth"));
             if (!hasScript(dispenser, COMPONENT_DISPENSER_SCRIPT))
             {
                 attachScript(dispenser, COMPONENT_DISPENSER_SCRIPT);
