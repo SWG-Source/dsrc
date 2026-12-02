@@ -14,7 +14,6 @@ public class terminal_crafting_qa extends script.base_script
     public static final int CRAFTING_QA_RESOURCE_QUALITY = 1000;
     public static final float CRAFTING_QA_MAX_QUALITY_PERCENT = 100.0f;
     public static final String SYNTHETIC_CLOTH_SCHEMATIC = "object/draft_schematic/clothing/component/clothing_synthetic_cloth.iff";
-    public static final String COMPONENT_DISPENSER_SCRIPT = "item.crafting_qa_component_dispenser";
     public static final String COMPONENT_DISPENSER_OBJVAR = "crafting_qa.componentDispenser";
     public static final String COMPONENT_DISPENSER_NO_FACTORY_OBJVAR = "crafting_qa.noFactory";
     public static final int COMPONENT_DISPENSER_CAPACITY = 500;
@@ -786,11 +785,7 @@ public class terminal_crafting_qa extends script.base_script
         {
             String batchId = getStringObjVar(dispenser, "crafting_qa.batchId");
             setObjVar(dispenser, "crafting_qa.product", "Synthetic Cloth");
-            if (!hasScript(dispenser, COMPONENT_DISPENSER_SCRIPT))
-            {
-                attachScript(dispenser, COMPONENT_DISPENSER_SCRIPT);
-            }
-            if (getCount(dispenser) == COMPONENT_DISPENSER_CAPACITY && hasScript(dispenser, COMPONENT_DISPENSER_SCRIPT))
+            if (getCount(dispenser) == COMPONENT_DISPENSER_CAPACITY)
             {
                 logCraftingQa(player, "Issued component dispenser=" + dispenser + " batch=" + batchId + " schematic=" + SYNTHETIC_CLOTH_SCHEMATIC + " count=" + COMPONENT_DISPENSER_CAPACITY);
                 sendSystemMessageTestingOnly(player, "Issued a QA Synthetic Cloth Dispenser with batch identifier " + batchId + " and 500 identical 100%-quality components.");
