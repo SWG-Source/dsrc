@@ -1,0 +1,19 @@
+// ======================================================================
+//
+// crafting_qa_dispenser_synthetic_cloth.tpf
+//
+// Dedicated QA component dispenser. Inherits clothing factory-crate
+// behavior while selecting a dispenser-specific shared template.
+//
+// ======================================================================
+
+@base object/factory/factory_crate_clothing.iff
+
+@class factory_object_template 0
+
+@class tangible_object_template 2
+
+@class object_template 5
+
+sharedTemplate = "object/factory/shared_crafting_qa_dispenser_synthetic_cloth.iff"
+

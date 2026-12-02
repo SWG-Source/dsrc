@@ -11,10 +11,6 @@ public class crafting_qa_component_dispenser extends script.base_script
     public static final String BATCH_ID_OBJVAR = "crafting_qa.batchId";
     public static final String DRAFT_SCHEMATIC_OBJVAR = "crafting_qa.draftSchematic";
     public static final String NO_FACTORY_OBJVAR = "crafting_qa.noFactory";
-    public static final String STRING_KEY_OBJVAR = "crafting_qa.stringKey";
-    public static final String NAME_TABLE = "crafting_qa_dispenser_n";
-    public static final String DESCRIPTION_TABLE = "crafting_qa_dispenser_d";
-    public static final String SYNTHETIC_CLOTH_KEY = "synthetic_cloth";
     public static final int CAPACITY = 500;
 
     public crafting_qa_component_dispenser()
@@ -31,32 +27,12 @@ public class crafting_qa_component_dispenser extends script.base_script
         return isIdValid(self) && hasObjVar(self, DISPENSER_OBJVAR) && getIntObjVar(self, DISPENSER_OBJVAR) == 1;
     }
 
-    public int OnAttach(obj_id self) throws InterruptedException
-    {
-        if (isValidDispenser(self))
-        {
-            applyCanonicalStrings(self);
-        }
-        return SCRIPT_CONTINUE;
-    }
-
-    public int OnInitialize(obj_id self) throws InterruptedException
-    {
-        if (isValidDispenser(self))
-        {
-            applyCanonicalStrings(self);
-        }
-        return SCRIPT_CONTINUE;
-    }
-
     public int OnObjectMenuRequest(obj_id self, obj_id player, menu_info mi) throws InterruptedException
     {
         if (!isValidDispenser(self) || !canUse(player))
         {
             return SCRIPT_CONTINUE;
         }
-
-        applyCanonicalStrings(self);
 
         int dispenseMenu = mi.addRootMenu(menu_info_types.SERVER_MENU3, new string_id("Dispense Components"));
         mi.addSubMenu(dispenseMenu, menu_info_types.SERVER_MENU4, new string_id("Withdraw 1"));
@@ -201,18 +177,6 @@ public class crafting_qa_component_dispenser extends script.base_script
     public String getProduct(obj_id self) throws InterruptedException
     {
         return hasObjVar(self, PRODUCT_OBJVAR) ? getStringObjVar(self, PRODUCT_OBJVAR) : "Component";
-    }
-
-    public void applyCanonicalStrings(obj_id self) throws InterruptedException
-    {
-        String stringKey = hasObjVar(self, STRING_KEY_OBJVAR) ? getStringObjVar(self, STRING_KEY_OBJVAR) : SYNTHETIC_CLOTH_KEY;
-        if (!hasObjVar(self, STRING_KEY_OBJVAR))
-        {
-            setObjVar(self, STRING_KEY_OBJVAR, stringKey);
-        }
-        setName(self, "");
-        setName(self, new string_id(NAME_TABLE, stringKey));
-        setDescriptionStringId(self, new string_id(DESCRIPTION_TABLE, stringKey));
     }
 
     public String getBatchId(obj_id self) throws InterruptedException
