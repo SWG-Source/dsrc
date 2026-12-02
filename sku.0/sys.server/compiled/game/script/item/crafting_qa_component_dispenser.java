@@ -31,7 +31,16 @@ public class crafting_qa_component_dispenser extends script.base_script
     {
         if (isValidDispenser(self))
         {
-            setName(self, "QA " + getProduct(self) + " Dispenser");
+            applyCanonicalName(self);
+        }
+        return SCRIPT_CONTINUE;
+    }
+
+    public int OnInitialize(obj_id self) throws InterruptedException
+    {
+        if (isValidDispenser(self))
+        {
+            applyCanonicalName(self);
         }
         return SCRIPT_CONTINUE;
     }
@@ -42,6 +51,8 @@ public class crafting_qa_component_dispenser extends script.base_script
         {
             return SCRIPT_CONTINUE;
         }
+
+        applyCanonicalName(self);
 
         int dispenseMenu = mi.addRootMenu(menu_info_types.SERVER_MENU3, new string_id("Dispense Components"));
         mi.addSubMenu(dispenseMenu, menu_info_types.SERVER_MENU4, new string_id("Withdraw 1"));
@@ -186,6 +197,11 @@ public class crafting_qa_component_dispenser extends script.base_script
     public String getProduct(obj_id self) throws InterruptedException
     {
         return hasObjVar(self, PRODUCT_OBJVAR) ? getStringObjVar(self, PRODUCT_OBJVAR) : "Component";
+    }
+
+    public void applyCanonicalName(obj_id self) throws InterruptedException
+    {
+        setName(self, "QA " + getProduct(self) + " Dispenser");
     }
 
     public String getBatchId(obj_id self) throws InterruptedException
