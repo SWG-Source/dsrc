@@ -23,15 +23,15 @@ public class wod_release_seed_jar extends script.base_script
         "item_wod_pro_tree_10_schematic",
         "item_wod_pro_tree_11_schematic",
         "item_wod_pro_tree_12_schematic",
-        "wod_potted_plant_scem_01",
-        "wod_potted_plant_scem_02",
-        "wod_potted_plant_scem_03",
-        "wod_potted_plant_scem_04",
-        "wod_potted_plant_scem_05",
-        "wod_potted_plant_scem_06",
-        "wod_potted_plant_scem_07",
-        "wod_potted_plant_scem_08",
-        "wod_potted_plant_scem_09"
+        "wod_potted_plant_schem_01",
+        "wod_potted_plant_schem_02",
+        "wod_potted_plant_schem_03",
+        "wod_potted_plant_schem_04",
+        "wod_potted_plant_schem_05",
+        "wod_potted_plant_schem_06",
+        "wod_potted_plant_schem_07",
+        "wod_potted_plant_schem_08",
+        "wod_potted_plant_schem_09"
     };
     public int OnAttach(obj_id self) throws InterruptedException
     {
