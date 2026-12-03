@@ -928,7 +928,7 @@ public class terminal_crafting_qa extends script.base_script
         int idx = sui.getListboxSelectedRow(params);
         String[] items = getWodCraftingSchematics(idx);
         utils.setScriptVar(player, SCRIPT_VAR + ".craftingSchematicCategory", idx);
-        showList(player, "Select one schematic to place in the Crafting QA Supplies bag.",
+        showList(player, "Select one schematic to place directly in character inventory.",
             "WOD Schematics", getRewardDisplayItems(items), "handleWodSchematicSelect");
         return SCRIPT_CONTINUE;
     }
@@ -940,12 +940,20 @@ public class terminal_crafting_qa extends script.base_script
         String[] items = getWodCraftingSchematics(category);
         if (!validCraftingSelection(player, params, items.length) || !beginCraftingQaIssue(player)) return SCRIPT_CONTINUE;
         String itemName = items[sui.getListboxSelectedRow(params)];
-        obj_id bag = getCraftingQaBag(player, true);
-        obj_id item = isIdValid(bag) ? createQaStaticItem(itemName, bag) : null;
+        obj_id inventory = utils.getInventoryContainer(player);
+        if (!isIdValid(inventory) || getVolumeFree(inventory) < 1)
+        {
+            logCraftingQa(player, "FAILED WOD schematic " + itemName + " inventory full");
+            sendSystemMessageTestingOnly(player, "You need one free character inventory slot for the WOD schematic.");
+            showWodSchematicCategories(player);
+            return SCRIPT_CONTINUE;
+        }
+
+        obj_id item = createQaStaticItem(itemName, inventory);
         if (isIdValid(item))
         {
             logCraftingQa(player, "Issued WOD schematic " + itemName);
-            sendSystemMessageTestingOnly(player, "Issued " + itemName + " to the Crafting QA Supplies bag.");
+            sendSystemMessageTestingOnly(player, "Issued " + itemName + " directly to character inventory.");
         }
         else
         {
@@ -1070,27 +1078,6 @@ public class terminal_crafting_qa extends script.base_script
             }
         }
         return removed;
-    }
-
-    public obj_id getCraftingQaBag(obj_id player, boolean create) throws InterruptedException
-    {
-        if (hasObjVar(player, CRAFTING_QA_BAG_OBJVAR))
-        {
-            obj_id bag = getObjIdObjVar(player, CRAFTING_QA_BAG_OBJVAR);
-            if (isIdValid(bag) && exists(bag)) return bag;
-            removeObjVar(player, CRAFTING_QA_BAG_OBJVAR);
-        }
-        if (!create) return null;
-        obj_id bag = createObjectInInventoryAllowOverload("object/tangible/test/qabag.iff", player);
-        if (isIdValid(bag))
-        {
-            setName(bag, "Crafting QA Supplies - contents may be deleted");
-            setObjVar(bag, CRAFTING_QA_BAG_OBJVAR, 1);
-            setObjVar(bag, CRAFTING_QA_ITEM_OBJVAR, 1);
-            setObjVar(player, CRAFTING_QA_BAG_OBJVAR, bag);
-        }
-        else sendSystemMessageTestingOnly(player, "Unable to create the Crafting QA Supplies bag. Make room in inventory.");
-        return bag;
     }
 
     public obj_id createQaObject(String template, obj_id destination) throws InterruptedException
