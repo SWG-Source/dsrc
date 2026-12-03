@@ -34,12 +34,6 @@ public class crafting_qa_component_dispenser extends script.base_script
             return SCRIPT_CONTINUE;
         }
 
-        int dispenseMenu = mi.addRootMenu(menu_info_types.SERVER_MENU3, new string_id("Dispense Components"));
-        mi.addSubMenu(dispenseMenu, menu_info_types.SERVER_MENU4, new string_id("Withdraw 1"));
-        mi.addSubMenu(dispenseMenu, menu_info_types.SERVER_MENU5, new string_id("Withdraw 2"));
-        mi.addSubMenu(dispenseMenu, menu_info_types.SERVER_MENU6, new string_id("Withdraw 5"));
-        mi.addSubMenu(dispenseMenu, menu_info_types.SERVER_MENU7, new string_id("Withdraw 10"));
-        mi.addSubMenu(dispenseMenu, menu_info_types.SERVER_MENU8, new string_id("Custom Quantity"));
         if (getCount(self) < CAPACITY)
         {
             mi.addRootMenu(menu_info_types.SERVER_MENU2, new string_id("Refill to 500"));
@@ -55,76 +49,13 @@ public class crafting_qa_component_dispenser extends script.base_script
             return SCRIPT_CONTINUE;
         }
 
-        if (item == menu_info_types.SERVER_MENU4)
-        {
-            withdraw(self, player, 1);
-        }
-        else if (item == menu_info_types.SERVER_MENU5)
-        {
-            withdraw(self, player, 2);
-        }
-        else if (item == menu_info_types.SERVER_MENU6)
-        {
-            withdraw(self, player, 5);
-        }
-        else if (item == menu_info_types.SERVER_MENU7)
-        {
-            withdraw(self, player, 10);
-        }
-        else if (item == menu_info_types.SERVER_MENU8)
-        {
-            sui.inputbox(self, player,
-                "Enter a quantity from 1 to " + getCount(self) + ".",
-                "Custom Withdrawal", "handleCustomWithdraw", 3, false, "1");
-        }
-        else if (item == menu_info_types.SERVER_MENU2)
+        if (item == menu_info_types.SERVER_MENU2)
         {
             sui.msgbox(self, player,
                 "Refill this " + getProduct(self) + " dispenser from " + getCount(self) + " to " + CAPACITY + " units?",
                 sui.YES_NO, "Refill QA Component Dispenser", "handleConfirmRefill");
         }
         return SCRIPT_CONTINUE;
-    }
-
-    public int handleCustomWithdraw(obj_id self, dictionary params) throws InterruptedException
-    {
-        obj_id player = sui.getPlayerId(params);
-        if (!isValidDispenser(self) || !canUse(player) || sui.getIntButtonPressed(params) != sui.BP_OK)
-        {
-            return SCRIPT_CONTINUE;
-        }
-
-        String value = sui.getInputBoxText(params);
-        int amount = utils.stringToInt(value);
-        withdraw(self, player, amount);
-        return SCRIPT_CONTINUE;
-    }
-
-    public void withdraw(obj_id self, obj_id player, int amount) throws InterruptedException
-    {
-        if (!isValidDispenser(self) || !canUse(player))
-        {
-            logAction(player, self, "DENIED withdraw amount=" + amount);
-            return;
-        }
-
-        obj_id inventory = utils.getInventoryContainer(player);
-        int remaining = getCount(self);
-        int free = isIdValid(inventory) ? getVolumeFree(inventory) : 0;
-        if (!isIdValid(inventory) || amount <= 0 || amount > remaining)
-        {
-            sendSystemMessageTestingOnly(player,
-                "Unable to withdraw " + amount + ". Remaining units: " + remaining + "; free inventory slots: " + free + ".");
-            return;
-        }
-
-        boolean queued = queueCommand(player, getStringCrc("extractobject"), self, Integer.toString(amount), COMMAND_PRIORITY_DEFAULT);
-        logAction(player, self, "withdraw requested=" + amount + " queued=" + queued + " remaining=" + getCount(self));
-        if (!queued)
-        {
-            sendSystemMessageTestingOnly(player,
-                "Unable to queue the withdrawal of " + amount + " " + getProduct(self) + " component" + (amount == 1 ? "" : "s") + ".");
-        }
     }
 
     public int handleConfirmRefill(obj_id self, dictionary params) throws InterruptedException
