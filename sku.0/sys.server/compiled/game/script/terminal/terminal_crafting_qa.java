@@ -20,11 +20,22 @@ public class terminal_crafting_qa extends script.base_script
 
     public static final String[] COMPONENT_DISPENSER_CATEGORIES =
     {
-        "Domestic Components",
-        "Structure Components"
+        "Domestic Trader",
+        "Structures Trader"
     };
 
-    public static final String[] DOMESTIC_COMPONENT_OPTIONS =
+    public static final String[] DOMESTIC_COMPONENT_CATEGORIES =
+    {
+        "Clothing",
+        "Food"
+    };
+
+    public static final String[] STRUCTURES_COMPONENT_CATEGORIES =
+    {
+        "Structures"
+    };
+
+    public static final String[] CLOTHING_COMPONENT_OPTIONS =
     {
         "Armor Padding Dispenser (500 identical components)",
         "Cargo Pocket Dispenser (500 identical components)",
@@ -37,13 +48,13 @@ public class terminal_crafting_qa extends script.base_script
         "Trim Dispenser (500 identical components)"
     };
 
-    public static final String[] DOMESTIC_COMPONENT_PRODUCTS =
+    public static final String[] CLOTHING_COMPONENT_PRODUCTS =
     {
         "Armor Padding", "Cargo Pocket", "Fiberplast Panel", "Jewelry Setting", "Metal Fasteners",
         "Reinforced Fiberplast Panel", "Shoe Sole", "Synthetic Cloth", "Trim"
     };
 
-    public static final String[] DOMESTIC_COMPONENT_SCHEMATICS =
+    public static final String[] CLOTHING_COMPONENT_SCHEMATICS =
     {
         "object/draft_schematic/clothing/component/clothing_padding_segment.iff",
         "object/draft_schematic/clothing/component/clothing_cargo_pocket.iff",
@@ -56,7 +67,7 @@ public class terminal_crafting_qa extends script.base_script
         "object/draft_schematic/clothing/component/clothing_trim.iff"
     };
 
-    public static final String[] DOMESTIC_COMPONENT_TEMPLATES =
+    public static final String[] CLOTHING_COMPONENT_TEMPLATES =
     {
         "object/factory/crafting_qa_dispenser_armor_padding.iff",
         "object/factory/crafting_qa_dispenser_cargo_pocket.iff",
@@ -67,6 +78,41 @@ public class terminal_crafting_qa extends script.base_script
         "object/factory/crafting_qa_dispenser_shoe_sole.iff",
         "object/factory/crafting_qa_dispenser_synthetic_cloth.iff",
         "object/factory/crafting_qa_dispenser_trim.iff"
+    };
+
+    public static final String[] FOOD_COMPONENT_OPTIONS =
+    {
+        "Ball of Dough Dispenser (500 identical components)",
+        "Carbosyrup Dispenser (500 identical components)",
+        "Cask Dispenser (500 identical components)",
+        "Cereal Flakes Dispenser (500 identical components)",
+        "Fryer Repair Tool Dispenser (500 identical components)",
+        "Large Glass Dispenser (500 identical components)"
+    };
+
+    public static final String[] FOOD_COMPONENT_PRODUCTS =
+    {
+        "Ball of Dough", "Carbosyrup", "Cask", "Cereal Flakes", "Fryer Repair Tool", "Large Glass"
+    };
+
+    public static final String[] FOOD_COMPONENT_SCHEMATICS =
+    {
+        "object/draft_schematic/food/component/ingredient_ball_of_dough.iff",
+        "object/draft_schematic/food/component/ingredient_carbosyrup.iff",
+        "object/draft_schematic/food/component/container_cask.iff",
+        "object/draft_schematic/food/component/ingredient_cereal_flakes.iff",
+        "object/draft_schematic/food/component/component_fryer_repair_tool.iff",
+        "object/draft_schematic/food/component/container_large_glass.iff"
+    };
+
+    public static final String[] FOOD_COMPONENT_TEMPLATES =
+    {
+        "object/factory/crafting_qa_dispenser_ball_of_dough.iff",
+        "object/factory/crafting_qa_dispenser_carbosyrup.iff",
+        "object/factory/crafting_qa_dispenser_cask.iff",
+        "object/factory/crafting_qa_dispenser_cereal_flakes.iff",
+        "object/factory/crafting_qa_dispenser_fryer_repair_tool.iff",
+        "object/factory/crafting_qa_dispenser_large_glass.iff"
     };
 
     public static final String[] STRUCTURE_COMPONENT_OPTIONS =
@@ -930,28 +976,71 @@ public class terminal_crafting_qa extends script.base_script
         obj_id player = sui.getPlayerId(params);
         if (!validCraftingSelection(player, params, COMPONENT_DISPENSER_CATEGORIES.length)) return SCRIPT_CONTINUE;
         int selection = sui.getListboxSelectedRow(params);
-        showComponentProductMenu(player, selection);
+        showComponentProfessionMenu(player, selection);
         return SCRIPT_CONTINUE;
     }
 
-    public void showComponentProductMenu(obj_id player, int category) throws InterruptedException
+    public void showComponentProfessionMenu(obj_id player, int profession) throws InterruptedException
     {
-        if (category == 0)
+        if (profession == 0)
         {
-            showList(player, "Select a Domestic component dispenser.", "Domestic Components", DOMESTIC_COMPONENT_OPTIONS, "handleDomesticComponentSelect");
+            showList(player, "Select a Domestic Trader component category.", "Domestic Trader Components", DOMESTIC_COMPONENT_CATEGORIES, "handleDomesticComponentCategorySelect");
         }
         else
         {
-            showList(player, "Select a Structure component dispenser.", "Structure Components", STRUCTURE_COMPONENT_OPTIONS, "handleStructureComponentSelect");
+            showList(player, "Select a Structures Trader component category.", "Structures Trader Components", STRUCTURES_COMPONENT_CATEGORIES, "handleStructuresComponentCategorySelect");
         }
     }
 
-    public int handleDomesticComponentSelect(obj_id self, dictionary params) throws InterruptedException
+    public int handleDomesticComponentCategorySelect(obj_id self, dictionary params) throws InterruptedException
     {
         obj_id player = sui.getPlayerId(params);
-        if (!validCraftingSelection(player, params, DOMESTIC_COMPONENT_OPTIONS.length) || !beginCraftingQaIssue(player)) return SCRIPT_CONTINUE;
+        if (!validCraftingSelection(player, params, DOMESTIC_COMPONENT_CATEGORIES.length)) return SCRIPT_CONTINUE;
         int selection = sui.getListboxSelectedRow(params);
-        issueComponentDispenser(player, DOMESTIC_COMPONENT_PRODUCTS[selection], DOMESTIC_COMPONENT_SCHEMATICS[selection], DOMESTIC_COMPONENT_TEMPLATES[selection], 0);
+        showComponentProductMenu(player, 0, selection);
+        return SCRIPT_CONTINUE;
+    }
+
+    public int handleStructuresComponentCategorySelect(obj_id self, dictionary params) throws InterruptedException
+    {
+        obj_id player = sui.getPlayerId(params);
+        if (!validCraftingSelection(player, params, STRUCTURES_COMPONENT_CATEGORIES.length)) return SCRIPT_CONTINUE;
+        int selection = sui.getListboxSelectedRow(params);
+        showComponentProductMenu(player, 1, selection);
+        return SCRIPT_CONTINUE;
+    }
+
+    public void showComponentProductMenu(obj_id player, int profession, int category) throws InterruptedException
+    {
+        if (profession == 0 && category == 0)
+        {
+            showList(player, "Select a clothing component dispenser.", "Domestic Trader - Clothing", CLOTHING_COMPONENT_OPTIONS, "handleClothingComponentSelect");
+        }
+        else if (profession == 0)
+        {
+            showList(player, "Select a food component dispenser.", "Domestic Trader - Food", FOOD_COMPONENT_OPTIONS, "handleFoodComponentSelect");
+        }
+        else
+        {
+            showList(player, "Select a structure component dispenser.", "Structures Trader - Structures", STRUCTURE_COMPONENT_OPTIONS, "handleStructureComponentSelect");
+        }
+    }
+
+    public int handleClothingComponentSelect(obj_id self, dictionary params) throws InterruptedException
+    {
+        obj_id player = sui.getPlayerId(params);
+        if (!validCraftingSelection(player, params, CLOTHING_COMPONENT_OPTIONS.length) || !beginCraftingQaIssue(player)) return SCRIPT_CONTINUE;
+        int selection = sui.getListboxSelectedRow(params);
+        issueComponentDispenser(player, CLOTHING_COMPONENT_PRODUCTS[selection], CLOTHING_COMPONENT_SCHEMATICS[selection], CLOTHING_COMPONENT_TEMPLATES[selection], 0, 0);
+        return SCRIPT_CONTINUE;
+    }
+
+    public int handleFoodComponentSelect(obj_id self, dictionary params) throws InterruptedException
+    {
+        obj_id player = sui.getPlayerId(params);
+        if (!validCraftingSelection(player, params, FOOD_COMPONENT_OPTIONS.length) || !beginCraftingQaIssue(player)) return SCRIPT_CONTINUE;
+        int selection = sui.getListboxSelectedRow(params);
+        issueComponentDispenser(player, FOOD_COMPONENT_PRODUCTS[selection], FOOD_COMPONENT_SCHEMATICS[selection], FOOD_COMPONENT_TEMPLATES[selection], 0, 1);
         return SCRIPT_CONTINUE;
     }
 
@@ -960,18 +1049,18 @@ public class terminal_crafting_qa extends script.base_script
         obj_id player = sui.getPlayerId(params);
         if (!validCraftingSelection(player, params, STRUCTURE_COMPONENT_OPTIONS.length) || !beginCraftingQaIssue(player)) return SCRIPT_CONTINUE;
         int selection = sui.getListboxSelectedRow(params);
-        issueComponentDispenser(player, STRUCTURE_COMPONENT_PRODUCTS[selection], STRUCTURE_COMPONENT_SCHEMATICS[selection], STRUCTURE_COMPONENT_TEMPLATES[selection], 1);
+        issueComponentDispenser(player, STRUCTURE_COMPONENT_PRODUCTS[selection], STRUCTURE_COMPONENT_SCHEMATICS[selection], STRUCTURE_COMPONENT_TEMPLATES[selection], 1, 0);
         return SCRIPT_CONTINUE;
     }
 
-    public void issueComponentDispenser(obj_id player, String product, String schematic, String dispenserTemplate, int category) throws InterruptedException
+    public void issueComponentDispenser(obj_id player, String product, String schematic, String dispenserTemplate, int profession, int category) throws InterruptedException
     {
         obj_id inventory = utils.getInventoryContainer(player);
         int requiredSlots = 1;
         if (!isIdValid(inventory) || getVolumeFree(inventory) < requiredSlots)
         {
             sendSystemMessageTestingOnly(player, "You need " + requiredSlots + " free character inventory slot" + (requiredSlots == 1 ? "." : "s."));
-            showComponentProductMenu(player, category);
+            showComponentProductMenu(player, profession, category);
             return;
         }
 
@@ -997,7 +1086,7 @@ public class terminal_crafting_qa extends script.base_script
             logCraftingQa(player, "FAILED component dispenser creation schematic=" + schematic + " template=" + dispenserTemplate);
             sendSystemMessageTestingOnly(player, "Unable to create the " + product + " dispenser. No item was issued.");
         }
-        showComponentProductMenu(player, category);
+        showComponentProductMenu(player, profession, category);
     }
 
     public void showIngredientKitMenu(obj_id player) throws InterruptedException
