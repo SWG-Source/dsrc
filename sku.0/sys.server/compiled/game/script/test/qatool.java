@@ -105,6 +105,7 @@ public class qatool extends script.base_script
         " qange -- Allows the tester to receive a respec token.",
         " frog -- Allows the tester to spawn character builder terminals directly into the tester inventory.",
         " wodfrog -- Allows the tester to spawn only the WOD testing terminal.",
+        " craftfrog -- Issues the standalone admin-only Crafting QA Frog.",
         " qaquest -- QA version of a quest tool.  Should provide tester with a list of current quests that are yet to be completed. Allows tester to complete ground and space quests.",
         " qaprofession -- Tester can use this tool to research stats, roadmap and other data. A report can be created based off of the tool data.",
         "* (command driven tool) qalootlogger <Creature Name> <number of iterations> -- Spawns the supplied creature specified number of times and loots it, default is 25",
@@ -1766,6 +1767,11 @@ public class qatool extends script.base_script
             giveTesterWodFrog(self);
             return SCRIPT_CONTINUE;
         }
+        else if ((toLower(command)).equals("craftfrog"))
+        {
+            giveTesterCraftingQaFrog(self);
+            return SCRIPT_CONTINUE;
+        }
         else if ((toLower(command)).equals("lootsearch") || (toLower(command)).equals("lootnamesearch"))
         {
             String argumentString = null;
@@ -2630,6 +2636,32 @@ public class qatool extends script.base_script
             else
             {
                 sendSystemMessageTestingOnly(self, "The WOD Frog Tool could not be created.");
+            }
+        }
+    }
+    public void giveTesterCraftingQaFrog(obj_id self) throws InterruptedException
+    {
+        if (!isPlayer(self) || !isGod(self) || getGodLevel(self) < 50)
+        {
+            sendSystemMessageTestingOnly(self, "You do not have the appropriate access level to issue the Crafting QA Frog.");
+            return;
+        }
+        obj_id inventory = utils.getInventoryContainer(self);
+        if (getVolumeFree(inventory) <= 0)
+        {
+            sendSystemMessageTestingOnly(self, "Your Inventory is Full, please make room and try again.");
+        }
+        else
+        {
+            obj_id terminal = createObject("object/tangible/terminal/terminal_crafting_qa.iff", inventory, "");
+            if (isIdValid(terminal))
+            {
+                setName(terminal, "Crafting QA Frog");
+                sendSystemMessageTestingOnly(self, "Crafting QA Frog Issued.");
+            }
+            else
+            {
+                sendSystemMessageTestingOnly(self, "The Crafting QA Frog could not be created.");
             }
         }
     }

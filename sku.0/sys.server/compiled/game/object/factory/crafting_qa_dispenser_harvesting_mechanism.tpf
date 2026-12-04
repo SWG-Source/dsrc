@@ -1,0 +1,11 @@
+@base object/factory/factory_crate_installation.iff
+
+@class factory_object_template 0
+
+@class tangible_object_template 2
+
+@class object_template 5
+
+sharedTemplate = "object/factory/shared_crafting_qa_dispenser_harvesting_mechanism.iff"
+scripts = +["item.crafting_qa_component_dispenser"]
+

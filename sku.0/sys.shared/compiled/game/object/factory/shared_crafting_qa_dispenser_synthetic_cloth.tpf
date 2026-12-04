@@ -1,0 +1,20 @@
+// ======================================================================
+//
+// shared_crafting_qa_dispenser_synthetic_cloth.tpf
+//
+// Dedicated client template for the QA Synthetic Cloth Dispenser.
+// The inherited clothing crate supplies its behavior and appearance.
+//
+// ======================================================================
+
+@base object/factory/shared_factory_crate_clothing.iff
+
+@class factory_object_template 0
+
+@class tangible_object_template 6
+
+@class object_template 5
+
+objectName = "crafting_qa_dispenser_n" "synthetic_cloth"
+detailedDescription = "crafting_qa_dispenser_d" "synthetic_cloth"
+

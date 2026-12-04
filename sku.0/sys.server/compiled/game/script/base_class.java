@@ -14194,6 +14194,15 @@ public class base_class
         return getObjIdWithNull(_createResourceCrate(getLongWithNull(resourceType), amount, getLongWithNull(destination)));
     }
     /**
+     * Grants a depleted QA resource stack for an exact leaf resource class.
+     * The reusable resource type never enters a planetary resource pool.
+     */
+    private static native long _grantQaResource(String resourceClass, int amount, int attributeValue, long destination, long sourcePlayer);
+    public static obj_id grantQaResource(String resourceClass, int amount, int attributeValue, obj_id destination, obj_id sourcePlayer)
+    {
+        return getObjIdWithNull(_grantQaResource(resourceClass, amount, attributeValue, getLongWithNull(destination), getLongWithNull(sourcePlayer)));
+    }
+    /**
      * Finds all the resources, derived from a given resource class, at a given location with a density/efficiency within a given range.
      * @param loc The location to look for resources in. Make sure this is a world location, and to include the scene id!
      * @param minDensity The minimum density the resource type must have
@@ -14915,6 +14924,27 @@ public class base_class
         public static obj_id makeCraftedItem(String draftSchematic, float qualityPercent, obj_id container)
         {
             return getObjIdWithNull(_makeCraftedItem(draftSchematic, qualityPercent, getLongWithNull(container)));
+        }
+
+        /**
+         * Creates a genuine factory crate from a manufacturing schematic and fills it
+         * with the requested number of identical components.
+         */
+        private static native long _createFactoryCrate(long manufacturingSchematic, int count, long destination);
+        public static obj_id createFactoryCrate(obj_id manufacturingSchematic, int count, obj_id destination)
+        {
+            return getObjIdWithNull(_createFactoryCrate(getLongWithNull(manufacturingSchematic), count, getLongWithNull(destination)));
+        }
+
+        /**
+         * Creates a permanent maximum-quality Crafting QA component dispenser.
+         * Resource ingredients and a player-visible manufacturing schematic are not
+         * required. All items extracted from the dispenser share one crafted batch id.
+         */
+        private static native long _createQaComponentDispenser(String draftSchematic, String dispenserTemplate, int capacity, long destination);
+        public static obj_id createQaComponentDispenser(String draftSchematic, String dispenserTemplate, int capacity, obj_id destination)
+        {
+            return getObjIdWithNull(_createQaComponentDispenser(draftSchematic, dispenserTemplate, capacity, getLongWithNull(destination)));
         }
 
         /**

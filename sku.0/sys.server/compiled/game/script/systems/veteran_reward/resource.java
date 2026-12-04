@@ -260,7 +260,7 @@ public class resource extends script.base_script
             
             {
                 obj_id resourceChosen = (self.getScriptVars()).getObjId(SCRIPTVAR_RESOURCECHOSEN);
-                if (isIdValid(resourceChosen))
+                if (isIdValid(resourceChosen) && !isQaResourceType(resourceChosen))
                 {
                     obj_id player = sui.getPlayerId(params);
                     obj_id crate = createResourceCrate(resourceChosen, RESOURCE_AMOUNT, utils.getInventoryContainer(player));
@@ -424,7 +424,7 @@ public class resource extends script.base_script
             cleanup();
             return;
         }
-        obj_id[] resourceTypes = getResourceTypes(parentClass);
+        obj_id[] resourceTypes = filterQaResourceTypes(getResourceTypes(parentClass));
         if (resourceTypes == null || resourceTypes.length == 0)
         {
             cleanup();
@@ -448,6 +448,27 @@ public class resource extends script.base_script
         {
             cleanup();
         }
+    }
+    public obj_id[] filterQaResourceTypes(obj_id[] resourceTypes) throws InterruptedException
+    {
+        if (resourceTypes == null || resourceTypes.length == 0)
+        {
+            return resourceTypes;
+        }
+        Vector allowed = new Vector();
+        for (obj_id resourceType : resourceTypes)
+        {
+            if (!isQaResourceType(resourceType))
+            {
+                allowed.add(resourceType);
+            }
+        }
+        return utils.toStaticObjIdArray(allowed);
+    }
+    public boolean isQaResourceType(obj_id resourceType) throws InterruptedException
+    {
+        String resourceName = isIdValid(resourceType) ? getResourceName(resourceType) : null;
+        return resourceName != null && resourceName.startsWith("(CraftingQA)QA_Max_");
     }
     public void cleanup() throws InterruptedException
     {
