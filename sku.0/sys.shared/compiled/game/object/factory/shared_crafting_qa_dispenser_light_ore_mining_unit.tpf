@@ -1,0 +1,11 @@
+@base object/factory/shared_factory_crate_installation.iff
+
+@class factory_object_template 0
+
+@class tangible_object_template 6
+
+@class object_template 5
+
+objectName = "crafting_qa_dispenser_n" "light_ore_mining_unit"
+detailedDescription = "crafting_qa_dispenser_d" "light_ore_mining_unit"
+

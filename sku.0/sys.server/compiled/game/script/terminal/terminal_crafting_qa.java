@@ -18,7 +18,13 @@ public class terminal_crafting_qa extends script.base_script
     public static final String COMPONENT_DISPENSER_NO_FACTORY_OBJVAR = "crafting_qa.noFactory";
     public static final int COMPONENT_DISPENSER_CAPACITY = 500;
 
-    public static final String[] FACTORY_COMPONENT_OPTIONS =
+    public static final String[] COMPONENT_DISPENSER_CATEGORIES =
+    {
+        "Domestic Components",
+        "Structure Components"
+    };
+
+    public static final String[] DOMESTIC_COMPONENT_OPTIONS =
     {
         "Armor Padding Dispenser (500 identical components)",
         "Cargo Pocket Dispenser (500 identical components)",
@@ -31,13 +37,13 @@ public class terminal_crafting_qa extends script.base_script
         "Trim Dispenser (500 identical components)"
     };
 
-    public static final String[] FACTORY_COMPONENT_PRODUCTS =
+    public static final String[] DOMESTIC_COMPONENT_PRODUCTS =
     {
         "Armor Padding", "Cargo Pocket", "Fiberplast Panel", "Jewelry Setting", "Metal Fasteners",
         "Reinforced Fiberplast Panel", "Shoe Sole", "Synthetic Cloth", "Trim"
     };
 
-    public static final String[] FACTORY_COMPONENT_SCHEMATICS =
+    public static final String[] DOMESTIC_COMPONENT_SCHEMATICS =
     {
         "object/draft_schematic/clothing/component/clothing_padding_segment.iff",
         "object/draft_schematic/clothing/component/clothing_cargo_pocket.iff",
@@ -50,7 +56,7 @@ public class terminal_crafting_qa extends script.base_script
         "object/draft_schematic/clothing/component/clothing_trim.iff"
     };
 
-    public static final String[] FACTORY_COMPONENT_TEMPLATES =
+    public static final String[] DOMESTIC_COMPONENT_TEMPLATES =
     {
         "object/factory/crafting_qa_dispenser_armor_padding.iff",
         "object/factory/crafting_qa_dispenser_cargo_pocket.iff",
@@ -61,6 +67,118 @@ public class terminal_crafting_qa extends script.base_script
         "object/factory/crafting_qa_dispenser_shoe_sole.iff",
         "object/factory/crafting_qa_dispenser_synthetic_cloth.iff",
         "object/factory/crafting_qa_dispenser_trim.iff"
+    };
+
+    public static final String[] STRUCTURE_COMPONENT_OPTIONS =
+    {
+        "Advanced Heavy Harvesting Mechanism Dispenser (500 identical components)",
+        "Advanced Ore Mining Unit Dispenser (500 identical components)",
+        "Advanced Turbo Fluidic Drilling Pump Unit Dispenser (500 identical components)",
+        "Camp Module: Camp Battery Dispenser (500 identical components)",
+        "Camp Module: Cloning Tube Dispenser (500 identical components)",
+        "Camp Module: Clothing Station Dispenser (500 identical components)",
+        "Camp Module: Entertainment Area Dispenser (500 identical components)",
+        "Camp Module: Food Station Dispenser (500 identical components)",
+        "Camp Module: Imperial Recruiter Dispenser (500 identical components)",
+        "Camp Module: Junk Dealer Dispenser (500 identical components)",
+        "Camp Module: Rebel Recruiter Dispenser (500 identical components)",
+        "Camp Module: Ship Station Dispenser (500 identical components)",
+        "Camp Module: Shuttle Beacon Dispenser (500 identical components)",
+        "Camp Module: Structure Station Dispenser (500 identical components)",
+        "Camp Module: Weapon Station Dispenser (500 identical components)",
+        "Fluidic Drilling Pump Unit Dispenser (500 identical components)",
+        "Generator Turbine Dispenser (500 identical components)",
+        "Harvesting Mechanism Dispenser (500 identical components)",
+        "Heavy Harvesting Mechanism Dispenser (500 identical components)",
+        "Light Ore Mining Unit Dispenser (500 identical components)",
+        "Light Power Core Unit Dispenser (500 identical components)",
+        "Manufacturing Mechanism Dispenser (500 identical components)",
+        "Ore Mining Unit Dispenser (500 identical components)",
+        "Power Core Unit Dispenser (500 identical components)",
+        "Small Structure Storage Module Dispenser (500 identical components)",
+        "Structural Module Dispenser (500 identical components)",
+        "Structure Storage Module Dispenser (500 identical components)",
+        "Turbo Fluidic Drilling Pump Unit Dispenser (500 identical components)",
+        "Wall Module Dispenser (500 identical components)"
+    };
+
+    public static final String[] STRUCTURE_COMPONENT_PRODUCTS =
+    {
+        "Advanced Heavy Harvesting Mechanism", "Advanced Ore Mining Unit", "Advanced Turbo Fluidic Drilling Pump Unit",
+        "Camp Module: Camp Battery", "Camp Module: Cloning Tube", "Camp Module: Clothing Station",
+        "Camp Module: Entertainment Area", "Camp Module: Food Station", "Camp Module: Imperial Recruiter",
+        "Camp Module: Junk Dealer", "Camp Module: Rebel Recruiter", "Camp Module: Ship Station",
+        "Camp Module: Shuttle Beacon", "Camp Module: Structure Station", "Camp Module: Weapon Station",
+        "Fluidic Drilling Pump Unit", "Generator Turbine", "Harvesting Mechanism", "Heavy Harvesting Mechanism",
+        "Light Ore Mining Unit", "Light Power Core Unit", "Manufacturing Mechanism", "Ore Mining Unit",
+        "Power Core Unit", "Small Structure Storage Module", "Structural Module", "Structure Storage Module",
+        "Turbo Fluidic Drilling Pump Unit", "Wall Module"
+    };
+
+    public static final String[] STRUCTURE_COMPONENT_SCHEMATICS =
+    {
+        "object/draft_schematic/structure/component/structure_heavy_harvesting_mechanism_advanced.iff",
+        "object/draft_schematic/structure/component/structure_ore_mining_unit_advanced.iff",
+        "object/draft_schematic/structure/component/structure_turbo_fluidic_drilling_pumping_unit_advanced.iff",
+        "object/draft_schematic/camp/modules/battery_module.iff",
+        "object/draft_schematic/camp/modules/cloning_tube_module.iff",
+        "object/draft_schematic/camp/modules/crafting_clothing_module.iff",
+        "object/draft_schematic/camp/modules/entertainment_area_module.iff",
+        "object/draft_schematic/camp/modules/crafting_food_module.iff",
+        "object/draft_schematic/camp/modules/imperial_recruiter_module.iff",
+        "object/draft_schematic/camp/modules/junk_dealer_module.iff",
+        "object/draft_schematic/camp/modules/rebel_recruiter_module.iff",
+        "object/draft_schematic/camp/modules/crafting_space_module.iff",
+        "object/draft_schematic/camp/modules/shuttle_beacon_module.iff",
+        "object/draft_schematic/camp/modules/crafting_structure_module.iff",
+        "object/draft_schematic/camp/modules/crafting_weapon_module.iff",
+        "object/draft_schematic/structure/component/structure_fluidic_drilling_pumping_unit.iff",
+        "object/draft_schematic/structure/component/structure_generator_turbine.iff",
+        "object/draft_schematic/structure/component/structure_harvesting_mechanism.iff",
+        "object/draft_schematic/structure/component/structure_heavy_harvesting_mechanism.iff",
+        "object/draft_schematic/structure/component/structure_light_ore_mining_unit.iff",
+        "object/draft_schematic/structure/component/structure_light_power_core_unit.iff",
+        "object/draft_schematic/structure/component/structure_manufacturing_mechanism.iff",
+        "object/draft_schematic/structure/component/structure_ore_mining_unit.iff",
+        "object/draft_schematic/structure/component/structure_power_core_unit.iff",
+        "object/draft_schematic/structure/component/structure_small_storage_section.iff",
+        "object/draft_schematic/structure/component/structural_module.iff",
+        "object/draft_schematic/structure/component/structure_storage_section.iff",
+        "object/draft_schematic/structure/component/structure_turbo_fluidic_drilling_pumping_unit.iff",
+        "object/draft_schematic/structure/component/wall_module.iff"
+    };
+
+    public static final String[] STRUCTURE_COMPONENT_TEMPLATES =
+    {
+        "object/factory/crafting_qa_dispenser_advanced_heavy_harvesting_mechanism.iff",
+        "object/factory/crafting_qa_dispenser_advanced_ore_mining_unit.iff",
+        "object/factory/crafting_qa_dispenser_advanced_turbo_fluidic_drilling_pump_unit.iff",
+        "object/factory/crafting_qa_dispenser_camp_module_camp_battery.iff",
+        "object/factory/crafting_qa_dispenser_camp_module_cloning_tube.iff",
+        "object/factory/crafting_qa_dispenser_camp_module_clothing_station.iff",
+        "object/factory/crafting_qa_dispenser_camp_module_entertainment_area.iff",
+        "object/factory/crafting_qa_dispenser_camp_module_food_station.iff",
+        "object/factory/crafting_qa_dispenser_camp_module_imperial_recruiter.iff",
+        "object/factory/crafting_qa_dispenser_camp_module_junk_dealer.iff",
+        "object/factory/crafting_qa_dispenser_camp_module_rebel_recruiter.iff",
+        "object/factory/crafting_qa_dispenser_camp_module_ship_station.iff",
+        "object/factory/crafting_qa_dispenser_camp_module_shuttle_beacon.iff",
+        "object/factory/crafting_qa_dispenser_camp_module_structure_station.iff",
+        "object/factory/crafting_qa_dispenser_camp_module_weapon_station.iff",
+        "object/factory/crafting_qa_dispenser_fluidic_drilling_pump_unit.iff",
+        "object/factory/crafting_qa_dispenser_generator_turbine.iff",
+        "object/factory/crafting_qa_dispenser_harvesting_mechanism.iff",
+        "object/factory/crafting_qa_dispenser_heavy_harvesting_mechanism.iff",
+        "object/factory/crafting_qa_dispenser_light_ore_mining_unit.iff",
+        "object/factory/crafting_qa_dispenser_light_power_core_unit.iff",
+        "object/factory/crafting_qa_dispenser_manufacturing_mechanism.iff",
+        "object/factory/crafting_qa_dispenser_ore_mining_unit.iff",
+        "object/factory/crafting_qa_dispenser_power_core_unit.iff",
+        "object/factory/crafting_qa_dispenser_small_structure_storage_module.iff",
+        "object/factory/crafting_qa_dispenser_structural_module.iff",
+        "object/factory/crafting_qa_dispenser_structure_storage_module.iff",
+        "object/factory/crafting_qa_dispenser_turbo_fluidic_drilling_pump_unit.iff",
+        "object/factory/crafting_qa_dispenser_wall_module.iff"
     };
 
     public static final String[] INGREDIENT_KIT_OPTIONS =
@@ -804,24 +922,57 @@ public class terminal_crafting_qa extends script.base_script
     {
         showList(player,
             "Creates permanent admin-only QA component dispensers. Each dispenser is one unique 500-unit production batch; its 100%-quality output is identical within that batch and prohibited from factory use.",
-            "Component Dispensers", FACTORY_COMPONENT_OPTIONS, "handleFactoryComponentSelect");
+            "Component Dispensers", COMPONENT_DISPENSER_CATEGORIES, "handleFactoryComponentCategorySelect");
     }
 
-    public int handleFactoryComponentSelect(obj_id self, dictionary params) throws InterruptedException
+    public int handleFactoryComponentCategorySelect(obj_id self, dictionary params) throws InterruptedException
     {
         obj_id player = sui.getPlayerId(params);
-        if (!validCraftingSelection(player, params, FACTORY_COMPONENT_OPTIONS.length) || !beginCraftingQaIssue(player)) return SCRIPT_CONTINUE;
+        if (!validCraftingSelection(player, params, COMPONENT_DISPENSER_CATEGORIES.length)) return SCRIPT_CONTINUE;
         int selection = sui.getListboxSelectedRow(params);
-        String product = FACTORY_COMPONENT_PRODUCTS[selection];
-        String schematic = FACTORY_COMPONENT_SCHEMATICS[selection];
-        String dispenserTemplate = FACTORY_COMPONENT_TEMPLATES[selection];
+        showComponentProductMenu(player, selection);
+        return SCRIPT_CONTINUE;
+    }
+
+    public void showComponentProductMenu(obj_id player, int category) throws InterruptedException
+    {
+        if (category == 0)
+        {
+            showList(player, "Select a Domestic component dispenser.", "Domestic Components", DOMESTIC_COMPONENT_OPTIONS, "handleDomesticComponentSelect");
+        }
+        else
+        {
+            showList(player, "Select a Structure component dispenser.", "Structure Components", STRUCTURE_COMPONENT_OPTIONS, "handleStructureComponentSelect");
+        }
+    }
+
+    public int handleDomesticComponentSelect(obj_id self, dictionary params) throws InterruptedException
+    {
+        obj_id player = sui.getPlayerId(params);
+        if (!validCraftingSelection(player, params, DOMESTIC_COMPONENT_OPTIONS.length) || !beginCraftingQaIssue(player)) return SCRIPT_CONTINUE;
+        int selection = sui.getListboxSelectedRow(params);
+        issueComponentDispenser(player, DOMESTIC_COMPONENT_PRODUCTS[selection], DOMESTIC_COMPONENT_SCHEMATICS[selection], DOMESTIC_COMPONENT_TEMPLATES[selection], 0);
+        return SCRIPT_CONTINUE;
+    }
+
+    public int handleStructureComponentSelect(obj_id self, dictionary params) throws InterruptedException
+    {
+        obj_id player = sui.getPlayerId(params);
+        if (!validCraftingSelection(player, params, STRUCTURE_COMPONENT_OPTIONS.length) || !beginCraftingQaIssue(player)) return SCRIPT_CONTINUE;
+        int selection = sui.getListboxSelectedRow(params);
+        issueComponentDispenser(player, STRUCTURE_COMPONENT_PRODUCTS[selection], STRUCTURE_COMPONENT_SCHEMATICS[selection], STRUCTURE_COMPONENT_TEMPLATES[selection], 1);
+        return SCRIPT_CONTINUE;
+    }
+
+    public void issueComponentDispenser(obj_id player, String product, String schematic, String dispenserTemplate, int category) throws InterruptedException
+    {
         obj_id inventory = utils.getInventoryContainer(player);
         int requiredSlots = 1;
         if (!isIdValid(inventory) || getVolumeFree(inventory) < requiredSlots)
         {
             sendSystemMessageTestingOnly(player, "You need " + requiredSlots + " free character inventory slot" + (requiredSlots == 1 ? "." : "s."));
-            showFactoryComponentMenu(player);
-            return SCRIPT_CONTINUE;
+            showComponentProductMenu(player, category);
+            return;
         }
 
         obj_id dispenser = createQaComponentDispenser(schematic, dispenserTemplate, COMPONENT_DISPENSER_CAPACITY, inventory);
@@ -846,8 +997,7 @@ public class terminal_crafting_qa extends script.base_script
             logCraftingQa(player, "FAILED component dispenser creation schematic=" + schematic + " template=" + dispenserTemplate);
             sendSystemMessageTestingOnly(player, "Unable to create the " + product + " dispenser. No item was issued.");
         }
-        showFactoryComponentMenu(player);
-        return SCRIPT_CONTINUE;
+        showComponentProductMenu(player, category);
     }
 
     public void showIngredientKitMenu(obj_id player) throws InterruptedException
