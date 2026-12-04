@@ -35,6 +35,12 @@ public class terminal_crafting_qa extends script.base_script
         "Structures"
     };
 
+    public static final String[] FOOD_COMPONENT_CATEGORIES =
+    {
+        "Food Components",
+        "Tissue Culture"
+    };
+
     public static final String[] CLOTHING_COMPONENT_OPTIONS =
     {
         "Armor Padding Dispenser (500 identical components)",
@@ -82,37 +88,102 @@ public class terminal_crafting_qa extends script.base_script
 
     public static final String[] FOOD_COMPONENT_OPTIONS =
     {
+        "Alcohol Dispenser (500 identical components)",
         "Ball of Dough Dispenser (500 identical components)",
+        "Bantha Butter Dispenser (500 identical components)",
         "Carbosyrup Dispenser (500 identical components)",
         "Cask Dispenser (500 identical components)",
         "Cereal Flakes Dispenser (500 identical components)",
         "Fryer Repair Tool Dispenser (500 identical components)",
-        "Large Glass Dispenser (500 identical components)"
+        "Large Glass Dispenser (500 identical components)",
+        "Protato Dispenser (500 identical components)",
+        "Small Glass Dispenser (500 identical components)",
+        "Soypro Dispenser (500 identical components)",
+        "Sweet Cake Mix Dispenser (500 identical components)"
     };
 
     public static final String[] FOOD_COMPONENT_PRODUCTS =
     {
-        "Ball of Dough", "Carbosyrup", "Cask", "Cereal Flakes", "Fryer Repair Tool", "Large Glass"
+        "Alcohol", "Ball of Dough", "Bantha Butter", "Carbosyrup", "Cask", "Cereal Flakes",
+        "Fryer Repair Tool", "Large Glass", "Protato", "Small Glass", "Soypro", "Sweet Cake Mix"
     };
 
     public static final String[] FOOD_COMPONENT_SCHEMATICS =
     {
+        "object/draft_schematic/food/drink_alcohol.iff",
         "object/draft_schematic/food/component/ingredient_ball_of_dough.iff",
+        "object/draft_schematic/food/dessert_bantha_butter.iff",
         "object/draft_schematic/food/component/ingredient_carbosyrup.iff",
         "object/draft_schematic/food/component/container_cask.iff",
         "object/draft_schematic/food/component/ingredient_cereal_flakes.iff",
         "object/draft_schematic/food/component/component_fryer_repair_tool.iff",
-        "object/draft_schematic/food/component/container_large_glass.iff"
+        "object/draft_schematic/food/component/container_large_glass.iff",
+        "object/draft_schematic/food/dish_protato.iff",
+        "object/draft_schematic/food/component/container_small_glass.iff",
+        "object/draft_schematic/food/dish_soypro.iff",
+        "object/draft_schematic/food/dessert_sweet_cake_mix.iff"
     };
 
     public static final String[] FOOD_COMPONENT_TEMPLATES =
     {
+        "object/factory/crafting_qa_dispenser_alcohol.iff",
         "object/factory/crafting_qa_dispenser_ball_of_dough.iff",
+        "object/factory/crafting_qa_dispenser_bantha_butter.iff",
         "object/factory/crafting_qa_dispenser_carbosyrup.iff",
         "object/factory/crafting_qa_dispenser_cask.iff",
         "object/factory/crafting_qa_dispenser_cereal_flakes.iff",
         "object/factory/crafting_qa_dispenser_fryer_repair_tool.iff",
-        "object/factory/crafting_qa_dispenser_large_glass.iff"
+        "object/factory/crafting_qa_dispenser_large_glass.iff",
+        "object/factory/crafting_qa_dispenser_protato.iff",
+        "object/factory/crafting_qa_dispenser_small_glass.iff",
+        "object/factory/crafting_qa_dispenser_soypro.iff",
+        "object/factory/crafting_qa_dispenser_sweet_cake_mix.iff"
+    };
+
+    public static final String[] TISSUE_COMPONENT_OPTIONS =
+    {
+        "Broad-Spectrum Nutrients Dispenser (500 identical components)",
+        "Edible Nano Constructors Dispenser (500 identical components)",
+        "Hyper Yeast Additive Dispenser (500 identical components)",
+        "Hyper Yeast Concentrate Dispenser (500 identical components)",
+        "Intelligent Nanonutrients Dispenser (500 identical components)",
+        "Micronutrient Supplement Dispenser (500 identical components)",
+        "Multisaccharide Dimate Dispenser (500 identical components)",
+        "Multisaccharide Pentamate Dispenser (500 identical components)",
+        "Multisaccharide Tetramate Dispenser (500 identical components)"
+    };
+
+    public static final String[] TISSUE_COMPONENT_PRODUCTS =
+    {
+        "Broad-Spectrum Nutrients", "Edible Nano Constructors", "Hyper Yeast Additive",
+        "Hyper Yeast Concentrate", "Intelligent Nanonutrients", "Micronutrient Supplement",
+        "Multisaccharide Dimate", "Multisaccharide Pentamate", "Multisaccharide Tetramate"
+    };
+
+    public static final String[] TISSUE_COMPONENT_SCHEMATICS =
+    {
+        "object/draft_schematic/bio_engineer/bio_component/bio_component_food_medium_nutrition.iff",
+        "object/draft_schematic/bio_engineer/bio_component/bio_component_food_heavy_quantity.iff",
+        "object/draft_schematic/bio_engineer/bio_component/bio_component_food_light_quantity.iff",
+        "object/draft_schematic/bio_engineer/bio_component/bio_component_food_medium_quantity.iff",
+        "object/draft_schematic/bio_engineer/bio_component/bio_component_food_heavy_nutrition.iff",
+        "object/draft_schematic/bio_engineer/bio_component/bio_component_food_light_nutrition.iff",
+        "object/draft_schematic/bio_engineer/bio_component/bio_component_food_light_flavor.iff",
+        "object/draft_schematic/bio_engineer/bio_component/bio_component_food_heavy_flavor.iff",
+        "object/draft_schematic/bio_engineer/bio_component/bio_component_food_medium_flavor.iff"
+    };
+
+    public static final String[] TISSUE_COMPONENT_TEMPLATES =
+    {
+        "object/factory/crafting_qa_dispenser_broad_spectrum_nutrients.iff",
+        "object/factory/crafting_qa_dispenser_edible_nano_constructors.iff",
+        "object/factory/crafting_qa_dispenser_hyper_yeast_additive.iff",
+        "object/factory/crafting_qa_dispenser_hyper_yeast_concentrate.iff",
+        "object/factory/crafting_qa_dispenser_intelligent_nanonutrients.iff",
+        "object/factory/crafting_qa_dispenser_micronutrient_supplement.iff",
+        "object/factory/crafting_qa_dispenser_multisaccharide_dimate.iff",
+        "object/factory/crafting_qa_dispenser_multisaccharide_pentamate.iff",
+        "object/factory/crafting_qa_dispenser_multisaccharide_tetramate.iff"
     };
 
     public static final String[] STRUCTURE_COMPONENT_OPTIONS =
@@ -1016,9 +1087,17 @@ public class terminal_crafting_qa extends script.base_script
         {
             showList(player, "Select a clothing component dispenser.", "Domestic Trader - Clothing", CLOTHING_COMPONENT_OPTIONS, "handleClothingComponentSelect");
         }
+        else if (profession == 0 && category == 1)
+        {
+            showList(player, "Select a Domestic Food component category.", "Domestic Trader - Food", FOOD_COMPONENT_CATEGORIES, "handleFoodComponentCategorySelect");
+        }
+        else if (profession == 0 && category == 2)
+        {
+            showList(player, "Select a food component dispenser.", "Domestic Food - Components", FOOD_COMPONENT_OPTIONS, "handleFoodComponentSelect");
+        }
         else if (profession == 0)
         {
-            showList(player, "Select a food component dispenser.", "Domestic Trader - Food", FOOD_COMPONENT_OPTIONS, "handleFoodComponentSelect");
+            showList(player, "Select a tissue culture dispenser.", "Domestic Food - Tissue Culture", TISSUE_COMPONENT_OPTIONS, "handleTissueComponentSelect");
         }
         else
         {
@@ -1035,12 +1114,30 @@ public class terminal_crafting_qa extends script.base_script
         return SCRIPT_CONTINUE;
     }
 
+    public int handleFoodComponentCategorySelect(obj_id self, dictionary params) throws InterruptedException
+    {
+        obj_id player = sui.getPlayerId(params);
+        if (!validCraftingSelection(player, params, FOOD_COMPONENT_CATEGORIES.length)) return SCRIPT_CONTINUE;
+        int selection = sui.getListboxSelectedRow(params);
+        showComponentProductMenu(player, 0, selection + 2);
+        return SCRIPT_CONTINUE;
+    }
+
     public int handleFoodComponentSelect(obj_id self, dictionary params) throws InterruptedException
     {
         obj_id player = sui.getPlayerId(params);
         if (!validCraftingSelection(player, params, FOOD_COMPONENT_OPTIONS.length) || !beginCraftingQaIssue(player)) return SCRIPT_CONTINUE;
         int selection = sui.getListboxSelectedRow(params);
-        issueComponentDispenser(player, FOOD_COMPONENT_PRODUCTS[selection], FOOD_COMPONENT_SCHEMATICS[selection], FOOD_COMPONENT_TEMPLATES[selection], 0, 1);
+        issueComponentDispenser(player, FOOD_COMPONENT_PRODUCTS[selection], FOOD_COMPONENT_SCHEMATICS[selection], FOOD_COMPONENT_TEMPLATES[selection], 0, 2);
+        return SCRIPT_CONTINUE;
+    }
+
+    public int handleTissueComponentSelect(obj_id self, dictionary params) throws InterruptedException
+    {
+        obj_id player = sui.getPlayerId(params);
+        if (!validCraftingSelection(player, params, TISSUE_COMPONENT_OPTIONS.length) || !beginCraftingQaIssue(player)) return SCRIPT_CONTINUE;
+        int selection = sui.getListboxSelectedRow(params);
+        issueComponentDispenser(player, TISSUE_COMPONENT_PRODUCTS[selection], TISSUE_COMPONENT_SCHEMATICS[selection], TISSUE_COMPONENT_TEMPLATES[selection], 0, 3);
         return SCRIPT_CONTINUE;
     }
 
