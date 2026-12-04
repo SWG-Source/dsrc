@@ -21,7 +21,8 @@ public class terminal_crafting_qa extends script.base_script
     public static final String[] COMPONENT_DISPENSER_CATEGORIES =
     {
         "Domestic Trader",
-        "Structures Trader"
+        "Structures Trader",
+        "Engineering Trader"
     };
 
     public static final String[] DOMESTIC_COMPONENT_CATEGORIES =
@@ -33,6 +34,11 @@ public class terminal_crafting_qa extends script.base_script
     public static final String[] STRUCTURES_COMPONENT_CATEGORIES =
     {
         "Structures"
+    };
+
+    public static final String[] ENGINEERING_COMPONENT_CATEGORIES =
+    {
+        "Electronic Components"
     };
 
     public static final String[] FOOD_COMPONENT_CATEGORIES =
@@ -184,6 +190,48 @@ public class terminal_crafting_qa extends script.base_script
         "object/factory/crafting_qa_dispenser_multisaccharide_dimate.iff",
         "object/factory/crafting_qa_dispenser_multisaccharide_pentamate.iff",
         "object/factory/crafting_qa_dispenser_multisaccharide_tetramate.iff"
+    };
+
+    public static final String[] ELECTRONIC_COMPONENT_OPTIONS =
+    {
+        "Advanced Control Unit Dispenser (500 identical components)",
+        "Advanced Micro Sensor Suite Dispenser (500 identical components)",
+        "Control Unit Dispenser (500 identical components)",
+        "Electronics GP Module Dispenser (500 identical components)",
+        "Electronics Memory Module Dispenser (500 identical components)",
+        "Energy Distributor Dispenser (500 identical components)",
+        "Micro Sensor Suite Dispenser (500 identical components)",
+        "Power Conditioner Dispenser (500 identical components)"
+    };
+
+    public static final String[] ELECTRONIC_COMPONENT_PRODUCTS =
+    {
+        "Advanced Control Unit", "Advanced Micro Sensor Suite", "Control Unit", "Electronics GP Module",
+        "Electronics Memory Module", "Energy Distributor", "Micro Sensor Suite", "Power Conditioner"
+    };
+
+    public static final String[] ELECTRONIC_COMPONENT_SCHEMATICS =
+    {
+        "object/draft_schematic/item/component/item_electronic_control_unit_advanced.iff",
+        "object/draft_schematic/item/component/item_micro_sensor_suite_advanced.iff",
+        "object/draft_schematic/item/component/item_electronic_control_unit.iff",
+        "object/draft_schematic/item/component/item_electronics_gp_module.iff",
+        "object/draft_schematic/item/component/item_electronics_memory_module.iff",
+        "object/draft_schematic/item/component/item_electronic_energy_distributor.iff",
+        "object/draft_schematic/item/component/item_micro_sensor_suite.iff",
+        "object/draft_schematic/item/component/item_electronic_power_conditioner.iff"
+    };
+
+    public static final String[] ELECTRONIC_COMPONENT_TEMPLATES =
+    {
+        "object/factory/crafting_qa_dispenser_advanced_control_unit.iff",
+        "object/factory/crafting_qa_dispenser_advanced_micro_sensor_suite.iff",
+        "object/factory/crafting_qa_dispenser_control_unit.iff",
+        "object/factory/crafting_qa_dispenser_electronics_gp_module.iff",
+        "object/factory/crafting_qa_dispenser_electronics_memory_module.iff",
+        "object/factory/crafting_qa_dispenser_energy_distributor.iff",
+        "object/factory/crafting_qa_dispenser_micro_sensor_suite.iff",
+        "object/factory/crafting_qa_dispenser_power_conditioner.iff"
     };
 
     public static final String[] STRUCTURE_COMPONENT_OPTIONS =
@@ -1057,9 +1105,13 @@ public class terminal_crafting_qa extends script.base_script
         {
             showList(player, "Select a Domestic Trader component category.", "Domestic Trader Components", DOMESTIC_COMPONENT_CATEGORIES, "handleDomesticComponentCategorySelect");
         }
-        else
+        else if (profession == 1)
         {
             showList(player, "Select a Structures Trader component category.", "Structures Trader Components", STRUCTURES_COMPONENT_CATEGORIES, "handleStructuresComponentCategorySelect");
+        }
+        else
+        {
+            showList(player, "Select an Engineering Trader component category.", "Engineering Trader Components", ENGINEERING_COMPONENT_CATEGORIES, "handleEngineeringComponentCategorySelect");
         }
     }
 
@@ -1081,6 +1133,15 @@ public class terminal_crafting_qa extends script.base_script
         return SCRIPT_CONTINUE;
     }
 
+    public int handleEngineeringComponentCategorySelect(obj_id self, dictionary params) throws InterruptedException
+    {
+        obj_id player = sui.getPlayerId(params);
+        if (!validCraftingSelection(player, params, ENGINEERING_COMPONENT_CATEGORIES.length)) return SCRIPT_CONTINUE;
+        int selection = sui.getListboxSelectedRow(params);
+        showComponentProductMenu(player, 2, selection);
+        return SCRIPT_CONTINUE;
+    }
+
     public void showComponentProductMenu(obj_id player, int profession, int category) throws InterruptedException
     {
         if (profession == 0 && category == 0)
@@ -1099,9 +1160,13 @@ public class terminal_crafting_qa extends script.base_script
         {
             showList(player, "Select a tissue culture dispenser.", "Domestic Food - Tissue Culture", TISSUE_COMPONENT_OPTIONS, "handleTissueComponentSelect");
         }
-        else
+        else if (profession == 1)
         {
             showList(player, "Select a structure component dispenser.", "Structures Trader - Structures", STRUCTURE_COMPONENT_OPTIONS, "handleStructureComponentSelect");
+        }
+        else
+        {
+            showList(player, "Select an electronic component dispenser.", "Engineering Trader - Electronic Components", ELECTRONIC_COMPONENT_OPTIONS, "handleElectronicComponentSelect");
         }
     }
 
@@ -1147,6 +1212,15 @@ public class terminal_crafting_qa extends script.base_script
         if (!validCraftingSelection(player, params, STRUCTURE_COMPONENT_OPTIONS.length) || !beginCraftingQaIssue(player)) return SCRIPT_CONTINUE;
         int selection = sui.getListboxSelectedRow(params);
         issueComponentDispenser(player, STRUCTURE_COMPONENT_PRODUCTS[selection], STRUCTURE_COMPONENT_SCHEMATICS[selection], STRUCTURE_COMPONENT_TEMPLATES[selection], 1, 0);
+        return SCRIPT_CONTINUE;
+    }
+
+    public int handleElectronicComponentSelect(obj_id self, dictionary params) throws InterruptedException
+    {
+        obj_id player = sui.getPlayerId(params);
+        if (!validCraftingSelection(player, params, ELECTRONIC_COMPONENT_OPTIONS.length) || !beginCraftingQaIssue(player)) return SCRIPT_CONTINUE;
+        int selection = sui.getListboxSelectedRow(params);
+        issueComponentDispenser(player, ELECTRONIC_COMPONENT_PRODUCTS[selection], ELECTRONIC_COMPONENT_SCHEMATICS[selection], ELECTRONIC_COMPONENT_TEMPLATES[selection], 2, 0);
         return SCRIPT_CONTINUE;
     }
 
