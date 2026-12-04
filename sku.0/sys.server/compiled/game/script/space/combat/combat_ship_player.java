@@ -198,6 +198,11 @@ public class combat_ship_player extends script.base_script
         }
         return SCRIPT_CONTINUE;
     }
+    public int cmdLandShip(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
+    {
+        atmospheric_flight.land(self);
+        return SCRIPT_CONTINUE;
+    }
     public int cmdOpenWings(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
     {
         obj_id shipId = space_transition.getContainingShip(self);
