@@ -227,7 +227,9 @@ public class terminal_character_builder extends script.base_script
         "Tusken, Axkva Min, Echo Base, IG-88 Tokens",
         "Exar Kun, Black Sun, Marauder, Space Duty Tokens",
         "Holoshrouds for costume testing",
-	"Chronicles Tokens"
+	"Chronicles Tokens",
+        "Rebel Station Battle Tokens",
+        "Imperial Station Battle Tokens"
     };
     public static final String[] RESOURCE_TYPES = {
         "Creature Resources",
@@ -5899,7 +5901,7 @@ public class terminal_character_builder extends script.base_script
             closeOldWindow(player);
             return SCRIPT_CONTINUE;
         }
-        if (idx == -1 || idx > DEV_TESTING_OPTIONS.length)
+        if (idx < 0 || idx >= DEV_TESTING_OPTIONS.length)
         {
             cleanScriptVars(player);
             return SCRIPT_CONTINUE;
@@ -5954,8 +5956,16 @@ public class terminal_character_builder extends script.base_script
                 static_item.createNewItemFunction("item_pgc_token_01", pInv, 250);
                 static_item.createNewItemFunction("item_pgc_token_02", pInv, 250);
                 static_item.createNewItemFunction("item_pgc_token_03", pInv, 250);
-                break;		
-                default:
+                break;
+            case 11:
+                static_item.createNewItemFunction("item_rebel_station_token_01_01", pInv, 500);
+                static_item.createNewItemFunction("item_rebel_station_token_01_01", pInv, 500);
+                break;
+            case 12:
+                static_item.createNewItemFunction("item_imperial_station_token_01_01", pInv, 500);
+                static_item.createNewItemFunction("item_imperial_station_token_01_01", pInv, 500);
+                break;
+            default:
                 cleanScriptVars(player);
                 break;
         }
