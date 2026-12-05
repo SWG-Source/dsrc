@@ -5119,6 +5119,15 @@ public class base_player extends script.base_script
         bio_engineer.completeHarvest(self);
         return SCRIPT_CONTINUE;
     }
+    private location getCurrentWaypointLocation(obj_id player) throws InterruptedException
+    {
+        obj_id atmosphericShip = atmospheric_flight.getActiveShipForPlayer(player);
+        if (isIdValid(atmosphericShip))
+        {
+            return getWorldLocation(atmosphericShip);
+        }
+        return getWorldLocation(player);
+    }
     public int cmdWaypoint(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
     {
         String wpColor = null;
@@ -5160,7 +5169,7 @@ public class base_player extends script.base_script
         location spot = null;
         if (parsedParams == null || (parsedParams.size() <= 0))
         {
-            spot = getWorldLocation(self);
+            spot = getCurrentWaypointLocation(self);
             if (spot != null)
             {
                 displayCoordX = spot.x;
@@ -5307,7 +5316,7 @@ public class base_player extends script.base_script
                 {
                     intendedTarget = null;
                     lookAtTarget = null;
-                    spot = getWorldLocation(self);
+                    spot = getCurrentWaypointLocation(self);
                 }
                 if (spot != null)
                 {
