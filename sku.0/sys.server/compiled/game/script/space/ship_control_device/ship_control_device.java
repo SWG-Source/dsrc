@@ -286,12 +286,18 @@ public class ship_control_device extends script.base_script
         }
         if (item == menu_info_types.SERVER_MENU5)
         {
-            atmospheric_flight.launch(player, space_transition.getShipFromShipControlDevice(self));
+            if (atmospheric_flight.launch(player, space_transition.getShipFromShipControlDevice(self)))
+            {
+                sendDirtyObjectMenuNotification(self);
+            }
             return SCRIPT_CONTINUE;
         }
         if (item == menu_info_types.SERVER_MENU6)
         {
-            atmospheric_flight.land(player, atmospheric_flight.getActiveShipForControlDevice(player, self));
+            if (atmospheric_flight.land(player, atmospheric_flight.getActiveShipForControlDevice(player, self)))
+            {
+                sendDirtyObjectMenuNotification(self);
+            }
             return SCRIPT_CONTINUE;
         }
         if (item == menu_info_types.DICE_ROLL)
