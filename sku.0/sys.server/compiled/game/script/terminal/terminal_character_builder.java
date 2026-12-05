@@ -753,10 +753,40 @@ public class terminal_character_builder extends script.base_script
     };
 
     public static final String[] PILOT_SKILLS = {
-        "Master Imperial Pilot",
-        "Master Rebel Pilot",
-        "Neutral Pilot",
+        "Freelance - CorSec Squadron",
+        "Freelance - RSF Squadron",
+        "Freelance - Smuggler Alliance",
+        "Rebel - Arkon's Havoc Squadron",
+        "Rebel - Crimson Phoenix Squadron",
+        "Rebel - Vortex Squadron",
+        "Imperial - Black Epsilon Squadron",
+        "Imperial - Imperial Inquisition",
+        "Imperial - Storm Squadron",
         "Revoke Pilot"
+    };
+
+    public static final String[] PILOT_SKILL_PREFIXES = {
+        space_skill.NEUTRAL,
+        space_skill.NEUTRAL,
+        space_skill.NEUTRAL,
+        space_skill.REBEL,
+        space_skill.REBEL,
+        space_skill.REBEL,
+        space_skill.IMPERIAL,
+        space_skill.IMPERIAL,
+        space_skill.IMPERIAL
+    };
+
+    public static final String[] PILOT_SQUADRON_TRACKS = {
+        space_flags.PRIVATEER_CORELLIA,
+        space_flags.PRIVATEER_NABOO,
+        space_flags.PRIVATEER_TATOOINE,
+        space_flags.REBEL_CORELLIA,
+        space_flags.REBEL_TATOOINE,
+        space_flags.REBEL_NABOO,
+        space_flags.IMPERIAL_CORELLIA,
+        space_flags.IMPERIAL_NABOO,
+        space_flags.IMPERIAL_TATOOINE
     };
 
     public static final String[] ASTROMECH_DROIDS = {
@@ -3535,6 +3565,7 @@ public class terminal_character_builder extends script.base_script
                 {
                     skill.revokeSkill(player, "pilot_" + pilotFaction + space_skill.SKILL_NAMES[i]);
                 }
+                space_flags.clearSpaceTrack(player);
                 utils.removeScriptVar(player, "revokePilotSkill");
                 sendSystemMessageTestingOnly(player, "Pilot Skills Revoked.");
                 return true;
@@ -3566,7 +3597,7 @@ public class terminal_character_builder extends script.base_script
             closeOldWindow(player);
             return SCRIPT_CONTINUE;
         }
-        if (idx == -1 || idx > PILOT_SKILLS.length)
+        if (idx < 0 || idx >= PILOT_SKILLS.length)
         {
             cleanScriptVars(player);
             return SCRIPT_CONTINUE;
@@ -3587,71 +3618,24 @@ public class terminal_character_builder extends script.base_script
             sendSystemMessageTestingOnly(player, "The system was unable to revoke your pilot skills.");
             return SCRIPT_OVERRIDE;
         }
-        if (idx == 0)
+        if (idx == PILOT_SKILL_PREFIXES.length)
         {
-            skill.grantSkill(player, "pilot_imperial_navy_novice");
-            skill.grantSkill(player, "pilot_imperial_navy_starships_01");
-            skill.grantSkill(player, "pilot_imperial_navy_starships_02");
-            skill.grantSkill(player, "pilot_imperial_navy_starships_03");
-            skill.grantSkill(player, "pilot_imperial_navy_starships_04");
-            skill.grantSkill(player, "pilot_imperial_navy_weapons_01");
-            skill.grantSkill(player, "pilot_imperial_navy_weapons_02");
-            skill.grantSkill(player, "pilot_imperial_navy_weapons_03");
-            skill.grantSkill(player, "pilot_imperial_navy_weapons_04");
-            skill.grantSkill(player, "pilot_imperial_navy_procedures_01");
-            skill.grantSkill(player, "pilot_imperial_navy_procedures_02");
-            skill.grantSkill(player, "pilot_imperial_navy_procedures_03");
-            skill.grantSkill(player, "pilot_imperial_navy_procedures_04");
-            skill.grantSkill(player, "pilot_imperial_navy_droid_01");
-            skill.grantSkill(player, "pilot_imperial_navy_droid_02");
-            skill.grantSkill(player, "pilot_imperial_navy_droid_03");
-            skill.grantSkill(player, "pilot_imperial_navy_droid_04");
-            skill.grantSkill(player, "pilot_imperial_navy_master");
-            sendSystemMessageTestingOnly(player, "Master Imperial Pilot skills received.");
+            space_flags.clearSpaceTrack(player);
         }
-        else if (idx == 1)
+        else
         {
-            skill.grantSkill(player, "pilot_rebel_navy_novice");
-            skill.grantSkill(player, "pilot_rebel_navy_starships_01");
-            skill.grantSkill(player, "pilot_rebel_navy_starships_02");
-            skill.grantSkill(player, "pilot_rebel_navy_starships_03");
-            skill.grantSkill(player, "pilot_rebel_navy_starships_04");
-            skill.grantSkill(player, "pilot_rebel_navy_weapons_01");
-            skill.grantSkill(player, "pilot_rebel_navy_weapons_02");
-            skill.grantSkill(player, "pilot_rebel_navy_weapons_03");
-            skill.grantSkill(player, "pilot_rebel_navy_weapons_04");
-            skill.grantSkill(player, "pilot_rebel_navy_procedures_01");
-            skill.grantSkill(player, "pilot_rebel_navy_procedures_02");
-            skill.grantSkill(player, "pilot_rebel_navy_procedures_03");
-            skill.grantSkill(player, "pilot_rebel_navy_procedures_04");
-            skill.grantSkill(player, "pilot_rebel_navy_droid_01");
-            skill.grantSkill(player, "pilot_rebel_navy_droid_02");
-            skill.grantSkill(player, "pilot_rebel_navy_droid_03");
-            skill.grantSkill(player, "pilot_rebel_navy_droid_04");
-            skill.grantSkill(player, "pilot_rebel_navy_master");
-            sendSystemMessageTestingOnly(player, "Master Rebel Pilot skills received.");
-        }
-        else if (idx == 2)
-        {
-            skill.grantSkill(player, "pilot_neutral_novice");
-            skill.grantSkill(player, "pilot_neutral_starships_01");
-            skill.grantSkill(player, "pilot_neutral_starships_02");
-            skill.grantSkill(player, "pilot_neutral_starships_03");
-            skill.grantSkill(player, "pilot_neutral_starships_04");
-            skill.grantSkill(player, "pilot_neutral_weapons_01");
-            skill.grantSkill(player, "pilot_neutral_weapons_02");
-            skill.grantSkill(player, "pilot_neutral_weapons_03");
-            skill.grantSkill(player, "pilot_neutral_weapons_04");
-            skill.grantSkill(player, "pilot_neutral_procedures_01");
-            skill.grantSkill(player, "pilot_neutral_procedures_02");
-            skill.grantSkill(player, "pilot_neutral_procedures_03");
-            skill.grantSkill(player, "pilot_neutral_procedures_04");
-            skill.grantSkill(player, "pilot_neutral_droid_01");
-            skill.grantSkill(player, "pilot_neutral_droid_02");
-            skill.grantSkill(player, "pilot_neutral_droid_03");
-            skill.grantSkill(player, "pilot_neutral_droid_04");
-            skill.grantSkill(player, "pilot_neutral_master");
-            sendSystemMessageTestingOnly(player, "Master Privateer Pilot skills received.");
+            String pilotSkillPrefix = PILOT_SKILL_PREFIXES[idx];
+            space_flags.setSpaceTrack(player, PILOT_SQUADRON_TRACKS[idx]);
+            for (String skillSuffix : qa.GRANT_SPACE_SKILLS)
+            {
+                if (!skill.grantSkill(player, pilotSkillPrefix + skillSuffix))
+                {
+                    revokePilotingSkills(player);
+                    sendSystemMessageTestingOnly(player, "The system was unable to grant all pilot skills.");
+                    return SCRIPT_OVERRIDE;
+                }
+            }
+            sendSystemMessageTestingOnly(player, "Master Pilot skills received for " + PILOT_SKILLS[idx] + ".");
         }
         handlePilotSkillSelect(player);
         return SCRIPT_CONTINUE;
