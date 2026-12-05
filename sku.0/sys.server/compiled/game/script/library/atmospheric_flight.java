@@ -8,6 +8,7 @@ public class atmospheric_flight extends script.base_script
     public static final String CONFIG_ENABLED = "atmosphericFlightEnabled";
     public static final String CONFIG_PLANETS = "atmosphericFlightPlanets";
     public static final String CONFIG_LAUNCH_ALTITUDE = "atmosphericFlightLaunchAltitude";
+    public static final String CONFIG_COLLISION_DAMAGE_ENABLED = "atmosphericFlightCollisionDamageEnabled";
     public static final String OBJVAR_ACTIVE = "atmosphericFlight.active";
     public static final float DEFAULT_LAUNCH_ALTITUDE = 100.0f;
 
@@ -18,6 +19,11 @@ public class atmospheric_flight extends script.base_script
     public static boolean isEnabled() throws InterruptedException
     {
         return "true".equalsIgnoreCase(getConfigSetting(CONFIG_SECTION, CONFIG_ENABLED));
+    }
+
+    public static boolean isCollisionDamageEnabled() throws InterruptedException
+    {
+        return "true".equalsIgnoreCase(getConfigSetting(CONFIG_SECTION, CONFIG_COLLISION_DAMAGE_ENABLED));
     }
 
     public static boolean isPlanetEnabled(String planet) throws InterruptedException
