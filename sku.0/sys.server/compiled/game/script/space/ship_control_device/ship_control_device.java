@@ -101,15 +101,16 @@ public class ship_control_device extends script.base_script
                 mi.addRootMenu(menu_info_types.SERVER_MENU4, strSpam2);
             }
 
-            obj_id pilotedShip = getPilotedShip(player);
-            if (atmospheric_flight.isAtmosphericShip(pilotedShip) && pilotedShip == objShip)
-            {
-                mi.addRootMenu(menu_info_types.SERVER_MENU6, new string_id("space/space_interaction", "land_ship"));
-            }
-            else if (atmospheric_flight.canLaunch(player, objShip))
+            if (atmospheric_flight.canLaunch(player, objShip))
             {
                 mi.addRootMenu(menu_info_types.SERVER_MENU5, new string_id("space/space_interaction", "launch_ship"));
             }
+        }
+
+        obj_id pilotedShip = atmospheric_flight.getActiveShipForControlDevice(player, self);
+        if (isIdValid(pilotedShip))
+        {
+            mi.addRootMenu(menu_info_types.SERVER_MENU6, new string_id("space/space_interaction", "land_ship"));
         }
         return SCRIPT_CONTINUE;
     }
@@ -290,7 +291,7 @@ public class ship_control_device extends script.base_script
         }
         if (item == menu_info_types.SERVER_MENU6)
         {
-            atmospheric_flight.land(player);
+            atmospheric_flight.land(player, atmospheric_flight.getActiveShipForControlDevice(player, self));
             return SCRIPT_CONTINUE;
         }
         if (item == menu_info_types.DICE_ROLL)

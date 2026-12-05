@@ -63,6 +63,26 @@ public class atmospheric_flight extends script.base_script
         return isIdValid(ship) && hasObjVar(ship, OBJVAR_ACTIVE);
     }
 
+    public static obj_id getActiveShipForPlayer(obj_id player) throws InterruptedException
+    {
+        obj_id ship = getPilotedShip(player);
+        if (!isAtmosphericShip(ship))
+        {
+            ship = space_transition.getContainingShip(player);
+        }
+        return isAtmosphericShip(ship) ? ship : null;
+    }
+
+    public static obj_id getActiveShipForControlDevice(obj_id player, obj_id shipControlDevice) throws InterruptedException
+    {
+        obj_id ship = getActiveShipForPlayer(player);
+        if (!isIdValid(ship) || getObjIdObjVar(shipControlDevice, "ship") != ship)
+        {
+            return null;
+        }
+        return ship;
+    }
+
     public static boolean launch(obj_id player, obj_id ship) throws InterruptedException
     {
         if (!canLaunch(player, ship))
@@ -71,25 +91,33 @@ public class atmospheric_flight extends script.base_script
             return false;
         }
 
-        location launchLocation = getLocation(player);
+        location unpackLocation = getLocation(player);
+        unpackLocation.cell = null;
+
+        location launchLocation = new location(unpackLocation);
         launchLocation.cell = null;
         launchLocation.y += getLaunchAltitude();
 
-        if (!space_transition.unpackShipForPlayer(player, ship, launchLocation))
+        if (!space_transition.unpackShipForPlayer(player, ship, unpackLocation))
         {
             sendSystemMessageTestingOnly(player, "Unable to launch the ship into atmospheric flight.");
             return false;
         }
 
         setObjVar(ship, OBJVAR_ACTIVE, 1);
+        setLocation(ship, launchLocation);
         CustomerServiceLog("atmospheric_flight", "LAUNCH|PLAYER:" + player + "|SHIP:" + ship + "|LOCATION:" + launchLocation);
         return true;
     }
 
     public static boolean land(obj_id player) throws InterruptedException
     {
-        obj_id ship = getPilotedShip(player);
-        if (!isAtmosphericShip(ship) || getOwner(ship) != player)
+        return land(player, getActiveShipForPlayer(player));
+    }
+
+    public static boolean land(obj_id player, obj_id ship) throws InterruptedException
+    {
+        if (!isAtmosphericShip(ship) || getOwner(ship) != player || getPilotId(ship) != player)
         {
             sendSystemMessageTestingOnly(player, "You are not piloting your ship in atmospheric flight.");
             return false;
