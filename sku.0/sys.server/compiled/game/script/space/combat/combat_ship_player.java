@@ -2979,6 +2979,11 @@ public class combat_ship_player extends script.base_script
         obj_id ship = space_transition.getContainingShip(self);
         if (isIdValid(ship))
         {
+            if (atmospheric_flight.isAtmosphericShip(ship) && getOwner(ship) == self && getPilotId(ship) == self)
+            {
+                atmospheric_flight.land(self, ship);
+                return SCRIPT_CONTINUE;
+            }
             if (space_utils.isShipWithInterior(ship) && space_utils.isInStation(self))
             {
                 queueCommand(self, (-1465754503), self, "", COMMAND_PRIORITY_FRONT);
