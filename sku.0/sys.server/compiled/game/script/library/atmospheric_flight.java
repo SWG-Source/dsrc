@@ -10,7 +10,10 @@ public class atmospheric_flight extends script.base_script
     public static final String CONFIG_LAUNCH_ALTITUDE = "atmosphericFlightLaunchAltitude";
     public static final String CONFIG_COLLISION_DAMAGE_ENABLED = "atmosphericFlightCollisionDamageEnabled";
     public static final String OBJVAR_ACTIVE = "atmosphericFlight.active";
+    public static final String OBJVAR_SPACE_TRANSITION_PENDING = "atmosphericFlight.spaceTransitionPending";
     public static final float DEFAULT_LAUNCH_ALTITUDE = 100.0f;
+    public static final float ENTER_SPACE_ALTITUDE = 6000.0f;
+    public static final float ENTER_SPACE_VERIFY_DELAY = 8.0f;
 
     public atmospheric_flight()
     {
@@ -137,6 +140,69 @@ public class atmospheric_flight extends script.base_script
         CustomerServiceLog("atmospheric_flight", "LAND|PLAYER:" + player + "|SHIP:" + ship + "|LOCATION:" + landingLocation);
         space_transition.packShip(ship);
         return true;
+    }
+
+    public static boolean enterSpace(obj_id player, String hyperspacePoint) throws InterruptedException
+    {
+        obj_id ship = getActiveShipForPlayer(player);
+        if (!canEnterSpace(player, ship, hyperspacePoint))
+        {
+            sendSystemMessageTestingOnly(player, "You must pilot your atmospheric fighter above 6000 meters and select a valid hyperspace point.");
+            return false;
+        }
+
+        dictionary verification = new dictionary();
+        verification.put("ship", ship);
+        verification.put("groundScene", getCurrentSceneName());
+
+        setObjVar(ship, OBJVAR_SPACE_TRANSITION_PENDING, hyperspacePoint);
+        removeObjVar(ship, OBJVAR_ACTIVE);
+        messageTo(player, "verifyAtmosphericSpaceTransition", verification, ENTER_SPACE_VERIFY_DELAY, false);
+        CustomerServiceLog("atmospheric_flight", "ENTER_SPACE_BEGIN|PLAYER:" + player + "|SHIP:" + ship + "|POINT:" + hyperspacePoint + "|LOCATION:" + getLocation(ship));
+        hyperspacePlayerToHyperspacePoint(player, hyperspacePoint, null, true, isGod(player));
+        return true;
+    }
+
+    public static boolean canEnterSpace(obj_id player, obj_id ship, String hyperspacePoint) throws InterruptedException
+    {
+        if (!isEnabled() || !isGod(player) || isSpaceScene() || !isPlanetEnabled(getCurrentSceneName()))
+        {
+            return false;
+        }
+        if (!isAtmosphericShip(ship) || getOwner(ship) != player || getPilotId(ship) != player || getGameObjectType(ship) != GOT_ship_fighter || space_utils.isShipWithInterior(ship))
+        {
+            return false;
+        }
+        if (getLocation(ship).y < ENTER_SPACE_ALTITUDE || hyperspacePoint == null || hyperspacePoint.length() == 0)
+        {
+            return false;
+        }
+
+        String destinationScene = getSceneForHyperspacePoint(hyperspacePoint);
+        return destinationScene != null && destinationScene.startsWith("space_");
+    }
+
+    public static void verifySpaceTransition(obj_id player, obj_id ship, String groundScene) throws InterruptedException
+    {
+        if (!isIdValid(ship) || !hasObjVar(ship, OBJVAR_SPACE_TRANSITION_PENDING))
+        {
+            return;
+        }
+
+        removeObjVar(ship, OBJVAR_SPACE_TRANSITION_PENDING);
+        if (isSpaceScene())
+        {
+            removeObjVar(ship, OBJVAR_ACTIVE);
+            CustomerServiceLog("atmospheric_flight", "ENTER_SPACE_COMPLETE|PLAYER:" + player + "|SHIP:" + ship + "|SCENE:" + getCurrentSceneName() + "|LOCATION:" + getLocation(ship));
+            return;
+        }
+
+        if (groundScene != null && groundScene.equals(getCurrentSceneName()) && getOwner(ship) == player && getPilotId(ship) == player)
+        {
+            setObjVar(ship, OBJVAR_ACTIVE, 1);
+            CustomerServiceLog("atmospheric_flight", "ENTER_SPACE_RECOVERED|PLAYER:" + player + "|SHIP:" + ship + "|SCENE:" + getCurrentSceneName() + "|LOCATION:" + getLocation(ship));
+            sendSystemMessageTestingOnly(player, "The space transition did not complete. Atmospheric flight controls have been restored.");
+        }
     }
 
     private static float getLaunchAltitude() throws InterruptedException
