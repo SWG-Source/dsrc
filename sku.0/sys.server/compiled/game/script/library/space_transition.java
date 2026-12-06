@@ -149,6 +149,11 @@ public class space_transition extends script.base_script
             removeObjVar(player, "space.launch");
             if (isIdValid(containingShip))
             {
+                if (atmospheric_flight.isValidAuthorityHandoff(player, containingShip))
+                {
+                    CustomerServiceLog("atmospheric_flight", "AUTHORITY_HANDOFF_PRESERVED|PLAYER:" + player + "|SHIP:" + containingShip + "|SCENE:" + getCurrentSceneName() + "|LOCATION:" + getLocation(containingShip));
+                    return;
+                }
                 if (debugSpaceTransition)
                 {
                     LIVE_LOG("TeleportFixup", "Player " + player + " in a ship but not in space, packing the ship.");

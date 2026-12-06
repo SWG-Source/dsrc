@@ -82,6 +82,15 @@ public class atmospheric_flight extends script.base_script
         return isAtmosphericShip(ship) ? ship : null;
     }
 
+    public static boolean isValidAuthorityHandoff(obj_id player, obj_id ship) throws InterruptedException
+    {
+        if (!isEnabled() || isSpaceScene() || !isPlanetEnabled(getCurrentSceneName()))
+        {
+            return false;
+        }
+        return isAtmosphericShip(ship) && getOwner(ship) == player && getPilotId(ship) == player && getGameObjectType(ship) == GOT_ship_fighter && !space_utils.isShipWithInterior(ship);
+    }
+
     public static obj_id getActiveShipForControlDevice(obj_id player, obj_id shipControlDevice) throws InterruptedException
     {
         obj_id ship = getActiveShipForPlayer(player);
