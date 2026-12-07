@@ -32,6 +32,7 @@ public class ship_control_device extends script.base_script
         setObjVar(self, "noTrade", 1);
         removeObjVar(self, IN_USE_OBJVAR);
         messageTo(self, "checkCollectionReactor", null, 2, false);
+        atmospheric_flight.recoverPobLandingInterlock(self);
         return SCRIPT_CONTINUE;
     }
     public int OnGetAttributes(obj_id self, obj_id objPlayer, String[] strNames, String[] strAttribs) throws InterruptedException
@@ -317,6 +318,14 @@ public class ship_control_device extends script.base_script
         if (params != null)
         {
             atmospheric_flight.completePobLanding(self, params.getObjId("ship"));
+        }
+        return SCRIPT_CONTINUE;
+    }
+    public int completeAtmosphericPobLandingInterlock(obj_id self, dictionary params) throws InterruptedException
+    {
+        if (params != null)
+        {
+            atmospheric_flight.completePobLandingInterlock(self, params.getObjId("ship"));
         }
         return SCRIPT_CONTINUE;
     }

@@ -15,10 +15,12 @@ public class atmospheric_flight extends script.base_script
     public static final String OBJVAR_ACTIVE = "atmosphericFlight.active";
     public static final String OBJVAR_SPACE_TRANSITION_PENDING = "atmosphericFlight.spaceTransitionPending";
     public static final String OBJVAR_POB_LANDING_PENDING = "atmosphericFlight.pobLandingPending";
+    public static final String OBJVAR_POB_LANDING_READY_AT = "atmosphericFlight.pobLandingReadyAt";
     public static final float DEFAULT_LAUNCH_ALTITUDE = 100.0f;
     public static final float ENTER_SPACE_ALTITUDE = 6000.0f;
     public static final float ENTER_SPACE_VERIFY_DELAY = 8.0f;
     public static final float POB_LANDING_PACK_DELAY = 1.0f;
+    public static final float POB_LANDING_RELAUNCH_DELAY = 5.0f;
     public static final String[] LIVE_POB_CHASSIS = {
         "player_gunship_rebel",
         "player_gunship_imperial",
@@ -111,6 +113,11 @@ public class atmospheric_flight extends script.base_script
         {
             return false;
         }
+        if (isPobLandingInterlockActive(ship))
+        {
+            CustomerServiceLog("atmospheric_flight", "POB_LAUNCH_BLOCKED|PLAYER:" + player + "|SHIP:" + ship + "|READY_AT:" + getIntObjVar(ship, OBJVAR_POB_LANDING_READY_AT) + "|NOW:" + getGameTime());
+            return false;
+        }
         if (getTopMostContainer(ship) == ship || !isSupportedAtmosphericShip(ship))
         {
             return false;
@@ -118,6 +125,28 @@ public class atmospheric_flight extends script.base_script
 
         int locomotion = getLocomotion(player);
         return locomotion != LOCOMOTION_WALKING && locomotion != LOCOMOTION_RUNNING;
+    }
+
+    private static boolean isPobLandingInterlockActive(obj_id ship) throws InterruptedException
+    {
+        if (!isIdValid(ship) || !hasObjVar(ship, OBJVAR_POB_LANDING_PENDING))
+        {
+            return false;
+        }
+
+        int readyAt = getIntObjVar(ship, OBJVAR_POB_LANDING_READY_AT);
+        if (readyAt <= 0 || getGameTime() < readyAt)
+        {
+            return true;
+        }
+
+        obj_id shipControlDevice = getContainedBy(ship);
+        if (isIdValid(shipControlDevice) && getObjIdObjVar(shipControlDevice, "ship") == ship)
+        {
+            clearPobLandingInterlock(shipControlDevice, ship, "EXPIRED_ON_LAUNCH_CHECK");
+            return false;
+        }
+        return true;
     }
 
     public static boolean isAtmosphericShip(obj_id ship) throws InterruptedException
@@ -240,9 +269,11 @@ public class atmospheric_flight extends script.base_script
         dictionary completion = new dictionary();
         completion.put("ship", ship);
         setObjVar(ship, OBJVAR_POB_LANDING_PENDING, 1);
+        setObjVar(ship, OBJVAR_POB_LANDING_READY_AT, getGameTime() + (int)(POB_LANDING_PACK_DELAY + POB_LANDING_RELAUNCH_DELAY));
         if (!messageTo(shipControlDevice, "completeAtmosphericPobLanding", completion, POB_LANDING_PACK_DELAY, false))
         {
             removeObjVar(ship, OBJVAR_POB_LANDING_PENDING);
+            removeObjVar(ship, OBJVAR_POB_LANDING_READY_AT);
             sendSystemMessageTestingOnly(player, "Unable to schedule POB landing completion.");
             CustomerServiceLog("atmospheric_flight", "POB_LAND_ABORTED|PLAYER:" + player + "|SHIP:" + ship + "|REASON:COMPLETION_NOT_QUEUED");
             return false;
@@ -288,6 +319,7 @@ public class atmospheric_flight extends script.base_script
         if (!isIdValid(shipControlDevice) || getObjIdObjVar(shipControlDevice, "ship") != ship || getTopMostContainer(ship) != ship || isSpaceScene())
         {
             removeObjVar(ship, OBJVAR_POB_LANDING_PENDING);
+            removeObjVar(ship, OBJVAR_POB_LANDING_READY_AT);
             CustomerServiceLog("atmospheric_flight", "POB_LAND_PACK_ABORTED|OWNER:" + owner + "|SHIP:" + ship + "|SCD:" + shipControlDevice + "|REASON:INVALID_COMPLETION_STATE");
             return;
         }
@@ -296,13 +328,93 @@ public class atmospheric_flight extends script.base_script
         if (players != null && players.size() > 0)
         {
             removeObjVar(ship, OBJVAR_POB_LANDING_PENDING);
+            removeObjVar(ship, OBJVAR_POB_LANDING_READY_AT);
             CustomerServiceLog("atmospheric_flight", "POB_LAND_PACK_ABORTED|OWNER:" + owner + "|SHIP:" + ship + "|SCD:" + shipControlDevice + "|REASON:PLAYERS_REMAIN|COUNT:" + players.size());
             return;
         }
 
-        removeObjVar(ship, OBJVAR_POB_LANDING_PENDING);
+        setObjVar(ship, OBJVAR_POB_LANDING_READY_AT, getGameTime() + (int)POB_LANDING_RELAUNCH_DELAY);
         space_transition.packShip(ship);
-        CustomerServiceLog("atmospheric_flight", "POB_LAND_PACKED|OWNER:" + owner + "|SHIP:" + ship + "|SCD:" + shipControlDevice);
+        if (!isIdValid(ship) || getContainedBy(ship) != shipControlDevice)
+        {
+            CustomerServiceLog("atmospheric_flight", "POB_LAND_PACK_ABORTED|OWNER:" + owner + "|SHIP:" + ship + "|SCD:" + shipControlDevice + "|REASON:PACK_FAILED");
+            return;
+        }
+
+        dictionary completion = new dictionary();
+        completion.put("ship", ship);
+        boolean queued = messageTo(shipControlDevice, "completeAtmosphericPobLandingInterlock", completion, POB_LANDING_RELAUNCH_DELAY, false);
+        CustomerServiceLog("atmospheric_flight", "POB_LAND_PACKED|OWNER:" + owner + "|SHIP:" + ship + "|SCD:" + shipControlDevice + "|READY_AT:" + getIntObjVar(ship, OBJVAR_POB_LANDING_READY_AT) + "|INTERLOCK_QUEUED:" + queued);
+    }
+
+    public static void completePobLandingInterlock(obj_id shipControlDevice, obj_id ship) throws InterruptedException
+    {
+        if (!isIdValid(ship) || !hasObjVar(ship, OBJVAR_POB_LANDING_PENDING))
+        {
+            return;
+        }
+
+        int remaining = getIntObjVar(ship, OBJVAR_POB_LANDING_READY_AT) - getGameTime();
+        if (remaining > 0)
+        {
+            dictionary completion = new dictionary();
+            completion.put("ship", ship);
+            messageTo(shipControlDevice, "completeAtmosphericPobLandingInterlock", completion, (float)remaining, false);
+            return;
+        }
+
+        if (isIdValid(shipControlDevice) && getContainedBy(ship) == shipControlDevice && getObjIdObjVar(shipControlDevice, "ship") == ship)
+        {
+            clearPobLandingInterlock(shipControlDevice, ship, "TIMER_COMPLETE");
+        }
+        else
+        {
+            CustomerServiceLog("atmospheric_flight", "POB_LAND_INTERLOCK_RETAINED|SHIP:" + ship + "|SCD:" + shipControlDevice + "|REASON:INVALID_STORED_STATE");
+        }
+    }
+
+    private static void clearPobLandingInterlock(obj_id shipControlDevice, obj_id ship, String reason) throws InterruptedException
+    {
+        removeObjVar(ship, OBJVAR_POB_LANDING_PENDING);
+        removeObjVar(ship, OBJVAR_POB_LANDING_READY_AT);
+        if (isIdValid(shipControlDevice))
+        {
+            sendDirtyObjectMenuNotification(shipControlDevice);
+        }
+        CustomerServiceLog("atmospheric_flight", "POB_LAND_INTERLOCK_COMPLETE|SHIP:" + ship + "|SCD:" + shipControlDevice + "|REASON:" + reason + "|NOW:" + getGameTime());
+    }
+
+    public static void recoverPobLandingInterlock(obj_id shipControlDevice) throws InterruptedException
+    {
+        obj_id ship = space_transition.getShipFromShipControlDevice(shipControlDevice);
+        if (!isIdValid(ship) || !hasObjVar(ship, OBJVAR_POB_LANDING_PENDING))
+        {
+            return;
+        }
+
+        dictionary completion = new dictionary();
+        completion.put("ship", ship);
+        if (getContainedBy(ship) == shipControlDevice)
+        {
+            int remaining = getIntObjVar(ship, OBJVAR_POB_LANDING_READY_AT) - getGameTime();
+            if (remaining <= 0)
+            {
+                clearPobLandingInterlock(shipControlDevice, ship, "INITIALIZE_EXPIRED");
+            }
+            else
+            {
+                messageTo(shipControlDevice, "completeAtmosphericPobLandingInterlock", completion, (float)remaining, false);
+                CustomerServiceLog("atmospheric_flight", "POB_LAND_INTERLOCK_RECOVERED|SHIP:" + ship + "|SCD:" + shipControlDevice + "|REMAINING:" + remaining);
+            }
+            return;
+        }
+
+        Vector players = space_transition.getContainedPlayers(ship);
+        if (getTopMostContainer(ship) == ship && !isAtmosphericShip(ship) && (players == null || players.size() == 0))
+        {
+            messageTo(shipControlDevice, "completeAtmosphericPobLanding", completion, POB_LANDING_PACK_DELAY, false);
+            CustomerServiceLog("atmospheric_flight", "POB_LAND_PACK_RECOVERED|SHIP:" + ship + "|SCD:" + shipControlDevice);
+        }
     }
 
     public static boolean enterSpace(obj_id player, String hyperspacePoint) throws InterruptedException
