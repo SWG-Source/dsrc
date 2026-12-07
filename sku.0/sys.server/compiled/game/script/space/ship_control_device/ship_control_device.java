@@ -311,6 +311,15 @@ public class ship_control_device extends script.base_script
         }
         return SCRIPT_CONTINUE;
     }
+
+    public int completeAtmosphericPobLanding(obj_id self, dictionary params) throws InterruptedException
+    {
+        if (params != null)
+        {
+            atmospheric_flight.completePobLanding(self, params.getObjId("ship"));
+        }
+        return SCRIPT_CONTINUE;
+    }
     public int OnAboutToBeTransferred(obj_id self, obj_id destContainer, obj_id transferer) throws InterruptedException
     {
         if (isIdValid(getContainedBy(self)))

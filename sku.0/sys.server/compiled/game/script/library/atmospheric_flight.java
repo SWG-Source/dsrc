@@ -2,6 +2,8 @@ package script.library;
 
 import script.*;
 
+import java.util.Vector;
+
 public class atmospheric_flight extends script.base_script
 {
     public static final String CONFIG_SECTION = "GameServer";
@@ -12,9 +14,11 @@ public class atmospheric_flight extends script.base_script
     public static final String CONFIG_POB_ENABLED = "atmosphericFlightPobEnabled";
     public static final String OBJVAR_ACTIVE = "atmosphericFlight.active";
     public static final String OBJVAR_SPACE_TRANSITION_PENDING = "atmosphericFlight.spaceTransitionPending";
+    public static final String OBJVAR_POB_LANDING_PENDING = "atmosphericFlight.pobLandingPending";
     public static final float DEFAULT_LAUNCH_ALTITUDE = 100.0f;
     public static final float ENTER_SPACE_ALTITUDE = 6000.0f;
     public static final float ENTER_SPACE_VERIFY_DELAY = 8.0f;
+    public static final float POB_LANDING_PACK_DELAY = 1.0f;
     public static final String[] LIVE_POB_CHASSIS = {
         "player_gunship_rebel",
         "player_gunship_imperial",
@@ -210,11 +214,95 @@ public class atmospheric_flight extends script.base_script
         location landingLocation = getLocation(ship);
         landingLocation.cell = null;
         landingLocation.y = getHeightAtLocation(landingLocation.x, landingLocation.z);
+
+        if (space_utils.isShipWithInterior(ship))
+        {
+            return beginPobLanding(player, ship, landingLocation);
+        }
+
         setLocation(ship, landingLocation);
         removeObjVar(ship, OBJVAR_ACTIVE);
         CustomerServiceLog("atmospheric_flight", "LAND|PLAYER:" + player + "|SHIP:" + ship + "|LOCATION:" + landingLocation);
         space_transition.packShip(ship);
         return true;
+    }
+
+    private static boolean beginPobLanding(obj_id player, obj_id ship, location landingLocation) throws InterruptedException
+    {
+        obj_id shipControlDevice = space_transition.findEmptyShipControlDeviceForShip(player, ship);
+        if (!isIdValid(shipControlDevice) || getObjIdObjVar(shipControlDevice, "ship") != ship)
+        {
+            sendSystemMessageTestingOnly(player, "Unable to locate the ship control device for POB landing.");
+            CustomerServiceLog("atmospheric_flight", "POB_LAND_ABORTED|PLAYER:" + player + "|SHIP:" + ship + "|REASON:INVALID_CONTROL_DEVICE");
+            return false;
+        }
+
+        dictionary completion = new dictionary();
+        completion.put("ship", ship);
+        setObjVar(ship, OBJVAR_POB_LANDING_PENDING, 1);
+        if (!messageTo(shipControlDevice, "completeAtmosphericPobLanding", completion, POB_LANDING_PACK_DELAY, false))
+        {
+            removeObjVar(ship, OBJVAR_POB_LANDING_PENDING);
+            sendSystemMessageTestingOnly(player, "Unable to schedule POB landing completion.");
+            CustomerServiceLog("atmospheric_flight", "POB_LAND_ABORTED|PLAYER:" + player + "|SHIP:" + ship + "|REASON:COMPLETION_NOT_QUEUED");
+            return false;
+        }
+
+        setLocation(ship, landingLocation);
+        removeObjVar(ship, OBJVAR_ACTIVE);
+
+        obj_id pilot = getPilotId(ship);
+        Vector players = space_transition.getContainedPlayers(ship);
+        if (players != null)
+        {
+            for (Object playerEntry : players)
+            {
+                obj_id containedPlayer = (obj_id)playerEntry;
+                setState(containedPlayer, STATE_SITTING_ON_CHAIR, false);
+                int posture = getPosture(containedPlayer);
+                if (posture == POSTURE_SITTING || posture == POSTURE_PRONE)
+                {
+                    setPostureClientImmediate(containedPlayer, POSTURE_UPRIGHT);
+                }
+                space_transition.revokeDroidCommands(containedPlayer);
+                if (containedPlayer == pilot)
+                {
+                    unpilotShip(pilot);
+                }
+                setLocation(containedPlayer, landingLocation);
+            }
+        }
+
+        CustomerServiceLog("atmospheric_flight", "POB_LAND_DISEMBARKED|PLAYER:" + player + "|SHIP:" + ship + "|SCD:" + shipControlDevice + "|LOCATION:" + landingLocation);
+        return true;
+    }
+
+    public static void completePobLanding(obj_id shipControlDevice, obj_id ship) throws InterruptedException
+    {
+        if (!isIdValid(ship) || !hasObjVar(ship, OBJVAR_POB_LANDING_PENDING))
+        {
+            return;
+        }
+
+        obj_id owner = getOwner(ship);
+        if (!isIdValid(shipControlDevice) || getObjIdObjVar(shipControlDevice, "ship") != ship || getTopMostContainer(ship) != ship || isSpaceScene())
+        {
+            removeObjVar(ship, OBJVAR_POB_LANDING_PENDING);
+            CustomerServiceLog("atmospheric_flight", "POB_LAND_PACK_ABORTED|OWNER:" + owner + "|SHIP:" + ship + "|SCD:" + shipControlDevice + "|REASON:INVALID_COMPLETION_STATE");
+            return;
+        }
+
+        Vector players = space_transition.getContainedPlayers(ship);
+        if (players != null && players.size() > 0)
+        {
+            removeObjVar(ship, OBJVAR_POB_LANDING_PENDING);
+            CustomerServiceLog("atmospheric_flight", "POB_LAND_PACK_ABORTED|OWNER:" + owner + "|SHIP:" + ship + "|SCD:" + shipControlDevice + "|REASON:PLAYERS_REMAIN|COUNT:" + players.size());
+            return;
+        }
+
+        removeObjVar(ship, OBJVAR_POB_LANDING_PENDING);
+        space_transition.packShip(ship);
+        CustomerServiceLog("atmospheric_flight", "POB_LAND_PACKED|OWNER:" + owner + "|SHIP:" + ship + "|SCD:" + shipControlDevice);
     }
 
     public static boolean enterSpace(obj_id player, String hyperspacePoint) throws InterruptedException
