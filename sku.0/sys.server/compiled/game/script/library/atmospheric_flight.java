@@ -9,11 +9,23 @@ public class atmospheric_flight extends script.base_script
     public static final String CONFIG_PLANETS = "atmosphericFlightPlanets";
     public static final String CONFIG_LAUNCH_ALTITUDE = "atmosphericFlightLaunchAltitude";
     public static final String CONFIG_COLLISION_DAMAGE_ENABLED = "atmosphericFlightCollisionDamageEnabled";
+    public static final String CONFIG_POB_ENABLED = "atmosphericFlightPobEnabled";
     public static final String OBJVAR_ACTIVE = "atmosphericFlight.active";
     public static final String OBJVAR_SPACE_TRANSITION_PENDING = "atmosphericFlight.spaceTransitionPending";
     public static final float DEFAULT_LAUNCH_ALTITUDE = 100.0f;
     public static final float ENTER_SPACE_ALTITUDE = 6000.0f;
     public static final float ENTER_SPACE_VERIFY_DELAY = 8.0f;
+    public static final String[] LIVE_POB_CHASSIS = {
+        "player_gunship_rebel",
+        "player_gunship_imperial",
+        "player_gunship_neutral",
+        "player_ykl37r",
+        "player_decimator",
+        "player_sorosuub_space_yacht",
+        "player_y8_mining_ship",
+        "player_yt1300",
+        "player_yt2400"
+    };
 
     public atmospheric_flight()
     {
@@ -27,6 +39,43 @@ public class atmospheric_flight extends script.base_script
     public static boolean isCollisionDamageEnabled() throws InterruptedException
     {
         return "true".equalsIgnoreCase(getConfigSetting(CONFIG_SECTION, CONFIG_COLLISION_DAMAGE_ENABLED));
+    }
+
+    public static boolean isPobEnabled() throws InterruptedException
+    {
+        return "true".equalsIgnoreCase(getConfigSetting(CONFIG_SECTION, CONFIG_POB_ENABLED));
+    }
+
+    public static boolean isSupportedPobShip(obj_id ship) throws InterruptedException
+    {
+        if (!isPobEnabled() || !isIdValid(ship) || getGameObjectType(ship) != GOT_ship_fighter || !space_utils.isShipWithInterior(ship))
+        {
+            return false;
+        }
+
+        String chassis = getShipChassisType(ship);
+        if (chassis == null || chassis.length() == 0)
+        {
+            return false;
+        }
+
+        for (String livePobChassis : LIVE_POB_CHASSIS)
+        {
+            if (livePobChassis.equals(chassis))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean isSupportedAtmosphericShip(obj_id ship) throws InterruptedException
+    {
+        if (!isIdValid(ship) || getGameObjectType(ship) != GOT_ship_fighter)
+        {
+            return false;
+        }
+        return !space_utils.isShipWithInterior(ship) || isSupportedPobShip(ship);
     }
 
     public static boolean isPlanetEnabled(String planet) throws InterruptedException
@@ -58,7 +107,7 @@ public class atmospheric_flight extends script.base_script
         {
             return false;
         }
-        if (getTopMostContainer(ship) == ship || space_utils.isShipWithInterior(ship))
+        if (getTopMostContainer(ship) == ship || !isSupportedAtmosphericShip(ship))
         {
             return false;
         }
@@ -88,7 +137,24 @@ public class atmospheric_flight extends script.base_script
         {
             return false;
         }
-        return isAtmosphericShip(ship) && getOwner(ship) == player && getPilotId(ship) == player && getGameObjectType(ship) == GOT_ship_fighter && !space_utils.isShipWithInterior(ship);
+        if (!isAtmosphericShip(ship) || !isSupportedAtmosphericShip(ship))
+        {
+            return false;
+        }
+
+        obj_id owner = getOwner(ship);
+        obj_id pilot = getPilotId(ship);
+        if (!isIdValid(owner) || owner != pilot)
+        {
+            return false;
+        }
+
+        if (!space_utils.isShipWithInterior(ship))
+        {
+            return player == owner;
+        }
+
+        return player == owner || space_transition.getContainingShip(player) == ship;
     }
 
     public static obj_id getActiveShipForControlDevice(obj_id player, obj_id shipControlDevice) throws InterruptedException
@@ -156,7 +222,7 @@ public class atmospheric_flight extends script.base_script
         obj_id ship = getActiveShipForPlayer(player);
         if (!canEnterSpace(player, ship, hyperspacePoint))
         {
-            sendSystemMessageTestingOnly(player, "You must pilot your atmospheric fighter above 6000 meters and select a valid hyperspace point.");
+            sendSystemMessageTestingOnly(player, "You must pilot your atmospheric ship above 6000 meters and select a valid hyperspace point.");
             return false;
         }
 
@@ -178,7 +244,7 @@ public class atmospheric_flight extends script.base_script
         {
             return false;
         }
-        if (!isAtmosphericShip(ship) || getOwner(ship) != player || getPilotId(ship) != player || getGameObjectType(ship) != GOT_ship_fighter || space_utils.isShipWithInterior(ship))
+        if (!isAtmosphericShip(ship) || getOwner(ship) != player || getPilotId(ship) != player || !isSupportedAtmosphericShip(ship))
         {
             return false;
         }
