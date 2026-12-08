@@ -21,6 +21,7 @@ public class atmospheric_flight extends script.base_script
     public static final float ENTER_SPACE_VERIFY_DELAY = 8.0f;
     public static final float POB_LANDING_PACK_DELAY = 1.0f;
     public static final float POB_LANDING_RELAUNCH_DELAY = 5.0f;
+    public static final float POB_PASSENGER_BOARDING_RANGE = 64.0f;
     public static final String[] LIVE_POB_CHASSIS = {
         "player_gunship_rebel",
         "player_gunship_imperial",
@@ -202,6 +203,11 @@ public class atmospheric_flight extends script.base_script
 
     public static boolean launch(obj_id player, obj_id ship) throws InterruptedException
     {
+        return launch(player, ship, null);
+    }
+
+    public static boolean launch(obj_id player, obj_id ship, obj_id[] requestedPassengers) throws InterruptedException
+    {
         if (!canLaunch(player, ship))
         {
             sendSystemMessageTestingOnly(player, "Atmospheric flight is unavailable for this ship or location.");
@@ -210,6 +216,8 @@ public class atmospheric_flight extends script.base_script
 
         location unpackLocation = getLocation(player);
         unpackLocation.cell = null;
+
+        Vector passengers = getValidPobPassengers(player, ship, requestedPassengers, unpackLocation);
 
         location launchLocation = new location(unpackLocation);
         launchLocation.cell = null;
@@ -223,8 +231,72 @@ public class atmospheric_flight extends script.base_script
 
         setObjVar(ship, OBJVAR_ACTIVE, 1);
         setLocation(ship, launchLocation);
-        CustomerServiceLog("atmospheric_flight", "LAUNCH|PLAYER:" + player + "|SHIP:" + ship + "|LOCATION:" + launchLocation);
+        boardPobPassengers(player, ship, passengers, unpackLocation);
+        CustomerServiceLog("atmospheric_flight", "LAUNCH|PLAYER:" + player + "|SHIP:" + ship + "|PASSENGERS:" + passengers.size() + "|LOCATION:" + launchLocation);
         return true;
+    }
+
+    private static Vector getValidPobPassengers(obj_id player, obj_id ship, obj_id[] requestedPassengers, location groundLocation) throws InterruptedException
+    {
+        Vector accepted = new Vector();
+        if (!space_utils.isShipWithInterior(ship) || requestedPassengers == null || requestedPassengers.length == 0)
+        {
+            return accepted;
+        }
+
+        obj_id group = getGroupObject(player);
+        Vector startLocations = space_transition.getShipStartLocations(ship);
+        if (!isIdValid(group) || startLocations == null || startLocations.size() == 0)
+        {
+            return accepted;
+        }
+
+        for (obj_id passenger : requestedPassengers)
+        {
+            if (accepted.size() >= startLocations.size())
+            {
+                break;
+            }
+            if (!isIdValid(passenger) || passenger == player || !exists(passenger) || !isPlayer(passenger) || accepted.contains(passenger))
+            {
+                continue;
+            }
+            if (getGroupObject(passenger) != group || !features.isSpaceEdition(passenger) || !isInWorld(passenger))
+            {
+                continue;
+            }
+
+            location passengerLocation = getLocation(passenger);
+            if (passengerLocation == null || passengerLocation.cell != groundLocation.cell || !groundLocation.area.equals(passengerLocation.area) || groundLocation.distance(passengerLocation) > POB_PASSENGER_BOARDING_RANGE)
+            {
+                continue;
+            }
+            accepted.add(passenger);
+        }
+        return accepted;
+    }
+
+    private static void boardPobPassengers(obj_id player, obj_id ship, Vector passengers, location groundLocation) throws InterruptedException
+    {
+        if (passengers == null || passengers.size() == 0)
+        {
+            return;
+        }
+
+        Vector startLocations = space_transition.getShipStartLocations(ship);
+        if (startLocations == null || startLocations.size() == 0)
+        {
+            return;
+        }
+
+        for (int i = 0; i < passengers.size() && i < startLocations.size(); ++i)
+        {
+            obj_id passenger = (obj_id)passengers.get(i);
+            location destination = (location)startLocations.get(i);
+            space_transition.setLaunchInfo(passenger, ship, i + 1, groundLocation);
+            setLocation(passenger, destination);
+            CustomerServiceLog("atmospheric_flight", "POB_PASSENGER_BOARDED|PILOT:" + player + "|PASSENGER:" + passenger + "|SHIP:" + ship + "|START_INDEX:" + (i + 1));
+        }
     }
 
     public static boolean land(obj_id player) throws InterruptedException

@@ -287,7 +287,13 @@ public class ship_control_device extends script.base_script
         }
         if (item == menu_info_types.SERVER_MENU5)
         {
-            if (atmospheric_flight.launch(player, space_transition.getShipFromShipControlDevice(self)))
+            obj_id ship = space_transition.getShipFromShipControlDevice(self);
+            if (space_utils.isShipWithInterior(ship))
+            {
+                sendSystemMessageTestingOnly(player, "Use the atmospheric group-launch window to launch this POB ship.");
+                return SCRIPT_CONTINUE;
+            }
+            if (atmospheric_flight.launch(player, ship))
             {
                 sendDirtyObjectMenuNotification(self);
             }
@@ -311,6 +317,26 @@ public class ship_control_device extends script.base_script
             player_structure.displayAvailableNonGenericStorageTypes(player, self, objShip);
         }
         return SCRIPT_CONTINUE;
+    }
+
+    public int OnAboutToLaunchIntoSpace(obj_id self, obj_id player, obj_id shipControlDevice, obj_id[] acceptedPassengers, String destinationPlanet, String destinationLocation) throws InterruptedException
+    {
+        if (self != shipControlDevice || !utils.isNestedWithin(self, player))
+        {
+            return SCRIPT_OVERRIDE;
+        }
+
+        obj_id ship = space_transition.getShipFromShipControlDevice(self);
+        if (!isIdValid(ship) || !space_utils.isShipWithInterior(ship))
+        {
+            return SCRIPT_OVERRIDE;
+        }
+
+        if (atmospheric_flight.launch(player, ship, acceptedPassengers))
+        {
+            sendDirtyObjectMenuNotification(self);
+        }
+        return SCRIPT_OVERRIDE;
     }
 
     public int completeAtmosphericPobLanding(obj_id self, dictionary params) throws InterruptedException
