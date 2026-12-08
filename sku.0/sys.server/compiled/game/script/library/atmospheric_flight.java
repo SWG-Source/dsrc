@@ -106,7 +106,7 @@ public class atmospheric_flight extends script.base_script
 
     public static boolean canLaunch(obj_id player, obj_id ship) throws InterruptedException
     {
-        if (!isEnabled() || !isGod(player) || isSpaceScene() || !isInWorld(player))
+        if (!isEnabled() || isSpaceScene() || !isInWorld(player))
         {
             return false;
         }
@@ -223,13 +223,17 @@ public class atmospheric_flight extends script.base_script
         launchLocation.cell = null;
         launchLocation.y += getLaunchAltitude();
 
+        // Mark the ship active before unpacking it.  Unpack creates the ground
+        // network observation volume, and nearby non-god clients must pass the
+        // ship visibility check on that first volume entry.
+        setObjVar(ship, OBJVAR_ACTIVE, 1);
         if (!space_transition.unpackShipForPlayer(player, ship, unpackLocation))
         {
+            removeObjVar(ship, OBJVAR_ACTIVE);
             sendSystemMessageTestingOnly(player, "Unable to launch the ship into atmospheric flight.");
             return false;
         }
 
-        setObjVar(ship, OBJVAR_ACTIVE, 1);
         setLocation(ship, launchLocation);
         boardPobPassengers(player, ship, passengers, unpackLocation);
         CustomerServiceLog("atmospheric_flight", "LAUNCH|PLAYER:" + player + "|SHIP:" + ship + "|PASSENGERS:" + passengers.size() + "|LOCATION:" + launchLocation);
@@ -512,7 +516,7 @@ public class atmospheric_flight extends script.base_script
 
     public static boolean canEnterSpace(obj_id player, obj_id ship, String hyperspacePoint) throws InterruptedException
     {
-        if (!isEnabled() || !isGod(player) || isSpaceScene() || !isPlanetEnabled(getCurrentSceneName()))
+        if (!isEnabled() || isSpaceScene() || !isPlanetEnabled(getCurrentSceneName()))
         {
             return false;
         }
