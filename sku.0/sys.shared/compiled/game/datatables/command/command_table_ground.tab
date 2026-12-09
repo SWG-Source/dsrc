@@ -13,3 +13,4 @@ createVendor		immediate	createVendor						1	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	
 offerRide		immediate	offerRide																									1	1																																						required					1				0										
 acceptRide		immediate	acceptRide																									1	1																																						none					1				0										
 declineRide		immediate	declineRide																									1	1																																						none					1				0										
+kickFromShip		normal			kickFromShip																																																							1	0	0	0	1			required				ship				ship											
