@@ -21,7 +21,6 @@ public class atmospheric_flight extends script.base_script
     public static final float ENTER_SPACE_VERIFY_DELAY = 8.0f;
     public static final float POB_LANDING_PACK_DELAY = 1.0f;
     public static final float POB_LANDING_RELAUNCH_DELAY = 5.0f;
-    public static final float POB_PASSENGER_BOARDING_RANGE = 64.0f;
     public static final String[] LIVE_POB_CHASSIS = {
         "player_gunship_rebel",
         "player_gunship_imperial",
@@ -217,7 +216,7 @@ public class atmospheric_flight extends script.base_script
         location unpackLocation = getLocation(player);
         unpackLocation.cell = null;
 
-        Vector passengers = getValidPobPassengers(player, ship, requestedPassengers, unpackLocation);
+        Vector passengers = getValidPobPassengers(player, ship, requestedPassengers);
 
         location launchLocation = new location(unpackLocation);
         launchLocation.cell = null;
@@ -240,7 +239,7 @@ public class atmospheric_flight extends script.base_script
         return true;
     }
 
-    private static Vector getValidPobPassengers(obj_id player, obj_id ship, obj_id[] requestedPassengers, location groundLocation) throws InterruptedException
+    private static Vector getValidPobPassengers(obj_id player, obj_id ship, obj_id[] requestedPassengers) throws InterruptedException
     {
         Vector accepted = new Vector();
         if (!space_utils.isShipWithInterior(ship) || requestedPassengers == null || requestedPassengers.length == 0)
@@ -249,10 +248,12 @@ public class atmospheric_flight extends script.base_script
         }
 
         obj_id group = getGroupObject(player);
+        obj_id[] groupMembers = isIdValid(group) ? getGroupMemberIds(group) : null;
         Vector startLocations = space_transition.getShipStartLocations(ship);
         int interiorStartLocationCount = getInteriorStartLocationCount(startLocations);
-        if (!isIdValid(group) || interiorStartLocationCount == 0)
+        if (!isIdValid(group) || groupMembers == null || groupMembers.length == 0 || interiorStartLocationCount == 0)
         {
+            LOG("atmospheric_flight", "POB_PASSENGER_VALIDATION|PILOT:" + player + "|SHIP:" + ship + "|REQUESTED:" + requestedPassengers.length + "|ACCEPTED:0|REASON:NO_GROUP_OR_INTERIOR_START");
             return accepted;
         }
 
@@ -262,14 +263,19 @@ public class atmospheric_flight extends script.base_script
             {
                 break;
             }
-            if (!isIdValid(passenger) || passenger == player || !exists(passenger) || !isPlayer(passenger) || accepted.contains(passenger))
+            if (!isIdValid(passenger) || passenger == player || accepted.contains(passenger))
             {
                 logPobPassengerRejected(player, passenger, ship, "INVALID_OR_DUPLICATE");
                 continue;
             }
-            if (getGroupObject(passenger) != group)
+            if (utils.getElementPositionInArray(groupMembers, passenger) < 0)
             {
                 logPobPassengerRejected(player, passenger, ship, "NOT_IN_PILOT_GROUP");
+                continue;
+            }
+            if (!isPlayerActive(passenger))
+            {
+                logPobPassengerRejected(player, passenger, ship, "NOT_ACTIVE");
                 continue;
             }
             if (!features.isSpaceEdition(passenger))
@@ -277,20 +283,9 @@ public class atmospheric_flight extends script.base_script
                 logPobPassengerRejected(player, passenger, ship, "NO_SPACE_EXPANSION");
                 continue;
             }
-            if (!isInWorld(passenger))
-            {
-                logPobPassengerRejected(player, passenger, ship, "NOT_IN_WORLD");
-                continue;
-            }
-
-            location passengerLocation = getLocation(passenger);
-            if (passengerLocation == null || passengerLocation.cell != groundLocation.cell || !groundLocation.area.equals(passengerLocation.area) || groundLocation.distance(passengerLocation) > POB_PASSENGER_BOARDING_RANGE)
-            {
-                logPobPassengerRejected(player, passenger, ship, "OUT_OF_RANGE_OR_WRONG_CELL");
-                continue;
-            }
             accepted.add(passenger);
         }
+        LOG("atmospheric_flight", "POB_PASSENGER_VALIDATION|PILOT:" + player + "|SHIP:" + ship + "|REQUESTED:" + requestedPassengers.length + "|ACCEPTED:" + accepted.size());
         return accepted;
     }
 
@@ -315,7 +310,9 @@ public class atmospheric_flight extends script.base_script
 
     private static void logPobPassengerRejected(obj_id player, obj_id passenger, obj_id ship, String reason) throws InterruptedException
     {
-        CustomerServiceLog("atmospheric_flight", "POB_PASSENGER_REJECTED|PILOT:" + player + "|PASSENGER:" + passenger + "|SHIP:" + ship + "|REASON:" + reason);
+        String record = "POB_PASSENGER_REJECTED|PILOT:" + player + "|PASSENGER:" + passenger + "|SHIP:" + ship + "|REASON:" + reason;
+        CustomerServiceLog("atmospheric_flight", record);
+        LOG("atmospheric_flight", record);
     }
 
     private static void boardPobPassengers(obj_id player, obj_id ship, Vector passengers, location groundLocation, location launchLocation) throws InterruptedException
@@ -345,6 +342,7 @@ public class atmospheric_flight extends script.base_script
             space_transition.setLaunchInfo(passenger, ship, launchStartIndex, groundLocation);
             warpPlayer(passenger, launchLocation.area, launchLocation.x, launchLocation.y, launchLocation.z, destination.cell, destination.x, destination.y, destination.z, null, false);
             CustomerServiceLog("atmospheric_flight", "POB_PASSENGER_WARP_REQUESTED|PILOT:" + player + "|PASSENGER:" + passenger + "|SHIP:" + ship + "|START_INDEX:" + launchStartIndex);
+            LOG("atmospheric_flight", "POB_PASSENGER_WARP_REQUESTED|PILOT:" + player + "|PASSENGER:" + passenger + "|SHIP:" + ship + "|START_INDEX:" + launchStartIndex);
         }
     }
 
