@@ -1,6 +1,7 @@
 package script.player.base;
 
 import script.*;
+import script.combat_engine.hit_result;
 import script.library.*;
 
 import java.util.Iterator;
