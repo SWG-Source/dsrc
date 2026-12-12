@@ -11,6 +11,7 @@ public class atmospheric_flight extends script.base_script
     public static final String CONFIG_PLANETS = "atmosphericFlightPlanets";
     public static final String CONFIG_LAUNCH_ALTITUDE = "atmosphericFlightLaunchAltitude";
     public static final String CONFIG_COLLISION_DAMAGE_ENABLED = "atmosphericFlightCollisionDamageEnabled";
+    public static final String CONFIG_PVP_ENABLED = "atmosphericFlightPvpEnabled";
     public static final String CONFIG_POB_ENABLED = "atmosphericFlightPobEnabled";
     public static final String OBJVAR_ACTIVE = "atmosphericFlight.active";
     public static final String OBJVAR_SPACE_TRANSITION_PENDING = "atmosphericFlight.spaceTransitionPending";
@@ -45,6 +46,11 @@ public class atmospheric_flight extends script.base_script
     public static boolean isCollisionDamageEnabled() throws InterruptedException
     {
         return "true".equalsIgnoreCase(getConfigSetting(CONFIG_SECTION, CONFIG_COLLISION_DAMAGE_ENABLED));
+    }
+
+    public static boolean isPvpEnabled() throws InterruptedException
+    {
+        return "true".equalsIgnoreCase(getConfigSetting(CONFIG_SECTION, CONFIG_PVP_ENABLED));
     }
 
     public static boolean isPobEnabled() throws InterruptedException
@@ -402,6 +408,14 @@ public class atmospheric_flight extends script.base_script
         removeObjVar(ship, OBJVAR_ACTIVE);
 
         obj_id pilot = getPilotId(ship);
+        disembarkPlayers(ship, pilot, landingLocation);
+
+        CustomerServiceLog("atmospheric_flight", "POB_LAND_DISEMBARKED|PLAYER:" + player + "|SHIP:" + ship + "|SCD:" + shipControlDevice + "|LOCATION:" + landingLocation);
+        return true;
+    }
+
+    private static void disembarkPlayers(obj_id ship, obj_id pilot, location landingLocation) throws InterruptedException
+    {
         Vector players = space_transition.getContainedPlayers(ship);
         if (players != null)
         {
@@ -422,8 +436,78 @@ public class atmospheric_flight extends script.base_script
                 setLocation(containedPlayer, landingLocation);
             }
         }
+    }
 
-        CustomerServiceLog("atmospheric_flight", "POB_LAND_DISEMBARKED|PLAYER:" + player + "|SHIP:" + ship + "|SCD:" + shipControlDevice + "|LOCATION:" + landingLocation);
+    public static boolean handleDestruction(obj_id ship) throws InterruptedException
+    {
+        if (isSpaceScene() || !isAtmosphericShip(ship))
+        {
+            return false;
+        }
+
+        obj_id owner = getOwner(ship);
+        obj_id pilot = getPilotId(ship);
+        location crashLocation = getLocation(ship);
+        crashLocation.cell = null;
+        crashLocation.y = getHeightAtLocation(crashLocation.x, crashLocation.z);
+
+        Vector players = space_utils.getPlayersInShip(ship);
+        if (players != null)
+        {
+            for (Object playerEntry : players)
+            {
+                obj_id containedPlayer = (obj_id)playerEntry;
+                groundquests.sendSignal(containedPlayer, "smugglerEnemyIncap");
+                sendSystemMessage(containedPlayer, new string_id("space/space_interaction", "your_ship_esploded"));
+                CustomerServiceLog("space_death", "Wounding " + containedPlayer + " because atmospheric ship " + ship + " exploded", containedPlayer);
+                healing.healClone(containedPlayer, false);
+            }
+        }
+
+        if (utils.hasScriptVar(ship, "intEjecting"))
+        {
+            utils.removeScriptVar(ship, "intEjecting");
+        }
+        if (hasObjVar(ship, "intAlarmsOn"))
+        {
+            space_crafting.turnOnInteriorAlarms(ship);
+        }
+        space_crafting.fixAllPlasmaConduits(ship);
+        space_combat.clearHyperspace(ship);
+        ship_ai.unitRemoveFromAllAttackTargetLists(ship);
+        ship_ai.unitSetAutoAggroImmune(ship, true);
+        space_pilot_command.allPurposeShipComponentReset(ship);
+        space_transition.clearOvertStatus(ship);
+        if (utils.hasScriptVar(ship, "intPVPKill"))
+        {
+            space_crafting.repairDamageToPercentage(pilot, ship, 1.0f);
+        }
+        space_combat.clearDeathFlags(ship);
+        clearCondition(ship, CONDITION_EJECT);
+        removeObjVar(ship, OBJVAR_SPACE_TRANSITION_PENDING);
+
+        if (space_utils.isShipWithInterior(ship))
+        {
+            if (beginPobLanding(owner, ship, crashLocation))
+            {
+                CustomerServiceLog("atmospheric_flight", "DESTROYED_POB_RECOVERY|OWNER:" + owner + "|SHIP:" + ship + "|LOCATION:" + crashLocation);
+                return true;
+            }
+
+            // Destruction recovery must never strand a crew just because the
+            // normal delayed POB packing interlock could not be established.
+            setLocation(ship, crashLocation);
+            removeObjVar(ship, OBJVAR_ACTIVE);
+            disembarkPlayers(ship, pilot, crashLocation);
+            space_transition.packShip(ship);
+            CustomerServiceLog("atmospheric_flight", "DESTROYED_POB_EMERGENCY_RECOVERY|OWNER:" + owner + "|SHIP:" + ship + "|LOCATION:" + crashLocation);
+            return true;
+        }
+
+        setLocation(ship, crashLocation);
+        removeObjVar(ship, OBJVAR_ACTIVE);
+        CustomerServiceLog("atmospheric_flight", "DESTROYED_FIGHTER_RECOVERY|OWNER:" + owner + "|SHIP:" + ship + "|LOCATION:" + crashLocation);
+        space_transition.packShip(ship);
         return true;
     }
 

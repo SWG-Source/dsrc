@@ -307,6 +307,10 @@ public class combat_ship extends script.base_script
                 space_combat.strikeBomberCleanup(((obj_id) objPlayer));
             }
         }
+        if (atmospheric_flight.handleDestruction(self))
+        {
+            return SCRIPT_CONTINUE;
+        }
         space_combat.killSpacePlayer(self);
         space_combat.clearDeathFlags(self);
         return SCRIPT_CONTINUE;
