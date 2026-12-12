@@ -5128,6 +5128,21 @@ public class base_player extends script.base_script
         }
         return getWorldLocation(player);
     }
+    public int cmdTargetClosestEnemyShip(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
+    {
+        atmospheric_flight.cycleGroundMissileTarget(self, 0);
+        return SCRIPT_CONTINUE;
+    }
+    public int cmdTargetNextEnemyShip(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
+    {
+        atmospheric_flight.cycleGroundMissileTarget(self, 1);
+        return SCRIPT_CONTINUE;
+    }
+    public int cmdTargetPreviousEnemyShip(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
+    {
+        atmospheric_flight.cycleGroundMissileTarget(self, -1);
+        return SCRIPT_CONTINUE;
+    }
     public int cmdWaypoint(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
     {
         String wpColor = null;

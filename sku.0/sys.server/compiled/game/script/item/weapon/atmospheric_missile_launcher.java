@@ -139,11 +139,6 @@ public class atmospheric_missile_launcher extends script.base_script
 
     public void beginFire(obj_id self, obj_id player) throws InterruptedException
     {
-        if (!atmospheric_flight.isPvpEnabled())
-        {
-            sendSystemMessageTestingOnly(player, "Atmospheric PvP is disabled.");
-            return;
-        }
         if (utils.hasScriptVar(player, WARMUP))
         {
             sendSystemMessageTestingOnly(player, "A shoulder-fired missile is already warming up.");
@@ -161,9 +156,10 @@ public class atmospheric_missile_launcher extends script.base_script
             return;
         }
         obj_id target = getLookAtTarget(player);
-        if (!atmospheric_flight.isEligibleGroundMissileTarget(player, target) || !canSee(player, target))
+        String targetFailure = atmospheric_flight.getGroundMissileTargetFailure(player, target, true);
+        if (targetFailure != null)
         {
-            sendSystemMessageTestingOnly(player, "Target an attackable atmospheric ship within 500 meters and line of sight.");
+            sendSystemMessageTestingOnly(player, targetFailure);
             return;
         }
         utils.setScriptVar(player, WARMUP, self);
@@ -182,12 +178,20 @@ public class atmospheric_missile_launcher extends script.base_script
         {
             utils.removeScriptVar(player, WARMUP);
         }
-        if (!isIdValid(player) || !utils.isNestedWithin(self, player) || getAmmo(self) < 1 ||
-            !atmospheric_flight.isEligibleGroundMissileTarget(player, target) || !canSee(player, target))
+        String targetFailure = isIdValid(player) ? atmospheric_flight.getGroundMissileTargetFailure(player, target, true) : "The firing player is no longer valid.";
+        if (isIdValid(player) && !utils.isNestedWithin(self, player))
+        {
+            targetFailure = "The launcher is no longer in your inventory.";
+        }
+        else if (isIdValid(player) && getAmmo(self) < 1)
+        {
+            targetFailure = "The launcher is out of ammunition.";
+        }
+        if (targetFailure != null)
         {
             if (isIdValid(player))
             {
-                sendSystemMessageTestingOnly(player, "Missile launch cancelled: the target is no longer valid.");
+                sendSystemMessageTestingOnly(player, "Missile launch cancelled: " + targetFailure);
             }
             return SCRIPT_CONTINUE;
         }

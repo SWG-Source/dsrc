@@ -27,6 +27,7 @@ public class combat_ship extends script.base_script
             setShipComponentEfficiencyEnergy(self, intSlots[intI], 1.0f);
         }
         messageTo(self, "setupRotationalVelocity", null, 2, false);
+        atmospheric_flight.restorePvpStatus(self);
         return SCRIPT_CONTINUE;
     }
     public int setupRotationalVelocity(obj_id self, dictionary params) throws InterruptedException
@@ -323,6 +324,7 @@ public class combat_ship extends script.base_script
     }
     public int OnInitialize(obj_id self) throws InterruptedException
     {
+        atmospheric_flight.restorePvpStatus(self);
         obj_id player = utils.getContainingPlayer(self);
         setCondition(self, CONDITION_ON);
         String strChassisType = getShipChassisType(self);

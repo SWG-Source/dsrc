@@ -22,6 +22,8 @@ public class atmospheric_flight extends script.base_script
     public static final String OBJVAR_POB_LANDING_PENDING = "atmosphericFlight.pobLandingPending";
     public static final String OBJVAR_POB_LANDING_READY_AT = "atmosphericFlight.pobLandingReadyAt";
     public static final String OBJVAR_MISSILE_LAUNCHER = "atmosphericFlight.missileLauncher";
+    public static final int FACTION_REBEL_HASH = 370444368;
+    public static final int FACTION_IMPERIAL_HASH = -615855020;
     public static final float GROUND_TO_AIR_RANGE = 500.0f;
     public static final float DEFAULT_LAUNCH_ALTITUDE = 100.0f;
     public static final float ENTER_SPACE_ALTITUDE = 6000.0f;
@@ -67,11 +69,64 @@ public class atmospheric_flight extends script.base_script
 
     public static boolean isEligibleGroundMissileTarget(obj_id player, obj_id ship) throws InterruptedException
     {
-        obj_id pilot = isIdValid(ship) ? getPilotId(ship) : null;
-        return isPvpEnabled() && isIdValid(player) && isIdValid(ship) && exists(ship) &&
-            isAtmosphericShip(ship) && space_utils.isPlayerControlledShip(ship) &&
-            isIdValid(pilot) && getDistance(player, ship) <= GROUND_TO_AIR_RANGE &&
-            pvpCanAttack(player, pilot);
+        return getGroundMissileTargetFailure(player, ship, true) == null;
+    }
+
+    public static String getGroundMissileTargetFailure(obj_id player, obj_id ship, boolean requireLineOfSight) throws InterruptedException
+    {
+        if (!isPvpEnabled())
+        {
+            return "Atmospheric PvP is disabled.";
+        }
+        if (!isIdValid(player) || !isIdValid(ship) || !exists(ship) || !isAtmosphericShip(ship) || !space_utils.isPlayerControlledShip(ship))
+        {
+            return "Target an active player-controlled atmospheric ship.";
+        }
+
+        obj_id pilot = getPilotId(ship);
+        if (!isIdValid(pilot) || !exists(pilot))
+        {
+            return "That atmospheric ship does not have a valid pilot.";
+        }
+        if (group.inSameGroup(player, pilot))
+        {
+            return "You cannot attack a ship piloted by a member of your group.";
+        }
+        if (pvpGetType(player) != PVPTYPE_DECLARED)
+        {
+            return "You must be Special Forces to attack an atmospheric ship.";
+        }
+        if (pvpGetType(pilot) != PVPTYPE_DECLARED)
+        {
+            return "The ship's pilot is not Special Forces.";
+        }
+
+        int playerFaction = pvpGetAlignedFaction(player);
+        int pilotFaction = pvpGetAlignedFaction(pilot);
+        boolean opposingFactions =
+            (playerFaction == FACTION_REBEL_HASH && pilotFaction == FACTION_IMPERIAL_HASH) ||
+            (playerFaction == FACTION_IMPERIAL_HASH && pilotFaction == FACTION_REBEL_HASH);
+        if (!opposingFactions)
+        {
+            return "Only opposing Rebel and Imperial Special Forces players may attack each other.";
+        }
+        if (!hasObjVar(ship, "spaceFaction.overt") || !hasObjVar(ship, "spaceFaction.FactionOverride") || pvpGetType(ship) != PVPTYPE_DECLARED)
+        {
+            return "The atmospheric ship is not registered as Special Forces.";
+        }
+        if (getIntObjVar(ship, "spaceFaction.FactionOverride") != pilotFaction)
+        {
+            return "The atmospheric ship's registered faction does not match its pilot.";
+        }
+        if (getDistance(player, ship) > GROUND_TO_AIR_RANGE)
+        {
+            return "The atmospheric ship is more than 500 meters away.";
+        }
+        if (requireLineOfSight && !canSee(player, ship))
+        {
+            return "The atmospheric ship is not in line of sight.";
+        }
+        return null;
     }
 
     public static obj_id[] getEligibleGroundMissileTargets(obj_id player) throws InterruptedException
@@ -267,12 +322,21 @@ public class atmospheric_flight extends script.base_script
             return false;
         }
 
+        restorePvpStatus(ship);
         if (!space_utils.isShipWithInterior(ship))
         {
             return player == owner;
         }
 
         return player == owner || space_transition.getContainingShip(player) == ship;
+    }
+
+    public static void restorePvpStatus(obj_id ship) throws InterruptedException
+    {
+        if (isIdValid(ship) && isAtmosphericShip(ship) && space_utils.isPlayerControlledShip(ship))
+        {
+            space_transition.updatePVPStatus(ship);
+        }
     }
 
     public static obj_id getActiveShipForControlDevice(obj_id player, obj_id shipControlDevice) throws InterruptedException
@@ -318,6 +382,7 @@ public class atmospheric_flight extends script.base_script
             return false;
         }
 
+        restorePvpStatus(ship);
         setLocation(ship, launchLocation);
         boardPobPassengers(player, ship, passengers, unpackLocation, launchLocation);
         CustomerServiceLog("atmospheric_flight", "LAUNCH|PLAYER:" + player + "|SHIP:" + ship + "|PASSENGERS:" + passengers.size() + "|LOCATION:" + launchLocation);

@@ -203,21 +203,6 @@ public class combat_ship_player extends script.base_script
         atmospheric_flight.land(self);
         return SCRIPT_CONTINUE;
     }
-    public int cmdTargetClosestEnemyShip(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
-    {
-        atmospheric_flight.cycleGroundMissileTarget(self, 0);
-        return SCRIPT_CONTINUE;
-    }
-    public int cmdTargetNextEnemyShip(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
-    {
-        atmospheric_flight.cycleGroundMissileTarget(self, 1);
-        return SCRIPT_CONTINUE;
-    }
-    public int cmdTargetPreviousEnemyShip(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
-    {
-        atmospheric_flight.cycleGroundMissileTarget(self, -1);
-        return SCRIPT_CONTINUE;
-    }
     public int applyAtmosphericGroundMissile(obj_id self, dictionary params) throws InterruptedException
     {
         obj_id attacker = params == null ? null : params.getObjId("attacker");
