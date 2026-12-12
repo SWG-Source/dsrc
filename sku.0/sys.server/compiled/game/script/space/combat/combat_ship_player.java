@@ -3015,6 +3015,14 @@ public class combat_ship_player extends script.base_script
         }
         return SCRIPT_CONTINUE;
     }
+    public int verifyAtmosphericDestructionRecovery(obj_id self, dictionary params) throws InterruptedException
+    {
+        if (params != null)
+        {
+            atmospheric_flight.verifyDestructionRecovery(self, params.getObjId("ship"), params.getString("spaceScene"));
+        }
+        return SCRIPT_CONTINUE;
+    }
     public int OnSpaceEjectPlayerFromShip(obj_id self) throws InterruptedException
     {
         obj_id ship = space_transition.getContainingShip(self);

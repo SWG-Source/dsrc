@@ -15,11 +15,16 @@ public class atmospheric_flight extends script.base_script
     public static final String CONFIG_POB_ENABLED = "atmosphericFlightPobEnabled";
     public static final String OBJVAR_ACTIVE = "atmosphericFlight.active";
     public static final String OBJVAR_SPACE_TRANSITION_PENDING = "atmosphericFlight.spaceTransitionPending";
+    public static final String OBJVAR_DESTRUCTION_PENDING = "atmosphericFlight.destructionPending";
+    public static final String OBJVAR_DESTRUCTION_PILOT = "atmosphericFlight.destructionPilot";
+    public static final String OBJVAR_DESTRUCTION_GROUND_LOCATION = "atmosphericFlight.destructionGroundLocation";
+    public static final String OBJVAR_DESTRUCTION_SPACE_SCENE = "atmosphericFlight.destructionSpaceScene";
     public static final String OBJVAR_POB_LANDING_PENDING = "atmosphericFlight.pobLandingPending";
     public static final String OBJVAR_POB_LANDING_READY_AT = "atmosphericFlight.pobLandingReadyAt";
     public static final float DEFAULT_LAUNCH_ALTITUDE = 100.0f;
     public static final float ENTER_SPACE_ALTITUDE = 6000.0f;
     public static final float ENTER_SPACE_VERIFY_DELAY = 8.0f;
+    public static final float DESTRUCTION_VERIFY_DELAY = 8.0f;
     public static final float POB_LANDING_PACK_DELAY = 1.0f;
     public static final float POB_LANDING_RELAUNCH_DELAY = 5.0f;
     public static final String[] LIVE_POB_CHASSIS = {
@@ -438,18 +443,114 @@ public class atmospheric_flight extends script.base_script
         }
     }
 
-    public static boolean handleDestruction(obj_id ship) throws InterruptedException
+    public static void markDestructionRecovery(obj_id ship) throws InterruptedException
     {
         if (isSpaceScene() || !isAtmosphericShip(ship))
         {
-            return false;
+            return;
         }
 
-        obj_id owner = getOwner(ship);
         obj_id pilot = getPilotId(ship);
         location crashLocation = getLocation(ship);
         crashLocation.cell = null;
         crashLocation.y = getHeightAtLocation(crashLocation.x, crashLocation.z);
+
+        setObjVar(ship, OBJVAR_DESTRUCTION_PENDING, 1);
+        setObjVar(ship, OBJVAR_DESTRUCTION_GROUND_LOCATION, crashLocation);
+        if (isIdValid(pilot))
+        {
+            setObjVar(ship, OBJVAR_DESTRUCTION_PILOT, pilot);
+        }
+        CustomerServiceLog("atmospheric_flight", "DESTRUCTION_MARKED|SHIP:" + ship + "|PILOT:" + pilot + "|LOCATION:" + crashLocation);
+    }
+
+    public static boolean handleDestruction(obj_id ship) throws InterruptedException
+    {
+        if (isSpaceScene() || (!isAtmosphericShip(ship) && !hasObjVar(ship, OBJVAR_DESTRUCTION_PENDING)))
+        {
+            return false;
+        }
+
+        if (!hasObjVar(ship, OBJVAR_DESTRUCTION_PENDING))
+        {
+            markDestructionRecovery(ship);
+        }
+
+        obj_id pilot = getObjIdObjVar(ship, OBJVAR_DESTRUCTION_PILOT);
+        if (!isIdValid(pilot))
+        {
+            pilot = getPilotId(ship);
+        }
+        if (!isIdValid(pilot))
+        {
+            pilot = getOwner(ship);
+        }
+
+        location crashLocation = getLocationObjVar(ship, OBJVAR_DESTRUCTION_GROUND_LOCATION);
+        if (crashLocation == null)
+        {
+            crashLocation = getLocation(ship);
+            crashLocation.cell = null;
+            crashLocation.y = getHeightAtLocation(crashLocation.x, crashLocation.z);
+            setObjVar(ship, OBJVAR_DESTRUCTION_GROUND_LOCATION, crashLocation);
+        }
+
+        String destinationScene = getDestructionSpaceScene(crashLocation.area);
+        if (!isIdValid(pilot) || destinationScene == null)
+        {
+            emergencyDestructionRecovery(ship, pilot, crashLocation, "NO_PILOT_OR_DESTINATION");
+            return true;
+        }
+
+        dictionary verification = new dictionary();
+        verification.put("ship", ship);
+        verification.put("spaceScene", destinationScene);
+        setObjVar(ship, OBJVAR_DESTRUCTION_SPACE_SCENE, destinationScene);
+        removeObjVar(ship, OBJVAR_ACTIVE);
+        removeObjVar(ship, OBJVAR_SPACE_TRANSITION_PENDING);
+
+        if (!messageTo(pilot, "verifyAtmosphericDestructionRecovery", verification, DESTRUCTION_VERIFY_DELAY, false))
+        {
+            emergencyDestructionRecovery(ship, pilot, crashLocation, "VERIFY_NOT_QUEUED");
+            return true;
+        }
+
+        CustomerServiceLog("atmospheric_flight", "DESTRUCTION_SPACE_TRANSFER_BEGIN|SHIP:" + ship + "|PILOT:" + pilot + "|FROM:" + crashLocation.area + "|TO:" + destinationScene);
+        hyperspacePlayerToLocation(pilot, destinationScene, 0.0f, 0.0f, 0.0f, null, 0.0f, 0.0f, 0.0f, null, false);
+        return true;
+    }
+
+    public static void verifyDestructionRecovery(obj_id player, obj_id ship, String expectedSpaceScene) throws InterruptedException
+    {
+        if (!isIdValid(ship) || !hasObjVar(ship, OBJVAR_DESTRUCTION_PENDING))
+        {
+            return;
+        }
+
+        if (isSpaceScene() && expectedSpaceScene != null && expectedSpaceScene.equals(getCurrentSceneName()))
+        {
+            CustomerServiceLog("atmospheric_flight", "DESTRUCTION_SPACE_TRANSFER_COMPLETE|SHIP:" + ship + "|PILOT:" + player + "|SCENE:" + getCurrentSceneName() + "|LOCATION:" + getLocation(ship));
+            clearDestructionRecovery(ship);
+            space_combat.killSpacePlayer(ship);
+            return;
+        }
+
+        location crashLocation = getLocationObjVar(ship, OBJVAR_DESTRUCTION_GROUND_LOCATION);
+        if (crashLocation == null)
+        {
+            crashLocation = getLocation(ship);
+            crashLocation.cell = null;
+            if (!isSpaceScene())
+            {
+                crashLocation.y = getHeightAtLocation(crashLocation.x, crashLocation.z);
+            }
+        }
+        emergencyDestructionRecovery(ship, player, crashLocation, "SPACE_TRANSFER_TIMEOUT");
+    }
+
+    private static void emergencyDestructionRecovery(obj_id ship, obj_id pilot, location crashLocation, String reason) throws InterruptedException
+    {
+        obj_id owner = getOwner(ship);
 
         Vector players = space_utils.getPlayersInShip(ship);
         if (players != null)
@@ -484,14 +585,14 @@ public class atmospheric_flight extends script.base_script
         }
         space_combat.clearDeathFlags(ship);
         clearCondition(ship, CONDITION_EJECT);
-        removeObjVar(ship, OBJVAR_SPACE_TRANSITION_PENDING);
+        clearDestructionRecovery(ship);
 
         if (space_utils.isShipWithInterior(ship))
         {
             if (beginPobLanding(owner, ship, crashLocation))
             {
                 CustomerServiceLog("atmospheric_flight", "DESTROYED_POB_RECOVERY|OWNER:" + owner + "|SHIP:" + ship + "|LOCATION:" + crashLocation);
-                return true;
+                return;
             }
 
             // Destruction recovery must never strand a crew just because the
@@ -501,14 +602,60 @@ public class atmospheric_flight extends script.base_script
             disembarkPlayers(ship, pilot, crashLocation);
             space_transition.packShip(ship);
             CustomerServiceLog("atmospheric_flight", "DESTROYED_POB_EMERGENCY_RECOVERY|OWNER:" + owner + "|SHIP:" + ship + "|LOCATION:" + crashLocation);
-            return true;
+            return;
         }
 
         setLocation(ship, crashLocation);
         removeObjVar(ship, OBJVAR_ACTIVE);
-        CustomerServiceLog("atmospheric_flight", "DESTROYED_FIGHTER_RECOVERY|OWNER:" + owner + "|SHIP:" + ship + "|LOCATION:" + crashLocation);
+        CustomerServiceLog("atmospheric_flight", "DESTROYED_FIGHTER_EMERGENCY_RECOVERY|OWNER:" + owner + "|SHIP:" + ship + "|LOCATION:" + crashLocation + "|REASON:" + reason);
         space_transition.packShip(ship);
-        return true;
+    }
+
+    private static void clearDestructionRecovery(obj_id ship) throws InterruptedException
+    {
+        removeObjVar(ship, OBJVAR_ACTIVE);
+        removeObjVar(ship, OBJVAR_SPACE_TRANSITION_PENDING);
+        removeObjVar(ship, OBJVAR_DESTRUCTION_PENDING);
+        removeObjVar(ship, OBJVAR_DESTRUCTION_PILOT);
+        removeObjVar(ship, OBJVAR_DESTRUCTION_GROUND_LOCATION);
+        removeObjVar(ship, OBJVAR_DESTRUCTION_SPACE_SCENE);
+    }
+
+    private static String getDestructionSpaceScene(String groundScene) throws InterruptedException
+    {
+        if ("corellia".equals(groundScene) || "talus".equals(groundScene))
+        {
+            return "space_corellia";
+        }
+        if ("naboo".equals(groundScene) || "rori".equals(groundScene))
+        {
+            return "space_naboo";
+        }
+        if ("tatooine".equals(groundScene))
+        {
+            return "space_tatooine";
+        }
+        if ("dantooine".equals(groundScene))
+        {
+            return "space_dantooine";
+        }
+        if ("dathomir".equals(groundScene))
+        {
+            return "space_dathomir";
+        }
+        if ("endor".equals(groundScene))
+        {
+            return "space_endor";
+        }
+        if ("lok".equals(groundScene))
+        {
+            return "space_lok";
+        }
+        if ("yavin4".equals(groundScene))
+        {
+            return "space_yavin4";
+        }
+        return null;
     }
 
     public static void completePobLanding(obj_id shipControlDevice, obj_id ship) throws InterruptedException

@@ -4215,6 +4215,7 @@ public class space_combat extends script.base_script
     }
     public static void setDeathFlags(obj_id objShip) throws InterruptedException
     {
+        atmospheric_flight.markDestructionRecovery(objShip);
         utils.setScriptVar(objShip, "intDestroyed", getGameTime());
     }
     public static void clearDeathFlags(obj_id objShip) throws InterruptedException
