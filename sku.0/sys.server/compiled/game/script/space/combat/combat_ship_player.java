@@ -203,6 +203,39 @@ public class combat_ship_player extends script.base_script
         atmospheric_flight.land(self);
         return SCRIPT_CONTINUE;
     }
+    public int cmdTargetClosestEnemyShip(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
+    {
+        atmospheric_flight.cycleGroundMissileTarget(self, 0);
+        return SCRIPT_CONTINUE;
+    }
+    public int cmdTargetNextEnemyShip(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
+    {
+        atmospheric_flight.cycleGroundMissileTarget(self, 1);
+        return SCRIPT_CONTINUE;
+    }
+    public int cmdTargetPreviousEnemyShip(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
+    {
+        atmospheric_flight.cycleGroundMissileTarget(self, -1);
+        return SCRIPT_CONTINUE;
+    }
+    public int applyAtmosphericGroundMissile(obj_id self, dictionary params) throws InterruptedException
+    {
+        obj_id attacker = params == null ? null : params.getObjId("attacker");
+        float damage = params == null ? 0.0f : params.getFloat("damage");
+        if (!atmospheric_flight.isEligibleGroundMissileTarget(attacker, self) || !canSee(attacker, self) || damage <= 0.0f)
+        {
+            return SCRIPT_CONTINUE;
+        }
+        obj_id pilot = getPilotId(self);
+        if (isIdValid(pilot))
+        {
+            playClientEffectObj(pilot, "clienteffect/combat_rocket_1_hit_creature.cef", self, "");
+            sendSystemMessageTestingOnly(pilot, "Your ship was hit by a shoulder-fired missile.");
+        }
+        space_pilot_command.doNormalDamage(attacker, self, damage);
+        sendSystemMessageTestingOnly(attacker, "Your shoulder-fired missile hit the atmospheric ship.");
+        return SCRIPT_CONTINUE;
+    }
     public int cmdEnterSpace(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
     {
         atmospheric_flight.enterSpace(self, params == null ? null : params.trim());

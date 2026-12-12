@@ -1118,7 +1118,8 @@ public class terminal_character_builder extends script.base_script
         "Crusader M-XX Heavy Rifle",
         "C-M 'Frag Storm' Heavy Shotgun",
         "Devastator Acid Launcher",
-        "CC-V 'Legion' Cryo Projector"
+        "CC-V 'Legion' Cryo Projector",
+        "Shoulder-Fired Missile Launcher (Atmospheric)"
     };
     public static final String[] UNARMED_OPTIONS = {
         "Vibroknuckler",
@@ -6547,6 +6548,19 @@ public class terminal_character_builder extends script.base_script
             break;
             case 13:
             weapon = "object/weapon/ranged/heavy/heavy_carbonite_rifle.iff";
+            break;
+            case 14:
+            obj_id launcher = weapons.createWeapon("object/weapon/ranged/heavy/heavy_rocket_launcher.iff", pInv, weapons.VIA_TEMPLATE, WEAPON_SPEED, WEAPON_DAMAGE, WEAPON_EFFECIENCY, WEAPON_ELEMENTAL);
+            if (isIdValid(launcher))
+            {
+                setWeaponMinDamage(launcher, 0);
+                setWeaponMaxDamage(launcher, 0);
+                setWeaponElementalValue(launcher, 0);
+                setName(launcher, "Shoulder-Fired Missile Launcher");
+                setObjVar(launcher, atmospheric_flight.OBJVAR_MISSILE_LAUNCHER, 1);
+                attachScript(launcher, "item.weapon.atmospheric_missile_launcher");
+                sendSystemMessageTestingOnly(player, "Atmospheric shoulder-fired missile launcher issued.");
+            }
             break;
             default:
             cleanScriptVars(player);

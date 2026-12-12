@@ -19,3 +19,6 @@ spacepvpimperial		normal	cmdSpacepvpimperial					spacepvpimperial															
 spacerebelhelper		normal	cmdSpaceRebelHelper					spacerebelhelper																																																				1	1	0	0	0			optional		2		ship				ship											
 spaceimperialhelper		normal	cmdSpaceImperialHelper					spaceimperialhelper																																																				1	1	0	0	0			optional		2		ship				ship											
 spacefaction		normal	cmdSpaceFaction					spacefaction																																																				1	1	1	1	1			optional		2		ship				ship											
+targetClosestEnemyShip		front	cmdTargetClosestEnemyShip
+targetNextEnemyShip		front	cmdTargetNextEnemyShip
+targetPreviousEnemyShip		front	cmdTargetPreviousEnemyShip

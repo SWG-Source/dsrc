@@ -21,6 +21,8 @@ public class atmospheric_flight extends script.base_script
     public static final String OBJVAR_DESTRUCTION_SPACE_SCENE = "atmosphericFlight.destructionSpaceScene";
     public static final String OBJVAR_POB_LANDING_PENDING = "atmosphericFlight.pobLandingPending";
     public static final String OBJVAR_POB_LANDING_READY_AT = "atmosphericFlight.pobLandingReadyAt";
+    public static final String OBJVAR_MISSILE_LAUNCHER = "atmosphericFlight.missileLauncher";
+    public static final float GROUND_TO_AIR_RANGE = 500.0f;
     public static final float DEFAULT_LAUNCH_ALTITUDE = 100.0f;
     public static final float ENTER_SPACE_ALTITUDE = 6000.0f;
     public static final float ENTER_SPACE_VERIFY_DELAY = 8.0f;
@@ -61,6 +63,78 @@ public class atmospheric_flight extends script.base_script
     public static boolean isPobEnabled() throws InterruptedException
     {
         return "true".equalsIgnoreCase(getConfigSetting(CONFIG_SECTION, CONFIG_POB_ENABLED));
+    }
+
+    public static boolean isEligibleGroundMissileTarget(obj_id player, obj_id ship) throws InterruptedException
+    {
+        obj_id pilot = isIdValid(ship) ? getPilotId(ship) : null;
+        return isPvpEnabled() && isIdValid(player) && isIdValid(ship) && exists(ship) &&
+            isAtmosphericShip(ship) && space_utils.isPlayerControlledShip(ship) &&
+            isIdValid(pilot) && getDistance(player, ship) <= GROUND_TO_AIR_RANGE &&
+            pvpCanAttack(player, pilot);
+    }
+
+    public static obj_id[] getEligibleGroundMissileTargets(obj_id player) throws InterruptedException
+    {
+        obj_id[] nearby = getObjectsInRange(player, GROUND_TO_AIR_RANGE);
+        Vector targets = new Vector();
+        if (nearby != null)
+        {
+            for (obj_id object : nearby)
+            {
+                if (isEligibleGroundMissileTarget(player, object))
+                {
+                    targets.add(object);
+                }
+            }
+        }
+
+        for (int i = 0; i < targets.size(); ++i)
+        {
+            for (int j = i + 1; j < targets.size(); ++j)
+            {
+                obj_id left = (obj_id)targets.get(i);
+                obj_id right = (obj_id)targets.get(j);
+                if (getDistance(player, right) < getDistance(player, left))
+                {
+                    targets.set(i, right);
+                    targets.set(j, left);
+                }
+            }
+        }
+        return (obj_id[])targets.toArray(new obj_id[targets.size()]);
+    }
+
+    public static void cycleGroundMissileTarget(obj_id player, int direction) throws InterruptedException
+    {
+        obj_id[] targets = getEligibleGroundMissileTargets(player);
+        if (targets == null || targets.length == 0)
+        {
+            setLookAtTarget(player, null);
+            sendSystemMessageTestingOnly(player, "No attackable atmospheric ship is within 500 meters.");
+            return;
+        }
+
+        obj_id current = getLookAtTarget(player);
+        int index = -1;
+        for (int i = 0; i < targets.length; ++i)
+        {
+            if (targets[i] == current)
+            {
+                index = i;
+                break;
+            }
+        }
+
+        if (direction == 0 || index < 0)
+        {
+            index = direction < 0 ? targets.length - 1 : 0;
+        }
+        else
+        {
+            index = (index + direction + targets.length) % targets.length;
+        }
+        setLookAtTarget(player, targets[index]);
     }
 
     public static boolean isSupportedPobShip(obj_id ship) throws InterruptedException
