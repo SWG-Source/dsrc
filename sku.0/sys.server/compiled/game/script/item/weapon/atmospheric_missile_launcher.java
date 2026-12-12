@@ -53,6 +53,27 @@ public class atmospheric_missile_launcher extends script.base_script
         return SCRIPT_CONTINUE;
     }
 
+    public int fireFromCommand(obj_id self, dictionary params) throws InterruptedException
+    {
+        obj_id player = params == null ? null : params.getObjId("player");
+        if (!isIdValid(player) || !utils.isNestedWithin(self, player))
+        {
+            return SCRIPT_CONTINUE;
+        }
+        if (getObjectInSlot(player, "hold_r") != self)
+        {
+            sendSystemMessageTestingOnly(player, "Equip this shoulder-fired missile launcher before using /fireAtmosphericMissile.");
+            return SCRIPT_CONTINUE;
+        }
+        if (getAmmo(self) < 1)
+        {
+            sendSystemMessageTestingOnly(player, "The equipped shoulder-fired missile launcher is out of ammunition.");
+            return SCRIPT_CONTINUE;
+        }
+        beginFire(self, player);
+        return SCRIPT_CONTINUE;
+    }
+
     public int OnGetAttributes(obj_id self, obj_id player, String[] names, String[] attribs) throws InterruptedException
     {
         int index = utils.getValidAttributeIndex(names);

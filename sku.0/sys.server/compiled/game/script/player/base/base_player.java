@@ -4940,6 +4940,30 @@ public class base_player extends script.base_script
         metrics.logArmorStatus(self);
         return SCRIPT_CONTINUE;
     }
+    public int OnShipWasHit(obj_id self, obj_id attackingShip, int weaponIndex, boolean isMissile, int missileType, int targetedComponent, boolean fromPlayerAutoTurret, float hitLocationX_o, float hitLocationY_o, float hitLocationZ_o) throws InterruptedException
+    {
+        if (isMissile)
+        {
+            return SCRIPT_CONTINUE;
+        }
+        obj_id shooter = atmospheric_flight.getAirToGroundShooter(attackingShip, weaponIndex, fromPlayerAutoTurret);
+        if (!atmospheric_flight.canShipGunDamageGroundPlayer(attackingShip, shooter, self))
+        {
+            return SCRIPT_CONTINUE;
+        }
+        int damage = atmospheric_flight.getShipGunDamageAgainstGroundPlayer(attackingShip, weaponIndex);
+        if (damage < 1)
+        {
+            return SCRIPT_CONTINUE;
+        }
+        hit_result hit = new hit_result();
+        hit.damage = damage;
+        hit.success = true;
+        doDamage(shooter, self, hit);
+        startCombat(shooter, self);
+        startCombat(self, shooter);
+        return SCRIPT_CONTINUE;
+    }
     public int OnTargeted(obj_id self, obj_id attacker) throws InterruptedException
     {
         if (utils.hasScriptVar(self, "surveying.takingSamples"))
@@ -5141,6 +5165,19 @@ public class base_player extends script.base_script
     public int cmdTargetPreviousEnemyShip(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
     {
         atmospheric_flight.cycleGroundMissileTarget(self, -1);
+        return SCRIPT_CONTINUE;
+    }
+    public int cmdFireAtmosphericMissile(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
+    {
+        obj_id launcher = getObjectInSlot(self, "hold_r");
+        if (!isIdValid(launcher) || !hasObjVar(launcher, atmospheric_flight.OBJVAR_MISSILE_LAUNCHER))
+        {
+            sendSystemMessageTestingOnly(self, "Equip a shoulder-fired atmospheric missile launcher first.");
+            return SCRIPT_CONTINUE;
+        }
+        dictionary data = new dictionary();
+        data.put("player", self);
+        messageTo(launcher, "fireFromCommand", data, 0.0f, false);
         return SCRIPT_CONTINUE;
     }
     public int cmdWaypoint(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException

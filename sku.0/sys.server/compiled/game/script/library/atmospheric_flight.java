@@ -192,6 +192,94 @@ public class atmospheric_flight extends script.base_script
         setLookAtTarget(player, targets[index]);
     }
 
+    public static obj_id getAirToGroundShooter(obj_id ship, int weaponIndex, boolean fromPlayerAutoTurret) throws InterruptedException
+    {
+        if (!isIdValid(ship) || fromPlayerAutoTurret || weaponIndex < 0 || weaponIndex > 7)
+        {
+            return null;
+        }
+
+        String directSlot = "ship_gunner" + weaponIndex;
+        obj_id gunner = getObjectInSlot(ship, directSlot);
+        if (isIdValid(gunner) && isPlayer(gunner))
+        {
+            return gunner;
+        }
+
+        obj_id[] shipContents = getContents(ship);
+        if (shipContents != null)
+        {
+            String pobSlot = directSlot + "_pob";
+            for (obj_id shipContent : shipContents)
+            {
+                String templateName = isIdValid(shipContent) ? getTemplateName(shipContent) : null;
+                if (templateName == null || !templateName.startsWith("object/cell/"))
+                {
+                    continue;
+                }
+                obj_id[] cellContents = getContents(shipContent);
+                if (cellContents == null)
+                {
+                    continue;
+                }
+                for (obj_id cellContent : cellContents)
+                {
+                    gunner = getObjectInSlot(cellContent, pobSlot);
+                    if (isIdValid(gunner) && isPlayer(gunner))
+                    {
+                        return gunner;
+                    }
+                }
+            }
+        }
+
+        obj_id pilot = getPilotId(ship);
+        return isIdValid(pilot) && isPlayer(pilot) ? pilot : null;
+    }
+
+    public static boolean canShipGunDamageGroundPlayer(obj_id ship, obj_id shooter, obj_id target) throws InterruptedException
+    {
+        if (!isPvpEnabled() || !isIdValid(ship) || !exists(ship) || !isAtmosphericShip(ship) || !space_utils.isPlayerControlledShip(ship))
+        {
+            return false;
+        }
+        if (!isIdValid(shooter) || !exists(shooter) || !isPlayer(shooter) || !isIdValid(target) || !exists(target) || !isPlayer(target))
+        {
+            return false;
+        }
+        if (isDead(target) || isIncapacitated(target) || shooter == target || group.inSameGroup(shooter, target))
+        {
+            return false;
+        }
+        if (getDistance(ship, target) > GROUND_TO_AIR_RANGE || battlefield.getBattlefield(target) != null)
+        {
+            return false;
+        }
+        return pvpCanAttack(shooter, target);
+    }
+
+    public static int getShipGunDamageAgainstGroundPlayer(obj_id ship, int weaponIndex) throws InterruptedException
+    {
+        int weaponSlot = weaponIndex + ship_chassis_slot_type.SCST_weapon_0;
+        if (!isShipSlotInstalled(ship, weaponSlot))
+        {
+            return 0;
+        }
+        float minimum = getShipWeaponDamageMinimum(ship, weaponSlot);
+        float maximum = getShipWeaponDamageMaximum(ship, weaponSlot);
+        float efficiency = getShipComponentEfficiencyGeneral(ship, weaponSlot);
+        float armorEffectiveness = getShipWeaponEffectivenessArmor(ship, weaponSlot);
+        if (maximum <= 0.0f || efficiency <= 0.0f || armorEffectiveness <= 0.0f)
+        {
+            return 0;
+        }
+        float damage = rand(minimum * efficiency, maximum * efficiency);
+        damage *= armorEffectiveness;
+        damage *= 0.5f;
+        damage *= 1.0f + ((float)getEnhancedSkillStatisticModifierUncapped(ship, "ship_weapon_damage") / 100.0f);
+        return Math.max(1, Math.round(damage));
+    }
+
     public static boolean isSupportedPobShip(obj_id ship) throws InterruptedException
     {
         if (!isPobEnabled() || !isIdValid(ship) || getGameObjectType(ship) != GOT_ship_fighter || !space_utils.isShipWithInterior(ship))
