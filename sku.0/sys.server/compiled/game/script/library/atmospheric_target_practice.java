@@ -10,7 +10,7 @@ public class atmospheric_target_practice extends script.base_script
     public static final String SHIP_KILL = "atmosphericFlight.targetPracticeKill";
     public static final String ACTIVE_SHOOTER = "atmosphericFlight.targetPracticeShooter";
     public static final String HIT_FEEDBACK = "atmosphericFlight.targetPracticeHitFeedback";
-    // Temporary test-server switch. Missing/false preserves the live speed rule.
+    // Optional diagnostic logging; does not change combat eligibility.
     public static boolean diagnosticsEnabled() throws InterruptedException
     {
         return "true".equalsIgnoreCase(getConfigSetting("GameServer", "atmosphericRatDiagnostics"));
@@ -91,9 +91,8 @@ public class atmospheric_target_practice extends script.base_script
         {
             CustomerServiceLog("atmospheric_flight", "RAT_DIAG_SCRIPT_HIT|SHIP:" + ship + "|TARGET:" + target + "|WEAPON:" + weaponIndex + "|SPEED:" + speed);
         }
-        // The stationary diagnostic exception is deliberately rat-only.
-        boolean stationaryDiagnostic = diagnostics && !Float.isNaN(speed) && !Float.isInfinite(speed);
-        if (!atmospheric_flight.isShipToGroundSpeedAllowed(speed) && !stationaryDiagnostic)
+        // Diagnostics never bypass the normal ship-to-ground speed requirement.
+        if (!atmospheric_flight.isShipToGroundSpeedAllowed(speed))
         {
             atmospheric_flight.warnShipToGroundSpeed(shooter);
             return;
