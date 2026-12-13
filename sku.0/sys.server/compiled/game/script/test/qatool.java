@@ -107,7 +107,6 @@ public class qatool extends script.base_script
         " frog -- Allows the tester to spawn character builder terminals directly into the tester inventory.",
         " wodfrog -- Allows the tester to spawn only the WOD testing terminal.",
         " craftfrog -- Issues the standalone admin-only Crafting QA Frog.",
-        " gcwfrog -- Issues the admin-only GCW Frog for faction base testing.",
         " qaquest -- QA version of a quest tool.  Should provide tester with a list of current quests that are yet to be completed. Allows tester to complete ground and space quests.",
         " qaprofession -- Tester can use this tool to research stats, roadmap and other data. A report can be created based off of the tool data.",
         "* (command driven tool) qalootlogger <Creature Name> <number of iterations> -- Spawns the supplied creature specified number of times and loots it, default is 25",
@@ -1774,11 +1773,6 @@ public class qatool extends script.base_script
             giveTesterCraftingQaFrog(self);
             return SCRIPT_CONTINUE;
         }
-        else if ((toLower(command)).equals("gcwfrog"))
-        {
-            giveTesterGcwFrog(self);
-            return SCRIPT_CONTINUE;
-        }
         else if ((toLower(command)).equals("lootsearch") || (toLower(command)).equals("lootnamesearch"))
         {
             String argumentString = null;
@@ -2596,12 +2590,12 @@ public class qatool extends script.base_script
     }
     public void giveTesterAFrog(obj_id self) throws InterruptedException
     {
-        boolean includeCrafting = canIssueCraftingQaFrog(self);
-        String frogTools = includeCrafting ? "General, Kashyyyk, WOD, and Crafting QA" : "General, Kashyyyk, and WOD";
+        boolean includeAdminFrogs = canIssueAdminFrogs(self);
+        String frogTools = includeAdminFrogs ? "General, Kashyyyk, WOD, Crafting QA, and GCW" : "General, Kashyyyk, and WOD";
         obj_id inventory = utils.getInventoryContainer(self);
-        if (getVolumeFree(inventory) < (includeCrafting ? 4 : 3))
+        if (getVolumeFree(inventory) < (includeAdminFrogs ? 5 : 3))
         {
-            sendSystemMessageTestingOnly(self, (includeCrafting ? "Four" : "Three") + " free inventory slots are required to issue the " + frogTools + " Frog Tools.");
+            sendSystemMessageTestingOnly(self, (includeAdminFrogs ? "Five" : "Three") + " free inventory slots are required to issue the " + frogTools + " Frog Tools.");
             return;
         }
 
@@ -2612,7 +2606,8 @@ public class qatool extends script.base_script
         if (!isIdValid(generalFrog)) failedTools += " General";
         if (!isIdValid(kashyyykFrog)) failedTools += " Kashyyyk";
         if (!isIdValid(wodFrog)) failedTools += " WOD";
-        if (includeCrafting && !isIdValid(createCraftingQaFrog(inventory))) failedTools += " Crafting QA";
+        if (includeAdminFrogs && !isIdValid(createCraftingQaFrog(inventory))) failedTools += " Crafting QA";
+        if (includeAdminFrogs && !isIdValid(createGcwFrog(inventory))) failedTools += " GCW";
         if (failedTools.isEmpty())
         {
             sendSystemMessageTestingOnly(self, frogTools + " Frog Tools Issued.");
@@ -2650,7 +2645,7 @@ public class qatool extends script.base_script
     }
     public void giveTesterCraftingQaFrog(obj_id self) throws InterruptedException
     {
-        if (!canIssueCraftingQaFrog(self))
+        if (!canIssueAdminFrogs(self))
         {
             sendSystemMessageTestingOnly(self, "You do not have the appropriate access level to issue the Crafting QA Frog.");
             return;
@@ -2673,7 +2668,7 @@ public class qatool extends script.base_script
             }
         }
     }
-    private boolean canIssueCraftingQaFrog(obj_id player) throws InterruptedException
+    private boolean canIssueAdminFrogs(obj_id player) throws InterruptedException
     {
         return isPlayer(player) && isGod(player) && getGodLevel(player) >= 50;
     }
@@ -2686,29 +2681,14 @@ public class qatool extends script.base_script
         }
         return terminal;
     }
-    public void giveTesterGcwFrog(obj_id player) throws InterruptedException
+    private obj_id createGcwFrog(obj_id inventory) throws InterruptedException
     {
-        if (!terminal_gcw_qa.canUse(player))
-        {
-            sendSystemMessageTestingOnly(player, "You do not have the appropriate access level to issue the GCW Frog.");
-            return;
-        }
-        obj_id inventory = utils.getInventoryContainer(player);
-        if (!isIdValid(inventory) || getVolumeFree(inventory) < 1)
-        {
-            sendSystemMessageTestingOnly(player, "Make room in your inventory before issuing the GCW Frog.");
-            return;
-        }
         obj_id terminal = createObject(terminal_gcw_qa.TEMPLATE, inventory, "");
         if (isIdValid(terminal))
         {
             setName(terminal, "GCW Frog");
-            sendSystemMessageTestingOnly(player, "GCW Frog issued.");
         }
-        else
-        {
-            sendSystemMessageTestingOnly(player, "The GCW Frog could not be created.");
-        }
+        return terminal;
     }
     public void initializeXpTool(obj_id self) throws InterruptedException
     {
