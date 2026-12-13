@@ -229,7 +229,9 @@ public class terminal_character_builder extends script.base_script
         "Holoshrouds for costume testing",
 	"Chronicles Tokens",
         "Rebel Station Battle Tokens",
-        "Imperial Station Battle Tokens"
+        "Imperial Station Battle Tokens",
+        "Rebel GCW Tokens",
+        "Imperial GCW Tokens"
     };
     public static final String[] RESOURCE_TYPES = {
         "Creature Resources",
@@ -5965,6 +5967,12 @@ public class terminal_character_builder extends script.base_script
             case 12:
                 static_item.createNewItemFunction("item_imperial_station_token_01_01", pInv, 500);
                 static_item.createNewItemFunction("item_imperial_station_token_01_01", pInv, 500);
+                break;
+            case 13:
+                static_item.createNewItemFunction("item_gcw_rebel_token", pInv, 1000);
+                break;
+            case 14:
+                static_item.createNewItemFunction("item_gcw_imperial_token", pInv, 1000);
                 break;
             default:
                 cleanScriptVars(player);

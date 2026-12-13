@@ -1,0 +1,162 @@
+package script.library;
+
+import script.*;
+import script.combat_engine.hit_result;
+
+// Fixed GU21.5 target practice rules. This is deliberately not an NPC override table.
+public class atmospheric_target_practice extends script.base_script
+{
+    // Replicated TangibleObject condition; mirrored by the client targeting code.
+    public static final int CONDITION_TARGET_PRACTICE = 0x20000000;
+    public static final String SHIP_KILL = "atmosphericFlight.targetPracticeKill";
+    public static final String ACTIVE_SHOOTER = "atmosphericFlight.targetPracticeShooter";
+    public static final String SLOW_WARNING = "atmosphericFlight.targetPracticeWarning";
+    public static final float MINIMUM_SPEED = 7.0f;
+    public static final String[] RAT_TYPES = {
+        "city_sewer_swamprat", "elite_mutant_womprat", "greater_desert_womprat",
+        "lesser_desert_womprat", "mutant_womprat", "npe_rat", "scavenger_rat",
+        "sickly_womprat", "tame_womprat", "twisted_womprat", "variegated_womprat",
+        "womprat", "womprat_city", "womprat_plague"
+    };
+
+    public static boolean isRatType(String name)
+    {
+        for (String rat : RAT_TYPES)
+        {
+            if (rat.equals(name))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean isEligibleRat(obj_id target) throws InterruptedException
+    {
+        return isIdValid(target) && exists(target) && isMob(target) && !isPlayer(target) &&
+            isRatType(getCreatureName(target)) && !pet_lib.isPet(target) && !beast_lib.isBeast(target) &&
+            !isIdValid(getMaster(target)) && !storyteller.isStorytellerNpc(target) &&
+            !hasObjVar(target, "storytellerid") && !isDead(target) && !isIncapacitated(target) &&
+            !isInvulnerable(target);
+    }
+
+    public static void refreshTargetCondition(obj_id target) throws InterruptedException
+    {
+        if (isEligibleRat(target))
+        {
+            setCondition(target, CONDITION_TARGET_PRACTICE);
+        }
+        else
+        {
+            clearCondition(target, CONDITION_TARGET_PRACTICE);
+        }
+    }
+
+    public static void handleShipHit(obj_id target, obj_id ship, int weaponIndex, boolean isMissile, boolean autoTurret) throws InterruptedException
+    {
+        if (isMissile || autoTurret || !isEligibleRat(target) || !isIdValid(ship) || !exists(ship) ||
+            !space_utils.isPlayerControlledShip(ship) || !atmospheric_flight.isAtmosphericShip(ship))
+        {
+            return;
+        }
+        location shipLocation = getLocation(ship);
+        location targetLocation = getLocation(target);
+        if (shipLocation == null || targetLocation == null || isIdValid(targetLocation.cell) ||
+            !shipLocation.area.equals(targetLocation.area) || getDistance(ship, target) > atmospheric_flight.GROUND_TO_AIR_RANGE)
+        {
+            return;
+        }
+        obj_id shooter = atmospheric_flight.getAirToGroundShooter(ship, weaponIndex, autoTurret);
+        if (!isIdValid(shooter) || !exists(shooter) || !isPlayer(shooter) || !pvpCanAttack(shooter, target))
+        {
+            return;
+        }
+        // The authoritative projectile collision already enforces terrain/building occlusion.
+        float speed = getShipCurrentSpeed(ship);
+        if (Float.isNaN(speed) || Float.isInfinite(speed) || speed <= MINIMUM_SPEED)
+        {
+            int now = getGameTime();
+            if (!utils.hasScriptVar(shooter, SLOW_WARNING) || utils.getIntScriptVar(shooter, SLOW_WARNING) <= now)
+            {
+                sendSystemMessageTestingOnly(shooter, "Keep your ship moving faster than running speed to hit rats during target practice.");
+                utils.setScriptVar(shooter, SLOW_WARNING, now + 10);
+            }
+            return;
+        }
+        int slot = ship_chassis_slot_type.SCST_weapon_0 + weaponIndex;
+        if (!isShipSlotInstalled(ship, slot) || isShipComponentDisabled(ship, slot))
+        {
+            return;
+        }
+        int damage = getRatDamage(ship, slot);
+        if (damage < 1)
+        {
+            return;
+        }
+        // Limit attribution to this synchronous damage call; later on-foot kills are unaffected.
+        utils.setScriptVar(target, ACTIVE_SHOOTER, shooter);
+        try
+        {
+            hit_result hit = new hit_result();
+            hit.success = true;
+            hit.damage = damage;
+            doDamage(shooter, target, hit);
+        }
+        finally
+        {
+            utils.removeScriptVar(target, ACTIVE_SHOOTER);
+        }
+    }
+
+    public static int getRatDamage(obj_id ship, int slot) throws InterruptedException
+    {
+        float minimum = getShipWeaponDamageMinimum(ship, slot);
+        float maximum = getShipWeaponDamageMaximum(ship, slot);
+        float efficiency = getShipComponentEfficiencyGeneral(ship, slot);
+        float armor = getShipWeaponEffectivenessArmor(ship, slot);
+        if (maximum <= 0.0f || efficiency <= 0.0f || armor <= 0.0f)
+        {
+            return 0;
+        }
+        float damage = rand(minimum * efficiency, maximum * efficiency) * armor;
+        damage *= 1.0f + ((float)getEnhancedSkillStatisticModifierUncapped(ship, "ship_weapon_damage") / 100.0f);
+        return Float.isNaN(damage) || Float.isInfinite(damage) ? 0 : Math.max(1, Math.round(damage));
+    }
+
+    public static void recordShipKill(obj_id target, obj_id killer) throws InterruptedException
+    {
+        if (!isRatType(getCreatureName(target)) || hasObjVar(target, SHIP_KILL) ||
+            !isIdValid(killer) || !isPlayer(killer) ||
+            utils.getObjIdScriptVar(target, ACTIVE_SHOOTER) != killer)
+        {
+            return;
+        }
+        setObjVar(target, SHIP_KILL, 1);
+        clearCondition(target, CONDITION_TARGET_PRACTICE);
+        removeObjVar(target, corpse.VAR_HAS_RESOURCE);
+        dictionary credit = new dictionary();
+        credit.put("rat", target);
+        // Collection state belongs to the player's authoritative GameServer.
+        messageTo(killer, "grantAtmosphericTargetPracticeKill", credit, 0.0f, true);
+        CustomerServiceLog("atmospheric_flight", "TARGET_PRACTICE_KILL|SHOOTER:" + killer + "|RAT:" + target);
+    }
+
+    public static void grantKillCredit(obj_id killer) throws InterruptedException
+    {
+        // Existing counter slots independently describe the five milestones.
+        for (int stage = 1; stage <= 5; ++stage)
+        {
+            String slot = "bdg_gunner_target_practice_" + stage;
+            if (!hasCompletedCollectionSlot(killer, slot) && modifyCollectionSlotValue(killer, slot, 1) &&
+                hasCompletedCollectionSlot(killer, slot))
+            {
+                prose_package pp = new prose_package();
+                prose.setStringId(pp, badge.SID_REWARD_BADGE);
+                prose.setTU(pp, new string_id("collection_n", slot));
+                prose.setTO(pp, new string_id("collection_n", "bdg_gunner_target_practice"));
+                sendSystemMessageProse(killer, pp);
+                badge.checkBadgeCount(killer);
+            }
+        }
+    }
+}

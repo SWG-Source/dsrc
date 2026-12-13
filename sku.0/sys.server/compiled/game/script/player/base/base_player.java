@@ -4952,6 +4952,14 @@ public class base_player extends script.base_script
         metrics.logArmorStatus(self);
         return SCRIPT_CONTINUE;
     }
+    public int grantAtmosphericTargetPracticeKill(obj_id self, dictionary params) throws InterruptedException
+    {
+        if (params != null && isIdValid(params.getObjId("rat")))
+        {
+            atmospheric_target_practice.grantKillCredit(self);
+        }
+        return SCRIPT_CONTINUE;
+    }
     public int OnShipWasHit(obj_id self, obj_id attackingShip, int weaponIndex, boolean isMissile, int missileType, int targetedComponent, boolean fromPlayerAutoTurret, float hitLocationX_o, float hitLocationY_o, float hitLocationZ_o) throws InterruptedException
     {
         if (isMissile)
