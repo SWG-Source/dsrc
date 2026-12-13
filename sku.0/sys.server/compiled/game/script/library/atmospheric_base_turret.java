@@ -180,7 +180,7 @@ public class atmospheric_base_turret extends script.base_script
             System.out.println("HQ_ANTIAIR impact turret=" + turret + " ship=" + ship + " result=" + failure);
         if (failure == null)
         {
-            space_pilot_command.doNormalDamage(turret, ship, SHIP_DAMAGE);
+            atmospheric_combat_feedback.applyShipImpact(turret, ship, SHIP_DAMAGE, atmospheric_combat_feedback.TURRET_IMPACT);
         }
     }
 }

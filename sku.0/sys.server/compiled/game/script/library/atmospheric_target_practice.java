@@ -128,17 +128,17 @@ public class atmospheric_target_practice extends script.base_script
                 // This is cosmetic only; it neither explodes nor damages adjacent creatures.
                 playClientEffectObj(shooter, "clienteffect/combat_bls_3_lt_blaster_hit_creature_01.cef", target, "");
             }
-            // A kill is reported by the authoritative player's credit handler instead.
-            if (exists(target) && !hasObjVar(target, SHIP_KILL))
+            if (accepted && exists(target))
             {
-                int healthAfter = getAttrib(target, HEALTH);
+                atmospheric_combat_feedback.reportRatImpact(shooter, ship, target,
+                    Math.max(0, healthBefore - Math.max(0, getAttrib(target, HEALTH))));
+            }
+            else if (exists(target))
+            {
                 int now = getGameTime();
                 if (!utils.hasScriptVar(shooter, HIT_FEEDBACK) || utils.getIntScriptVar(shooter, HIT_FEEDBACK) <= now)
                 {
-                    int applied = Math.max(0, healthBefore - healthAfter);
-                    sendSystemMessageTestingOnly(shooter, applied > 0 ?
-                        "Target practice: hit " + getCreatureName(target) + " for " + applied + " damage (health remaining: " + Math.max(0, healthAfter) + ")." :
-                        "Target practice: bolt hit " + getCreatureName(target) + (accepted ? ", but no health damage was applied." : ", but the damage request was rejected."));
+                    sendSystemMessageTestingOnly(shooter, "Target practice: bolt hit " + getCreatureName(target) + ", but the damage request was rejected.");
                     utils.setScriptVar(shooter, HIT_FEEDBACK, now + 1);
                 }
             }
