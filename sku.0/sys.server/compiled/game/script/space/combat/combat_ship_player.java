@@ -13,11 +13,6 @@ public class combat_ship_player extends script.base_script
     public combat_ship_player()
     {
     }
-    public int OnShipIsHitting(obj_id self, obj_id target, int weaponIndex, int componentSlot) throws InterruptedException
-    {
-        atmospheric_base_turret.logShipGunCollision(self, target, weaponIndex);
-        return SCRIPT_CONTINUE;
-    }
     public static final int CMD_REACTOR_PUMP_DELAY = 120;
     public static final int CMD_IFF_SCRAMBLE_DELAY = 180;
     public static final int CMD_REPAIR_SHIP_DELAY = 240;

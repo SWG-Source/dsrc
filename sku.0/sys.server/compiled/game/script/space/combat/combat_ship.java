@@ -18,6 +18,11 @@ public class combat_ship extends script.base_script
     public static final int SHIP_FIRED_SKILLMOD_PENALTY_TIME = 5;
     public static final float STUNNED_COMPONENT_LOOP_TIME = 5.0f;
     public static final String NO_DAMAGE_WARN = "clienteffect/cbt_friendlyfire_warn.cef";
+    public int OnShipIsHitting(obj_id self, obj_id target, int weaponIndex, int componentSlot) throws InterruptedException
+    {
+        atmospheric_base_turret.logShipGunCollision(self, target, weaponIndex);
+        return SCRIPT_CONTINUE;
+    }
     public int applyAtmosphericBaseTurretHit(obj_id self, dictionary params) throws InterruptedException
     {
         if (params != null)
