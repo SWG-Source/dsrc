@@ -3,6 +3,7 @@ package script.test;
 import script.combat_engine.weapon_data;
 import script.*;
 import script.library.*;
+import script.terminal.terminal_gcw_qa;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -106,6 +107,7 @@ public class qatool extends script.base_script
         " frog -- Allows the tester to spawn character builder terminals directly into the tester inventory.",
         " wodfrog -- Allows the tester to spawn only the WOD testing terminal.",
         " craftfrog -- Issues the standalone admin-only Crafting QA Frog.",
+        " gcwfrog -- Issues the admin-only GCW Frog for faction base testing.",
         " qaquest -- QA version of a quest tool.  Should provide tester with a list of current quests that are yet to be completed. Allows tester to complete ground and space quests.",
         " qaprofession -- Tester can use this tool to research stats, roadmap and other data. A report can be created based off of the tool data.",
         "* (command driven tool) qalootlogger <Creature Name> <number of iterations> -- Spawns the supplied creature specified number of times and loots it, default is 25",
@@ -1772,6 +1774,11 @@ public class qatool extends script.base_script
             giveTesterCraftingQaFrog(self);
             return SCRIPT_CONTINUE;
         }
+        else if ((toLower(command)).equals("gcwfrog"))
+        {
+            giveTesterGcwFrog(self);
+            return SCRIPT_CONTINUE;
+        }
         else if ((toLower(command)).equals("lootsearch") || (toLower(command)).equals("lootnamesearch"))
         {
             String argumentString = null;
@@ -2678,6 +2685,30 @@ public class qatool extends script.base_script
             setName(terminal, "Crafting QA Frog");
         }
         return terminal;
+    }
+    public void giveTesterGcwFrog(obj_id player) throws InterruptedException
+    {
+        if (!terminal_gcw_qa.canUse(player))
+        {
+            sendSystemMessageTestingOnly(player, "You do not have the appropriate access level to issue the GCW Frog.");
+            return;
+        }
+        obj_id inventory = utils.getInventoryContainer(player);
+        if (!isIdValid(inventory) || getVolumeFree(inventory) < 1)
+        {
+            sendSystemMessageTestingOnly(player, "Make room in your inventory before issuing the GCW Frog.");
+            return;
+        }
+        obj_id terminal = createObject(terminal_gcw_qa.TEMPLATE, inventory, "");
+        if (isIdValid(terminal))
+        {
+            setName(terminal, "GCW Frog");
+            sendSystemMessageTestingOnly(player, "GCW Frog issued.");
+        }
+        else
+        {
+            sendSystemMessageTestingOnly(player, "The GCW Frog could not be created.");
+        }
     }
     public void initializeXpTool(obj_id self) throws InterruptedException
     {
