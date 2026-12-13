@@ -198,6 +198,16 @@ public class combat_ship_player extends script.base_script
         }
         return SCRIPT_CONTINUE;
     }
+    public int cmdLandShip(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
+    {
+        atmospheric_flight.land(self);
+        return SCRIPT_CONTINUE;
+    }
+    public int cmdEnterSpace(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
+    {
+        atmospheric_flight.enterSpace(self, params == null ? null : params.trim());
+        return SCRIPT_CONTINUE;
+    }
     public int cmdOpenWings(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
     {
         obj_id shipId = space_transition.getContainingShip(self);
@@ -2974,10 +2984,42 @@ public class combat_ship_player extends script.base_script
         obj_id ship = space_transition.getContainingShip(self);
         if (isIdValid(ship))
         {
+            if (hasObjVar(ship, atmospheric_flight.OBJVAR_SPACE_TRANSITION_PENDING))
+            {
+                removeObjVar(ship, atmospheric_flight.OBJVAR_SPACE_TRANSITION_PENDING);
+                if (!isSpaceScene())
+                {
+                    setObjVar(ship, atmospheric_flight.OBJVAR_ACTIVE, 1);
+                    atmospheric_flight.land(self, ship);
+                    return SCRIPT_CONTINUE;
+                }
+                removeObjVar(ship, atmospheric_flight.OBJVAR_ACTIVE);
+            }
+            if (atmospheric_flight.isAtmosphericShip(ship) && getOwner(ship) == self && getPilotId(ship) == self)
+            {
+                atmospheric_flight.land(self, ship);
+                return SCRIPT_CONTINUE;
+            }
             if (space_utils.isShipWithInterior(ship) && space_utils.isInStation(self))
             {
                 queueCommand(self, (-1465754503), self, "", COMMAND_PRIORITY_FRONT);
             }
+        }
+        return SCRIPT_CONTINUE;
+    }
+    public int verifyAtmosphericSpaceTransition(obj_id self, dictionary params) throws InterruptedException
+    {
+        if (params != null)
+        {
+            atmospheric_flight.verifySpaceTransition(self, params.getObjId("ship"), params.getString("groundScene"));
+        }
+        return SCRIPT_CONTINUE;
+    }
+    public int verifyAtmosphericDestructionRecovery(obj_id self, dictionary params) throws InterruptedException
+    {
+        if (params != null)
+        {
+            atmospheric_flight.verifyDestructionRecovery(self, params.getObjId("ship"), params.getString("spaceScene"));
         }
         return SCRIPT_CONTINUE;
     }

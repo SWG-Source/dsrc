@@ -227,7 +227,11 @@ public class terminal_character_builder extends script.base_script
         "Tusken, Axkva Min, Echo Base, IG-88 Tokens",
         "Exar Kun, Black Sun, Marauder, Space Duty Tokens",
         "Holoshrouds for costume testing",
-	"Chronicles Tokens"
+	"Chronicles Tokens",
+        "Rebel Station Battle Tokens",
+        "Imperial Station Battle Tokens",
+        "Rebel GCW Tokens",
+        "Imperial GCW Tokens"
     };
     public static final String[] RESOURCE_TYPES = {
         "Creature Resources",
@@ -753,10 +757,40 @@ public class terminal_character_builder extends script.base_script
     };
 
     public static final String[] PILOT_SKILLS = {
-        "Master Imperial Pilot",
-        "Master Rebel Pilot",
-        "Neutral Pilot",
+        "Freelance - CorSec Squadron",
+        "Freelance - RSF Squadron",
+        "Freelance - Smuggler Alliance",
+        "Rebel - Arkon's Havoc Squadron",
+        "Rebel - Crimson Phoenix Squadron",
+        "Rebel - Vortex Squadron",
+        "Imperial - Black Epsilon Squadron",
+        "Imperial - Imperial Inquisition",
+        "Imperial - Storm Squadron",
         "Revoke Pilot"
+    };
+
+    public static final String[] PILOT_SKILL_PREFIXES = {
+        space_skill.NEUTRAL,
+        space_skill.NEUTRAL,
+        space_skill.NEUTRAL,
+        space_skill.REBEL,
+        space_skill.REBEL,
+        space_skill.REBEL,
+        space_skill.IMPERIAL,
+        space_skill.IMPERIAL,
+        space_skill.IMPERIAL
+    };
+
+    public static final String[] PILOT_SQUADRON_TRACKS = {
+        space_flags.PRIVATEER_CORELLIA,
+        space_flags.PRIVATEER_NABOO,
+        space_flags.PRIVATEER_TATOOINE,
+        space_flags.REBEL_CORELLIA,
+        space_flags.REBEL_TATOOINE,
+        space_flags.REBEL_NABOO,
+        space_flags.IMPERIAL_CORELLIA,
+        space_flags.IMPERIAL_NABOO,
+        space_flags.IMPERIAL_TATOOINE
     };
 
     public static final String[] ASTROMECH_DROIDS = {
@@ -1086,7 +1120,8 @@ public class terminal_character_builder extends script.base_script
         "Crusader M-XX Heavy Rifle",
         "C-M 'Frag Storm' Heavy Shotgun",
         "Devastator Acid Launcher",
-        "CC-V 'Legion' Cryo Projector"
+        "CC-V 'Legion' Cryo Projector",
+        "Shoulder-Fired Missile Launcher (Atmospheric)"
     };
     public static final String[] UNARMED_OPTIONS = {
         "Vibroknuckler",
@@ -3535,6 +3570,7 @@ public class terminal_character_builder extends script.base_script
                 {
                     skill.revokeSkill(player, "pilot_" + pilotFaction + space_skill.SKILL_NAMES[i]);
                 }
+                space_flags.clearSpaceTrack(player);
                 utils.removeScriptVar(player, "revokePilotSkill");
                 sendSystemMessageTestingOnly(player, "Pilot Skills Revoked.");
                 return true;
@@ -3566,7 +3602,7 @@ public class terminal_character_builder extends script.base_script
             closeOldWindow(player);
             return SCRIPT_CONTINUE;
         }
-        if (idx == -1 || idx > PILOT_SKILLS.length)
+        if (idx < 0 || idx >= PILOT_SKILLS.length)
         {
             cleanScriptVars(player);
             return SCRIPT_CONTINUE;
@@ -3587,71 +3623,24 @@ public class terminal_character_builder extends script.base_script
             sendSystemMessageTestingOnly(player, "The system was unable to revoke your pilot skills.");
             return SCRIPT_OVERRIDE;
         }
-        if (idx == 0)
+        if (idx == PILOT_SKILL_PREFIXES.length)
         {
-            skill.grantSkill(player, "pilot_imperial_navy_novice");
-            skill.grantSkill(player, "pilot_imperial_navy_starships_01");
-            skill.grantSkill(player, "pilot_imperial_navy_starships_02");
-            skill.grantSkill(player, "pilot_imperial_navy_starships_03");
-            skill.grantSkill(player, "pilot_imperial_navy_starships_04");
-            skill.grantSkill(player, "pilot_imperial_navy_weapons_01");
-            skill.grantSkill(player, "pilot_imperial_navy_weapons_02");
-            skill.grantSkill(player, "pilot_imperial_navy_weapons_03");
-            skill.grantSkill(player, "pilot_imperial_navy_weapons_04");
-            skill.grantSkill(player, "pilot_imperial_navy_procedures_01");
-            skill.grantSkill(player, "pilot_imperial_navy_procedures_02");
-            skill.grantSkill(player, "pilot_imperial_navy_procedures_03");
-            skill.grantSkill(player, "pilot_imperial_navy_procedures_04");
-            skill.grantSkill(player, "pilot_imperial_navy_droid_01");
-            skill.grantSkill(player, "pilot_imperial_navy_droid_02");
-            skill.grantSkill(player, "pilot_imperial_navy_droid_03");
-            skill.grantSkill(player, "pilot_imperial_navy_droid_04");
-            skill.grantSkill(player, "pilot_imperial_navy_master");
-            sendSystemMessageTestingOnly(player, "Master Imperial Pilot skills received.");
+            space_flags.clearSpaceTrack(player);
         }
-        else if (idx == 1)
+        else
         {
-            skill.grantSkill(player, "pilot_rebel_navy_novice");
-            skill.grantSkill(player, "pilot_rebel_navy_starships_01");
-            skill.grantSkill(player, "pilot_rebel_navy_starships_02");
-            skill.grantSkill(player, "pilot_rebel_navy_starships_03");
-            skill.grantSkill(player, "pilot_rebel_navy_starships_04");
-            skill.grantSkill(player, "pilot_rebel_navy_weapons_01");
-            skill.grantSkill(player, "pilot_rebel_navy_weapons_02");
-            skill.grantSkill(player, "pilot_rebel_navy_weapons_03");
-            skill.grantSkill(player, "pilot_rebel_navy_weapons_04");
-            skill.grantSkill(player, "pilot_rebel_navy_procedures_01");
-            skill.grantSkill(player, "pilot_rebel_navy_procedures_02");
-            skill.grantSkill(player, "pilot_rebel_navy_procedures_03");
-            skill.grantSkill(player, "pilot_rebel_navy_procedures_04");
-            skill.grantSkill(player, "pilot_rebel_navy_droid_01");
-            skill.grantSkill(player, "pilot_rebel_navy_droid_02");
-            skill.grantSkill(player, "pilot_rebel_navy_droid_03");
-            skill.grantSkill(player, "pilot_rebel_navy_droid_04");
-            skill.grantSkill(player, "pilot_rebel_navy_master");
-            sendSystemMessageTestingOnly(player, "Master Rebel Pilot skills received.");
-        }
-        else if (idx == 2)
-        {
-            skill.grantSkill(player, "pilot_neutral_novice");
-            skill.grantSkill(player, "pilot_neutral_starships_01");
-            skill.grantSkill(player, "pilot_neutral_starships_02");
-            skill.grantSkill(player, "pilot_neutral_starships_03");
-            skill.grantSkill(player, "pilot_neutral_starships_04");
-            skill.grantSkill(player, "pilot_neutral_weapons_01");
-            skill.grantSkill(player, "pilot_neutral_weapons_02");
-            skill.grantSkill(player, "pilot_neutral_weapons_03");
-            skill.grantSkill(player, "pilot_neutral_weapons_04");
-            skill.grantSkill(player, "pilot_neutral_procedures_01");
-            skill.grantSkill(player, "pilot_neutral_procedures_02");
-            skill.grantSkill(player, "pilot_neutral_procedures_03");
-            skill.grantSkill(player, "pilot_neutral_procedures_04");
-            skill.grantSkill(player, "pilot_neutral_droid_01");
-            skill.grantSkill(player, "pilot_neutral_droid_02");
-            skill.grantSkill(player, "pilot_neutral_droid_03");
-            skill.grantSkill(player, "pilot_neutral_droid_04");
-            skill.grantSkill(player, "pilot_neutral_master");
-            sendSystemMessageTestingOnly(player, "Master Privateer Pilot skills received.");
+            String pilotSkillPrefix = PILOT_SKILL_PREFIXES[idx];
+            space_flags.setSpaceTrack(player, PILOT_SQUADRON_TRACKS[idx]);
+            for (String skillSuffix : qa.GRANT_SPACE_SKILLS)
+            {
+                if (!skill.grantSkill(player, pilotSkillPrefix + skillSuffix))
+                {
+                    revokePilotingSkills(player);
+                    sendSystemMessageTestingOnly(player, "The system was unable to grant all pilot skills.");
+                    return SCRIPT_OVERRIDE;
+                }
+            }
+            sendSystemMessageTestingOnly(player, "Master Pilot skills received for " + PILOT_SKILLS[idx] + ".");
         }
         handlePilotSkillSelect(player);
         return SCRIPT_CONTINUE;
@@ -5915,7 +5904,7 @@ public class terminal_character_builder extends script.base_script
             closeOldWindow(player);
             return SCRIPT_CONTINUE;
         }
-        if (idx == -1 || idx > DEV_TESTING_OPTIONS.length)
+        if (idx < 0 || idx >= DEV_TESTING_OPTIONS.length)
         {
             cleanScriptVars(player);
             return SCRIPT_CONTINUE;
@@ -5970,8 +5959,22 @@ public class terminal_character_builder extends script.base_script
                 static_item.createNewItemFunction("item_pgc_token_01", pInv, 250);
                 static_item.createNewItemFunction("item_pgc_token_02", pInv, 250);
                 static_item.createNewItemFunction("item_pgc_token_03", pInv, 250);
-                break;		
-                default:
+                break;
+            case 11:
+                static_item.createNewItemFunction("item_rebel_station_token_01_01", pInv, 500);
+                static_item.createNewItemFunction("item_rebel_station_token_01_01", pInv, 500);
+                break;
+            case 12:
+                static_item.createNewItemFunction("item_imperial_station_token_01_01", pInv, 500);
+                static_item.createNewItemFunction("item_imperial_station_token_01_01", pInv, 500);
+                break;
+            case 13:
+                static_item.createNewItemFunction("item_gcw_rebel_token", pInv, 1000);
+                break;
+            case 14:
+                static_item.createNewItemFunction("item_gcw_imperial_token", pInv, 1000);
+                break;
+            default:
                 cleanScriptVars(player);
                 break;
         }
@@ -6553,6 +6556,19 @@ public class terminal_character_builder extends script.base_script
             break;
             case 13:
             weapon = "object/weapon/ranged/heavy/heavy_carbonite_rifle.iff";
+            break;
+            case 14:
+            obj_id launcher = createObject("object/weapon/ranged/heavy/atmospheric_missile_launcher.iff", pInv, "");
+            if (isIdValid(launcher))
+            {
+                setWeaponMinDamage(launcher, 0);
+                setWeaponMaxDamage(launcher, 0);
+                setWeaponElementalValue(launcher, 0);
+                setName(launcher, "Shoulder-Fired Missile Launcher");
+                setObjVar(launcher, atmospheric_flight.OBJVAR_MISSILE_LAUNCHER, 1);
+                attachScript(launcher, "item.weapon.atmospheric_missile_launcher");
+                sendSystemMessageTestingOnly(player, "Atmospheric shoulder-fired missile launcher issued.");
+            }
             break;
             default:
             cleanScriptVars(player);

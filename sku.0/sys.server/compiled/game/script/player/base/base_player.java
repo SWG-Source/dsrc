@@ -1,6 +1,7 @@
 package script.player.base;
 
 import script.*;
+import script.combat_engine.hit_result;
 import script.library.*;
 
 import java.util.Iterator;
@@ -1320,6 +1321,17 @@ public class base_player extends script.base_script
     }
     public int OnLogin(obj_id self) throws InterruptedException
     {
+        obj_id[] atmosphericItems = getInventoryAndEquipment(self);
+        if (atmosphericItems != null)
+        {
+            for (obj_id item : atmosphericItems)
+            {
+                if (hasObjVar(item, atmospheric_flight.OBJVAR_MISSILE_LAUNCHER))
+                {
+                    messageTo(item, "migrateLegacyLauncher", null, 2.0f, false);
+                }
+            }
+        }
         boolean ctsDisconnectRequested = false;
         if (hasObjVar(self, "disableLoginCtsInProgress"))
         {
@@ -4940,6 +4952,38 @@ public class base_player extends script.base_script
         metrics.logArmorStatus(self);
         return SCRIPT_CONTINUE;
     }
+    public int grantAtmosphericTargetPracticeKill(obj_id self, dictionary params) throws InterruptedException
+    {
+        if (params != null && isIdValid(params.getObjId("rat")))
+        {
+            atmospheric_target_practice.grantKillCredit(self);
+        }
+        return SCRIPT_CONTINUE;
+    }
+    public int OnShipWasHit(obj_id self, obj_id attackingShip, int weaponIndex, boolean isMissile, int missileType, int targetedComponent, boolean fromPlayerAutoTurret, float hitLocationX_o, float hitLocationY_o, float hitLocationZ_o) throws InterruptedException
+    {
+        if (isMissile)
+        {
+            return SCRIPT_CONTINUE;
+        }
+        obj_id shooter = atmospheric_flight.getAirToGroundShooter(attackingShip, weaponIndex, fromPlayerAutoTurret);
+        if (!atmospheric_flight.canShipGunDamageGroundPlayer(attackingShip, shooter, self))
+        {
+            return SCRIPT_CONTINUE;
+        }
+        int damage = atmospheric_flight.getShipGunDamageAgainstGroundPlayer(attackingShip, weaponIndex);
+        if (damage < 1)
+        {
+            return SCRIPT_CONTINUE;
+        }
+        hit_result hit = new hit_result();
+        hit.damage = damage;
+        hit.success = true;
+        doDamage(shooter, self, hit);
+        startCombat(shooter, self);
+        startCombat(self, shooter);
+        return SCRIPT_CONTINUE;
+    }
     public int OnTargeted(obj_id self, obj_id attacker) throws InterruptedException
     {
         if (utils.hasScriptVar(self, "surveying.takingSamples"))
@@ -5119,6 +5163,43 @@ public class base_player extends script.base_script
         bio_engineer.completeHarvest(self);
         return SCRIPT_CONTINUE;
     }
+    private location getCurrentWaypointLocation(obj_id player) throws InterruptedException
+    {
+        obj_id atmosphericShip = atmospheric_flight.getActiveShipForPlayer(player);
+        if (isIdValid(atmosphericShip))
+        {
+            return getWorldLocation(atmosphericShip);
+        }
+        return getWorldLocation(player);
+    }
+    public int cmdTargetClosestEnemyShip(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
+    {
+        atmospheric_flight.cycleGroundMissileTarget(self, 0);
+        return SCRIPT_CONTINUE;
+    }
+    public int cmdTargetNextEnemyShip(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
+    {
+        atmospheric_flight.cycleGroundMissileTarget(self, 1);
+        return SCRIPT_CONTINUE;
+    }
+    public int cmdTargetPreviousEnemyShip(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
+    {
+        atmospheric_flight.cycleGroundMissileTarget(self, -1);
+        return SCRIPT_CONTINUE;
+    }
+    public int cmdFireAtmosphericMissile(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
+    {
+        obj_id launcher = getObjectInSlot(self, "hold_r");
+        if (!isIdValid(launcher) || !hasObjVar(launcher, atmospheric_flight.OBJVAR_MISSILE_LAUNCHER))
+        {
+            sendSystemMessageTestingOnly(self, "Equip a shoulder-fired atmospheric missile launcher first.");
+            return SCRIPT_CONTINUE;
+        }
+        dictionary data = new dictionary();
+        data.put("player", self);
+        messageTo(launcher, "fireFromCommand", data, 0.0f, false);
+        return SCRIPT_CONTINUE;
+    }
     public int cmdWaypoint(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
     {
         String wpColor = null;
@@ -5160,7 +5241,7 @@ public class base_player extends script.base_script
         location spot = null;
         if (parsedParams == null || (parsedParams.size() <= 0))
         {
-            spot = getWorldLocation(self);
+            spot = getCurrentWaypointLocation(self);
             if (spot != null)
             {
                 displayCoordX = spot.x;
@@ -5307,7 +5388,7 @@ public class base_player extends script.base_script
                 {
                     intendedTarget = null;
                     lookAtTarget = null;
-                    spot = getWorldLocation(self);
+                    spot = getCurrentWaypointLocation(self);
                 }
                 if (spot != null)
                 {

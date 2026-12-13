@@ -33,6 +33,7 @@ public class ai extends script.base_script
     public void initializeScript() throws InterruptedException
     {
         obj_id self = getSelf();
+        atmospheric_target_practice.refreshTargetCondition(self);
         LOGC(aiLoggingEnabled(self), "debug_ai", "ai::initializeScript() self(" + self + ":" + getName(self) + ")");
         if (hasObjVar(self, "ai.threat"))
         {
@@ -79,6 +80,11 @@ public class ai extends script.base_script
     {
         LOGC(aiLoggingEnabled(self), "debug_ai", "ai::OnAttach() self(" + self + ":" + getName(self) + ")");
         initializeScript();
+        return SCRIPT_CONTINUE;
+    }
+    public int OnShipWasHit(obj_id self, obj_id attackingShip, int weaponIndex, boolean isMissile, int missileType, int targetedComponent, boolean fromPlayerAutoTurret, float hitLocationX_o, float hitLocationY_o, float hitLocationZ_o) throws InterruptedException
+    {
+        atmospheric_target_practice.handleShipHit(self, attackingShip, weaponIndex, isMissile, fromPlayerAutoTurret);
         return SCRIPT_CONTINUE;
     }
     public int OnAddedToWorld(obj_id self) throws InterruptedException
@@ -907,6 +913,7 @@ public class ai extends script.base_script
     }
     public int OnIncapacitated(obj_id self, obj_id attacker) throws InterruptedException
     {
+        atmospheric_target_practice.recordShipKill(self, attacker);
         LOGC(aiLoggingEnabled(self), "debug_ai", ("ai::OnIncapacitated() self(" + self + ":" + getName(self) + ") attacker(" + attacker + ")"));
         debugSpeakMsgc(aiLoggingEnabled(self), self, "OnIncapacitated");
         chat.setBadMood(self);
@@ -994,6 +1001,12 @@ public class ai extends script.base_script
     }
     public int aiCorpsePrepared(obj_id self, dictionary params) throws InterruptedException
     {
+        if (hasObjVar(self, atmospheric_target_practice.SHIP_KILL))
+        {
+            removeObjVar(self, corpse.VAR_HAS_RESOURCE);
+            xp.cleanupCreditForKills();
+            return SCRIPT_CONTINUE;
+        }
         obj_id[] killers = getObjIdArrayObjVar(self, scenario.VAR_PRIMARY_KILLERS);
         obj_id[] pks = null;
         if (killers != null && killers.length > 0)

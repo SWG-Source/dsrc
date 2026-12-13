@@ -149,6 +149,11 @@ public class space_transition extends script.base_script
             removeObjVar(player, "space.launch");
             if (isIdValid(containingShip))
             {
+                if (atmospheric_flight.isValidAuthorityHandoff(player, containingShip))
+                {
+                    CustomerServiceLog("atmospheric_flight", "AUTHORITY_HANDOFF_PRESERVED|PLAYER:" + player + "|SHIP:" + containingShip + "|SCENE:" + getCurrentSceneName() + "|LOCATION:" + getLocation(containingShip));
+                    return;
+                }
                 if (debugSpaceTransition)
                 {
                     LIVE_LOG("TeleportFixup", "Player " + player + " in a ship but not in space, packing the ship.");
@@ -430,6 +435,10 @@ public class space_transition extends script.base_script
     }
     public static void packShip(obj_id ship) throws InterruptedException
     {
+        if (atmospheric_flight.isAtmosphericShip(ship))
+        {
+            removeObjVar(ship, atmospheric_flight.OBJVAR_ACTIVE);
+        }
         if (getTopMostContainer(ship) != ship)
         {
             return;
@@ -567,6 +576,10 @@ public class space_transition extends script.base_script
     }
     public static boolean unpackShipForPlayer(obj_id player, obj_id ship) throws InterruptedException
     {
+        return unpackShipForPlayer(player, ship, getLocation(player));
+    }
+    public static boolean unpackShipForPlayer(obj_id player, obj_id ship, location unpackLocation) throws InterruptedException
+    {
         obj_id shipControlDevice = getContainedBy(ship);
         if (debugSpaceTransition)
         {
@@ -575,7 +588,7 @@ public class space_transition extends script.base_script
         if (isIdValid(shipControlDevice) && isIdValid(ship))
         {
             setShipName(ship, player, shipControlDevice);
-            setLocation(ship, getLocation(player));
+            setLocation(ship, unpackLocation);
             setObjVar(shipControlDevice, "ship", ship);
             setObjVar(ship, "shipControlDevice", shipControlDevice);
             obj_id pilotSlotObject = findPilotSlotObjectForShip(player, ship);

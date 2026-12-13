@@ -18,6 +18,72 @@ public class combat_ship extends script.base_script
     public static final int SHIP_FIRED_SKILLMOD_PENALTY_TIME = 5;
     public static final float STUNNED_COMPONENT_LOOP_TIME = 5.0f;
     public static final String NO_DAMAGE_WARN = "clienteffect/cbt_friendlyfire_warn.cef";
+    public int applyAtmosphericGroundMissile(obj_id self, dictionary params) throws InterruptedException
+    {
+        obj_id attacker = params == null ? null : params.getObjId("attacker");
+        if (!isIdValid(attacker))
+        {
+            return SCRIPT_CONTINUE;
+        }
+        float damage = params.getFloat("damage");
+        String failure = atmospheric_flight.getGroundMissileTargetFailure(attacker, self, true);
+        if (failure == null && (damage <= 0.0f || Float.isNaN(damage) || Float.isInfinite(damage)))
+        {
+            failure = "The missile has no valid damage payload.";
+        }
+        if (failure == null && (hasObjVar(self, "intInvincible") || space_combat.hasDeathFlags(self)))
+        {
+            failure = "The ship cannot take damage in its current state.";
+        }
+        if (failure != null)
+        {
+            sendSystemMessageTestingOnly(attacker, "Missile impact rejected: " + failure);
+            CustomerServiceLog("atmospheric_flight", "GROUND_MISSILE_REJECTED|SHIP:" + self + "|ATTACKER:" + attacker + "|REASON:" + failure);
+            return SCRIPT_CONTINUE;
+        }
+        obj_id pilot = getPilotId(self);
+        float[] before = getGroundMissileDamageState(self);
+        space_pilot_command.doNormalDamage(attacker, self, damage);
+        float[] after = getGroundMissileDamageState(self);
+        int shields = Math.round(Math.max(0.0f, before[0] - after[0]));
+        int components = Math.round(Math.max(0.0f, before[1] - after[1]));
+        int chassis = Math.round(Math.max(0.0f, before[2] - after[2]));
+        playClientEffectObj(attacker, "clienteffect/combat_rocket_1_hit_creature.cef", self, "");
+        if (isIdValid(pilot))
+        {
+            playClientEffectObj(pilot, "clienteffect/combat_rocket_1_hit_creature.cef", self, "");
+        }
+        String result = "Missile impact: shields " + shields + ", armor/components " + components + ", chassis " + chassis + " damage.";
+        sendSystemMessageTestingOnly(attacker, result);
+        if (isIdValid(pilot))
+        {
+            sendSystemMessageTestingOnly(pilot, result);
+        }
+        CustomerServiceLog("atmospheric_flight", "GROUND_MISSILE_IMPACT|SHIP:" + self + "|ATTACKER:" + attacker + "|SHIELDS:" + shields + "|COMPONENTS:" + components + "|CHASSIS:" + chassis);
+        return SCRIPT_CONTINUE;
+    }
+
+    public float[] getGroundMissileDamageState(obj_id ship) throws InterruptedException
+    {
+        float components = 0.0f;
+        int[] slots = getShipChassisSlots(ship);
+        if (slots != null)
+        {
+            for (int slot : slots)
+            {
+                if (isShipSlotInstalled(ship, slot))
+                {
+                    components += Math.max(0.0f, getShipComponentArmorHitpointsCurrent(ship, slot));
+                    components += Math.max(0.0f, getShipComponentHitpointsCurrent(ship, slot));
+                }
+            }
+        }
+        return new float[] {
+            Math.max(0.0f, getShipShieldHitpointsFrontCurrent(ship)) + Math.max(0.0f, getShipShieldHitpointsBackCurrent(ship)),
+            components,
+            Math.max(0.0f, getShipCurrentChassisHitPoints(ship))
+        };
+    }
     public int OnAttach(obj_id self) throws InterruptedException
     {
         int[] intSlots = getShipChassisSlots(self);
@@ -27,6 +93,7 @@ public class combat_ship extends script.base_script
             setShipComponentEfficiencyEnergy(self, intSlots[intI], 1.0f);
         }
         messageTo(self, "setupRotationalVelocity", null, 2, false);
+        atmospheric_flight.restorePvpStatus(self);
         return SCRIPT_CONTINUE;
     }
     public int setupRotationalVelocity(obj_id self, dictionary params) throws InterruptedException
@@ -307,6 +374,10 @@ public class combat_ship extends script.base_script
                 space_combat.strikeBomberCleanup(((obj_id) objPlayer));
             }
         }
+        if (atmospheric_flight.handleDestruction(self))
+        {
+            return SCRIPT_CONTINUE;
+        }
         space_combat.killSpacePlayer(self);
         space_combat.clearDeathFlags(self);
         return SCRIPT_CONTINUE;
@@ -319,6 +390,7 @@ public class combat_ship extends script.base_script
     }
     public int OnInitialize(obj_id self) throws InterruptedException
     {
+        atmospheric_flight.restorePvpStatus(self);
         obj_id player = utils.getContainingPlayer(self);
         setCondition(self, CONDITION_ON);
         String strChassisType = getShipChassisType(self);

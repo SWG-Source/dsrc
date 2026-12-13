@@ -351,7 +351,7 @@ public class space_pilot_command extends script.base_script
         }
         if (hasObjVar(self, "intNoPlayerDamage"))
         {
-            if (space_utils.isPlayerControlledShip(objAttacker))
+            if (isPlayer(objAttacker) || space_utils.isPlayerControlledShip(objAttacker))
             {
                 return;
             }
@@ -360,7 +360,6 @@ public class space_pilot_command extends script.base_script
         {
             return;
         }
-        obj_id objPilot = getPilotId(objAttacker);
         transform attackerTransform_w = getTransform_o2w(objAttacker);
         transform defenderTransform_w = getTransform_o2w(self);
         vector hitDirection_o = defenderTransform_w.rotateTranslate_p2l(attackerTransform_w.getPosition_p());
@@ -384,7 +383,10 @@ public class space_pilot_command extends script.base_script
             if (self != objAttacker)
             {
                 notifyShipDamage(self, objAttacker, fltDamage);
-                ship_ai.unitAddDamageTaken(self, objAttacker, fltDamage);
+                if (space_utils.isShip(objAttacker))
+                {
+                    ship_ai.unitAddDamageTaken(self, objAttacker, fltDamage);
+                }
             }
         }
         if (space_utils.isPlayerControlledShip(self))

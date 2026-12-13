@@ -1646,6 +1646,10 @@ public class combat extends script.base_script
     }
     public static boolean canUseWeaponWithAbility(obj_id self, weapon_data weaponData, combat_data actionData, boolean verbose) throws InterruptedException
     {
+        if (isIdValid(weaponData.id) && hasObjVar(weaponData.id, atmospheric_flight.OBJVAR_MISSILE_LAUNCHER))
+        {
+            return false;
+        }
         if (!isIdValid(weaponData.id))
         {
             return false;

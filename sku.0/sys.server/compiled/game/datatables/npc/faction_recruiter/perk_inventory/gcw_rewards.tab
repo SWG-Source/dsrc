@@ -175,3 +175,4 @@ static:armor_pvp_spec_ops_rebel_black_grey_chest_plate_05_01	Grey Spec Ops Armor
 static:item_pvp_rebel_colonel_signet_ring_05_01	Colonel Signet Ring of the Rebel Alliance	11	Rebel		190000
 static:item_deed_barc_rebel_06_01	Rebel BARC Deed	11	Rebel		1400000
 static:weapon_pistol_pvp_rebel_general_reward_06_01	Exceptional Rebel DL 44 Pistol	12	Rebel		220000
+object/weapon/ranged/heavy/atmospheric_missile_launcher.iff	Shoulder-Fired Missile Launcher	1	Either	0	165000	0			1

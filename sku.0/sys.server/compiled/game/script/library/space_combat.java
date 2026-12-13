@@ -3585,7 +3585,7 @@ public class space_combat extends script.base_script
         float fltShieldHitPoints = getShieldHitPoints(objDefender, intSide);
         if (fltShieldHitPoints > 0)
         {
-            if (isIdValid(objAttacker))
+            if (space_utils.isShip(objAttacker))
             {
                 if (isShipSlotInstalled(objAttacker, intWeaponSlot))
                 {
@@ -3655,7 +3655,7 @@ public class space_combat extends script.base_script
         float fltArmorHitPoints = getArmorHitPoints(objDefender, intSide);
         if (fltArmorHitPoints > 0)
         {
-            if (isIdValid(objAttacker))
+            if (space_utils.isShip(objAttacker))
             {
                 if (isShipSlotInstalled(objAttacker, intWeaponSlot))
                 {
@@ -4215,6 +4215,7 @@ public class space_combat extends script.base_script
     }
     public static void setDeathFlags(obj_id objShip) throws InterruptedException
     {
+        atmospheric_flight.markDestructionRecovery(objShip);
         utils.setScriptVar(objShip, "intDestroyed", getGameTime());
     }
     public static void clearDeathFlags(obj_id objShip) throws InterruptedException

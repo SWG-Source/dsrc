@@ -84,6 +84,12 @@ public class combat_base extends script.base_script
             objWeapon = getCurrentWeapon(self);
             triggerPetBar = true;
         }
+        // Resolve pet commands first: holding this item must not disable a beast.
+        // Reject ordinary launcher attacks before overrides, eggs, costs or damage.
+        if (isIdValid(objWeapon) && hasObjVar(objWeapon, atmospheric_flight.OBJVAR_MISSILE_LAUNCHER))
+        {
+            return false;
+        }
         if (weapons.checkForIllegalStorytellerWeapon(self, objWeapon))
         {
             weapons.handleIllegalStorytellerWeapon(self, objWeapon, "combatStandardAction");
@@ -109,6 +115,10 @@ public class combat_base extends script.base_script
         {
             self = utils.getObjIdScriptVar(objWeapon, "objOwner");
             objWeapon = getCurrentWeapon(self);
+            if (isIdValid(objWeapon) && hasObjVar(objWeapon, atmospheric_flight.OBJVAR_MISSILE_LAUNCHER))
+            {
+                return false;
+            }
         }
         combat.combatLog(self, target, "combatStandardAction", "who=" + getName(self) + ", actionName=" + actionName + ", target = " + target + ", params.length=" + params.length() + ", params=" + params + ", weapon=" + getName(objWeapon));
         boolean isGroundTarget = getWeaponType(objWeapon) == WEAPON_TYPE_GROUND_TARGETTING;
