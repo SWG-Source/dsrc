@@ -245,25 +245,20 @@ public class terminal extends script.terminal.base.base_terminal
         }
         else if (item == menu_info_types.SERVER_MENU4)
         {
-            if (hasObjVar(structure, "donateTerminalOff"))
+            if (deedDonationBlocked(structure, player))
             {
-                int terminalOff_time = utils.getIntObjVar(structure, "donateTerminalOff");
-                int termOff_remaining = 3600 - (getGameTime() - terminalOff_time);
-                String timeOff_remaining = player_structure.assembleTimeRemaining(player_structure.convertSecondsTime(termOff_remaining));
-                prose_package ppTimeRemaining = prose.getPackage(UNDER_ATTACK, timeOff_remaining);
-                sendSystemMessageProse(player, ppTimeRemaining);
                 return SCRIPT_CONTINUE;
             }
-            else 
+            if (hasObjVar(structure, hq.VAR_OBJECTIVE_TRACKING) || isGod(player))
             {
-                if (hasObjVar(structure, hq.VAR_OBJECTIVE_TRACKING) || isGod(player))
+                if (isGod(player))
                 {
-                    if (isGod(player))
-                    {
-                        sendSystemMessage(player, "Warning: You are using donation function while in Godmode.", null);
-                    }
-                    showDeedDonationUI(self, player);
+                    String warning = hasObjVar(structure, "donateTerminalOff")
+                        ? "Warning: God mode is bypassing the HQ attack lockout for this deed donation."
+                        : "Warning: You are using donation function while in Godmode.";
+                    sendSystemMessage(player, warning, null);
                 }
+                showDeedDonationUI(self, player);
             }
         }
         else if (item == menu_info_types.SERVER_MENU5)
@@ -475,6 +470,18 @@ public class terminal extends script.terminal.base.base_terminal
         messageTo(self, "handleCountdown", params, 10.0f, false);
         return SCRIPT_CONTINUE;
     }
+    private boolean deedDonationBlocked(obj_id structure, obj_id player) throws InterruptedException
+    {
+        if (!hasObjVar(structure, "donateTerminalOff") || isGod(player))
+        {
+            return false;
+        }
+        int elapsed = getGameTime() - utils.getIntObjVar(structure, "donateTerminalOff");
+        String remaining = player_structure.assembleTimeRemaining(player_structure.convertSecondsTime(Math.max(0, 3600 - elapsed)));
+        sendSystemMessageProse(player, prose.getPackage(UNDER_ATTACK, remaining));
+        return true;
+    }
+
     public int handleDonateDeed(obj_id self, dictionary params) throws InterruptedException
     {
         obj_id player = sui.getPlayerId(params);
@@ -550,6 +557,11 @@ public class terminal extends script.terminal.base.base_terminal
         int mineType = -1;
         obj_id structure = player_structure.getStructure(player);
         if (!isIdValid(structure))
+        {
+            return SCRIPT_CONTINUE;
+        }
+        // The base can come under attack or the donor can leave god mode while the list is open.
+        if (structure != player_structure.getStructure(self) || deedDonationBlocked(structure, player))
         {
             return SCRIPT_CONTINUE;
         }
