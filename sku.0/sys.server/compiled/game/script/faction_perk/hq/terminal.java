@@ -47,6 +47,12 @@ public class terminal extends script.terminal.base.base_terminal
         }
         return super.OnInitialize(self);
     }
+    private boolean canEndAttack(obj_id terminal, obj_id player, obj_id structure) throws InterruptedException
+    {
+        return isGod(player) && hasObjVar(structure, "donateTerminalOff") &&
+            player_structure.getStructure(terminal) == structure;
+    }
+
     public int OnObjectMenuRequest(obj_id self, obj_id player, menu_info mi) throws InterruptedException
     {
         if (stealth.hasInvisibleBuff(player))
@@ -67,6 +73,10 @@ public class terminal extends script.terminal.base.base_terminal
         if (!isIdValid(structure))
         {
             return super.OnObjectMenuRequest(self, player, mi);
+        }
+        if (canEndAttack(self, player, structure))
+        {
+            mi.addRootMenu(menu_info_types.SERVER_MENU13, new string_id("End Attack"));
         }
         String buildingTemplate = getTemplateName(structure);
         if (pvpGetAlignedFaction(player) != pvpGetAlignedFaction(structure))
@@ -159,6 +169,15 @@ public class terminal extends script.terminal.base.base_terminal
         obj_id structure = player_structure.getStructure(player);
         if (!isIdValid(structure))
         {
+            return SCRIPT_CONTINUE;
+        }
+        if (item == menu_info_types.SERVER_MENU13)
+        {
+            if (canEndAttack(self, player, structure))
+            {
+                removeObjVar(structure, "donateTerminalOff");
+                sendSystemMessage(player, "HQ attack lockout cleared. Eligible players can donate deeds again.", null);
+            }
             return SCRIPT_CONTINUE;
         }
         String buildingTemplate = getTemplateName(structure);
