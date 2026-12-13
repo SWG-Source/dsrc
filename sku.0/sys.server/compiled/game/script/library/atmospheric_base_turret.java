@@ -190,33 +190,79 @@ public class atmospheric_base_turret extends script.base_script
         schedulePulse(turret, shipNearby ? REFIRE_SECONDS : IDLE_SCAN_SECONDS);
     }
 
+    private static boolean returnFireDiagnosticsEnabled() throws InterruptedException
+    {
+        return "true".equalsIgnoreCase(getConfigSetting("GameServer", "atmosphericBaseTurretReturnFireDiagnostics"));
+    }
+
+    public static void logShipGunCollision(obj_id ship, obj_id hit, int weaponIndex) throws InterruptedException
+    {
+        if (!returnFireDiagnosticsEnabled() || !atmospheric_flight.isAtmosphericShip(ship))
+        {
+            return;
+        }
+        obj_id shooter = atmospheric_flight.getAirToGroundShooter(ship, weaponIndex, false);
+        obj_id selected = isIdValid(shooter) && exists(shooter) ? getLookAtTarget(shooter) : null;
+        if (!isIdValid(selected) || !exists(selected) || !hasCondition(selected, CONDITION_ATMOSPHERIC_HQ_TURRET))
+        {
+            return;
+        }
+        String template = isIdValid(hit) && exists(hit) ? getTemplateName(hit) : "<unavailable>";
+        System.out.println("HQ_RETURN_FIRE collision ship=" + ship + " weapon=" + weaponIndex +
+            " selected=" + selected + " hit=" + hit + " template=" + template);
+    }
+
     public static void applyShipGunHit(obj_id turret, obj_id ship, int weaponIndex, boolean missile, boolean autoTurret) throws InterruptedException
     {
-        if (missile || !turret.isAuthoritative() || !supportsAntiAir(turret) ||
-            !isNearbyShip(turret, ship) || getTargetFailure(turret, ship) != null)
+        boolean diagnostic = returnFireDiagnosticsEnabled() && hasScript(turret, "systems.turret.advanced_turret_ai");
+        String failure = missile ? "missile" : !turret.isAuthoritative() ? "turret not authoritative" : getSupportFailure(turret);
+        if (failure == null)
         {
-            return;
+            failure = isNearbyShip(turret, ship) ? getTargetFailure(turret, ship) : "ship out of range or outside atmosphere";
         }
-        obj_id shooter = atmospheric_flight.getAirToGroundShooter(ship, weaponIndex, autoTurret);
-        if (!isIdValid(shooter) || !exists(shooter) || pvpGetType(shooter) != PVPTYPE_DECLARED ||
-            pvpGetAlignedFaction(shooter) != getIntObjVar(ship, "spaceFaction.FactionOverride") ||
-            !advanced_turret.validateAttacker(turret, shooter))
+        obj_id shooter = null;
+        if (failure == null)
         {
-            return;
+            shooter = atmospheric_flight.getAirToGroundShooter(ship, weaponIndex, autoTurret);
+            if (!isIdValid(shooter) || !exists(shooter))
+                failure = "gunner unavailable";
+            else if (pvpGetType(shooter) != PVPTYPE_DECLARED)
+                failure = "gunner not declared";
+            else if (pvpGetAlignedFaction(shooter) != getIntObjVar(ship, "spaceFaction.FactionOverride"))
+                failure = "gunner faction does not match ship";
+            else if (!advanced_turret.validateAttacker(turret, shooter))
+                failure = "ground turret PvP rejected gunner";
         }
         int slot = ship_chassis_slot_type.SCST_weapon_0 + weaponIndex;
-        if (!isShipSlotInstalled(ship, slot) || isShipComponentDisabled(ship, slot) ||
-            !atmospheric_flight.checkShipToGroundSpeed(ship, shooter))
+        if (failure == null)
+        {
+            if (!isShipSlotInstalled(ship, slot) || isShipComponentDisabled(ship, slot))
+                failure = "weapon missing or disabled";
+            else if (!atmospheric_flight.checkShipToGroundSpeed(ship, shooter))
+                failure = "ship below speed threshold";
+        }
+
+        int requested = failure == null ? atmospheric_flight.getShipGunDamageAgainstGroundObject(ship, slot) : 0;
+        int before = failure == null ? getHitpoints(turret) : 0;
+        if (failure == null && (requested <= 0 || before <= 0 || !setHitpoints(turret, Math.max(0, before - requested))))
+        {
+            failure = "damage could not be applied";
+        }
+        int after = failure == null ? Math.max(0, getHitpoints(turret)) : before;
+        if (diagnostic)
+        {
+            boolean shipAvailable = isIdValid(ship) && exists(ship);
+            System.out.println("HQ_RETURN_FIRE turret=" + turret + " ship=" + ship + " gunner=" + shooter +
+                " weapon=" + weaponIndex + " missile=" + missile + " autoTurret=" + autoTurret +
+                " distance=" + (shipAvailable ? getDistance(turret, ship) : -1.0f) +
+                " speed=" + (shipAvailable ? getShipCurrentSpeed(ship) : -1.0f) +
+                " requested=" + requested + " hpBefore=" + before + " hpAfter=" + after +
+                " result=" + (failure != null ? failure : after < before ? "damaged" : "hitpoints unchanged"));
+        }
+        if (failure != null)
         {
             return;
         }
-        int damage = atmospheric_flight.getShipGunDamageAgainstGroundObject(ship, slot);
-        int before = getHitpoints(turret);
-        if (damage <= 0 || before <= 0 || !setHitpoints(turret, Math.max(0, before - damage)))
-        {
-            return;
-        }
-        int after = Math.max(0, getHitpoints(turret));
         if (after < before)
         {
             atmospheric_combat_feedback.reportGroundImpact(shooter, ship, turret, before - after);
