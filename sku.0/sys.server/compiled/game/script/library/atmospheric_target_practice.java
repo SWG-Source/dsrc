@@ -1,7 +1,6 @@
 package script.library;
 
 import script.*;
-import script.combat_engine.hit_result;
 
 // Fixed GU21.5 target practice rules. This is deliberately not an NPC override table.
 public class atmospheric_target_practice extends script.base_script
@@ -114,15 +113,21 @@ public class atmospheric_target_practice extends script.base_script
         {
             return;
         }
-        // Limit attribution to this synchronous damage call; later on-foot kills are unaffected.
+        // Limit attribution to the immediate native damage call; later on-foot kills are unaffected.
         utils.setScriptVar(target, ACTIVE_SHOOTER, shooter);
         try
         {
-            hit_result hit = new hit_result();
-            hit.success = true;
-            hit.damage = damage;
             int healthBefore = getAttrib(target, HEALTH);
-            doDamage(shooter, target, hit);
+            // doDamage() queues ground-combat damage; a passive rat may never
+            // consume it, and attribution would be cleared before its callback.
+            boolean accepted = applyAtmosphericRatDamage(shooter, target, damage);
+            if (diagnostics)
+            {
+                CustomerServiceLog("atmospheric_flight", "RAT_DIAG_DAMAGE|SHIP:" + ship + "|TARGET:" + target +
+                    "|REQUESTED:" + damage + "|ACCEPTED:" + accepted + "|BEFORE:" + healthBefore +
+                    "|AFTER:" + (exists(target) ? getAttrib(target, HEALTH) : -1) +
+                    "|KILL:" + (exists(target) && hasObjVar(target, SHIP_KILL)));
+            }
             if (exists(target) && (hasObjVar(target, SHIP_KILL) || getAttrib(target, HEALTH) < healthBefore))
             {
                 // A small blaster impact confirms damage, including a tolerated near miss.
@@ -139,7 +144,7 @@ public class atmospheric_target_practice extends script.base_script
                     int applied = Math.max(0, healthBefore - healthAfter);
                     sendSystemMessageTestingOnly(shooter, applied > 0 ?
                         "Target practice: hit " + getCreatureName(target) + " for " + applied + " damage (health remaining: " + Math.max(0, healthAfter) + ")." :
-                        "Target practice: bolt hit " + getCreatureName(target) + ", but no health damage was applied.");
+                        "Target practice: bolt hit " + getCreatureName(target) + (accepted ? ", but no health damage was applied." : ", but the damage request was rejected."));
                     utils.setScriptVar(shooter, HIT_FEEDBACK, now + 1);
                 }
             }
