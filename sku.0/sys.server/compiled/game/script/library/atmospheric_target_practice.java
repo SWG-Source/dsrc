@@ -13,6 +13,7 @@ public class atmospheric_target_practice extends script.base_script
     public static final String SLOW_WARNING = "atmosphericFlight.targetPracticeWarning";
     public static final String HIT_FEEDBACK = "atmosphericFlight.targetPracticeHitFeedback";
     public static final float MINIMUM_SPEED = 7.0f;
+    public static final float VISIBILITY_RANGE = 512.0f;
     public static final String[] RAT_TYPES = {
         "city_sewer_swamprat", "elite_mutant_womprat", "greater_desert_womprat",
         "lesser_desert_womprat", "mutant_womprat", "npe_rat", "scavenger_rat",
@@ -37,7 +38,7 @@ public class atmospheric_target_practice extends script.base_script
         return isIdValid(target) && exists(target) && isMob(target) && !isPlayer(target) &&
             isRatType(getCreatureName(target)) && !pet_lib.isPet(target) && !beast_lib.isBeast(target) &&
             !isIdValid(getMaster(target)) && !storyteller.isStorytellerNpc(target) &&
-            !hasObjVar(target, "storytellerid") && !isDead(target) && !isIncapacitated(target) &&
+            !hasObjVar(target, "storytellerid") && !hasObjVar(target, SHIP_KILL) && !isDead(target) && !isIncapacitated(target) &&
             !isInvulnerable(target);
     }
 
@@ -46,10 +47,19 @@ public class atmospheric_target_practice extends script.base_script
         if (isEligibleRat(target))
         {
             setCondition(target, CONDITION_TARGET_PRACTICE);
+            // Small creatures normally disappear at 64/128m. Reapply on spawn,
+            // reload and world entry so visibility covers the 500m attack range.
+            updateNetworkTriggerVolume(target, VISIBILITY_RANGE);
         }
         else
         {
+            boolean wasTargetPractice = hasCondition(target, CONDITION_TARGET_PRACTICE);
             clearCondition(target, CONDITION_TARGET_PRACTICE);
+            if (wasTargetPractice)
+            {
+                // Zero restores this creature's normal size-based visibility.
+                updateNetworkTriggerVolume(target, 0.0f);
+            }
         }
     }
 
@@ -148,7 +158,7 @@ public class atmospheric_target_practice extends script.base_script
             return;
         }
         setObjVar(target, SHIP_KILL, 1);
-        clearCondition(target, CONDITION_TARGET_PRACTICE);
+        refreshTargetCondition(target);
         removeObjVar(target, corpse.VAR_HAS_RESOURCE);
         dictionary credit = new dictionary();
         credit.put("rat", target);
