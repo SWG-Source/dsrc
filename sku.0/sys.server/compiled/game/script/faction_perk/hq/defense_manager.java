@@ -258,6 +258,11 @@ public class defense_manager extends script.base_script
             setOwner(defense, self);
             data[pos] = defense;
             setObjVar(self, hq.VAR_DEFENSE_BASE + "." + defenseType, data);
+            if (defenseType.equals("turret") && atmospheric_base_turret.supportsAntiAir(defense))
+            {
+                // The HQ parent is assigned after the turret's initial activation.
+                atmospheric_base_turret.schedulePulse(defense, 1.0f);
+            }
         }
         return SCRIPT_CONTINUE;
     }

@@ -21,14 +21,6 @@ public class advanced_turret_ai extends script.systems.combat.combat_base
     }
     public int OnTriggerVolumeEntered(obj_id self, String volumeName, obj_id who) throws InterruptedException
     {
-        if (atmospheric_base_turret.VOLUME.equals(volumeName))
-        {
-            if (atmospheric_flight.isAtmosphericShip(who))
-            {
-                atmospheric_base_turret.schedulePulse(self, 0.25f);
-            }
-            return SCRIPT_CONTINUE;
-        }
         if (atmospheric_flight.isAtmosphericShip(who))
         {
             return SCRIPT_CONTINUE;
@@ -46,7 +38,7 @@ public class advanced_turret_ai extends script.systems.combat.combat_base
     }
     public int OnTriggerVolumeExited(obj_id self, String volumeName, obj_id who) throws InterruptedException
     {
-        if (atmospheric_base_turret.VOLUME.equals(volumeName) || atmospheric_flight.isAtmosphericShip(who))
+        if (atmospheric_flight.isAtmosphericShip(who))
         {
             return SCRIPT_CONTINUE;
         }
@@ -99,8 +91,7 @@ public class advanced_turret_ai extends script.systems.combat.combat_base
         }
         if (atmospheric_base_turret.supportsAntiAir(self))
         {
-            createTriggerVolume(atmospheric_base_turret.VOLUME, atmospheric_base_turret.RANGE, true);
-            atmospheric_base_turret.schedulePulse(self, 0.25f);
+            atmospheric_base_turret.schedulePulse(self, rand(0.25f, 1.25f));
         }
         return SCRIPT_CONTINUE;
     }

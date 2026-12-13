@@ -5,10 +5,10 @@ import script.obj_id;
 
 public class atmospheric_base_turret extends script.base_script
 {
-    public static final String VOLUME = "atmosphericBaseTurret";
-    public static final float RANGE = atmospheric_flight.GROUND_TO_AIR_RANGE;
-    private static final String PULSE_PENDING = VOLUME + ".pulsePending";
+    private static final float RANGE = atmospheric_flight.GROUND_TO_AIR_RANGE;
+    private static final String PULSE_PENDING = "atmosphericBaseTurret.pulsePending";
     private static final float REFIRE_SECONDS = 3.0f;
+    private static final float IDLE_SCAN_SECONDS = 6.0f;
     private static final float BOLT_SPEED = 400.0f;
     private static final float SHIP_DAMAGE = 250.0f;
     private static final String BOLT_TEMPLATE = "object/weapon/ranged/turret/shared_turret_energy.iff";
@@ -75,25 +75,24 @@ public class atmospheric_base_turret extends script.base_script
             return;
         }
         obj_id[] nearby = getObjectsInRange(turret, RANGE);
-        if (nearby == null)
-        {
-            return;
-        }
         boolean shipNearby = false;
         obj_id target = null;
         float closest = RANGE;
-        for (obj_id ship : nearby)
+        if (nearby != null)
         {
-            if (!isNearbyShip(turret, ship))
+            for (obj_id ship : nearby)
             {
-                continue;
-            }
-            shipNearby = true;
-            float distance = getDistance(turret, ship);
-            if (distance <= closest && isEligibleShip(turret, ship))
-            {
-                target = ship;
-                closest = distance;
+                if (!isNearbyShip(turret, ship))
+                {
+                    continue;
+                }
+                shipNearby = true;
+                float distance = getDistance(turret, ship);
+                if (distance <= closest && isEligibleShip(turret, ship))
+                {
+                    target = ship;
+                    closest = distance;
+                }
             }
         }
         if (isIdValid(target) && !isIdValid(advanced_turret.getCurrentTarget(turret)))
@@ -107,11 +106,8 @@ public class atmospheric_base_turret extends script.base_script
                     turret, "muzzle", target, "", BOLT_SPEED, flightTime + 1.0f, false, 0, 0, 0, 0);
             }
         }
-        // Recheck declaration and cover changes while ships are inside the volume.
-        if (shipNearby)
-        {
-            schedulePulse(turret, REFIRE_SECONDS);
-        }
+        // A ship entering range may not generate a player-only trigger event.
+        schedulePulse(turret, shipNearby ? REFIRE_SECONDS : IDLE_SCAN_SECONDS);
     }
 
     public static void applyHit(obj_id ship, obj_id turret) throws InterruptedException
