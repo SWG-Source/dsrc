@@ -309,6 +309,21 @@ public class atmospheric_flight extends script.base_script
         return Math.max(1, Math.round(damage));
     }
 
+    public static int getShipGunDamageAgainstGroundObject(obj_id ship, int slot) throws InterruptedException
+    {
+        float minimum = getShipWeaponDamageMinimum(ship, slot);
+        float maximum = getShipWeaponDamageMaximum(ship, slot);
+        float efficiency = getShipComponentEfficiencyGeneral(ship, slot);
+        float armor = getShipWeaponEffectivenessArmor(ship, slot);
+        if (maximum <= 0.0f || efficiency <= 0.0f || armor <= 0.0f)
+        {
+            return 0;
+        }
+        float damage = rand(minimum * efficiency, maximum * efficiency) * armor;
+        damage *= 1.0f + ((float)getEnhancedSkillStatisticModifierUncapped(ship, "ship_weapon_damage") / 100.0f);
+        return Float.isNaN(damage) || Float.isInfinite(damage) ? 0 : Math.max(1, Math.round(damage));
+    }
+
     public static boolean isSupportedPobShip(obj_id ship) throws InterruptedException
     {
         if (!isPobEnabled() || !isIdValid(ship) || getGameObjectType(ship) != GOT_ship_fighter || !space_utils.isShipWithInterior(ship))

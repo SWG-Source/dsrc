@@ -32,9 +32,9 @@ public class atmospheric_combat_feedback extends script.base_script
             "|SHIELDS:" + shields + "|COMPONENTS:" + components + "|CHASSIS:" + chassis);
     }
 
-    public static void reportRatImpact(obj_id shooter, obj_id ship, obj_id rat, int healthDamage) throws InterruptedException
+    public static void reportGroundImpact(obj_id shooter, obj_id ship, obj_id target, int healthDamage) throws InterruptedException
     {
-        combat.sendCombatSpamMessageProse(shooter, prose.getPackage(RAT_IMPACT, ship, rat, healthDamage));
+        combat.sendCombatSpamMessageProse(shooter, prose.getPackage(RAT_IMPACT, ship, target, healthDamage));
     }
 
     private static float[] getShipDamageState(obj_id ship) throws InterruptedException

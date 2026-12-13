@@ -102,7 +102,7 @@ public class atmospheric_target_practice extends script.base_script
         {
             return;
         }
-        int damage = getRatDamage(ship, slot);
+        int damage = atmospheric_flight.getShipGunDamageAgainstGroundObject(ship, slot);
         if (damage < 1)
         {
             return;
@@ -130,7 +130,7 @@ public class atmospheric_target_practice extends script.base_script
             }
             if (accepted && exists(target))
             {
-                atmospheric_combat_feedback.reportRatImpact(shooter, ship, target,
+                atmospheric_combat_feedback.reportGroundImpact(shooter, ship, target,
                     Math.max(0, healthBefore - Math.max(0, getAttrib(target, HEALTH))));
             }
             else if (exists(target))
@@ -147,21 +147,6 @@ public class atmospheric_target_practice extends script.base_script
         {
             utils.removeScriptVar(target, ACTIVE_SHOOTER);
         }
-    }
-
-    public static int getRatDamage(obj_id ship, int slot) throws InterruptedException
-    {
-        float minimum = getShipWeaponDamageMinimum(ship, slot);
-        float maximum = getShipWeaponDamageMaximum(ship, slot);
-        float efficiency = getShipComponentEfficiencyGeneral(ship, slot);
-        float armor = getShipWeaponEffectivenessArmor(ship, slot);
-        if (maximum <= 0.0f || efficiency <= 0.0f || armor <= 0.0f)
-        {
-            return 0;
-        }
-        float damage = rand(minimum * efficiency, maximum * efficiency) * armor;
-        damage *= 1.0f + ((float)getEnhancedSkillStatisticModifierUncapped(ship, "ship_weapon_damage") / 100.0f);
-        return Float.isNaN(damage) || Float.isInfinite(damage) ? 0 : Math.max(1, Math.round(damage));
     }
 
     public static void recordShipKill(obj_id target, obj_id killer) throws InterruptedException
