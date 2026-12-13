@@ -13,6 +13,11 @@ public class atmospheric_target_practice extends script.base_script
     public static final String SLOW_WARNING = "atmosphericFlight.targetPracticeWarning";
     public static final String HIT_FEEDBACK = "atmosphericFlight.targetPracticeHitFeedback";
     public static final float MINIMUM_SPEED = 7.0f;
+    // Temporary test-server switch. Missing/false preserves the live speed rule.
+    public static boolean diagnosticsEnabled() throws InterruptedException
+    {
+        return "true".equalsIgnoreCase(getConfigSetting("GameServer", "atmosphericRatDiagnostics"));
+    }
     public static final float VISIBILITY_RANGE = 512.0f;
     public static final String[] RAT_TYPES = {
         "city_sewer_swamprat", "elite_mutant_womprat", "greater_desert_womprat",
@@ -84,7 +89,12 @@ public class atmospheric_target_practice extends script.base_script
         }
         // The authoritative projectile collision already enforces terrain/building occlusion.
         float speed = getShipCurrentSpeed(ship);
-        if (Float.isNaN(speed) || Float.isInfinite(speed) || speed <= MINIMUM_SPEED)
+        boolean diagnostics = diagnosticsEnabled();
+        if (diagnostics)
+        {
+            CustomerServiceLog("atmospheric_flight", "RAT_DIAG_SCRIPT_HIT|SHIP:" + ship + "|TARGET:" + target + "|WEAPON:" + weaponIndex + "|SPEED:" + speed);
+        }
+        if (Float.isNaN(speed) || Float.isInfinite(speed) || (!diagnostics && speed <= MINIMUM_SPEED))
         {
             int now = getGameTime();
             if (!utils.hasScriptVar(shooter, SLOW_WARNING) || utils.getIntScriptVar(shooter, SLOW_WARNING) <= now)
