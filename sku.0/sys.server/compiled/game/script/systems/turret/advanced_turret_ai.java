@@ -4,6 +4,7 @@ import script.dictionary;
 import script.library.advanced_turret;
 import script.library.atmospheric_base_turret;
 import script.library.atmospheric_flight;
+import script.library.hq;
 import script.library.utils;
 import script.obj_id;
 
@@ -89,15 +90,20 @@ public class advanced_turret_ai extends script.systems.combat.combat_base
         {
             createTriggerVolume(advanced_turret.ALERT_VOLUME_NAME + i, interval * (i + 1), true);
         }
-        if (atmospheric_base_turret.supportsAntiAir(self))
+        if (hasObjVar(self, hq.VAR_DEFENSE_PARENT))
         {
-            atmospheric_base_turret.schedulePulse(self, rand(0.25f, 1.25f));
+            atmospheric_base_turret.initialize(self);
         }
         return SCRIPT_CONTINUE;
     }
     public int atmosphericBaseTurretPulse(obj_id self, dictionary params) throws InterruptedException
     {
         atmospheric_base_turret.pulse(self);
+        return SCRIPT_CONTINUE;
+    }
+    public int initializeAtmosphericBaseTurret(obj_id self, dictionary params) throws InterruptedException
+    {
+        atmospheric_base_turret.initialize(self);
         return SCRIPT_CONTINUE;
     }
     public int turretShot(obj_id self, dictionary params) throws InterruptedException

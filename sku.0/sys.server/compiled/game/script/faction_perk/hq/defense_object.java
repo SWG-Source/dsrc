@@ -10,6 +10,15 @@ public class defense_object extends script.base_script
     public defense_object()
     {
     }
+    public int OnInitialize(obj_id self) throws InterruptedException
+    {
+        if (hasScript(self, "systems.turret.advanced_turret_ai"))
+        {
+            // Restore the scan independently of the ground turret trigger setup.
+            messageTo(self, "initializeAtmosphericBaseTurret", null, 2.0f, false);
+        }
+        return SCRIPT_CONTINUE;
+    }
     public int OnDestroy(obj_id self) throws InterruptedException
     {
         obj_id parent = getObjIdObjVar(self, hq.VAR_DEFENSE_PARENT);
