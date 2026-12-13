@@ -113,6 +113,12 @@ public class atmospheric_target_practice extends script.base_script
             hit.damage = damage;
             int healthBefore = getAttrib(target, HEALTH);
             doDamage(shooter, target, hit);
+            if (exists(target) && (hasObjVar(target, SHIP_KILL) || getAttrib(target, HEALTH) < healthBefore))
+            {
+                // A small blaster impact confirms damage, including a tolerated near miss.
+                // This is cosmetic only; it neither explodes nor damages adjacent creatures.
+                playClientEffectObj(shooter, "clienteffect/combat_bls_3_lt_blaster_hit_creature_01.cef", target, "");
+            }
             // A kill is reported by the authoritative player's credit handler instead.
             if (exists(target) && !hasObjVar(target, SHIP_KILL))
             {
