@@ -11,6 +11,7 @@ public class atmospheric_target_practice extends script.base_script
     public static final String SHIP_KILL = "atmosphericFlight.targetPracticeKill";
     public static final String ACTIVE_SHOOTER = "atmosphericFlight.targetPracticeShooter";
     public static final String SLOW_WARNING = "atmosphericFlight.targetPracticeWarning";
+    public static final String HIT_FEEDBACK = "atmosphericFlight.targetPracticeHitFeedback";
     public static final float MINIMUM_SPEED = 7.0f;
     public static final String[] RAT_TYPES = {
         "city_sewer_swamprat", "elite_mutant_womprat", "greater_desert_womprat",
@@ -100,7 +101,22 @@ public class atmospheric_target_practice extends script.base_script
             hit_result hit = new hit_result();
             hit.success = true;
             hit.damage = damage;
+            int healthBefore = getAttrib(target, HEALTH);
             doDamage(shooter, target, hit);
+            // A kill is reported by the authoritative player's credit handler instead.
+            if (exists(target) && !hasObjVar(target, SHIP_KILL))
+            {
+                int healthAfter = getAttrib(target, HEALTH);
+                int now = getGameTime();
+                if (!utils.hasScriptVar(shooter, HIT_FEEDBACK) || utils.getIntScriptVar(shooter, HIT_FEEDBACK) <= now)
+                {
+                    int applied = Math.max(0, healthBefore - healthAfter);
+                    sendSystemMessageTestingOnly(shooter, applied > 0 ?
+                        "Target practice: hit " + getCreatureName(target) + " for " + applied + " damage (health remaining: " + Math.max(0, healthAfter) + ")." :
+                        "Target practice: bolt hit " + getCreatureName(target) + ", but no health damage was applied.");
+                    utils.setScriptVar(shooter, HIT_FEEDBACK, now + 1);
+                }
+            }
         }
         finally
         {
@@ -143,12 +159,22 @@ public class atmospheric_target_practice extends script.base_script
 
     public static void grantKillCredit(obj_id killer) throws InterruptedException
     {
+        boolean creditFailed = false;
         // Existing counter slots independently describe the five milestones.
         for (int stage = 1; stage <= 5; ++stage)
         {
             String slot = "bdg_gunner_target_practice_" + stage;
-            if (!hasCompletedCollectionSlot(killer, slot) && modifyCollectionSlotValue(killer, slot, 1) &&
-                hasCompletedCollectionSlot(killer, slot))
+            if (hasCompletedCollectionSlot(killer, slot))
+            {
+                continue;
+            }
+            if (!modifyCollectionSlotValue(killer, slot, 1))
+            {
+                creditFailed = true;
+                CustomerServiceLog("atmospheric_flight", "TARGET_PRACTICE_CREDIT_FAILED|SHOOTER:" + killer + "|SLOT:" + slot);
+                continue;
+            }
+            if (hasCompletedCollectionSlot(killer, slot))
             {
                 prose_package pp = new prose_package();
                 prose.setStringId(pp, badge.SID_REWARD_BADGE);
@@ -158,5 +184,24 @@ public class atmospheric_target_practice extends script.base_script
                 badge.checkBadgeCount(killer);
             }
         }
+        if (creditFailed)
+        {
+            sendSystemMessageTestingOnly(killer, "Target practice kill confirmed, but a Ship Gun Mastery counter could not be updated. Please report this.");
+            return;
+        }
+        int[] milestones = { 25, 50, 100, 250, 400 };
+        for (int stage = 1; stage <= milestones.length; ++stage)
+        {
+            String slot = "bdg_gunner_target_practice_" + stage;
+            if (!hasCompletedCollectionSlot(killer, slot))
+            {
+                long progress = getCollectionSlotValue(killer, slot);
+                sendSystemMessageTestingOnly(killer, "Target practice kill confirmed. Ship Gun Mastery: " + progress + "/" + milestones[stage - 1] + " toward the next badge (Collections > Badges). No loot or resources.");
+                CustomerServiceLog("atmospheric_flight", "TARGET_PRACTICE_CREDIT|SHOOTER:" + killer + "|SLOT:" + slot + "|VALUE:" + progress);
+                return;
+            }
+        }
+        sendSystemMessageTestingOnly(killer, "Target practice kill confirmed. All five Ship Gun Mastery badges are complete. No loot or resources.");
+        CustomerServiceLog("atmospheric_flight", "TARGET_PRACTICE_CREDIT|SHOOTER:" + killer + "|COMPLETE");
     }
 }
