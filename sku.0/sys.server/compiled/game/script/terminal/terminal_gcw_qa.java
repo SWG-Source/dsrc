@@ -15,7 +15,9 @@ public class terminal_gcw_qa extends script.base_script
     private static final String PAGE = "gcwQaFrog.page";
     private static final String FACTION = "gcwQaFrog.faction";
     private static final String[] FACTIONS = { "Rebel Bases", "Imperial Bases" };
-    private static final String[] OUTPOSTS = { "Forward Outpost", "Special Forces Forward Outpost" };
+    private static final String[] DEEDS = { "Forward Outpost", "Special Forces Forward Outpost", "Small Block Turret" };
+    private static final int SPECIAL_FORCES_OUTPOST = 1;
+    private static final int SMALL_BLOCK_TURRET = 2;
 
     public static boolean canUse(obj_id player) throws InterruptedException
     {
@@ -70,8 +72,8 @@ public class terminal_gcw_qa extends script.base_script
             return SCRIPT_CONTINUE;
         }
 
-        int page = sui.listbox(self, player, "Choose a deed, then use it to place the base through the normal placement flow.",
-            sui.OK_CANCEL, FACTIONS[row], OUTPOSTS, "handleBaseDeed", true, false);
+        int page = sui.listbox(self, player, "Choose an outpost deed to place, or a turret deed to donate at a standard outpost's HQ terminal.",
+            sui.OK_CANCEL, FACTIONS[row], DEEDS, "handleBaseDeed", true, false);
         if (page >= 0)
         {
             utils.setScriptVar(player, PAGE, page);
@@ -92,7 +94,7 @@ public class terminal_gcw_qa extends script.base_script
         utils.removeScriptVar(player, FACTION);
         int row = sui.getListboxSelectedRow(params);
         if (!canUse(player) || !utils.isNestedWithin(self, player) ||
-            sui.getIntButtonPressed(params) != sui.BP_OK || row < 0 || row >= OUTPOSTS.length ||
+            sui.getIntButtonPressed(params) != sui.BP_OK || row < 0 || row >= DEEDS.length ||
             (!"rebel".equals(faction) && !"imperial".equals(faction)))
         {
             return SCRIPT_CONTINUE;
@@ -101,34 +103,36 @@ public class terminal_gcw_qa extends script.base_script
         obj_id inventory = utils.getInventoryContainer(player);
         if (!isIdValid(inventory) || getVolumeFree(inventory) < 1)
         {
-            sendSystemMessageTestingOnly(player, "Make room in your inventory before issuing a base deed.");
+            sendSystemMessageTestingOnly(player, "Make room in your inventory before issuing a deed.");
             return SCRIPT_CONTINUE;
         }
-        String template = "object/tangible/deed/faction_perk/hq/hq_s01_" + faction + (row == 1 ? "_pvp" : "") + ".iff";
+        String template = row == SMALL_BLOCK_TURRET
+            ? "object/tangible/deed/faction_perk/turret/block_sm_deed.iff"
+            : "object/tangible/deed/faction_perk/hq/hq_s01_" + faction + (row == SPECIAL_FORCES_OUTPOST ? "_pvp" : "") + ".iff";
         obj_id deed = createObject(template, inventory, "");
         if (!isIdValid(deed))
         {
-            sendSystemMessageTestingOnly(player, "The base deed could not be issued.");
+            sendSystemMessageTestingOnly(player, "The deed could not be issued.");
             return SCRIPT_CONTINUE;
         }
         if (!setOwner(deed, player))
         {
             destroyObject(deed);
-            sendSystemMessageTestingOnly(player, "The base deed could not be assigned to you.");
+            sendSystemMessageTestingOnly(player, "The deed could not be assigned to you.");
             return SCRIPT_CONTINUE;
         }
-        // Match the faction and declared metadata of both recruiter catalog rows.
+        // Match the faction and declared metadata in the recruiter catalog.
         setObjVar(deed, faction_perk.VAR_FACTION, faction);
         setObjVar(deed, faction_perk.VAR_DECLARED, 1);
         attachScript(deed, faction_perk.SCRIPT_FACTION_ITEM);
         if (!hasScript(deed, faction_perk.SCRIPT_FACTION_ITEM))
         {
             destroyObject(deed);
-            sendSystemMessageTestingOnly(player, "The base deed could not be initialized.");
+            sendSystemMessageTestingOnly(player, "The deed could not be initialized.");
             return SCRIPT_CONTINUE;
         }
         CustomerServiceLog("qaTool", "GCW Frog: " + player + " issued " + template + " (" + deed + ").");
-        sendSystemMessageTestingOnly(player, "Issued " + (faction.equals("rebel") ? "Rebel " : "Imperial ") + OUTPOSTS[row] + " deed.");
+        sendSystemMessageTestingOnly(player, "Issued " + (faction.equals("rebel") ? "Rebel " : "Imperial ") + DEEDS[row] + " deed.");
         return SCRIPT_CONTINUE;
     }
 
