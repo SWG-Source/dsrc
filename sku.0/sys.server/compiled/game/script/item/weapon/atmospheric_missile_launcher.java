@@ -51,7 +51,16 @@ public class atmospheric_missile_launcher extends script.base_script
         {
             return SCRIPT_CONTINUE;
         }
-        copyObjVar(self, replacement, ROOT);
+        // ROOT is an integer marker, not a list: copying it does not copy its children.
+        String[] ammunitionFields = { AMMO, AMMO_TYPE, DAMAGE_MIN, DAMAGE_MAX, REFIRE, COOLDOWN };
+        for (String field : ammunitionFields)
+        {
+            if (hasObjVar(self, field) && !copyObjVar(self, replacement, field))
+            {
+                destroyObject(replacement);
+                return SCRIPT_CONTINUE;
+            }
+        }
         if (getAmmo(replacement) != getAmmo(self) ||
             getIntObjVar(replacement, AMMO_TYPE) != getIntObjVar(self, AMMO_TYPE) ||
             getFloatObjVar(replacement, DAMAGE_MIN) != getFloatObjVar(self, DAMAGE_MIN) ||
@@ -274,6 +283,12 @@ public class atmospheric_missile_launcher extends script.base_script
         impact.put("attacker", player);
         impact.put("damage", damage);
         float flightTime = Math.max(0.25f, getDistance(player, target) / 200.0f);
+        if (!createClientProjectileObjectToObject(player,
+            "object/weapon/ranged/heavy/shared_atmospheric_missile_launcher.iff",
+            self, "muzzle", target, "", 200.0f, flightTime + 1.0f, true, 255, 180, 80, 255))
+        {
+            CustomerServiceLog("atmospheric_flight", "GROUND_MISSILE_VISUAL_FAILED|ATTACKER:" + player + "|TARGET:" + target);
+        }
         messageTo(target, "applyAtmosphericGroundMissile", impact, flightTime, false);
         sendSystemMessageTestingOnly(player, "Missile launched. " + ammo + " remaining.");
         return SCRIPT_CONTINUE;
