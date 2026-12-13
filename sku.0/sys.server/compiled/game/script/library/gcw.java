@@ -1720,6 +1720,43 @@ public class gcw extends script.base_script
                 }
             }
         }
+        // Pilots and gunners are contained in their ship and can be absent from the ground query.
+        if (!isSpaceScene() && atmospheric_flight.isEnabled() && atmospheric_flight.isPvpEnabled())
+        {
+            obj_id[] nearby = getObjectsInRange(base, 120.0f);
+            if (nearby != null)
+            {
+                for (obj_id ship : nearby)
+                {
+                    if (!atmospheric_flight.isAtmosphericShip(ship) || !space_utils.isPlayerControlledShip(ship) ||
+                        getDistance(base, ship) < 0 || getDistance(base, ship) > 120.0f ||
+                        !hasObjVar(ship, "spaceFaction.overt") || pvpGetType(ship) != PVPTYPE_DECLARED ||
+                        !hasObjVar(ship, "spaceFaction.FactionOverride") || space_combat.hasDeathFlags(ship))
+                    {
+                        continue;
+                    }
+                    obj_id pilot = getPilotId(ship);
+                    if (!isIdValid(pilot) || !exists(pilot) || pvpGetType(pilot) != PVPTYPE_DECLARED ||
+                        pvpGetAlignedFaction(pilot) != getIntObjVar(ship, "spaceFaction.FactionOverride"))
+                    {
+                        continue;
+                    }
+                    Vector crew = space_utils.getGunnersInShip(ship);
+                    crew.add(pilot);
+                    for (Object member : crew)
+                    {
+                        obj_id player = (obj_id)member;
+                        if (isIdValid(player) && exists(player) && isPlayer(player) && pvpGetType(player) == PVPTYPE_DECLARED &&
+                            pvpGetAlignedFaction(player) == getIntObjVar(ship, "spaceFaction.FactionOverride") &&
+                            (baseFac.equals("Rebel") ? "Imperial" : "Rebel").equals(factions.getFaction(player)) &&
+                            utils.getElementPositionInArray(filteredList, player) == -1)
+                        {
+                            utils.addElement(filteredList, player);
+                        }
+                    }
+                }
+            }
+        }
         String table = GCW_PLAYER_BASE_POINT_VALUE;
         if (!dataTableOpen(table))
         {

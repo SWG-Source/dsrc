@@ -10,7 +10,7 @@ public class defense_manager extends script.base_script
     public defense_manager()
     {
     }
-    private static final float RESOURCE_REPAIR_RATIO = 0.5f;
+    private static final int HP_PER_RESOURCE = 2;
     public int OnAttach(obj_id self) throws InterruptedException
     {
         if (!isInvulnerable(self))
@@ -51,59 +51,42 @@ public class defense_manager extends script.base_script
         {
             return SCRIPT_CONTINUE;
         }
-        int ireserve = getIntObjVar(self, hq.VAR_HQ_RESOURCE_CNT);
-        if (ireserve < 1)
+        int reserve = getIntObjVar(self, hq.VAR_HQ_RESOURCE_CNT);
+        obj_var_list defenses = getObjVarList(self, hq.VAR_DEFENSE_BASE);
+        for (int i = 0; defenses != null && i < defenses.getNumItems() && reserve > 0; i++)
         {
-            messageTo(self, "handleDefenseValidation", null, 10.0f, false);
-            return SCRIPT_CONTINUE;
-        }
-        float reserve = ireserve;
-        obj_var_list ovl = getObjVarList(self, hq.VAR_DEFENSE_BASE);
-        if (ovl == null)
-        {
-            return SCRIPT_CONTINUE;
-        }
-        int numType = ovl.getNumItems();
-        obj_var ov;
-        obj_id[] defenses;
-        for (int i = 0; i < numType; i++)
-        {
-            if (reserve < 1.0f)
+            obj_id[] installed = defenses.getObjVar(i).getObjIdArrayData();
+            if (installed == null)
             {
-                break;
+                continue;
             }
-            ov = ovl.getObjVar(i);
-            defenses = ov.getObjIdArrayData();
-            if (defenses != null && defenses.length > 0)
+            for (obj_id defense : installed)
             {
-                for (obj_id defense : defenses) {
-                    int curres = getIntObjVar(self, hq.VAR_HQ_RESOURCE_CNT);
-                    if (isIdValid(defense)) {
-                        int hp = getHitpoints(defense);
-                        int max = getMaxHitpoints(defense);
-                        if (hp < 1) {
-                            destroyObject(defense);
-                        } else if (hp < max) {
-                            int diff = max - hp;
-                            float cost = diff * RESOURCE_REPAIR_RATIO;
-                            if (cost > curres) {
-                                diff = (int) (curres / RESOURCE_REPAIR_RATIO);
-                                cost = curres;
-                            }
-                            curres -= cost;
-                            setHitpoints(defense, hp + diff);
-                            int used = (int) cost;
-                            int total = curres - used;
-                            if (total < 0) {
-                                removeObjVar(self, hq.VAR_HQ_RESOURCE_CNT);
-                                break;
-                            }
-                            setObjVar(self, hq.VAR_HQ_RESOURCE_CNT, total);
-                            if (curres < 1.0f) {
-                                break;
-                            }
-                        }
-                    }
+                if (reserve <= 0)
+                {
+                    break;
+                }
+                if (!isIdValid(defense) || !exists(defense) || !defense.isAuthoritative())
+                {
+                    continue;
+                }
+                int hp = getHitpoints(defense);
+                int max = getMaxHitpoints(defense);
+                if (hp < 1)
+                {
+                    destroyObject(defense);
+                    continue;
+                }
+                if (hp >= max)
+                {
+                    continue;
+                }
+                int repair = (int)Math.min(max - hp, (long)reserve * HP_PER_RESOURCE);
+                if (setHitpoints(defense, hp + repair))
+                {
+                    int restored = Math.max(0, getHitpoints(defense) - hp);
+                    reserve -= (restored + HP_PER_RESOURCE - 1) / HP_PER_RESOURCE;
+                    setObjVar(self, hq.VAR_HQ_RESOURCE_CNT, reserve);
                 }
             }
         }

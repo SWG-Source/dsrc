@@ -13,6 +13,14 @@ public class atmospheric_base_turret extends script.base_script
     private static final float IDLE_SCAN_SECONDS = 6.0f;
     private static final float BOLT_SPEED = 250.0f;
     private static final float MUZZLE_HEIGHT = 3.0f;
+    private static final int MISSILE_INTERVAL = 5;
+    private static final float LOCK_SECONDS = 3.0f;
+    private static final float MISSILE_SPEED = 150.0f;
+    private static final float MISSILE_DAMAGE = 500.0f;
+    private static final String SHOT_COUNT = "atmosphericBaseTurret.shots";
+    private static final String LOCK_SOURCE = "atmosphericBaseTurret.lockSource";
+    private static final String LOCK_UNTIL = "atmosphericBaseTurret.lockUntil";
+    private static final String MISSILE_TEMPLATE = "object/weapon/ranged/heavy/shared_atmospheric_missile_launcher.iff";
     private static final float SHIP_DAMAGE = 250.0f;
     private static final String MUZZLE_FLASH = "clienteffect/combat_rocket_1_muz_flash.cef";
     private static final String BOLT_TEMPLATE = "object/weapon/ranged/turret/shared_turret_energy.iff";
@@ -168,12 +176,25 @@ public class atmospheric_base_turret extends script.base_script
                 " shipNearby=" + shipNearby + " target=" + target + " groundTarget=" + groundTarget);
         if (isIdValid(target) && !isIdValid(groundTarget))
         {
+            int shots = utils.hasScriptVar(turret, SHOT_COUNT) ? utils.getIntScriptVar(turret, SHOT_COUNT) : 0;
+            if (shots >= MISSILE_INTERVAL - 1)
+            {
+                dictionary lock = new dictionary();
+                lock.put("turret", turret);
+                if (messageTo(target, "beginHqMissileLock", lock, 0.0f, false))
+                {
+                    utils.setScriptVar(turret, SHOT_COUNT, 0);
+                    schedulePulse(turret, LOCK_SECONDS + REFIRE_SECONDS);
+                    return;
+                }
+            }
             float flightTime = Math.max(0.15f, closest / BOLT_SPEED);
             dictionary impact = new dictionary();
             impact.put("turret", turret);
             boolean queued = messageTo(target, "applyAtmosphericBaseTurretHit", impact, flightTime, false);
             if (queued)
             {
+                utils.setScriptVar(turret, SHOT_COUNT, shots + 1);
                 // The barrel's muzzle may be on a client-only child of the installation.
                 location origin = getLocation(turret);
                 origin.y += MUZZLE_HEIGHT;
@@ -274,14 +295,103 @@ public class atmospheric_base_turret extends script.base_script
         }
     }
 
-    public static void applyHit(obj_id ship, obj_id turret) throws InterruptedException
+    private static String impactFailure(obj_id ship, obj_id turret) throws InterruptedException
     {
         String failure = getSupportFailure(turret);
-        if (failure == null)
+        if (failure != null)
         {
-            failure = !ship.isAuthoritative() ? "ship not authoritative" :
-                !isNearbyShip(turret, ship) ? "ship left range or atmosphere" : getTargetFailure(turret, ship);
+            return failure;
         }
+        if (!ship.isAuthoritative() || !isNearbyShip(turret, ship))
+        {
+            return "ship unavailable or out of range";
+        }
+        return getTargetFailure(turret, ship);
+    }
+
+    private static boolean hasLock(obj_id ship) throws InterruptedException
+    {
+        return utils.hasScriptVar(ship, LOCK_SOURCE) && utils.getIntScriptVar(ship, LOCK_UNTIL) >= getGameTime();
+    }
+
+    private static void clearLock(obj_id ship) throws InterruptedException
+    {
+        utils.removeScriptVar(ship, LOCK_SOURCE);
+        utils.removeScriptVar(ship, LOCK_UNTIL);
+    }
+
+    public static void beginMissileLock(obj_id ship, dictionary params) throws InterruptedException
+    {
+        obj_id turret = params.getObjId("turret");
+        if (hasLock(ship) || impactFailure(ship, turret) != null)
+        {
+            return;
+        }
+        obj_id pilot = getPilotId(ship);
+        params.put("pilot", pilot);
+        int expires = getGameTime() + (int)LOCK_SECONDS + 2;
+        params.put("expires", expires);
+        if (messageTo(ship, "finishHqMissileLock", params, LOCK_SECONDS, false))
+        {
+            utils.setScriptVar(ship, LOCK_SOURCE, turret);
+            utils.setScriptVar(ship, LOCK_UNTIL, expires);
+            sendSystemMessage(pilot, "HQ turret missile lock! Fire countermeasures within 3 seconds.", null);
+        }
+    }
+
+    public static void breakMissileLock(obj_id ship) throws InterruptedException
+    {
+        if (!hasLock(ship))
+        {
+            return;
+        }
+        clearLock(ship);
+        obj_id pilot = getPilotId(ship);
+        if (isIdValid(pilot))
+        {
+            sendSystemMessage(pilot, "Countermeasures broke the HQ turret missile lock.", null);
+        }
+    }
+
+    public static void finishMissileLock(obj_id ship, dictionary params) throws InterruptedException
+    {
+        obj_id turret = params.getObjId("turret");
+        if (!hasLock(ship) || utils.getObjIdScriptVar(ship, LOCK_SOURCE) != turret ||
+            utils.getIntScriptVar(ship, LOCK_UNTIL) != params.getInt("expires"))
+        {
+            return;
+        }
+        clearLock(ship);
+        obj_id pilot = getPilotId(ship);
+        if (pilot != params.getObjId("pilot") || impactFailure(ship, turret) != null ||
+            isIdValid(advanced_turret.getCurrentTarget(turret)))
+        {
+            return;
+        }
+        float flightTime = Math.max(0.25f, getDistance(turret, ship) / MISSILE_SPEED);
+        if (messageTo(ship, "applyHqMissileHit", params, flightTime, false))
+        {
+            location origin = getLocation(turret);
+            origin.y += MUZZLE_HEIGHT;
+            playClientEffectLoc(turret, MUZZLE_FLASH, origin, MUZZLE_HEIGHT);
+            createClientProjectileLocationToObject(pilot, MISSILE_TEMPLATE, origin, ship, "",
+                MISSILE_SPEED, flightTime + 1.0f, true, 255, 180, 80, 255);
+        }
+    }
+
+    public static void applyMissileHit(obj_id ship, dictionary params) throws InterruptedException
+    {
+        obj_id turret = params.getObjId("turret");
+        if (getPilotId(ship) == params.getObjId("pilot") && impactFailure(ship, turret) == null)
+        {
+            atmospheric_combat_feedback.applyShipImpact(turret, ship, MISSILE_DAMAGE, atmospheric_combat_feedback.TURRET_IMPACT);
+            playClientEffectObj(getPilotId(ship), "clienteffect/combat_rocket_1_hit_creature.cef", ship, "");
+        }
+    }
+
+    public static void applyHit(obj_id ship, obj_id turret) throws InterruptedException
+    {
+        String failure = impactFailure(ship, turret);
         if (diagnosticsEnabled())
             System.out.println("HQ_ANTIAIR impact turret=" + turret + " ship=" + ship + " result=" + failure);
         if (failure == null)

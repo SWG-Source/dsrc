@@ -81,6 +81,12 @@ public class advanced_minefield extends script.systems.combat.combat_base
         {
             return;
         }
+        // A low pass must not trigger or exhaust ground defenses.
+        if (atmospheric_flight.isAtmosphericShip(who) ||
+            (isPlayer(who) && atmospheric_flight.isAtmosphericShip(space_transition.getContainingShip(who))))
+        {
+            return;
+        }
         if (!pvpCanAttack(self, who))
         {
             return;
