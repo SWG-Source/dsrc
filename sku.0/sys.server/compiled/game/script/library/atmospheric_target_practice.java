@@ -9,9 +9,7 @@ public class atmospheric_target_practice extends script.base_script
     public static final int CONDITION_TARGET_PRACTICE = 0x20000000;
     public static final String SHIP_KILL = "atmosphericFlight.targetPracticeKill";
     public static final String ACTIVE_SHOOTER = "atmosphericFlight.targetPracticeShooter";
-    public static final String SLOW_WARNING = "atmosphericFlight.targetPracticeWarning";
     public static final String HIT_FEEDBACK = "atmosphericFlight.targetPracticeHitFeedback";
-    public static final float MINIMUM_SPEED = 7.0f;
     // Temporary test-server switch. Missing/false preserves the live speed rule.
     public static boolean diagnosticsEnabled() throws InterruptedException
     {
@@ -93,14 +91,11 @@ public class atmospheric_target_practice extends script.base_script
         {
             CustomerServiceLog("atmospheric_flight", "RAT_DIAG_SCRIPT_HIT|SHIP:" + ship + "|TARGET:" + target + "|WEAPON:" + weaponIndex + "|SPEED:" + speed);
         }
-        if (Float.isNaN(speed) || Float.isInfinite(speed) || (!diagnostics && speed <= MINIMUM_SPEED))
+        // The stationary diagnostic exception is deliberately rat-only.
+        boolean stationaryDiagnostic = diagnostics && !Float.isNaN(speed) && !Float.isInfinite(speed);
+        if (!atmospheric_flight.isShipToGroundSpeedAllowed(speed) && !stationaryDiagnostic)
         {
-            int now = getGameTime();
-            if (!utils.hasScriptVar(shooter, SLOW_WARNING) || utils.getIntScriptVar(shooter, SLOW_WARNING) <= now)
-            {
-                sendSystemMessageTestingOnly(shooter, "Keep your ship moving faster than running speed to hit rats during target practice.");
-                utils.setScriptVar(shooter, SLOW_WARNING, now + 10);
-            }
+            atmospheric_flight.warnShipToGroundSpeed(shooter);
             return;
         }
         int slot = ship_chassis_slot_type.SCST_weapon_0 + weaponIndex;

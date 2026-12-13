@@ -25,6 +25,10 @@ public class atmospheric_flight extends script.base_script
     public static final int FACTION_REBEL_HASH = 370444368;
     public static final int FACTION_IMPERIAL_HASH = -615855020;
     public static final float GROUND_TO_AIR_RANGE = 500.0f;
+    // Live describes approximately normal character run speed (GU21.5/GU22).
+    // Use one policy for every implemented ship-to-ground damage path.
+    public static final float MINIMUM_SHIP_TO_GROUND_SPEED = 7.0f;
+    public static final String GROUND_ATTACK_SPEED_WARNING = "atmosphericFlight.groundAttackSpeedWarning";
     public static final float DEFAULT_LAUNCH_ALTITUDE = 100.0f;
     public static final float ENTER_SPACE_ALTITUDE = 6000.0f;
     public static final float ENTER_SPACE_VERIFY_DELAY = 8.0f;
@@ -237,6 +241,31 @@ public class atmospheric_flight extends script.base_script
         return isIdValid(pilot) && isPlayer(pilot) ? pilot : null;
     }
 
+    public static boolean isShipToGroundSpeedAllowed(float speed)
+    {
+        return !Float.isNaN(speed) && !Float.isInfinite(speed) && speed > MINIMUM_SHIP_TO_GROUND_SPEED;
+    }
+
+    public static void warnShipToGroundSpeed(obj_id shooter) throws InterruptedException
+    {
+        int now = getGameTime();
+        if (!utils.hasScriptVar(shooter, GROUND_ATTACK_SPEED_WARNING) || utils.getIntScriptVar(shooter, GROUND_ATTACK_SPEED_WARNING) <= now)
+        {
+            sendSystemMessageTestingOnly(shooter, "Keep your ship moving faster than running speed to damage ground targets.");
+            utils.setScriptVar(shooter, GROUND_ATTACK_SPEED_WARNING, now + 10);
+        }
+    }
+
+    public static boolean checkShipToGroundSpeed(obj_id ship, obj_id shooter) throws InterruptedException
+    {
+        if (isShipToGroundSpeedAllowed(getShipCurrentSpeed(ship)))
+        {
+            return true;
+        }
+        warnShipToGroundSpeed(shooter);
+        return false;
+    }
+
     public static boolean canShipGunDamageGroundPlayer(obj_id ship, obj_id shooter, obj_id target) throws InterruptedException
     {
         if (!isPvpEnabled() || !isIdValid(ship) || !exists(ship) || !isAtmosphericShip(ship) || !space_utils.isPlayerControlledShip(ship))
@@ -255,7 +284,7 @@ public class atmospheric_flight extends script.base_script
         {
             return false;
         }
-        return pvpCanAttack(shooter, target);
+        return pvpCanAttack(shooter, target) && checkShipToGroundSpeed(ship, shooter);
     }
 
     public static int getShipGunDamageAgainstGroundPlayer(obj_id ship, int weaponIndex) throws InterruptedException
