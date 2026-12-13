@@ -1321,6 +1321,17 @@ public class base_player extends script.base_script
     }
     public int OnLogin(obj_id self) throws InterruptedException
     {
+        obj_id[] atmosphericItems = getInventoryAndEquipment(self);
+        if (atmosphericItems != null)
+        {
+            for (obj_id item : atmosphericItems)
+            {
+                if (hasObjVar(item, atmospheric_flight.OBJVAR_MISSILE_LAUNCHER))
+                {
+                    messageTo(item, "migrateLegacyLauncher", null, 2.0f, false);
+                }
+            }
+        }
         boolean ctsDisconnectRequested = false;
         if (hasObjVar(self, "disableLoginCtsInProgress"))
         {

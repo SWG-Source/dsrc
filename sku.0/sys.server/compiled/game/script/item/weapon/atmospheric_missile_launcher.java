@@ -7,6 +7,7 @@ import java.util.Vector;
 
 public class atmospheric_missile_launcher extends script.base_script
 {
+    public static final String TEMPLATE = "object/weapon/ranged/heavy/atmospheric_missile_launcher.iff";
     public static final String ROOT = "atmosphericFlight.missileLauncher";
     public static final String AMMO = ROOT + ".ammo";
     public static final String AMMO_TYPE = ROOT + ".ammoType";
@@ -23,6 +24,46 @@ public class atmospheric_missile_launcher extends script.base_script
     {
         setObjVar(self, atmospheric_flight.OBJVAR_MISSILE_LAUNCHER, 1);
         setName(self, "Shoulder-Fired Missile Launcher");
+        return SCRIPT_CONTINUE;
+    }
+
+    public int OnInitialize(obj_id self) throws InterruptedException
+    {
+        messageTo(self, "migrateLegacyLauncher", null, 2.0f, false);
+        return SCRIPT_CONTINUE;
+    }
+
+    public int migrateLegacyLauncher(obj_id self, dictionary params) throws InterruptedException
+    {
+        if (TEMPLATE.equals(getTemplateName(self)))
+        {
+            return SCRIPT_CONTINUE;
+        }
+        obj_id player = utils.getContainingPlayer(self);
+        if (!isIdValid(player) || !isPlayer(player) || utils.hasScriptVar(player, WARMUP))
+        {
+            return SCRIPT_CONTINUE;
+        }
+        // Do not remove the old item until its replacement and ammunition are safe.
+        obj_id inventory = utils.getInventoryContainer(player);
+        obj_id replacement = createObject(TEMPLATE, inventory, "");
+        if (!isIdValid(replacement))
+        {
+            return SCRIPT_CONTINUE;
+        }
+        copyObjVar(self, replacement, ROOT);
+        if (getAmmo(replacement) != getAmmo(self) ||
+            getIntObjVar(replacement, AMMO_TYPE) != getIntObjVar(self, AMMO_TYPE) ||
+            getFloatObjVar(replacement, DAMAGE_MIN) != getFloatObjVar(self, DAMAGE_MIN) ||
+            getFloatObjVar(replacement, DAMAGE_MAX) != getFloatObjVar(self, DAMAGE_MAX) ||
+            getFloatObjVar(replacement, REFIRE) != getFloatObjVar(self, REFIRE) ||
+            getIntObjVar(replacement, COOLDOWN) != getIntObjVar(self, COOLDOWN) ||
+            !destroyObject(self))
+        {
+            destroyObject(replacement);
+            return SCRIPT_CONTINUE;
+        }
+        sendSystemMessageTestingOnly(player, "Your atmospheric launcher has been upgraded. Equip the replacement in your inventory; ammunition and cooldown are preserved.");
         return SCRIPT_CONTINUE;
     }
 
@@ -160,6 +201,12 @@ public class atmospheric_missile_launcher extends script.base_script
 
     public void beginFire(obj_id self, obj_id player) throws InterruptedException
     {
+        String launcherFailure = getLauncherFailure(self, player);
+        if (launcherFailure != null)
+        {
+            sendSystemMessageTestingOnly(player, launcherFailure);
+            return;
+        }
         if (utils.hasScriptVar(player, WARMUP))
         {
             sendSystemMessageTestingOnly(player, "A shoulder-fired missile is already warming up.");
@@ -200,9 +247,10 @@ public class atmospheric_missile_launcher extends script.base_script
             utils.removeScriptVar(player, WARMUP);
         }
         String targetFailure = isIdValid(player) ? atmospheric_flight.getGroundMissileTargetFailure(player, target, true) : "The firing player is no longer valid.";
-        if (isIdValid(player) && !utils.isNestedWithin(self, player))
+        String launcherFailure = isIdValid(player) ? getLauncherFailure(self, player) : null;
+        if (launcherFailure != null)
         {
-            targetFailure = "The launcher is no longer in your inventory.";
+            targetFailure = launcherFailure;
         }
         else if (isIdValid(player) && getAmmo(self) < 1)
         {
@@ -237,6 +285,24 @@ public class atmospheric_missile_launcher extends script.base_script
             hasObjVar(pack, "fltMaxDamage") && hasObjVar(pack, "fltRefireRate") && getCount(pack) > 0 &&
             getFloatObjVar(pack, "fltMinDamage") >= 0.0f &&
             getFloatObjVar(pack, "fltMaxDamage") >= getFloatObjVar(pack, "fltMinDamage");
+    }
+
+    public String getLauncherFailure(obj_id self, obj_id player) throws InterruptedException
+    {
+        if (!utils.isNestedWithin(self, player) || getObjectInSlot(player, "hold_r") != self)
+        {
+            return "Equip the shoulder-fired missile launcher before firing.";
+        }
+        if (getAmmo(self) < 1)
+        {
+            return "The shoulder-fired missile launcher is out of ammunition.";
+        }
+        int ammoType = getIntObjVar(self, AMMO_TYPE);
+        if ((ammoType == 12 || ammoType == 13) && !hasSkill(player, "class_commando_phase4_master"))
+        {
+            return "Only a Commando may fire space-bomb ammunition.";
+        }
+        return null;
     }
 
     public int countCoolingLaunchers(obj_id player, int now) throws InterruptedException

@@ -1,0 +1,15 @@
+@base object/weapon/ranged/heavy/base/shared_heavy_weapon_base.iff
+
+@class weapon_object_template 4
+weaponEffect = "rocket"
+weaponEffectIndex = 0
+
+@class tangible_object_template 3
+
+@class object_template 8
+objectName = "atmospheric_launcher" "name"
+detailedDescription = "atmospheric_launcher" "description"
+lookAtText = "atmospheric_launcher" "description"
+appearanceFilename = "appearance/wp_hvy_launcher.apt"
+gameObjectType = GOT_weapon_heavy_special
+portalLayoutFilename = ""

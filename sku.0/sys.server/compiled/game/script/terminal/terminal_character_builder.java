@@ -6550,7 +6550,7 @@ public class terminal_character_builder extends script.base_script
             weapon = "object/weapon/ranged/heavy/heavy_carbonite_rifle.iff";
             break;
             case 14:
-            obj_id launcher = weapons.createWeapon("object/weapon/ranged/heavy/heavy_rocket_launcher.iff", pInv, weapons.VIA_TEMPLATE, WEAPON_SPEED, WEAPON_DAMAGE, WEAPON_EFFECIENCY, WEAPON_ELEMENTAL);
+            obj_id launcher = createObject("object/weapon/ranged/heavy/atmospheric_missile_launcher.iff", pInv, "");
             if (isIdValid(launcher))
             {
                 setWeaponMinDamage(launcher, 0);

@@ -22,4 +22,4 @@ spacefaction		normal	cmdSpaceFaction					spacefaction																											
 targetClosestEnemyShip		front	cmdTargetClosestEnemyShip
 targetNextEnemyShip		front	cmdTargetNextEnemyShip
 targetPreviousEnemyShip		front	cmdTargetPreviousEnemyShip
-fireAtmosphericMissile		front	cmdFireAtmosphericMissile
+fireAtmosphericMissile		front	cmdFireAtmosphericMissile																																																																		3		combat_non_loop					0
