@@ -599,6 +599,14 @@ public class space_transition extends script.base_script
             LOG("space", "Trying to pilot the ship for slot " + pilotSlotObject);
             if (isIdValid(pilotSlotObject) && pilotShip(player, pilotSlotObject))
             {
+                // Both starport and atmospheric launches unpack here. Boarding an
+                // already active ship does not pass through this launch path.
+                if (isShipSlotInstalled(ship, ship_chassis_slot_type.SCST_shield_0) ||
+                    isShipSlotInstalled(ship, ship_chassis_slot_type.SCST_shield_1))
+                {
+                    setShipShieldHitpointsFrontCurrent(ship, getShipShieldHitpointsFrontMaximum(ship));
+                    setShipShieldHitpointsBackCurrent(ship, getShipShieldHitpointsBackMaximum(ship));
+                }
                 LOG("space", "I think i piloted");
                 updateShipFaction(ship, player);
                 doAIImmunityCheck(ship);

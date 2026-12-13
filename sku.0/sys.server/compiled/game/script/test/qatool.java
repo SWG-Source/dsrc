@@ -2589,30 +2589,32 @@ public class qatool extends script.base_script
     }
     public void giveTesterAFrog(obj_id self) throws InterruptedException
     {
+        boolean includeCrafting = canIssueCraftingQaFrog(self);
+        String frogTools = includeCrafting ? "General, Kashyyyk, WOD, and Crafting QA" : "General, Kashyyyk, and WOD";
         obj_id inventory = utils.getInventoryContainer(self);
-        if (getVolumeFree(inventory) < 3)
+        if (getVolumeFree(inventory) < (includeCrafting ? 4 : 3))
         {
-            sendSystemMessageTestingOnly(self, "Three free inventory slots are required to issue the General, Kashyyyk, and WOD Frog Tools.");
+            sendSystemMessageTestingOnly(self, (includeCrafting ? "Four" : "Three") + " free inventory slots are required to issue the " + frogTools + " Frog Tools.");
+            return;
         }
-        else 
+
+        obj_id generalFrog = createObject("object/tangible/terminal/terminal_character_builder.iff", inventory, "");
+        obj_id kashyyykFrog = createObject("object/tangible/terminal/terminal_kashyyyk_content.iff", inventory, "");
+        obj_id wodFrog = createObject("object/tangible/terminal/terminal_wod_test.iff", inventory, "");
+        String failedTools = "";
+        if (!isIdValid(generalFrog)) failedTools += " General";
+        if (!isIdValid(kashyyykFrog)) failedTools += " Kashyyyk";
+        if (!isIdValid(wodFrog)) failedTools += " WOD";
+        if (includeCrafting && !isIdValid(createCraftingQaFrog(inventory))) failedTools += " Crafting QA";
+        if (failedTools.isEmpty())
         {
-            obj_id generalFrog = createObject("object/tangible/terminal/terminal_character_builder.iff", inventory, "");
-            obj_id kashyyykFrog = createObject("object/tangible/terminal/terminal_kashyyyk_content.iff", inventory, "");
-            obj_id wodFrog = createObject("object/tangible/terminal/terminal_wod_test.iff", inventory, "");
-            if (isIdValid(generalFrog) && isIdValid(kashyyykFrog) && isIdValid(wodFrog))
-            {
-                sendSystemMessageTestingOnly(self, "General, Kashyyyk, and WOD Frog Tools Issued.");
-            }
-            else
-            {
-                String failedTools = "";
-                if (!isIdValid(generalFrog)) failedTools += " General";
-                if (!isIdValid(kashyyykFrog)) failedTools += " Kashyyyk";
-                if (!isIdValid(wodFrog)) failedTools += " WOD";
-                sendSystemMessageTestingOnly(self, "Failed to issue these Frog Tools:" + failedTools + ". Check the server log for missing templates.");
-            }
-            qa.refreshMenu(self, PROMPT, TITLE, QATOOL_MAIN_MENU, "toolMainMenu", true, SCRIPT_VAR + ".pid");
+            sendSystemMessageTestingOnly(self, frogTools + " Frog Tools Issued.");
         }
+        else
+        {
+            sendSystemMessageTestingOnly(self, "Failed to issue these Frog Tools:" + failedTools + ". Check the server log for missing templates.");
+        }
+        qa.refreshMenu(self, PROMPT, TITLE, QATOOL_MAIN_MENU, "toolMainMenu", true, SCRIPT_VAR + ".pid");
     }
     public void giveTesterWodFrog(obj_id self) throws InterruptedException
     {
@@ -2641,7 +2643,7 @@ public class qatool extends script.base_script
     }
     public void giveTesterCraftingQaFrog(obj_id self) throws InterruptedException
     {
-        if (!isPlayer(self) || !isGod(self) || getGodLevel(self) < 50)
+        if (!canIssueCraftingQaFrog(self))
         {
             sendSystemMessageTestingOnly(self, "You do not have the appropriate access level to issue the Crafting QA Frog.");
             return;
@@ -2653,10 +2655,9 @@ public class qatool extends script.base_script
         }
         else
         {
-            obj_id terminal = createObject("object/tangible/terminal/terminal_crafting_qa.iff", inventory, "");
+            obj_id terminal = createCraftingQaFrog(inventory);
             if (isIdValid(terminal))
             {
-                setName(terminal, "Crafting QA Frog");
                 sendSystemMessageTestingOnly(self, "Crafting QA Frog Issued.");
             }
             else
@@ -2664,6 +2665,19 @@ public class qatool extends script.base_script
                 sendSystemMessageTestingOnly(self, "The Crafting QA Frog could not be created.");
             }
         }
+    }
+    private boolean canIssueCraftingQaFrog(obj_id player) throws InterruptedException
+    {
+        return isPlayer(player) && isGod(player) && getGodLevel(player) >= 50;
+    }
+    private obj_id createCraftingQaFrog(obj_id inventory) throws InterruptedException
+    {
+        obj_id terminal = createObject("object/tangible/terminal/terminal_crafting_qa.iff", inventory, "");
+        if (isIdValid(terminal))
+        {
+            setName(terminal, "Crafting QA Frog");
+        }
+        return terminal;
     }
     public void initializeXpTool(obj_id self) throws InterruptedException
     {
