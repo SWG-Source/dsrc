@@ -14,6 +14,7 @@ public class terminal_gcw_qa extends script.base_script
     public static final String TEMPLATE = "object/tangible/terminal/terminal_gcw_qa.iff";
     private static final String PAGE = "gcwQaFrog.page";
     private static final String FACTION = "gcwQaFrog.faction";
+    private static final String[] FACTIONS = { "Rebel Bases", "Imperial Bases" };
     private static final String[] OUTPOSTS = { "Forward Outpost", "Special Forces Forward Outpost" };
 
     public static boolean canUse(obj_id player) throws InterruptedException
@@ -25,16 +26,14 @@ public class terminal_gcw_qa extends script.base_script
     {
         if (canUse(player) && utils.isNestedWithin(self, player))
         {
-            menu.addRootMenu(menu_info_types.SERVER_MENU1, new string_id("", "Rebel Bases"));
-            menu.addRootMenu(menu_info_types.SERVER_MENU2, new string_id("", "Imperial Bases"));
+            menu.addRootMenu(menu_info_types.ITEM_USE, new string_id("", ""));
         }
         return SCRIPT_CONTINUE;
     }
 
     public int OnObjectMenuSelect(obj_id self, obj_id player, int item) throws InterruptedException
     {
-        if (!canUse(player) || !utils.isNestedWithin(self, player) ||
-            (item != menu_info_types.SERVER_MENU1 && item != menu_info_types.SERVER_MENU2))
+        if (item != menu_info_types.ITEM_USE || !canUse(player) || !utils.isNestedWithin(self, player))
         {
             return SCRIPT_CONTINUE;
         }
@@ -47,26 +46,44 @@ public class terminal_gcw_qa extends script.base_script
             forceCloseSUIPage(oldPage);
         }
 
-        boolean rebel = item == menu_info_types.SERVER_MENU1;
-        int page = sui.listbox(self, player, "Choose a deed, then use it to place the base through the normal placement flow.",
-            sui.OK_CANCEL, rebel ? "Rebel Bases" : "Imperial Bases", OUTPOSTS, "handleBaseDeed", true, false);
+        int page = sui.listbox(self, player, "Choose a faction to see its available base deeds.",
+            sui.OK_CANCEL, "GCW Frog", FACTIONS, "handleFactionSelection", true, false);
         if (page >= 0)
         {
             utils.setScriptVar(player, PAGE, page);
-            utils.setScriptVar(player, FACTION, rebel ? "rebel" : "imperial");
+        }
+        return SCRIPT_CONTINUE;
+    }
+
+    public int handleFactionSelection(obj_id self, dictionary params) throws InterruptedException
+    {
+        obj_id player = params == null ? null : sui.getPlayerId(params);
+        if (!isCurrentPage(player, params))
+        {
+            return SCRIPT_CONTINUE;
+        }
+        utils.removeScriptVar(player, PAGE);
+        int row = sui.getListboxSelectedRow(params);
+        if (!canUse(player) || !utils.isNestedWithin(self, player) ||
+            sui.getIntButtonPressed(params) != sui.BP_OK || row < 0 || row >= FACTIONS.length)
+        {
+            return SCRIPT_CONTINUE;
+        }
+
+        int page = sui.listbox(self, player, "Choose a deed, then use it to place the base through the normal placement flow.",
+            sui.OK_CANCEL, FACTIONS[row], OUTPOSTS, "handleBaseDeed", true, false);
+        if (page >= 0)
+        {
+            utils.setScriptVar(player, PAGE, page);
+            utils.setScriptVar(player, FACTION, row == 0 ? "rebel" : "imperial");
         }
         return SCRIPT_CONTINUE;
     }
 
     public int handleBaseDeed(obj_id self, dictionary params) throws InterruptedException
     {
-        if (params == null)
-        {
-            return SCRIPT_CONTINUE;
-        }
-        obj_id player = sui.getPlayerId(params);
-        if (!isIdValid(player) || !utils.hasScriptVar(player, PAGE) ||
-            params.getInt("pageId") != utils.getIntScriptVar(player, PAGE))
+        obj_id player = params == null ? null : sui.getPlayerId(params);
+        if (!isCurrentPage(player, params))
         {
             return SCRIPT_CONTINUE;
         }
@@ -113,5 +130,11 @@ public class terminal_gcw_qa extends script.base_script
         CustomerServiceLog("qaTool", "GCW Frog: " + player + " issued " + template + " (" + deed + ").");
         sendSystemMessageTestingOnly(player, "Issued " + (faction.equals("rebel") ? "Rebel " : "Imperial ") + OUTPOSTS[row] + " deed.");
         return SCRIPT_CONTINUE;
+    }
+
+    private boolean isCurrentPage(obj_id player, dictionary params) throws InterruptedException
+    {
+        return params != null && isIdValid(player) && utils.hasScriptVar(player, PAGE) &&
+            params.getInt("pageId") == utils.getIntScriptVar(player, PAGE);
     }
 }
