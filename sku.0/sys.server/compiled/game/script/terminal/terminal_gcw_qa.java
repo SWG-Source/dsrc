@@ -15,9 +15,33 @@ public class terminal_gcw_qa extends script.base_script
     private static final String PAGE = "gcwQaFrog.page";
     private static final String FACTION = "gcwQaFrog.faction";
     private static final String[] FACTIONS = { "Rebel Bases", "Imperial Bases" };
-    private static final String[] DEEDS = { "Forward Outpost", "Special Forces Forward Outpost", "Small Block Turret" };
-    private static final int SPECIAL_FORCES_OUTPOST = 1;
-    private static final int SMALL_BLOCK_TURRET = 2;
+    private static final String[] BASES = {
+        "Forward Outpost", "Field Hospital", "Tactical Center", "Detachment Headquarters", "HQ S05 (experimental)"
+    };
+    private static final String[] DEEDS = buildDeedMenu();
+
+    private static String[] buildDeedMenu()
+    {
+        String[] entries = new String[BASES.length * 2 + 1];
+        for (int index = 0; index < BASES.length; index++)
+        {
+            entries[index * 2] = BASES[index];
+            entries[index * 2 + 1] = "Special Forces " + BASES[index];
+        }
+        entries[entries.length - 1] = "Small Block Turret";
+        return entries;
+    }
+
+    private static String deedTemplate(int row, String faction)
+    {
+        if (row == DEEDS.length - 1)
+        {
+            return "object/tangible/deed/faction_perk/turret/block_sm_deed.iff";
+        }
+        int baseNumber = row / 2 + 1;
+        String variant = row % 2 == 1 ? "_pvp" : "";
+        return "object/tangible/deed/faction_perk/hq/hq_s0" + baseNumber + "_" + faction + variant + ".iff";
+    }
 
     public static boolean canUse(obj_id player) throws InterruptedException
     {
@@ -72,7 +96,7 @@ public class terminal_gcw_qa extends script.base_script
             return SCRIPT_CONTINUE;
         }
 
-        int page = sui.listbox(self, player, "Choose an outpost deed to place, or a turret deed to donate at a standard outpost's HQ terminal.",
+        int page = sui.listbox(self, player, "Choose a base deed to place or a turret deed to donate at a standard HQ terminal.",
             sui.OK_CANCEL, FACTIONS[row], DEEDS, "handleBaseDeed", true, false);
         if (page >= 0)
         {
@@ -106,9 +130,7 @@ public class terminal_gcw_qa extends script.base_script
             sendSystemMessageTestingOnly(player, "Make room in your inventory before issuing a deed.");
             return SCRIPT_CONTINUE;
         }
-        String template = row == SMALL_BLOCK_TURRET
-            ? "object/tangible/deed/faction_perk/turret/block_sm_deed.iff"
-            : "object/tangible/deed/faction_perk/hq/hq_s01_" + faction + (row == SPECIAL_FORCES_OUTPOST ? "_pvp" : "") + ".iff";
+        String template = deedTemplate(row, faction);
         obj_id deed = createObject(template, inventory, "");
         if (!isIdValid(deed))
         {

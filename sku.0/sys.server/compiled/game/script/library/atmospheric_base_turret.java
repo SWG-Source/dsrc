@@ -335,6 +335,7 @@ public class atmospheric_base_turret extends script.base_script
         {
             utils.setScriptVar(ship, LOCK_SOURCE, turret);
             utils.setScriptVar(ship, LOCK_UNTIL, expires);
+            play2dNonLoopingSound(pilot, "sound/cbt_msl_alarm_incoming.snd");
             sendSystemMessage(pilot, "HQ turret missile lock! Fire countermeasures within 3 seconds.", null);
         }
     }
