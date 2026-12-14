@@ -1,5 +1,6 @@
 package script.library;
 
+import script.combat_engine.hit_result;
 import script.dictionary;
 import script.location;
 import script.obj_id;
@@ -38,9 +39,34 @@ public class atmospheric_base_turret extends script.base_script
         messageTo(turret, "initializeAtmosphericBaseTurret", null, 1.0f, false);
     }
 
+    private static final String VEHICLE_SCRIPT = "systems.gcw.gcw_atmospheric_vehicle";
+    private static final String VEHICLE_SIDE = "atmosphericVehicle.side";
+
+    public static void registerInvasionVehicle(obj_id npc, obj_id city, int side) throws InterruptedException
+    {
+        if (!isIdValid(city) || !exists(city) || !hasScript(city, "systems.gcw.gcw_city") ||
+            trial.getParent(npc) != city || !utils.hasScriptVar(city, trial.MESSAGE_SESSION) ||
+            (side != factions.FACTION_FLAG_REBEL && side != factions.FACTION_FLAG_IMPERIAL) ||
+            !isMob(npc) || isPlayer(npc) || isIdValid(getMaster(npc)))
+            return;
+
+        utils.setScriptVar(npc, VEHICLE_SIDE, side);
+        utils.setScriptVar(npc, INVASION_SESSION, utils.getIntScriptVar(city, trial.MESSAGE_SESSION));
+        attachScript(npc, VEHICLE_SCRIPT);
+        schedulePulse(npc, rand(1.0f, 2.0f));
+    }
+
+    private static boolean vehicleBusy(obj_id npc) throws InterruptedException
+    {
+        obj_id tower = utils.getObjIdScriptVar(npc, "gcw.towerTarget");
+        obj_id enemy = getHateTarget(npc);
+        return ai_lib.isInCombat(npc) || (isIdValid(enemy) && exists(enemy)) ||
+            (isIdValid(tower) && exists(tower) && getHitpoints(tower) > 0);
+    }
+
     private static int invasionFaction(obj_id turret) throws InterruptedException
     {
-        int side = utils.getIntScriptVar(turret, "faction");
+        int side = utils.getIntScriptVar(turret, hasScript(turret, VEHICLE_SCRIPT) ? VEHICLE_SIDE : "faction");
         if (side == factions.FACTION_FLAG_REBEL)
             return atmospheric_flight.FACTION_REBEL_HASH;
         if (side == factions.FACTION_FLAG_IMPERIAL)
@@ -48,14 +74,18 @@ public class atmospheric_base_turret extends script.base_script
         return 0;
     }
 
-    private static boolean activeInvasionDefense(obj_id turret) throws InterruptedException
+    private static boolean sameInvasionSession(obj_id turret) throws InterruptedException
     {
         obj_id city = trial.getParent(turret);
         return isIdValid(city) && exists(city) && hasScript(city, "systems.gcw.gcw_city") &&
-            utils.hasScriptVar(city, "gcw.invasionRunning") && utils.hasScriptVar(city, "gcw.constructionEnded") &&
+            utils.hasScriptVar(city, "gcw.invasionRunning") &&
             utils.hasScriptVar(city, trial.MESSAGE_SESSION) && utils.hasScriptVar(turret, INVASION_SESSION) &&
-            utils.getIntScriptVar(city, trial.MESSAGE_SESSION) == utils.getIntScriptVar(turret, INVASION_SESSION) &&
-            utils.hasScriptVar(turret, "faction") && invasionFaction(turret) != 0 && advanced_turret.isActive(turret);
+            utils.getIntScriptVar(city, trial.MESSAGE_SESSION) == utils.getIntScriptVar(turret, INVASION_SESSION);
+    }
+
+    private static boolean currentInvasion(obj_id turret) throws InterruptedException
+    {
+        return sameInvasionSession(turret) && utils.hasScriptVar(trial.getParent(turret), "gcw.constructionEnded");
     }
 
     public static boolean supportsAntiAir(obj_id turret) throws InterruptedException
@@ -73,6 +103,14 @@ public class atmospheric_base_turret extends script.base_script
         {
             return "turret not in world";
         }
+        if (hasScript(turret, VEHICLE_SCRIPT))
+        {
+            return currentInvasion(turret) && utils.hasScriptVar(turret, VEHICLE_SIDE) &&
+                invasionFaction(turret) != 0 && isMob(turret) && !isPlayer(turret) &&
+                !isIdValid(getMaster(turret)) && !pet_lib.isPet(turret) && !beast_lib.isBeast(turret) &&
+                !isInvulnerable(turret) && !isDead(turret) && !isIncapacitated(turret) &&
+                getAttrib(turret, HEALTH) > 0 ? null : "inactive invasion vehicle";
+        }
         if (isInvulnerable(turret) || getHitpoints(turret) <= 0)
         {
             return "turret inactive or invulnerable";
@@ -80,7 +118,8 @@ public class atmospheric_base_turret extends script.base_script
         if (!hasScript(turret, "systems.turret.advanced_turret_ai"))
             return "missing defense AI";
         if (hasScript(turret, "systems.gcw.gcw_turret"))
-            return activeInvasionDefense(turret) ? null : "inactive invasion defense";
+            return currentInvasion(turret) && utils.hasScriptVar(turret, "faction") &&
+                invasionFaction(turret) != 0 && advanced_turret.isActive(turret) ? null : "inactive invasion defense";
         if (!hasScript(turret, hq.SCRIPT_DEFENSE_OBJECT))
         {
             return "missing HQ defense scripts";
@@ -180,8 +219,17 @@ public class atmospheric_base_turret extends script.base_script
         boolean diagnostic = diagnosticsEnabled();
         if (failure != null)
         {
+            // Patrols can spawn before the city enters combat or while temporarily protected.
+            if (hasScript(turret, VEHICLE_SCRIPT) && sameInvasionSession(turret) && !isDead(turret))
+                schedulePulse(turret, IDLE_SCAN_SECONDS);
             if (diagnostic)
                 System.out.println("HQ_ANTIAIR stopped turret=" + turret + " reason=" + failure);
+            return;
+        }
+        boolean vehicle = hasScript(turret, VEHICLE_SCRIPT);
+        if (vehicle && vehicleBusy(turret))
+        {
+            schedulePulse(turret, REFIRE_SECONDS);
             return;
         }
         obj_id[] nearby = getObjectsInRange(turret, RANGE);
@@ -208,14 +256,14 @@ public class atmospheric_base_turret extends script.base_script
                 }
             }
         }
-        obj_id groundTarget = advanced_turret.getCurrentTarget(turret);
+        obj_id groundTarget = vehicle ? null : advanced_turret.getCurrentTarget(turret);
         if (diagnostic)
             System.out.println("HQ_ANTIAIR scan turret=" + turret + " objects=" + (nearby == null ? 0 : nearby.length) +
                 " shipNearby=" + shipNearby + " target=" + target + " groundTarget=" + groundTarget);
         if (isIdValid(target) && !isIdValid(groundTarget))
         {
             int shots = utils.hasScriptVar(turret, SHOT_COUNT) ? utils.getIntScriptVar(turret, SHOT_COUNT) : 0;
-            if (shots >= MISSILE_INTERVAL - 1)
+            if (!vehicle && shots >= MISSILE_INTERVAL - 1)
             {
                 dictionary lock = new dictionary();
                 lock.put("turret", turret);
@@ -232,7 +280,8 @@ public class atmospheric_base_turret extends script.base_script
             boolean queued = messageTo(target, "applyAtmosphericBaseTurretHit", impact, flightTime, false);
             if (queued)
             {
-                utils.setScriptVar(turret, SHOT_COUNT, shots + 1);
+                if (!vehicle)
+                    utils.setScriptVar(turret, SHOT_COUNT, shots + 1);
                 // The barrel's muzzle may be on a client-only child of the installation.
                 location origin = getLocation(turret);
                 origin.y += MUZZLE_HEIGHT;
@@ -289,7 +338,8 @@ public class atmospheric_base_turret extends script.base_script
                 failure = "gunner not declared";
             else if (pvpGetAlignedFaction(shooter) != getIntObjVar(ship, "spaceFaction.FactionOverride"))
                 failure = "gunner faction does not match ship";
-            else if (!advanced_turret.validateAttacker(turret, shooter))
+            else if (hasScript(turret, VEHICLE_SCRIPT) ? !pvpCanAttack(shooter, turret) :
+                !advanced_turret.validateAttacker(turret, shooter))
                 failure = "ground turret PvP rejected gunner";
         }
         int slot = ship_chassis_slot_type.SCST_weapon_0 + weaponIndex;
@@ -302,6 +352,18 @@ public class atmospheric_base_turret extends script.base_script
         }
 
         int requested = failure == null ? atmospheric_flight.getShipGunDamageAgainstGroundObject(ship, slot) : 0;
+        if (failure == null && hasScript(turret, VEHICLE_SCRIPT))
+        {
+            // Keep the normal creature damage, death and invasion credit callbacks.
+            if (requested > 0)
+            {
+                hit_result hit = new hit_result();
+                hit.damage = requested;
+                hit.success = true;
+                doDamage(shooter, turret, hit);
+            }
+            return;
+        }
         int before = failure == null ? getHitpoints(turret) : 0;
         if (failure == null && (requested <= 0 || before <= 0 || !setHitpoints(turret, Math.max(0, before - requested))))
         {
@@ -340,6 +402,8 @@ public class atmospheric_base_turret extends script.base_script
         {
             return failure;
         }
+        if (hasScript(turret, VEHICLE_SCRIPT) && vehicleBusy(turret))
+            return "vehicle switched to ground combat";
         if (!ship.isAuthoritative() || !isNearbyShip(turret, ship))
         {
             return "ship unavailable or out of range";

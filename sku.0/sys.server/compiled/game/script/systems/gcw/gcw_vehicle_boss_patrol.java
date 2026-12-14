@@ -79,6 +79,7 @@ public class gcw_vehicle_boss_patrol extends script.base_script
         {
             detachScript(npc, "systems.vehicle_system.vehicle_base");
             detachScript(npc, "systems.vehicle_system.vehicle_ping");
+            atmospheric_base_turret.registerInvasionVehicle(npc, trial.getParent(kit), faction);
         }
         messageTo(self, "handleGCWPatrol", null, 900.0f, false);
         return SCRIPT_CONTINUE;
