@@ -2,6 +2,7 @@ package script.terminal;
 
 import script.dictionary;
 import script.library.faction_perk;
+import script.library.gcw;
 import script.library.sui;
 import script.library.utils;
 import script.menu_info;
@@ -12,9 +13,11 @@ import script.string_id;
 public class terminal_gcw_qa extends script.base_script
 {
     public static final String TEMPLATE = "object/tangible/terminal/terminal_gcw_qa.iff";
-    private static final String PAGE = "gcwQaFrog.page";
+    public static final String PAGE = "gcwQaFrog.page";
     private static final String FACTION = "gcwQaFrog.faction";
-    private static final String[] FACTIONS = { "Rebel Bases", "Imperial Bases" };
+    private static final String[] MENUS = { "Rebel Bases", "Imperial Bases", "City Invasions" };
+    private static final String[] CITIES = { gcw.CITY_BESTINE, gcw.CITY_DEARIC, gcw.CITY_KEREN };
+    private static final String[] SEQUENCERS = { gcw.GCW_SEQUENCER_BESTINE, gcw.GCW_SEQUENCER_DEARIC, gcw.GCW_SEQUENCER_KEREN };
     private static final String[] BASES = {
         "Forward Outpost", "Field Hospital", "Tactical Center", "Detachment Headquarters", "HQ S05 (experimental)"
     };
@@ -81,8 +84,8 @@ public class terminal_gcw_qa extends script.base_script
             forceCloseSUIPage(oldPage);
         }
 
-        int page = sui.listbox(self, player, "Choose a faction to see its available base deeds.",
-            sui.OK_CANCEL, "GCW Frog", FACTIONS, "handleFactionSelection", true, false);
+        int page = sui.listbox(self, player, "Choose faction supplies or manage a local test invasion.",
+            sui.OK_CANCEL, "GCW Frog", MENUS, "handleFactionSelection", true, false);
         if (page >= 0)
         {
             utils.setScriptVar(player, PAGE, page);
@@ -100,18 +103,53 @@ public class terminal_gcw_qa extends script.base_script
         utils.removeScriptVar(player, PAGE);
         int row = sui.getListboxSelectedRow(params);
         if (!canUse(player) || !utils.isNestedWithin(self, player) ||
-            sui.getIntButtonPressed(params) != sui.BP_OK || row < 0 || row >= FACTIONS.length)
+            sui.getIntButtonPressed(params) != sui.BP_OK || row < 0 || row >= MENUS.length)
         {
             return SCRIPT_CONTINUE;
         }
 
+        if (row == 2)
+        {
+            int cityPage = sui.listbox(self, player, "Visit the city first. Scheduled events are read-only.",
+                sui.OK_CANCEL, "City Invasions", new String[]{"Bestine (Tatooine)", "Dearic (Talus)", "Keren (Naboo)"},
+                "handleCitySelection", true, false);
+            if (cityPage >= 0)
+                utils.setScriptVar(player, PAGE, cityPage);
+            return SCRIPT_CONTINUE;
+        }
         int page = sui.listbox(self, player, "Choose a base deed, turret or mine. Stock the HQ minefield through Donate > Deed, then check Defense Status.",
-            sui.OK_CANCEL, FACTIONS[row], DEEDS, "handleBaseDeed", true, false);
+            sui.OK_CANCEL, MENUS[row], DEEDS, "handleBaseDeed", true, false);
         if (page >= 0)
         {
             utils.setScriptVar(player, PAGE, page);
             utils.setScriptVar(player, FACTION, row == 0 ? "rebel" : "imperial");
         }
+        return SCRIPT_CONTINUE;
+    }
+
+    public int handleCitySelection(obj_id self, dictionary params) throws InterruptedException
+    {
+        obj_id player = params == null ? null : sui.getPlayerId(params);
+        if (!isCurrentPage(player, params))
+            return SCRIPT_CONTINUE;
+        utils.removeScriptVar(player, PAGE);
+        int row = sui.getListboxSelectedRow(params);
+        if (!canUse(player) || !utils.isNestedWithin(self, player) ||
+            sui.getIntButtonPressed(params) != sui.BP_OK || row < 0 || row >= CITIES.length)
+            return SCRIPT_CONTINUE;
+
+        obj_id city = utils.stringToObjId(SEQUENCERS[row]);
+        if (!isIdValid(city) || !exists(city) || !city.isAuthoritative() ||
+            !hasScript(city, "systems.gcw.gcw_city") || !CITIES[row].equals(gcw.getCityFromTable(city)))
+        {
+            sendSystemMessageTestingOnly(player, "No local invasion controller for " + CITIES[row] + ". Move to the city center and retry.");
+            return SCRIPT_CONTINUE;
+        }
+        dictionary request = new dictionary();
+        request.put("player", player);
+        request.put("frog", self);
+        if (!messageTo(city, "openGcwQaMenu", request, 0.0f, false))
+            sendSystemMessageTestingOnly(player, "The invasion controller did not accept the request.");
         return SCRIPT_CONTINUE;
     }
 

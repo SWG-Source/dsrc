@@ -2,6 +2,7 @@ package script.systems.gcw;
 
 import script.dictionary;
 import script.gcw_score;
+import script.terminal.terminal_gcw_qa;
 import script.library.*;
 import script.location;
 import script.obj_id;
@@ -30,6 +31,183 @@ public class gcw_city extends script.base_script
     public static final obj_id CITY_OBJECT_BESTINE = getObjIdWithNull(9835358);
     public static final obj_id CITY_OBJECT_DEARIC = getObjIdWithNull(9805353);
     public static final obj_id CITY_OBJECT_KEREN = getObjIdWithNull(9865353);
+    private static final String QA_SIDE = "gcw.qaDefending";
+    private static final String QA_START = "gcw.qaStarted";
+    private static final String QA_READY = "gcw.qaReadyAfter";
+    private static final String QA_FROG = "gcwQaFrog.source";
+    private static final String QA_EVENT = "gcwQaFrog.event";
+    private static final String[] QA_KITS = {"defense_kit", "defense_patrol", "offense_patrol", "vehicle_patrol"};
+
+    private boolean validQaHost(obj_id player, obj_id frog) throws InterruptedException
+    {
+        return isIdValid(player) && exists(player) && player.isAuthoritative() && terminal_gcw_qa.canUse(player) &&
+            isIdValid(frog) && exists(frog) && terminal_gcw_qa.TEMPLATE.equals(getTemplateName(frog)) &&
+            utils.isNestedWithin(frog, player);
+    }
+
+    private boolean qaBusy(obj_id self, obj_id planet, String city) throws InterruptedException
+    {
+        return utils.hasScriptVar(self, "gcw.invasionRunning") || utils.hasScriptVar(planet, "gcw.invasionRunning." + city) ||
+            (utils.hasScriptVar(self, QA_READY) && getGameTime() < utils.getIntScriptVar(self, QA_READY));
+    }
+
+    public int openGcwQaMenu(obj_id self, dictionary params) throws InterruptedException
+    {
+        obj_id player = params.getObjId("player");
+        obj_id frog = params.getObjId("frog");
+        if (!validQaHost(player, frog) || utils.hasScriptVar(player, terminal_gcw_qa.PAGE))
+            return SCRIPT_CONTINUE;
+        obj_id planet = getPlanetByName("tatooine");
+        String city = gcw.getCityFromTable(self);
+        if (!isIdValid(planet) || city == null)
+            return SCRIPT_CONTINUE;
+
+        boolean qa = utils.hasScriptVar(self, QA_START);
+        boolean combat = utils.hasScriptVar(self, "gcw.constructionEnded");
+        String status;
+        String[] choices;
+        if (qa || qaBusy(self, planet, city))
+        {
+            if (!utils.hasScriptVar(self, "gcw.invasionRunning"))
+            {
+                sendSystemMessageTestingOnly(player, city + " is changing phases. Try again shortly.");
+                return SCRIPT_CONTINUE;
+            }
+            int side = qa ? utils.getIntScriptVar(self, QA_SIDE) : utils.getIntScriptVar(planet, "gcw.factionDefending." + city);
+            String defenders = side == factions.FACTION_FLAG_IMPERIAL ? "Imperial" :
+                side == factions.FACTION_FLAG_REBEL ? "Rebel" : "Pending";
+            status = (combat ? "Combat" : "Construction") + " | Defenders " + defenders + " | Remaining " +
+                gcw.getFormattedInvasionTime(self, combat ? gcw.GCW_CITY_PHASE_COMBAT : gcw.GCW_CITY_PHASE_CONSTRUCTION);
+            if (!qa)
+            {
+                sendSystemMessageTestingOnly(player, city + " | " + status + " | Read-only event.");
+                return SCRIPT_CONTINUE;
+            }
+            choices = combat ? new String[]{"Refresh status", "End QA invasion and clean up"} :
+                new String[]{"Refresh status", "End QA invasion and clean up", "Build to 50%", "Build to 100%", "Begin combat"};
+        }
+        else
+        {
+            int next = gcw.gcwGetNextInvasionTime(city);
+            status = "Idle | " + (next < 0 ? "No scheduled event" : "Next invasion in " + utils.padTimeHM(next)) +
+                ". QA ends before the next scheduled event. No victory awards.";
+            choices = new String[]{"Refresh status", "Start with Imperial defenders", "Start with Rebel defenders"};
+        }
+        int page = sui.listbox(self, player, status, sui.OK_CANCEL, "GCW Frog - " + city, choices, "handleGcwQaMenu", true, false);
+        if (page >= 0)
+        {
+            utils.setScriptVar(player, terminal_gcw_qa.PAGE, page);
+            utils.setScriptVar(player, QA_FROG, frog);
+            utils.setScriptVar(player, QA_EVENT, qa ? utils.getIntScriptVar(self, QA_START) : -1);
+        }
+        return SCRIPT_CONTINUE;
+    }
+
+    public int handleGcwQaMenu(obj_id self, dictionary params) throws InterruptedException
+    {
+        obj_id player = sui.getPlayerId(params);
+        if (!isIdValid(player) || !utils.hasScriptVar(player, terminal_gcw_qa.PAGE) ||
+            params.getInt("pageId") != utils.getIntScriptVar(player, terminal_gcw_qa.PAGE))
+            return SCRIPT_CONTINUE;
+        obj_id frog = utils.getObjIdScriptVar(player, QA_FROG);
+        int event = utils.getIntScriptVar(player, QA_EVENT);
+        utils.removeScriptVar(player, terminal_gcw_qa.PAGE);
+        utils.removeScriptVar(player, QA_FROG);
+        utils.removeScriptVar(player, QA_EVENT);
+        int row = sui.getListboxSelectedRow(params);
+        if (!validQaHost(player, frog) || sui.getIntButtonPressed(params) != sui.BP_OK || row < 0)
+            return SCRIPT_CONTINUE;
+        if (row == 0)
+        {
+            dictionary refresh = new dictionary();
+            refresh.put("player", player);
+            refresh.put("frog", frog);
+            return openGcwQaMenu(self, refresh);
+        }
+
+        String city = gcw.getCityFromTable(self);
+        obj_id planet = getPlanetByName("tatooine");
+        if (city == null || !isIdValid(planet))
+            return SCRIPT_CONTINUE;
+        if (event == -1)
+        {
+            if (row > 2 || utils.hasScriptVar(self, QA_START) || qaBusy(self, planet, city))
+            {
+                sendSystemMessageTestingOnly(player, "City status changed. Reopen the menu.");
+                return SCRIPT_CONTINUE;
+            }
+            int next = gcw.gcwGetNextInvasionTime(city);
+            if (next >= 0 && next < 60)
+            {
+                sendSystemMessageTestingOnly(player, "A scheduled invasion is about to start.");
+                return SCRIPT_CONTINUE;
+            }
+            int start = getCalendarTime();
+            dictionary stop = new dictionary();
+            stop.put("started", start);
+            // Leave the planetary scheduler untouched. Release the city before its next scheduled event.
+            int limit = gcw.GCW_CONSTRUCTION_END_TIMER + gcw.GCW_COMBAT_END_TIMER + 30;
+            if (!messageTo(self, "expireGcwQaEvent", stop, next < 0 ? limit : Math.min(limit, next - 30), false))
+                return SCRIPT_CONTINUE;
+            utils.setScriptVar(self, QA_START, start);
+            utils.setScriptVar(self, QA_SIDE, row == 1 ? factions.FACTION_FLAG_IMPERIAL : factions.FACTION_FLAG_REBEL);
+            utils.setScriptVar(self, QA_READY, getGameTime() + 10);
+            beginInvasion(self, trial.getSessionDict(self));
+            sendSystemMessageTestingOnly(player, "Starting " + city + ". Reopen City Invasions after the construction sites appear.");
+        }
+        else
+        {
+            if (!utils.hasScriptVar(self, QA_START) || event != utils.getIntScriptVar(self, QA_START) ||
+                !utils.hasScriptVar(self, "gcw.invasionRunning") || row > 4)
+                return SCRIPT_CONTINUE;
+            if (getGameTime() < utils.getIntScriptVar(self, QA_READY))
+            {
+                sendSystemMessageTestingOnly(player, "The city is still initializing. Retry in a few seconds.");
+                return SCRIPT_CONTINUE;
+            }
+            if (row == 1)
+            {
+                cleanupInvasion(self, trial.getSessionDict(self));
+                sendSystemMessageTestingOnly(player, "Cleaning up the QA invasion in " + city + ".");
+            }
+            else if (utils.hasScriptVar(self, "gcw.constructionEnded"))
+                return SCRIPT_CONTINUE;
+            else if (!utils.hasScriptVar(self, "defendingGeneral") || !exists(utils.getObjIdScriptVar(self, "defendingGeneral")) ||
+                !utils.hasScriptVar(trial.getParent(self), trial.PROT_CHILD_ARRAY))
+            {
+                sendSystemMessageTestingOnly(player, "The defending camp is not ready. Retry or clean up this QA invasion.");
+                return SCRIPT_CONTINUE;
+            }
+            else if (row == 4)
+            {
+                endConstruction(self, trial.getSessionDict(self));
+                sendSystemMessageTestingOnly(player, "Construction ended in " + city + ".");
+            }
+            else
+            {
+                int progress = row == 2 ? gcw.GCW_CONSTRUCTION_MAXIMUM / 2 : gcw.GCW_CONSTRUCTION_MAXIMUM;
+                int changed = 0;
+                for (obj_id kit : trial.getObjectsInInstanceBySpawnId(self, QA_KITS))
+                {
+                    if (!isIdValid(kit) || !exists(kit) || getIntObjVar(kit, "gcw.constructionQuestsCompleted") >= progress)
+                        continue;
+                    setObjVar(kit, "gcw.constructionQuestsCompleted", progress);
+                    messageTo(kit, "handleUpdateName", null, 1.0f, false);
+                    changed++;
+                }
+                sendSystemMessageTestingOnly(player, "Updated " + changed + " construction sites in " + city + ".");
+            }
+        }
+        CustomerServiceLog("qaTool", "GCW Frog player=" + player + " city=" + city + " event=" + event + " row=" + row);
+        return SCRIPT_CONTINUE;
+    }
+
+    public int expireGcwQaEvent(obj_id self, dictionary params) throws InterruptedException
+    {
+        if (utils.hasScriptVar(self, QA_START) && params.getInt("started") == utils.getIntScriptVar(self, QA_START))
+            cleanupInvasion(self, trial.getSessionDict(self));
+        return SCRIPT_CONTINUE;
+    }
     public void qaInstabuild(obj_id[] kits) throws InterruptedException
     {
         for (obj_id kit : kits) {
@@ -297,7 +475,7 @@ public class gcw_city extends script.base_script
         }
         String cityName = gcw.getCityFromTable(self);
         String cityConfig = getConfigSetting("GameServer", "gcwcity" + cityName);
-        if (!utils.hasScriptVar(self, "gcw.configOverride") && (cityConfig == null || cityConfig.length() <= 0))
+        if (!utils.hasScriptVar(self, QA_START) && !utils.hasScriptVar(self, "gcw.configOverride") && (cityConfig == null || cityConfig.length() <= 0))
         {
             LOG("gcwlog", "beginInvasion bad config gcwcity" + cityName);
             return SCRIPT_CONTINUE;
@@ -631,7 +809,9 @@ public class gcw_city extends script.base_script
         }
         gcw_score.clearGcwData();
         gcw_score.setGcwPhase(gcw.GCW_CITY_PHASE_CONSTRUCTION);
-        int percentage = gcw.getRebelPercentileByRegion(self);
+        int percentage = utils.hasScriptVar(self, QA_SIDE) ?
+            (utils.getIntScriptVar(self, QA_SIDE) == factions.FACTION_FLAG_REBEL ? 100 : 0) :
+            gcw.getRebelPercentileByRegion(self);
         obj_id planet = getPlanetByName("tatooine");
         String cityName = gcw.getCityFromTable(self);
         if (percentage > 50)
@@ -668,6 +848,8 @@ public class gcw_city extends script.base_script
         {
             return SCRIPT_CONTINUE;
         }
+        if (utils.hasScriptVar(self, QA_START))
+            utils.setScriptVar(self, "gcw.qaCombatStart", getCalendarTime());
         utils.setScriptVar(self, "gcw.constructionEnded", 1);
         gcw_score.setGcwPhase(gcw.GCW_CITY_PHASE_COMBAT);
         LOG("gcw", "endConstruction 2");
@@ -815,6 +997,9 @@ public class gcw_city extends script.base_script
         {
             return SCRIPT_CONTINUE;
         }
+        // QA outcomes must not grant live victory awards.
+        if (utils.hasScriptVar(self, QA_START))
+            return cleanupInvasion(self, params);
         messageTo(self, "cleanupInvasion", params, 1.0f, false);
         if (!utils.hasScriptVar(self, "planetName") || !utils.hasScriptVar(self, "cityName"))
         {
@@ -930,6 +1115,9 @@ public class gcw_city extends script.base_script
         {
             return SCRIPT_CONTINUE;
         }
+        // QA outcomes must not grant live victory awards.
+        if (utils.hasScriptVar(self, QA_START))
+            return cleanupInvasion(self, params);
         messageTo(self, "cleanupInvasion", params, 1.0f, false);
         if (!utils.hasScriptVar(self, "planetName") || !utils.hasScriptVar(self, "cityName"))
         {
@@ -1039,6 +1227,14 @@ public class gcw_city extends script.base_script
         if (!trial.verifySession(self, params))
         {
             return SCRIPT_CONTINUE;
+        }
+        if (utils.hasScriptVar(self, QA_START))
+        {
+            utils.removeScriptVar(self, QA_START);
+            utils.removeScriptVar(self, QA_SIDE);
+            utils.removeScriptVar(self, "gcw.qaCombatStart");
+            utils.removeScriptVar(self, "defendingGeneral");
+            utils.setScriptVar(self, QA_READY, getGameTime() + 5);
         }
         trial.clearNonInstanceFactionParticipants(self);
         utils.setScriptVar(self, "phase", gcw.GCW_CITY_PHASE_UNKNOWN);

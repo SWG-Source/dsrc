@@ -2653,6 +2653,12 @@ public class gcw extends script.base_script
         {
             return "";
         }
+        if (utils.hasScriptVar(self, "gcw.qaStarted") && (phase == GCW_CITY_PHASE_CONSTRUCTION || phase == GCW_CITY_PHASE_COMBAT))
+        {
+            boolean combat = phase == GCW_CITY_PHASE_COMBAT;
+            int start = utils.getIntScriptVar(self, combat ? "gcw.qaCombatStart" : "gcw.qaStarted");
+            return utils.padTimeHM(Math.max(0, start + (combat ? GCW_COMBAT_END_TIMER : GCW_CONSTRUCTION_END_TIMER) - currentTime));
+        }
         int lastPulse = utils.getIntScriptVar(planet, "gcw.calendar_time." + cityName);
         int nextPulseMultiplier = utils.getIntScriptVar(planet, "gcw.calendar_time_next." + cityName);
         if (phase == GCW_CITY_PHASE_CONSTRUCTION)
