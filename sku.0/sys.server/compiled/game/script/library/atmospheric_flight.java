@@ -276,7 +276,7 @@ public class atmospheric_flight extends script.base_script
         {
             return false;
         }
-        if (isDead(target) || isIncapacitated(target) || shooter == target || group.inSameGroup(shooter, target))
+        if (isAirborneOccupant(target) || isDead(target) || isIncapacitated(target) || shooter == target || group.inSameGroup(shooter, target))
         {
             return false;
         }
@@ -424,6 +424,13 @@ public class atmospheric_flight extends script.base_script
     public static boolean isAtmosphericShip(obj_id ship) throws InterruptedException
     {
         return isIdValid(ship) && hasObjVar(ship, OBJVAR_ACTIVE);
+    }
+
+    // Check current containment at resolution time. A target can board during a queued ground action.
+    public static boolean isAirborneOccupant(obj_id target) throws InterruptedException
+    {
+        return isIdValid(target) && exists(target) && isPlayer(target) && !isSpaceScene() &&
+            isIdValid(getActiveShipForPlayer(target));
     }
 
     public static obj_id getActiveShipForPlayer(obj_id player) throws InterruptedException
