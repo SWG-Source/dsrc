@@ -47,6 +47,12 @@ public class terminal extends script.terminal.base.base_terminal
         }
         return super.OnInitialize(self);
     }
+    private boolean canEndAttack(obj_id terminal, obj_id player, obj_id structure) throws InterruptedException
+    {
+        return isGod(player) && hasObjVar(structure, "donateTerminalOff") &&
+            player_structure.getStructure(terminal) == structure;
+    }
+
     public int OnObjectMenuRequest(obj_id self, obj_id player, menu_info mi) throws InterruptedException
     {
         if (stealth.hasInvisibleBuff(player))
@@ -67,6 +73,10 @@ public class terminal extends script.terminal.base.base_terminal
         if (!isIdValid(structure))
         {
             return super.OnObjectMenuRequest(self, player, mi);
+        }
+        if (canEndAttack(self, player, structure))
+        {
+            mi.addRootMenu(menu_info_types.SERVER_MENU13, new string_id("End Attack"));
         }
         String buildingTemplate = getTemplateName(structure);
         if (pvpGetAlignedFaction(player) != pvpGetAlignedFaction(structure))
@@ -117,18 +127,14 @@ public class terminal extends script.terminal.base.base_terminal
                 mi.addSubMenu(management_root, menu_info_types.SERVER_TERMINAL_MANAGEMENT_DESTROY, SID_TERMINAL_MANAGEMENT_DESTROY);
             }
         }
-        int mnuDonate = -1;
+        int mnuDonate = mi.addRootMenu(menu_info_types.SERVER_MENU1, MNU_DONATE);
         if (!player_structure.isFactionPerkBase(buildingTemplate))
         {
-            mnuDonate = mi.addRootMenu(menu_info_types.SERVER_MENU1, MNU_DONATE);
             mi.addSubMenu(mnuDonate, menu_info_types.SERVER_MENU2, MNU_DONATE_MONEY);
         }
+        mi.addSubMenu(mnuDonate, menu_info_types.SERVER_MENU3, MNU_DONATE_RESOURCE);
         if (hasObjVar(structure, hq.VAR_OBJECTIVE_TRACKING) || isGod(player))
         {
-            if (mnuDonate <= -1)
-            {
-                mnuDonate = mi.addRootMenu(menu_info_types.SERVER_MENU1, MNU_DONATE);
-            }
             mi.addSubMenu(mnuDonate, menu_info_types.SERVER_MENU4, MNU_DONATE_DEED);
         }
         if (utils.hasScriptVar(self, SCRIPTVAR_COUNTDOWN) && pvpGetType(player) != PVPTYPE_NEUTRAL)
@@ -159,6 +165,15 @@ public class terminal extends script.terminal.base.base_terminal
         obj_id structure = player_structure.getStructure(player);
         if (!isIdValid(structure))
         {
+            return SCRIPT_CONTINUE;
+        }
+        if (item == menu_info_types.SERVER_MENU13)
+        {
+            if (canEndAttack(self, player, structure))
+            {
+                removeObjVar(structure, "donateTerminalOff");
+                sendSystemMessage(player, "HQ attack lockout cleared. Eligible players can donate deeds again.", null);
+            }
             return SCRIPT_CONTINUE;
         }
         String buildingTemplate = getTemplateName(structure);
@@ -243,27 +258,26 @@ public class terminal extends script.terminal.base.base_terminal
                 }
             }
         }
+        else if (item == menu_info_types.SERVER_MENU3)
+        {
+            showResourceDonationUI(self, player);
+        }
         else if (item == menu_info_types.SERVER_MENU4)
         {
-            if (hasObjVar(structure, "donateTerminalOff"))
+            if (deedDonationBlocked(structure, player))
             {
-                int terminalOff_time = utils.getIntObjVar(structure, "donateTerminalOff");
-                int termOff_remaining = 3600 - (getGameTime() - terminalOff_time);
-                String timeOff_remaining = player_structure.assembleTimeRemaining(player_structure.convertSecondsTime(termOff_remaining));
-                prose_package ppTimeRemaining = prose.getPackage(UNDER_ATTACK, timeOff_remaining);
-                sendSystemMessageProse(player, ppTimeRemaining);
                 return SCRIPT_CONTINUE;
             }
-            else 
+            if (hasObjVar(structure, hq.VAR_OBJECTIVE_TRACKING) || isGod(player))
             {
-                if (hasObjVar(structure, hq.VAR_OBJECTIVE_TRACKING) || isGod(player))
+                if (isGod(player))
                 {
-                    if (isGod(player))
-                    {
-                        sendSystemMessage(player, "Warning: You are using donation function while in Godmode.", null);
-                    }
-                    showDeedDonationUI(self, player);
+                    String warning = hasObjVar(structure, "donateTerminalOff")
+                        ? "Warning: God mode is bypassing the HQ attack lockout for this deed donation."
+                        : "Warning: You are using donation function while in Godmode.";
+                    sendSystemMessage(player, warning, null);
                 }
+                showDeedDonationUI(self, player);
             }
         }
         else if (item == menu_info_types.SERVER_MENU5)
@@ -475,6 +489,18 @@ public class terminal extends script.terminal.base.base_terminal
         messageTo(self, "handleCountdown", params, 10.0f, false);
         return SCRIPT_CONTINUE;
     }
+    private boolean deedDonationBlocked(obj_id structure, obj_id player) throws InterruptedException
+    {
+        if (!hasObjVar(structure, "donateTerminalOff") || isGod(player))
+        {
+            return false;
+        }
+        int elapsed = getGameTime() - utils.getIntObjVar(structure, "donateTerminalOff");
+        String remaining = player_structure.assembleTimeRemaining(player_structure.convertSecondsTime(Math.max(0, 3600 - elapsed)));
+        sendSystemMessageProse(player, prose.getPackage(UNDER_ATTACK, remaining));
+        return true;
+    }
+
     public int handleDonateDeed(obj_id self, dictionary params) throws InterruptedException
     {
         obj_id player = sui.getPlayerId(params);
@@ -553,6 +579,11 @@ public class terminal extends script.terminal.base.base_terminal
         {
             return SCRIPT_CONTINUE;
         }
+        // The base can come under attack or the donor can leave god mode while the list is open.
+        if (structure != player_structure.getStructure(self) || deedDonationBlocked(structure, player))
+        {
+            return SCRIPT_CONTINUE;
+        }
         if (deedType != null && deedType.equals("mine"))
         {
             int numMines = hq.getTotalMines(structure);
@@ -613,17 +644,24 @@ public class terminal extends script.terminal.base.base_terminal
     public int handleDonateResourceType(obj_id self, dictionary params) throws InterruptedException
     {
         obj_id player = sui.getPlayerId(params);
+        if (!isIdValid(player) || isDead(player) || isIncapacitated(player))
+        {
+            return SCRIPT_CONTINUE;
+        }
         if (stealth.hasInvisibleBuff(player))
         {
             sendSystemMessage(player, SID_NO_STEALTH);
             return SCRIPT_CONTINUE;
         }
-        if (!isIdValid(player))
+        String scriptvar_sui = player + ".resource.sui";
+        String scriptvar_opt = player + ".resource.opt";
+        obj_id structure = player_structure.getStructure(self);
+        if (!isIdValid(structure) || structure != player_structure.getStructure(player) ||
+            pvpGetAlignedFaction(player) != pvpGetAlignedFaction(structure) ||
+            !utils.hasScriptVar(self, scriptvar_sui) || params.getInt("pageId") != utils.getIntScriptVar(self, scriptvar_sui))
         {
             return SCRIPT_CONTINUE;
         }
-        String scriptvar_sui = player + ".resource.sui";
-        String scriptvar_opt = player + ".resource.opt";
         obj_id[] crates = utils.getObjIdBatchScriptVar(self, scriptvar_opt);
         utils.removeScriptVar(self, scriptvar_sui);
         utils.removeBatchScriptVar(self, scriptvar_opt);
@@ -637,12 +675,12 @@ public class terminal extends script.terminal.base.base_terminal
             return SCRIPT_CONTINUE;
         }
         int idx = sui.getListboxSelectedRow(params);
-        if (idx == -1 || idx > crates.length - 1)
+        if (idx < 0 || idx > crates.length - 1)
         {
             return SCRIPT_CONTINUE;
         }
         obj_id crate = crates[idx];
-        if (!isIdValid(crate))
+        if (!isIdValid(crate) || !exists(crate))
         {
             return SCRIPT_CONTINUE;
         }
@@ -665,21 +703,28 @@ public class terminal extends script.terminal.base.base_terminal
     public int handleDonateResourceAmt(obj_id self, dictionary params) throws InterruptedException
     {
         obj_id player = sui.getPlayerId(params);
+        if (!isIdValid(player) || isDead(player) || isIncapacitated(player))
+        {
+            return SCRIPT_CONTINUE;
+        }
         if (stealth.hasInvisibleBuff(player))
         {
             sendSystemMessage(player, SID_NO_STEALTH);
             return SCRIPT_CONTINUE;
         }
-        if (!isIdValid(player))
+        String scriptvar_sui = player + ".resource.sui";
+        String scriptvar_opt = player + ".resource.opt";
+        obj_id structure = player_structure.getStructure(self);
+        if (!isIdValid(structure) || structure != player_structure.getStructure(player) ||
+            pvpGetAlignedFaction(player) != pvpGetAlignedFaction(structure) ||
+            !utils.hasScriptVar(self, scriptvar_sui) || params.getInt("pageId") != utils.getIntScriptVar(self, scriptvar_sui))
         {
             return SCRIPT_CONTINUE;
         }
-        String scriptvar_sui = player + ".resource.sui";
-        String scriptvar_opt = player + ".resource.opt";
         obj_id crate = utils.getObjIdScriptVar(self, scriptvar_opt);
         utils.removeScriptVar(self, scriptvar_sui);
         utils.removeScriptVar(self, scriptvar_opt);
-        if (!isIdValid(crate))
+        if (!isIdValid(crate) || !exists(crate))
         {
             return SCRIPT_CONTINUE;
         }
@@ -694,7 +739,8 @@ public class terminal extends script.terminal.base.base_terminal
             return SCRIPT_CONTINUE;
         }
         int amt = sui.getTransferInputTo(params);
-        if (amt == 0)
+        int total = hasObjVar(structure, hq.VAR_HQ_RESOURCE_CNT) ? getIntObjVar(structure, hq.VAR_HQ_RESOURCE_CNT) : 0;
+        if (amt <= 0 || amt > getResourceContainerQuantity(crate) || total < 0 || amt > Integer.MAX_VALUE - total)
         {
             return SCRIPT_CONTINUE;
         }
@@ -706,7 +752,8 @@ public class terminal extends script.terminal.base.base_terminal
         String res_name = getResourceName(rtype);
         if (removeResourceFromContainer(crate, rtype, amt))
         {
-            obj_id structure = player_structure.getStructure(player);
+            setObjVar(structure, hq.VAR_HQ_RESOURCE_CNT, total + amt);
+            messageTo(structure, "handleRepairDefenses", null, 10.0f, false);
             String sFacName = factions.getFaction(structure);
             if (sFacName == null || sFacName.equals(""))
             {
@@ -722,13 +769,6 @@ public class terminal extends script.terminal.base.base_terminal
                 CustomerServiceLog("faction_hq", "%TU donates " + amt + " units of " + res_name + " to Factional HQ " + structure, player, null);
                 sendSystemMessageOob(player, oob3);
             }
-            if (!isIdValid(structure))
-            {
-                return SCRIPT_CONTINUE;
-            }
-            int total = getIntObjVar(structure, hq.VAR_HQ_RESOURCE_CNT);
-            total += amt;
-            setObjVar(structure, hq.VAR_HQ_RESOURCE_CNT, total);
         }
         return SCRIPT_CONTINUE;
     }
@@ -924,11 +964,19 @@ public class terminal extends script.terminal.base.base_terminal
             return;
         }
         Vector entries = new Vector();
-        entries.setSize(0);
-        for (obj_id crate : crates) {
-            if (isIdValid(crate)) {
+        Vector options = new Vector();
+        for (obj_id crate : crates)
+        {
+            if (isIdValid(crate) && exists(crate) && getResourceContainerQuantity(crate) > 0)
+            {
                 entries = utils.addElement(entries, getString(getNameStringId(crate)) + " [" + getResourceContainerQuantity(crate) + "]");
+                options = utils.addElement(options, crate);
             }
+        }
+        if (options.isEmpty())
+        {
+            sendSystemMessage(player, new string_id(STRING_FILE_LOC, "terminal_response14"));
+            return;
         }
         String title = utils.packStringId(new string_id(STRING_FILE_LOC, "terminal_response20"));
         String prompt = utils.packStringId(new string_id(STRING_FILE_LOC, "terminal_response29"));
@@ -936,7 +984,7 @@ public class terminal extends script.terminal.base.base_terminal
         if (pid > -1)
         {
             utils.setScriptVar(terminal, scriptvar_sui, pid);
-            utils.setBatchScriptVar(terminal, scriptvar_opt, crates);
+            utils.setBatchScriptVar(terminal, scriptvar_opt, utils.toStaticObjIdArray(options));
         }
     }
     private void showDeedDonationUI(obj_id terminal, obj_id player) throws InterruptedException
@@ -1070,7 +1118,8 @@ public class terminal extends script.terminal.base.base_terminal
             }
         }
         String title = utils.packStringId(new string_id(STRING_FILE_LOC, "terminal_response23"));
-        String prompt = utils.packStringId(new string_id(STRING_FILE_LOC, "terminal_response22"));
+        String prompt = utils.packStringId(new string_id(STRING_FILE_LOC, "terminal_response22")) +
+            "\nRepair reserve: " + getIntObjVar(structure, hq.VAR_HQ_RESOURCE_CNT) + " units (2 HP per unit)";
         int pid = sui.listbox(terminal, player, prompt, sui.REMOVE_CANCEL, title, entries, "handleDefenseSelection");
         if (pid > -1)
         {

@@ -2,6 +2,9 @@ package script.systems.turret;
 
 import script.dictionary;
 import script.library.advanced_turret;
+import script.library.atmospheric_base_turret;
+import script.library.atmospheric_flight;
+import script.library.hq;
 import script.library.utils;
 import script.obj_id;
 
@@ -19,6 +22,10 @@ public class advanced_turret_ai extends script.systems.combat.combat_base
     }
     public int OnTriggerVolumeEntered(obj_id self, String volumeName, obj_id who) throws InterruptedException
     {
+        if (atmospheric_flight.isAtmosphericShip(who))
+        {
+            return SCRIPT_CONTINUE;
+        }
         if (isGod(who))
         {
             return SCRIPT_CONTINUE;
@@ -32,6 +39,10 @@ public class advanced_turret_ai extends script.systems.combat.combat_base
     }
     public int OnTriggerVolumeExited(obj_id self, String volumeName, obj_id who) throws InterruptedException
     {
+        if (atmospheric_flight.isAtmosphericShip(who))
+        {
+            return SCRIPT_CONTINUE;
+        }
         doLogging("OnTriggerExit", "" + getName(who) + " has exited volume name " + volumeName + " which is the farthest: " + volumeName.endsWith(advanced_turret.ALERT_VOLUME_NAME + FARTHEST_TRIGGER));
         if (volumeName.endsWith(advanced_turret.ALERT_VOLUME_NAME + FARTHEST_TRIGGER) && who != self)
         {
@@ -79,6 +90,20 @@ public class advanced_turret_ai extends script.systems.combat.combat_base
         {
             createTriggerVolume(advanced_turret.ALERT_VOLUME_NAME + i, interval * (i + 1), true);
         }
+        if (hasObjVar(self, hq.VAR_DEFENSE_PARENT))
+        {
+            atmospheric_base_turret.initialize(self);
+        }
+        return SCRIPT_CONTINUE;
+    }
+    public int atmosphericBaseTurretPulse(obj_id self, dictionary params) throws InterruptedException
+    {
+        atmospheric_base_turret.pulse(self);
+        return SCRIPT_CONTINUE;
+    }
+    public int initializeAtmosphericBaseTurret(obj_id self, dictionary params) throws InterruptedException
+    {
+        atmospheric_base_turret.initialize(self);
         return SCRIPT_CONTINUE;
     }
     public int turretShot(obj_id self, dictionary params) throws InterruptedException

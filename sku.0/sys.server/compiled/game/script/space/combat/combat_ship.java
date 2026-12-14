@@ -18,6 +18,34 @@ public class combat_ship extends script.base_script
     public static final int SHIP_FIRED_SKILLMOD_PENALTY_TIME = 5;
     public static final float STUNNED_COMPONENT_LOOP_TIME = 5.0f;
     public static final String NO_DAMAGE_WARN = "clienteffect/cbt_friendlyfire_warn.cef";
+    public int OnShipIsHitting(obj_id self, obj_id target, int weaponIndex, int componentSlot) throws InterruptedException
+    {
+        atmospheric_base_turret.logShipGunCollision(self, target, weaponIndex);
+        return SCRIPT_CONTINUE;
+    }
+    public int beginHqMissileLock(obj_id self, dictionary params) throws InterruptedException
+    {
+        atmospheric_base_turret.beginMissileLock(self, params);
+        return SCRIPT_CONTINUE;
+    }
+    public int finishHqMissileLock(obj_id self, dictionary params) throws InterruptedException
+    {
+        atmospheric_base_turret.finishMissileLock(self, params);
+        return SCRIPT_CONTINUE;
+    }
+    public int applyHqMissileHit(obj_id self, dictionary params) throws InterruptedException
+    {
+        atmospheric_base_turret.applyMissileHit(self, params);
+        return SCRIPT_CONTINUE;
+    }
+    public int applyAtmosphericBaseTurretHit(obj_id self, dictionary params) throws InterruptedException
+    {
+        if (params != null)
+        {
+            atmospheric_base_turret.applyHit(self, params.getObjId("turret"));
+        }
+        return SCRIPT_CONTINUE;
+    }
     public int applyAtmosphericGroundMissile(obj_id self, dictionary params) throws InterruptedException
     {
         obj_id attacker = params == null ? null : params.getObjId("attacker");
@@ -42,47 +70,13 @@ public class combat_ship extends script.base_script
             return SCRIPT_CONTINUE;
         }
         obj_id pilot = getPilotId(self);
-        float[] before = getGroundMissileDamageState(self);
-        space_pilot_command.doNormalDamage(attacker, self, damage);
-        float[] after = getGroundMissileDamageState(self);
-        int shields = Math.round(Math.max(0.0f, before[0] - after[0]));
-        int components = Math.round(Math.max(0.0f, before[1] - after[1]));
-        int chassis = Math.round(Math.max(0.0f, before[2] - after[2]));
+        atmospheric_combat_feedback.applyShipImpact(attacker, self, damage, atmospheric_combat_feedback.LAUNCHER_IMPACT);
         playClientEffectObj(attacker, "clienteffect/combat_rocket_1_hit_creature.cef", self, "");
         if (isIdValid(pilot))
         {
             playClientEffectObj(pilot, "clienteffect/combat_rocket_1_hit_creature.cef", self, "");
         }
-        String result = "Missile impact: shields " + shields + ", armor/components " + components + ", chassis " + chassis + " damage.";
-        sendSystemMessageTestingOnly(attacker, result);
-        if (isIdValid(pilot))
-        {
-            sendSystemMessageTestingOnly(pilot, result);
-        }
-        CustomerServiceLog("atmospheric_flight", "GROUND_MISSILE_IMPACT|SHIP:" + self + "|ATTACKER:" + attacker + "|SHIELDS:" + shields + "|COMPONENTS:" + components + "|CHASSIS:" + chassis);
         return SCRIPT_CONTINUE;
-    }
-
-    public float[] getGroundMissileDamageState(obj_id ship) throws InterruptedException
-    {
-        float components = 0.0f;
-        int[] slots = getShipChassisSlots(ship);
-        if (slots != null)
-        {
-            for (int slot : slots)
-            {
-                if (isShipSlotInstalled(ship, slot))
-                {
-                    components += Math.max(0.0f, getShipComponentArmorHitpointsCurrent(ship, slot));
-                    components += Math.max(0.0f, getShipComponentHitpointsCurrent(ship, slot));
-                }
-            }
-        }
-        return new float[] {
-            Math.max(0.0f, getShipShieldHitpointsFrontCurrent(ship)) + Math.max(0.0f, getShipShieldHitpointsBackCurrent(ship)),
-            components,
-            Math.max(0.0f, getShipCurrentChassisHitPoints(ship))
-        };
     }
     public int OnAttach(obj_id self) throws InterruptedException
     {
@@ -919,6 +913,10 @@ public class combat_ship extends script.base_script
         if (intMissile == 0)
         {
             launchCountermeasure(self, 0, false, 0);
+            if (atmospheric_flight.isAtmosphericShip(self))
+            {
+                atmospheric_base_turret.breakMissileLock(self);
+            }
         }
         else 
         {

@@ -46,7 +46,11 @@ public class terminal_manager extends script.base_script
     }
     public int terminalOn(obj_id self, dictionary params) throws InterruptedException
     {
-        removeObjVar(self, "donateTerminalOff");
+        // A timer from a previous attack can arrive after a god reset and a new attack.
+        if (hasObjVar(self, "donateTerminalOff") && getGameTime() - getIntObjVar(self, "donateTerminalOff") >= 3600)
+        {
+            removeObjVar(self, "donateTerminalOff");
+        }
         return SCRIPT_CONTINUE;
     }
 }
