@@ -1,6 +1,7 @@
 package script.systems.gcw;
 
 import script.dictionary;
+import script.library.atmospheric_base_turret;
 import script.library.factions;
 import script.library.gcw;
 import script.library.trial;
@@ -223,6 +224,8 @@ public class gcw_city_kit extends script.base_script
                 setObjVar(kit, "ai_combat.attackable", 1);
             }
             attachScript(kit, "systems.dungeon_sequencer.ai_controller");
+            if (hasScript(kit, "systems.gcw.gcw_turret"))
+                atmospheric_base_turret.registerInvasionDefense(kit, kitParent);
         }
         setupInvasionQuests(kit);
         return SCRIPT_CONTINUE;
