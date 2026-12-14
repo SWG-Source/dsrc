@@ -18,25 +18,34 @@ public class terminal_gcw_qa extends script.base_script
     private static final String[] BASES = {
         "Forward Outpost", "Field Hospital", "Tactical Center", "Detachment Headquarters", "HQ S05 (experimental)"
     };
+    private static final String[][] DEFENSES = {
+        { "Small Block Turret", "turret/block_sm_deed.iff" },
+        { "XG Mine", "minefield/mine_xg.iff" },
+        { "DRX-55 Mine", "minefield/mine_drx55.iff" },
+        { "SR-88 Cryo-mine", "minefield/mine_sr88.iff" }
+    };
     private static final String[] DEEDS = buildDeedMenu();
 
     private static String[] buildDeedMenu()
     {
-        String[] entries = new String[BASES.length * 2 + 1];
+        String[] entries = new String[BASES.length * 2 + DEFENSES.length];
         for (int index = 0; index < BASES.length; index++)
         {
             entries[index * 2] = BASES[index];
             entries[index * 2 + 1] = "Special Forces " + BASES[index];
         }
-        entries[entries.length - 1] = "Small Block Turret";
+        for (int index = 0; index < DEFENSES.length; index++)
+        {
+            entries[BASES.length * 2 + index] = DEFENSES[index][0];
+        }
         return entries;
     }
 
     private static String deedTemplate(int row, String faction)
     {
-        if (row == DEEDS.length - 1)
+        if (row >= BASES.length * 2)
         {
-            return "object/tangible/deed/faction_perk/turret/block_sm_deed.iff";
+            return "object/tangible/deed/faction_perk/" + DEFENSES[row - BASES.length * 2][1];
         }
         int baseNumber = row / 2 + 1;
         String variant = row % 2 == 1 ? "_pvp" : "";
@@ -96,7 +105,7 @@ public class terminal_gcw_qa extends script.base_script
             return SCRIPT_CONTINUE;
         }
 
-        int page = sui.listbox(self, player, "Choose a base deed to place or a turret deed to donate at a standard HQ terminal.",
+        int page = sui.listbox(self, player, "Choose a base deed, turret or mine. Stock the HQ minefield through Donate > Deed, then check Defense Status.",
             sui.OK_CANCEL, FACTIONS[row], DEEDS, "handleBaseDeed", true, false);
         if (page >= 0)
         {
