@@ -36,6 +36,10 @@ public class gcw_city extends script.base_script
     private static final String QA_READY = "gcw.qaReadyAfter";
     private static final String QA_FROG = "gcwQaFrog.source";
     private static final String QA_EVENT = "gcwQaFrog.event";
+    private static final String QA_SESSION = "gcwQaFrog.session";
+    private static final int IDLE = -1;
+    private static final int SCHEDULED = -2;
+    private static final int CONFIRM_OVERRIDE = -3;
     private static final String[] QA_KITS = {"defense_kit", "defense_patrol", "offense_patrol", "vehicle_patrol"};
 
     private boolean validQaHost(obj_id player, obj_id frog) throws InterruptedException
@@ -64,6 +68,7 @@ public class gcw_city extends script.base_script
 
         boolean qa = utils.hasScriptVar(self, QA_START);
         boolean combat = utils.hasScriptVar(self, "gcw.constructionEnded");
+        int event = IDLE;
         String status;
         String[] choices;
         if (qa || qaBusy(self, planet, city))
@@ -80,11 +85,17 @@ public class gcw_city extends script.base_script
                 gcw.getFormattedInvasionTime(self, combat ? gcw.GCW_CITY_PHASE_COMBAT : gcw.GCW_CITY_PHASE_CONSTRUCTION);
             if (!qa)
             {
-                sendSystemMessageTestingOnly(player, city + " | " + status + " | Read-only event.");
-                return SCRIPT_CONTINUE;
+                event = SCHEDULED;
+                status = "Scheduled | " + status;
+                choices = new String[]{"Refresh status", "Override scheduled invasion..."};
             }
-            choices = combat ? new String[]{"Refresh status", "End QA invasion and clean up"} :
-                new String[]{"Refresh status", "End QA invasion and clean up", "Build to 50%", "Build to 100%", "Begin combat"};
+            else
+            {
+                event = utils.getIntScriptVar(self, QA_START);
+                status = "QA | " + status;
+                choices = combat ? new String[]{"Refresh status", "End QA invasion and clean up"} :
+                    new String[]{"Refresh status", "End QA invasion and clean up", "Build to 50%", "Build to 100%", "Begin combat"};
+            }
         }
         else
         {
@@ -93,12 +104,19 @@ public class gcw_city extends script.base_script
                 ". QA ends before the next scheduled event. No victory awards.";
             choices = new String[]{"Refresh status", "Start with Imperial defenders", "Start with Rebel defenders"};
         }
+        return showQaChoices(self, player, frog, city, event, status, choices);
+    }
+
+    private int showQaChoices(obj_id self, obj_id player, obj_id frog, String city, int event,
+        String status, String[] choices) throws InterruptedException
+    {
         int page = sui.listbox(self, player, status, sui.OK_CANCEL, "GCW Frog - " + city, choices, "handleGcwQaMenu", true, false);
         if (page >= 0)
         {
             utils.setScriptVar(player, terminal_gcw_qa.PAGE, page);
             utils.setScriptVar(player, QA_FROG, frog);
-            utils.setScriptVar(player, QA_EVENT, qa ? utils.getIntScriptVar(self, QA_START) : -1);
+            utils.setScriptVar(player, QA_EVENT, event);
+            utils.setScriptVar(player, QA_SESSION, trial.getSession(self));
         }
         return SCRIPT_CONTINUE;
     }
@@ -111,6 +129,8 @@ public class gcw_city extends script.base_script
             return SCRIPT_CONTINUE;
         obj_id frog = utils.getObjIdScriptVar(player, QA_FROG);
         int event = utils.getIntScriptVar(player, QA_EVENT);
+        int session = utils.getIntScriptVar(player, QA_SESSION);
+        utils.removeScriptVar(player, QA_SESSION);
         utils.removeScriptVar(player, terminal_gcw_qa.PAGE);
         utils.removeScriptVar(player, QA_FROG);
         utils.removeScriptVar(player, QA_EVENT);
@@ -129,9 +149,37 @@ public class gcw_city extends script.base_script
         obj_id planet = getPlanetByName("tatooine");
         if (city == null || !isIdValid(planet))
             return SCRIPT_CONTINUE;
-        if (event == -1)
+        if (event == SCHEDULED || event == CONFIRM_OVERRIDE)
         {
-            if (row > 2 || utils.hasScriptVar(self, QA_START) || qaBusy(self, planet, city))
+            if (row != 1 || session != trial.getSession(self) || utils.hasScriptVar(self, QA_START) ||
+                !utils.hasScriptVar(self, "gcw.invasionRunning") || !utils.hasScriptVar(self, "defendingGeneral") ||
+                !exists(utils.getObjIdScriptVar(self, "defendingGeneral")))
+            {
+                sendSystemMessageTestingOnly(player, "The invasion changed or is still initializing. Reopen the menu.");
+                return SCRIPT_CONTINUE;
+            }
+            if (event == SCHEDULED)
+                return showQaChoices(self, player, frog, city, CONFIRM_OVERRIDE,
+                    "End the current invasion for everyone in " + city + "? Progress will be lost and no victory awards issued. " +
+                    "Choose QA defenders after cleanup. Future scheduled events are unchanged.",
+                    new String[]{"Keep current invasion", "End scheduled invasion for QA"});
+
+            // Invalidate pending victory callbacks before the delayed spawn cleanup.
+            trial.bumpSession(self);
+            cleanupInvasion(self, trial.getSessionDict(self));
+            utils.removeScriptVar(self, "defendingGeneral");
+            utils.setScriptVar(self, QA_READY, getGameTime() + 5);
+            CustomerServiceLog("qaTool", "GCW Frog scheduled override player=" + player + " city=" + city + " session=" + session);
+            dictionary reopen = new dictionary();
+            reopen.put("player", player);
+            reopen.put("frog", frog);
+            sendSystemMessageTestingOnly(player, "Ending the scheduled invasion. Choose defenders when the menu reopens.");
+            messageTo(self, "openGcwQaMenu", reopen, 6.0f, false);
+            return SCRIPT_CONTINUE;
+        }
+        if (event == IDLE)
+        {
+            if (row > 2 || session != trial.getSession(self) || utils.hasScriptVar(self, QA_START) || qaBusy(self, planet, city))
             {
                 sendSystemMessageTestingOnly(player, "City status changed. Reopen the menu.");
                 return SCRIPT_CONTINUE;

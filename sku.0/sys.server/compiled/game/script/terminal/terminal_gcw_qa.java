@@ -110,7 +110,7 @@ public class terminal_gcw_qa extends script.base_script
 
         if (row == 2)
         {
-            int cityPage = sui.listbox(self, player, "Visit the city first. Scheduled events are read-only.",
+            int cityPage = sui.listbox(self, player, "Visit the city first. A QA override ends the current event for everyone in that city.",
                 sui.OK_CANCEL, "City Invasions", new String[]{"Bestine (Tatooine)", "Dearic (Talus)", "Keren (Naboo)"},
                 "handleCitySelection", true, false);
             if (cityPage >= 0)
