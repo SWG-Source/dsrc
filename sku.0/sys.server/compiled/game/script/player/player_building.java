@@ -2948,18 +2948,32 @@ public class player_building extends script.base_script
                 return SCRIPT_CONTINUE;
             }
             obj_id[] houseContents = trial.getAllObjectsInDungeon(structure);
-            if (houseContents != null && houseContents.length > 0)
+            if (houseContents != null)
             {
-                for (obj_id houseContent : houseContents) {
-                    if (isMob(houseContent)) {
-                        int callableType = callable.getCallableType(houseContent);
-                        if (callableType > 0) {
-                            prose_package pp = prose.getPackage(SID_STORE_PETS_FOR_DELETE, self);
-                            if (pp != null) {
-                                sendSystemMessageProse(self, pp);
-                            }
-                            return SCRIPT_CONTINUE;
+                boolean factionHq = player_structure.isFactionPerkBase(template);
+                for (obj_id occupant : houseContents)
+                {
+                    if (!isMob(occupant))
+                    {
+                        continue;
+                    }
+                    int type = callable.getCallableType(occupant);
+                    // getCallableType also classifies ordinary NPCs such as HQ guards as combat pets.
+                    if (factionHq && type == callable.CALLABLE_TYPE_COMBAT_PET &&
+                        ai_lib.aiGetNiche(occupant) == NICHE_NPC && !pet_lib.isPet(occupant) &&
+                        !beast_lib.isBeast(occupant) && !isIdValid(getMaster(occupant)) &&
+                        !hasObjVar(occupant, callable.OBJVAR_CALLABLE_CONTROL_DEVICE))
+                    {
+                        continue;
+                    }
+                    if (type > 0)
+                    {
+                        prose_package pp = prose.getPackage(SID_STORE_PETS_FOR_DELETE, self);
+                        if (pp != null)
+                        {
+                            sendSystemMessageProse(self, pp);
                         }
+                        return SCRIPT_CONTINUE;
                     }
                 }
             }
