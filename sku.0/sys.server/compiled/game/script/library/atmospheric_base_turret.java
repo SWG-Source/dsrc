@@ -497,10 +497,16 @@ public class atmospheric_base_turret extends script.base_script
             }
             else if (requested > 0)
             {
-                hit_result hit = new hit_result();
-                hit.damage = requested;
-                hit.success = true;
-                doDamage(shooter, turret, hit);
+                // Passive objectives have no combat loop to drain the ordinary damage queue.
+                // Native OnObjectDamaged reports the actual delta and OnObjectDisabled owns cleanup.
+                int health = getHitpoints(turret);
+                boolean accepted = health > 0 && applyAtmosphericObjectiveDamage(ship, shooter, turret, Math.min(health, requested));
+                int remaining = exists(turret) ? getHitpoints(turret) : 0;
+                if (diagnostic)
+                    System.out.println("GCW_OBJECTIVE_HIT ship=" + ship + " target=" + turret + " shooter=" + shooter +
+                        " requested=" + requested + " accepted=" + accepted + " before=" + health + " after=" + remaining);
+                if (accepted && remaining <= 0 && exists(turret))
+                    refreshTargetCondition(turret, false);
             }
             return;
         }

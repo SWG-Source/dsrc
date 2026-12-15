@@ -13096,6 +13096,12 @@ public class base_class
             return __applyAtmosphericPatrolDamage(getLongWithNull(ship), getLongWithNull(attacker), getLongWithNull(defender), damage);
         }
 
+        private static native boolean __applyAtmosphericObjectiveDamage(long ship, long attacker, long defender, int damage);
+        public static boolean applyAtmosphericObjectiveDamage(obj_id ship, obj_id attacker, obj_id defender, int damage)
+        {
+            return __applyAtmosphericObjectiveDamage(getLongWithNull(ship), getLongWithNull(attacker), getLongWithNull(defender), damage);
+        }
+
         private static native boolean __applyAtmosphericRatDamage(long attacker, long defender, int damage);
         // Internal rat-practice helper; callers must validate the ship shot first.
         public static boolean applyAtmosphericRatDamage(obj_id attacker, obj_id defender, int damage)
