@@ -403,7 +403,11 @@ public class gcw_patrol extends script.base_script
         {
             npc = trial.createSchedulerNPC(kit, self, npcName);
         }
-        setObjVar(npc, gcw.GCW_PATROL_OBJ, self);
+        if (isIdValid(npc) && exists(npc))
+        {
+            setObjVar(npc, gcw.GCW_PATROL_OBJ, self);
+            atmospheric_base_turret.registerInvasionSoldier(npc, trial.getParent(kit), faction);
+        }
         if (utils.hasScriptVar(self, "entertained") && isValidId(npc))
         {
             buff.applyBuff(npc, gcw.GCW_NPC_ENTERTAINED_BUFF, -1.0f);

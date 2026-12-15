@@ -6,7 +6,7 @@ import script.library.atmospheric_combat_feedback;
 import script.library.atmospheric_flight;
 import script.obj_id;
 
-public class gcw_atmospheric_vehicle extends script.base_script
+public class gcw_atmospheric_target extends script.base_script
 {
     public int atmosphericBaseTurretPulse(obj_id self, dictionary params) throws InterruptedException
     {
@@ -18,6 +18,14 @@ public class gcw_atmospheric_vehicle extends script.base_script
         int targetedComponent, boolean autoTurret, float x, float y, float z) throws InterruptedException
     {
         atmospheric_base_turret.applyShipGunHit(self, ship, weaponIndex, missile, autoTurret);
+        return SCRIPT_CONTINUE;
+    }
+
+    public int OnObjectDamaged(obj_id self, obj_id attacker, obj_id weapon, int damage) throws InterruptedException
+    {
+        if (damage > 0 && atmospheric_flight.isAirborneOccupant(attacker))
+            atmospheric_combat_feedback.reportGroundImpact(attacker, atmospheric_flight.getActiveShipForPlayer(attacker),
+                self, damage);
         return SCRIPT_CONTINUE;
     }
 

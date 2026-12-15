@@ -226,6 +226,8 @@ public class gcw_city_kit extends script.base_script
             attachScript(kit, "systems.dungeon_sequencer.ai_controller");
             if (hasScript(kit, "systems.gcw.gcw_turret"))
                 atmospheric_base_turret.registerInvasionDefense(kit, kitParent);
+            else
+                atmospheric_base_turret.registerInvasionStructure(kit, kitParent, faction);
         }
         setupInvasionQuests(kit);
         return SCRIPT_CONTINUE;
