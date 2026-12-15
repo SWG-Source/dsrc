@@ -99,8 +99,7 @@ public class atmospheric_base_turret extends script.base_script
             return;
         String prefix = "object/tangible/destructible/gcw_" + (side == factions.FACTION_FLAG_REBEL ? "rebel_" : "imperial_");
         String name = getTemplateName(kit);
-        if ((prefix + "vehicle.iff").equals(name) || (prefix + "vehicle_boss.iff").equals(name) ||
-            (prefix + "tower.iff").equals(name) || (prefix + "barricade.iff").equals(name))
+        if (isScaledObjective(prefix, name) || (prefix + "tower.iff").equals(name))
         {
             // Like GCW towers, completed objectives must participate in PvP status replication.
             // This does not bypass faction, declaration, session or invulnerability checks.
@@ -452,7 +451,10 @@ public class atmospheric_base_turret extends script.base_script
                 failure = "ship below speed threshold";
         }
 
-        int requested = failure == null ? atmospheric_flight.getShipGunDamageAgainstGroundObject(ship, slot) : 0;
+        int base = failure == null ? atmospheric_flight.getShipGunDamageAgainstGroundObject(ship, slot) : 0;
+        float multiplier = base > 0 && usesPveMultiplier(turret) ?
+            pveMultiplier(getConfigSetting("GameServer", "atmosphericFlightPveShipToGroundDamageMultiplier")) : 1.0f;
+        int requested = base;
         if (failure == null && hasScript(turret, TARGET_SCRIPT))
         {
             if (isMob(turret))
@@ -460,8 +462,6 @@ public class atmospheric_base_turret extends script.base_script
                 int health = patrolHealth(turret);
                 // Report once from the synchronous health delta, including lethal hits.
                 float speed = getShipCurrentSpeed(ship);
-                int base = requested;
-                float multiplier = patrolMultiplier(getConfigSetting("GameServer", "atmosphericFlightPveShipToGroundDamageMultiplier"));
                 requested = patrolDamage(base, speed, multiplier);
                 boolean accepted = false;
                 if (requested > 0)
@@ -497,6 +497,7 @@ public class atmospheric_base_turret extends script.base_script
             }
             else if (requested > 0)
             {
+                requested = scaleObjectiveDamage(base, multiplier);
                 // Passive objectives have no combat loop to drain the ordinary damage queue.
                 // Native OnObjectDamaged reports the actual delta and OnObjectDisabled owns cleanup.
                 int health = getHitpoints(turret);
@@ -504,12 +505,14 @@ public class atmospheric_base_turret extends script.base_script
                 int remaining = exists(turret) ? getHitpoints(turret) : 0;
                 if (diagnostic)
                     System.out.println("GCW_OBJECTIVE_HIT ship=" + ship + " target=" + turret + " shooter=" + shooter +
+                        " base=" + base + " pveMultiplier=" + multiplier +
                         " requested=" + requested + " accepted=" + accepted + " before=" + health + " after=" + remaining);
                 if (accepted && remaining <= 0 && exists(turret))
                     refreshTargetCondition(turret, false);
             }
             return;
         }
+        requested = scaleObjectiveDamage(base, multiplier);
         int before = failure == null ? getHitpoints(turret) : 0;
         if (failure == null && (requested <= 0 || before <= 0 || !setHitpoints(turret, Math.max(0, before - requested))))
         {
@@ -523,6 +526,7 @@ public class atmospheric_base_turret extends script.base_script
                 " weapon=" + weaponIndex + " missile=" + missile + " autoTurret=" + autoTurret +
                 " distance=" + (shipAvailable ? getDistance(turret, ship) : -1.0f) +
                 " speed=" + (shipAvailable ? getShipCurrentSpeed(ship) : -1.0f) +
+                " base=" + base + " pveMultiplier=" + multiplier +
                 " requested=" + requested + " hpBefore=" + before + " hpAfter=" + after +
                 " result=" + (failure != null ? failure : after < before ? "damaged" : "hitpoints unchanged"));
         }
@@ -560,8 +564,31 @@ public class atmospheric_base_turret extends script.base_script
         return getTargetFailure(turret, ship);
     }
 
-    // Only called for registered invasion patrols after the common speed gate.
-    private static float patrolMultiplier(String configured)
+    private static boolean isScaledObjective(String prefix, String name)
+    {
+        return (prefix + "vehicle.iff").equals(name) || (prefix + "vehicle_boss.iff").equals(name) ||
+            (prefix + "barricade.iff").equals(name);
+    }
+
+    // Called after eligibility checks. HQ defenses and invasion towers keep base damage.
+    private static boolean usesPveMultiplier(obj_id target) throws InterruptedException
+    {
+        if (!hasScript(target, TARGET_SCRIPT))
+            return hasScript(target, "systems.gcw.gcw_turret") && !hasScript(target, hq.SCRIPT_DEFENSE_OBJECT);
+        if (isMob(target))
+            return true;
+        String name = getTemplateName(target);
+        return isScaledObjective("object/tangible/destructible/gcw_rebel_", name) ||
+            isScaledObjective("object/tangible/destructible/gcw_imperial_", name);
+    }
+
+    // Static targets use the shared speed gate, but never the patrol speed bonus.
+    private static int scaleObjectiveDamage(int base, float multiplier)
+    {
+        return base <= 0 || multiplier == 1.0f ? base : Math.max(1, Math.round(base * multiplier));
+    }
+
+    private static float pveMultiplier(String configured)
     {
         if (configured == null || configured.trim().isEmpty())
             return 1.0f;
