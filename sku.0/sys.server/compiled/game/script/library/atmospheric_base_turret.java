@@ -55,7 +55,10 @@ public class atmospheric_base_turret extends script.base_script
     public static void registerInvasionSoldier(obj_id npc, obj_id city, int side) throws InterruptedException
     {
         if (registerPatrol(npc, city, side))
+        {
             utils.setScriptVar(npc, SOLDIER, true);
+            setObjVar(npc, "atmosphericPatrol.soldier", 1);
+        }
     }
 
     private static final int SOLDIER_LOCK_INTERVAL = 12;
@@ -94,6 +97,12 @@ public class atmospheric_base_turret extends script.base_script
         attachScript(npc, TARGET_SCRIPT);
         schedulePulse(npc, rand(1.0f, 2.0f));
         return true;
+    }
+
+    private static int patrolHealth(obj_id npc) throws InterruptedException
+    {
+        // CreatureObject routes GOT_vehicle damage to tangible hit points.
+        return vehicle.isVehicle(npc) ? getHitpoints(npc) : getAttrib(npc, HEALTH);
     }
 
     private static boolean patrolBusy(obj_id npc) throws InterruptedException
@@ -153,7 +162,7 @@ public class atmospheric_base_turret extends script.base_script
             return !isPlayer(turret) &&
                 !isIdValid(getMaster(turret)) && !pet_lib.isPet(turret) && !beast_lib.isBeast(turret) &&
                 !isDead(turret) && !isIncapacitated(turret) &&
-                getAttrib(turret, HEALTH) > 0 ? null : "inactive invasion patrol";
+                patrolHealth(turret) > 0 ? null : "inactive invasion patrol";
         }
         if (isInvulnerable(turret) || getHitpoints(turret) <= 0)
         {
@@ -380,7 +389,7 @@ public class atmospheric_base_turret extends script.base_script
 
     public static void applyShipGunHit(obj_id turret, obj_id ship, int weaponIndex, boolean missile, boolean autoTurret) throws InterruptedException
     {
-        boolean diagnostic = returnFireDiagnosticsEnabled() && hasScript(turret, "systems.turret.advanced_turret_ai");
+        boolean diagnostic = returnFireDiagnosticsEnabled();
         String failure = missile ? "missile" : !turret.isAuthoritative() ? "turret not authoritative" : getSupportFailure(turret);
         if (failure == null)
         {
@@ -412,8 +421,19 @@ public class atmospheric_base_turret extends script.base_script
         int requested = failure == null ? atmospheric_flight.getShipGunDamageAgainstGroundObject(ship, slot) : 0;
         if (failure == null && hasScript(turret, TARGET_SCRIPT))
         {
-            // Use normal damage callbacks for patrols and destructible invasion objectives.
-            if (requested > 0)
+            if (isMob(turret))
+            {
+                int health = patrolHealth(turret);
+                // Apply once now. OnCreatureDamaged / OnObjectDamaged report the actual loss.
+                boolean accepted = requested > 0 && applyAtmosphericPatrolDamage(ship, shooter, turret, requested);
+                int remaining = exists(turret) ? patrolHealth(turret) : 0;
+                if (accepted && remaining < health && exists(turret))
+                    playClientEffectObj(shooter, "clienteffect/combat_bls_3_lt_blaster_hit_creature_01.cef", turret, "");
+                if (diagnostic)
+                    System.out.println("GCW_PATROL_HIT ship=" + ship + " target=" + turret + " shooter=" + shooter +
+                        " requested=" + requested + " accepted=" + accepted + " before=" + health + " after=" + remaining);
+            }
+            else if (requested > 0)
             {
                 hit_result hit = new hit_result();
                 hit.damage = requested;
