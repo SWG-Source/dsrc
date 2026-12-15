@@ -58,6 +58,8 @@ public class atmospheric_base_turret extends script.base_script
             utils.setScriptVar(npc, SOLDIER, true);
     }
 
+    private static final int SOLDIER_LOCK_INTERVAL = 12;
+    private static final String NEXT_SOLDIER_LOCK = "atmosphericTarget.nextSoldierLock";
     private static final String SOLDIER = "atmosphericTarget.soldier";
 
     private static boolean registerPatrol(obj_id npc, obj_id city, int side) throws InterruptedException
@@ -295,7 +297,7 @@ public class atmospheric_base_turret extends script.base_script
                 }
                 shipNearby = true;
                 float distance = getDistance(turret, ship);
-                if (soldier && hasLock(ship))
+                if (soldier && (hasLock(ship) || soldierLockCoolingDown(ship)))
                     continue;
                 String rejection = getTargetFailure(turret, ship);
                 if (diagnostic)
@@ -321,7 +323,7 @@ public class atmospheric_base_turret extends script.base_script
                 if (messageTo(target, "beginHqMissileLock", lock, 0.0f, false))
                 {
                     utils.setScriptVar(turret, SHOT_COUNT, 0);
-                    schedulePulse(turret, soldier ? 12.0f : LOCK_SECONDS + REFIRE_SECONDS);
+                    schedulePulse(turret, soldier ? SOLDIER_LOCK_INTERVAL : LOCK_SECONDS + REFIRE_SECONDS);
                     return;
                 }
             }
@@ -467,6 +469,12 @@ public class atmospheric_base_turret extends script.base_script
         return getTargetFailure(turret, ship);
     }
 
+    private static boolean soldierLockCoolingDown(obj_id ship) throws InterruptedException
+    {
+        return utils.hasScriptVar(ship, NEXT_SOLDIER_LOCK) &&
+            getGameTime() < utils.getIntScriptVar(ship, NEXT_SOLDIER_LOCK);
+    }
+
     private static boolean hasLock(obj_id ship) throws InterruptedException
     {
         return utils.hasScriptVar(ship, LOCK_SOURCE) && utils.getIntScriptVar(ship, LOCK_UNTIL) >= getGameTime();
@@ -485,16 +493,23 @@ public class atmospheric_base_turret extends script.base_script
         {
             return;
         }
+        // Several soldiers can queue requests in the same tick. The ship decides which one wins.
+        boolean soldier = utils.hasScriptVar(turret, SOLDIER);
+        if (soldier && soldierLockCoolingDown(ship))
+            return;
         obj_id pilot = getPilotId(ship);
         params.put("pilot", pilot);
         int expires = getGameTime() + (int)LOCK_SECONDS + 2;
         params.put("expires", expires);
         if (messageTo(ship, "finishHqMissileLock", params, LOCK_SECONDS, false))
         {
+            // Breaking a lock should buy time even when another squad is nearby.
+            if (soldier)
+                utils.setScriptVar(ship, NEXT_SOLDIER_LOCK, getGameTime() + SOLDIER_LOCK_INTERVAL);
             utils.setScriptVar(ship, LOCK_SOURCE, turret);
             utils.setScriptVar(ship, LOCK_UNTIL, expires);
             play2dNonLoopingSound(pilot, "sound/cbt_msl_alarm_incoming.snd");
-            String source = utils.hasScriptVar(turret, SOLDIER) ? "Invasion soldier" :
+            String source = soldier ? "Invasion soldier" :
                 utils.hasScriptVar(turret, INVASION_SESSION) ? "Invasion turret" : "HQ turret";
             sendSystemMessage(pilot, source + " missile lock! Fire countermeasures within 3 seconds.", null);
         }
