@@ -61,7 +61,12 @@ public class atmospheric_base_turret extends script.base_script
         }
     }
 
-    private static final int SOLDIER_LOCK_INTERVAL = 12;
+    // Soldier limits only affect ground-to-air attacks. Ship guns retain their normal range.
+    private static final float SOLDIER_RANGE = 200.0f;
+    private static final int SOLDIER_LOCK_MIN_SECONDS = 24;
+    private static final int SOLDIER_LOCK_MAX_SECONDS = 36;
+    private static final float SOLDIER_MISSILE_MIN_SPEED = 75.0f;
+    private static final float SOLDIER_MISSILE_MAX_SPEED = 100.0f;
     private static final String NEXT_SOLDIER_LOCK = "atmosphericTarget.nextSoldierLock";
     private static final String SOLDIER = "atmosphericTarget.soldier";
 
@@ -292,10 +297,11 @@ public class atmospheric_base_turret extends script.base_script
             schedulePulse(turret, REFIRE_SECONDS);
             return;
         }
-        obj_id[] nearby = getObjectsInRange(turret, RANGE);
+        float scanRange = soldier ? SOLDIER_RANGE : RANGE;
+        obj_id[] nearby = getObjectsInRange(turret, scanRange);
         boolean shipNearby = false;
         obj_id target = null;
-        float closest = RANGE;
+        float closest = scanRange;
         if (nearby != null)
         {
             for (obj_id ship : nearby)
@@ -332,7 +338,7 @@ public class atmospheric_base_turret extends script.base_script
                 if (messageTo(target, "beginHqMissileLock", lock, 0.0f, false))
                 {
                     utils.setScriptVar(turret, SHOT_COUNT, 0);
-                    schedulePulse(turret, soldier ? SOLDIER_LOCK_INTERVAL : LOCK_SECONDS + REFIRE_SECONDS);
+                    schedulePulse(turret, soldier ? SOLDIER_LOCK_MIN_SECONDS : LOCK_SECONDS + REFIRE_SECONDS);
                     return;
                 }
             }
@@ -490,6 +496,9 @@ public class atmospheric_base_turret extends script.base_script
         {
             return "ship unavailable or out of range";
         }
+        // Recheck at warning, launch and impact so a pilot can fly out of range.
+        if (utils.hasScriptVar(turret, SOLDIER) && getDistance(turret, ship) > SOLDIER_RANGE)
+            return "outside soldier range";
         return getTargetFailure(turret, ship);
     }
 
@@ -529,7 +538,13 @@ public class atmospheric_base_turret extends script.base_script
         {
             // Breaking a lock should buy time even when another squad is nearby.
             if (soldier)
-                utils.setScriptVar(ship, NEXT_SOLDIER_LOCK, getGameTime() + SOLDIER_LOCK_INTERVAL);
+            {
+                int interval = rand(SOLDIER_LOCK_MIN_SECONDS, SOLDIER_LOCK_MAX_SECONDS);
+                utils.setScriptVar(ship, NEXT_SOLDIER_LOCK, getGameTime() + interval);
+                if (returnFireDiagnosticsEnabled())
+                    System.out.println("GCW_SOLDIER_LOCK ship=" + ship + " soldier=" + turret +
+                        " distance=" + getDistance(turret, ship) + " cooldown=" + interval);
+            }
             utils.setScriptVar(ship, LOCK_SOURCE, turret);
             utils.setScriptVar(ship, LOCK_UNTIL, expires);
             play2dNonLoopingSound(pilot, "sound/cbt_msl_alarm_incoming.snd");
@@ -568,15 +583,20 @@ public class atmospheric_base_turret extends script.base_script
         {
             return;
         }
-        float flightTime = Math.max(0.25f, getDistance(turret, ship) / MISSILE_SPEED);
+        boolean soldier = utils.hasScriptVar(turret, SOLDIER);
+        float speed = soldier ? rand(SOLDIER_MISSILE_MIN_SPEED, SOLDIER_MISSILE_MAX_SPEED) : MISSILE_SPEED;
+        float flightTime = Math.max(0.25f, getDistance(turret, ship) / speed);
         if (messageTo(ship, "applyHqMissileHit", params, flightTime, false))
         {
             location origin = getLocation(turret);
-            float height = utils.hasScriptVar(turret, SOLDIER) ? 1.5f : MUZZLE_HEIGHT;
+            float height = soldier ? 1.5f : MUZZLE_HEIGHT;
             origin.y += height;
             playClientEffectLoc(turret, MUZZLE_FLASH, origin, height);
             createClientProjectileLocationToObject(pilot, MISSILE_TEMPLATE, origin, ship, "",
-                MISSILE_SPEED, flightTime + 1.0f, true, 255, 180, 80, 255);
+                speed, flightTime + 1.0f, true, 255, 180, 80, 255);
+            if (soldier && returnFireDiagnosticsEnabled())
+                System.out.println("GCW_SOLDIER_LAUNCH ship=" + ship + " soldier=" + turret +
+                    " speed=" + speed + " flightTime=" + flightTime);
         }
     }
 
