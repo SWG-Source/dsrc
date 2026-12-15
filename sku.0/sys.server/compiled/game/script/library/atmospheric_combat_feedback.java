@@ -9,6 +9,7 @@ public class atmospheric_combat_feedback extends script.base_script
 {
     public static final string_id TURRET_IMPACT = new string_id("atmospheric_combat", "turret_impact");
     public static final string_id LAUNCHER_IMPACT = new string_id("atmospheric_combat", "launcher_impact");
+    private static final string_id LAUNCHER_OUTGOING = new string_id("atmospheric_combat", "launcher_impact_outgoing");
     private static final string_id GROUND_IMPACT = new string_id("atmospheric_combat", "rat_impact");
 
     public static void applyShipImpact(obj_id attacker, obj_id ship, float damage, string_id message) throws InterruptedException
@@ -20,14 +21,14 @@ public class atmospheric_combat_feedback extends script.base_script
         int shields = Math.round(Math.max(0.0f, before[0] - after[0]));
         int components = Math.round(Math.max(0.0f, before[1] - after[1]));
         int chassis = Math.round(Math.max(0.0f, before[2] - after[2]));
-        prose_package line = prose.getPackage(message, attacker, ship, components + " armor/components, " + chassis + " chassis", shields);
+        String details = components + " armor/components, " + chassis + " chassis";
         if (isIdValid(pilot))
         {
-            combat.sendCombatSpamMessageProse(pilot, line);
+            combat.sendCombatSpamMessageProse(pilot, prose.getPackage(message, attacker, ship, details, shields));
         }
         if (isPlayer(attacker) && attacker != pilot)
         {
-            combat.sendCombatSpamMessageProse(attacker, line);
+            combat.sendCombatSpamMessageProse(attacker, prose.getPackage(LAUNCHER_OUTGOING, attacker, ship, details, shields));
         }
         CustomerServiceLog("atmospheric_flight", "ATMOSPHERIC_IMPACT|SHIP:" + ship + "|ATTACKER:" + attacker +
             "|SHIELDS:" + shields + "|COMPONENTS:" + components + "|CHASSIS:" + chassis);
