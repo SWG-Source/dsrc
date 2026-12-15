@@ -70,6 +70,23 @@ public class atmospheric_base_turret extends script.base_script
     private static final String NEXT_SOLDIER_LOCK = "atmosphericTarget.nextSoldierLock";
     private static final String SOLDIER = "atmosphericTarget.soldier";
 
+    private static final String PATROL_ATTACKER = "atmosphericTarget.creditAttacker";
+    private static final String PATROL_HEALTH = "atmosphericTarget.creditHealth";
+
+    public static void creditPatrolHit(obj_id target, obj_id attacker, int damage) throws InterruptedException
+    {
+        if (damage <= 0 || !isIdValid(attacker) || utils.getObjIdScriptVar(target, PATROL_ATTACKER) != attacker)
+            return;
+        int credited = Math.min(damage, utils.getIntScriptVar(target, PATROL_HEALTH));
+        utils.removeScriptVar(target, PATROL_ATTACKER);
+        if (credited <= 0)
+            return;
+        // Use normal kill ownership and GCW eligibility without awarding ground weapon XP.
+        xp.updateCombatXpList(target, attacker, xp.PERMISSIONS_ONLY, credited);
+        if (returnFireDiagnosticsEnabled())
+            System.out.println("GCW_PATROL_CREDIT target=" + target + " shooter=" + attacker + " damage=" + credited);
+    }
+
     private static boolean registerPatrol(obj_id npc, obj_id city, int side) throws InterruptedException
     {
         return isIdValid(npc) && exists(npc) && isMob(npc) && !isPlayer(npc) && !isIdValid(getMaster(npc)) &&
@@ -84,7 +101,18 @@ public class atmospheric_base_turret extends script.base_script
         String name = getTemplateName(kit);
         if ((prefix + "vehicle.iff").equals(name) || (prefix + "vehicle_boss.iff").equals(name) ||
             (prefix + "tower.iff").equals(name) || (prefix + "barricade.iff").equals(name))
-            registerTarget(kit, city, side);
+        {
+            // Like GCW towers, completed objectives must participate in PvP status replication.
+            // This does not bypass faction, declaration, session or invulnerability checks.
+            if (registerTarget(kit, city, side))
+            {
+                pvpSetAttackableOverride(kit, true);
+                if (returnFireDiagnosticsEnabled())
+                    System.out.println("GCW_OBJECTIVE target=" + kit + " template=" + name +
+                        " faction=" + pvpGetAlignedFaction(kit) + " expected=" + invasionFaction(kit) +
+                        " hp=" + getHitpoints(kit));
+            }
+        }
     }
 
     private static boolean registerTarget(obj_id npc, obj_id city, int side) throws InterruptedException
@@ -431,7 +459,29 @@ public class atmospheric_base_turret extends script.base_script
             {
                 int health = patrolHealth(turret);
                 // Report once from the synchronous health delta, including lethal hits.
-                boolean accepted = requested > 0 && applyAtmosphericPatrolDamage(ship, shooter, turret, requested);
+                float speed = getShipCurrentSpeed(ship);
+                int base = requested;
+                requested = patrolDamage(base, speed);
+                boolean accepted = false;
+                if (requested > 0)
+                {
+                    // The native hit triggers damage callbacks before death processing.
+                    // Scope credit to this hit so normal ground attacks cannot double count.
+                    utils.setScriptVar(turret, PATROL_ATTACKER, shooter);
+                    utils.setScriptVar(turret, PATROL_HEALTH, health);
+                    try
+                    {
+                        accepted = applyAtmosphericPatrolDamage(ship, shooter, turret, requested);
+                    }
+                    finally
+                    {
+                        if (exists(turret))
+                        {
+                            utils.removeScriptVar(turret, PATROL_ATTACKER);
+                            utils.removeScriptVar(turret, PATROL_HEALTH);
+                        }
+                    }
+                }
                 int remaining = exists(turret) ? patrolHealth(turret) : 0;
                 if (accepted && remaining < health)
                 {
@@ -441,7 +491,7 @@ public class atmospheric_base_turret extends script.base_script
                 }
                 if (diagnostic)
                     System.out.println("GCW_PATROL_HIT ship=" + ship + " target=" + turret + " shooter=" + shooter +
-                        " requested=" + requested + " accepted=" + accepted + " before=" + health + " after=" + remaining);
+                        " base=" + base + " speed=" + speed + " requested=" + requested + " accepted=" + accepted + " before=" + health + " after=" + remaining);
             }
             else if (requested > 0)
             {
@@ -500,6 +550,18 @@ public class atmospheric_base_turret extends script.base_script
         if (utils.hasScriptVar(turret, SOLDIER) && getDistance(turret, ship) > SOLDIER_RANGE)
             return "outside soldier range";
         return getTargetFailure(turret, ship);
+    }
+
+    // Only called for registered invasion patrols after the common speed gate.
+    private static int patrolDamage(int base, float speed)
+    {
+        if (base <= 0 || !atmospheric_flight.isShipToGroundSpeedAllowed(speed))
+            return 0;
+        float factor = speed <= 10.0f ? 1.0f :
+            speed <= 30.0f ? 1.0f + (speed - 10.0f) / 40.0f :
+            speed <= 60.0f ? 1.5f + (speed - 30.0f) / 60.0f :
+            speed < 100.0f ? 2.0f + (speed - 60.0f) / 40.0f : 3.0f;
+        return Math.round(base * factor);
     }
 
     private static boolean soldierLockCoolingDown(obj_id ship) throws InterruptedException
