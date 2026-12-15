@@ -2648,6 +2648,17 @@ public class gcw extends script.base_script
         }
         gcwSetCredits(who, 0, 0, 0, 0, 0, 1);
     }
+    public static final String QA_INVASION_CUTOFF = "gcw.qaCutoff";
+    public static final String QA_PHASE_END = "gcw.qaPhaseEnd";
+
+    public static String formatQaRemaining(int seconds)
+    {
+        int remaining = Math.max(0, seconds);
+        int minutes = remaining / 60;
+        int tail = remaining % 60;
+        return (minutes < 10 ? "0" : "") + minutes + "m:" + (tail < 10 ? "0" : "") + tail + "s";
+    }
+
     public static String getFormattedInvasionTime(obj_id self, int phase) throws InterruptedException
     {
         obj_id planet = getPlanetByName("tatooine");
@@ -2663,9 +2674,7 @@ public class gcw extends script.base_script
         }
         if (utils.hasScriptVar(self, "gcw.qaStarted") && (phase == GCW_CITY_PHASE_CONSTRUCTION || phase == GCW_CITY_PHASE_COMBAT))
         {
-            boolean combat = phase == GCW_CITY_PHASE_COMBAT;
-            int start = utils.getIntScriptVar(self, combat ? "gcw.qaCombatStart" : "gcw.qaStarted");
-            return utils.padTimeHM(Math.max(0, start + (combat ? GCW_COMBAT_END_TIMER : GCW_CONSTRUCTION_END_TIMER) - currentTime));
+            return formatQaRemaining(utils.getIntScriptVar(self, QA_PHASE_END) - currentTime);
         }
         int lastPulse = utils.getIntScriptVar(planet, "gcw.calendar_time." + cityName);
         int nextPulseMultiplier = utils.getIntScriptVar(planet, "gcw.calendar_time_next." + cityName);
