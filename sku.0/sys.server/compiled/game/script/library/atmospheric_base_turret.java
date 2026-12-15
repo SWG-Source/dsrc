@@ -424,11 +424,15 @@ public class atmospheric_base_turret extends script.base_script
             if (isMob(turret))
             {
                 int health = patrolHealth(turret);
-                // Apply once now. OnCreatureDamaged / OnObjectDamaged report the actual loss.
+                // Report once from the synchronous health delta, including lethal hits.
                 boolean accepted = requested > 0 && applyAtmosphericPatrolDamage(ship, shooter, turret, requested);
                 int remaining = exists(turret) ? patrolHealth(turret) : 0;
-                if (accepted && remaining < health && exists(turret))
-                    playClientEffectObj(shooter, "clienteffect/combat_bls_3_lt_blaster_hit_creature_01.cef", turret, "");
+                if (accepted && remaining < health)
+                {
+                    atmospheric_combat_feedback.reportGroundImpact(shooter, ship, turret, health - Math.max(0, remaining));
+                    if (exists(turret))
+                        playClientEffectObj(shooter, "clienteffect/combat_bls_3_lt_blaster_hit_creature_01.cef", turret, "");
+                }
                 if (diagnostic)
                     System.out.println("GCW_PATROL_HIT ship=" + ship + " target=" + turret + " shooter=" + shooter +
                         " requested=" + requested + " accepted=" + accepted + " before=" + health + " after=" + remaining);

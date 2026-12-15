@@ -4960,6 +4960,13 @@ public class base_player extends script.base_script
         }
         return SCRIPT_CONTINUE;
     }
+    public int reportAtmosphericGroundHit(obj_id self, dictionary params) throws InterruptedException
+    {
+        if (self.isAuthoritative())
+            atmospheric_combat_feedback.reportGroundImpact(self, params.getObjId("ship"), params.getObjId("target"), params.getInt("damage"));
+        return SCRIPT_CONTINUE;
+    }
+
     public int OnShipWasHit(obj_id self, obj_id attackingShip, int weaponIndex, boolean isMissile, int missileType, int targetedComponent, boolean fromPlayerAutoTurret, float hitLocationX_o, float hitLocationY_o, float hitLocationZ_o) throws InterruptedException
     {
         if (isMissile)

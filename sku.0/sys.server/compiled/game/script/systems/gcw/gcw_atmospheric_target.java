@@ -23,17 +23,10 @@ public class gcw_atmospheric_target extends script.base_script
 
     public int OnObjectDamaged(obj_id self, obj_id attacker, obj_id weapon, int damage) throws InterruptedException
     {
-        if (damage > 0 && atmospheric_flight.isAirborneOccupant(attacker))
+        // Only passive structures use the queued object damage path.
+        if (!isMob(self) && damage > 0 && atmospheric_flight.isAirborneOccupant(attacker))
             atmospheric_combat_feedback.reportGroundImpact(attacker, atmospheric_flight.getActiveShipForPlayer(attacker),
                 self, damage);
-        return SCRIPT_CONTINUE;
-    }
-
-    public int OnCreatureDamaged(obj_id self, obj_id attacker, obj_id weapon, int[] damage) throws InterruptedException
-    {
-        if (damage != null && damage.length > HEALTH && damage[HEALTH] > 0 && atmospheric_flight.isAirborneOccupant(attacker))
-            atmospheric_combat_feedback.reportGroundImpact(attacker, atmospheric_flight.getActiveShipForPlayer(attacker),
-                self, damage[HEALTH]);
         return SCRIPT_CONTINUE;
     }
 }
