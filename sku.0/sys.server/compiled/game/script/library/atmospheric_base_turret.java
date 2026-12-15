@@ -461,7 +461,8 @@ public class atmospheric_base_turret extends script.base_script
                 // Report once from the synchronous health delta, including lethal hits.
                 float speed = getShipCurrentSpeed(ship);
                 int base = requested;
-                requested = patrolDamage(base, speed);
+                float multiplier = patrolMultiplier(getConfigSetting("GameServer", "atmosphericFlightPveShipToGroundDamageMultiplier"));
+                requested = patrolDamage(base, speed, multiplier);
                 boolean accepted = false;
                 if (requested > 0)
                 {
@@ -491,7 +492,8 @@ public class atmospheric_base_turret extends script.base_script
                 }
                 if (diagnostic)
                     System.out.println("GCW_PATROL_HIT ship=" + ship + " target=" + turret + " shooter=" + shooter +
-                        " base=" + base + " speed=" + speed + " requested=" + requested + " accepted=" + accepted + " before=" + health + " after=" + remaining);
+                        " base=" + base + " speed=" + speed + " pveMultiplier=" + multiplier +
+                        " requested=" + requested + " accepted=" + accepted + " before=" + health + " after=" + remaining);
             }
             else if (requested > 0)
             {
@@ -553,7 +555,22 @@ public class atmospheric_base_turret extends script.base_script
     }
 
     // Only called for registered invasion patrols after the common speed gate.
-    private static int patrolDamage(int base, float speed)
+    private static float patrolMultiplier(String configured)
+    {
+        if (configured == null || configured.trim().isEmpty())
+            return 1.0f;
+        try
+        {
+            float value = Float.parseFloat(configured);
+            return value > 0.0f && Float.isFinite(value) ? value : 1.0f;
+        }
+        catch (NumberFormatException ignored)
+        {
+            return 1.0f;
+        }
+    }
+
+    private static int patrolDamage(int base, float speed, float multiplier)
     {
         if (base <= 0 || !atmospheric_flight.isShipToGroundSpeedAllowed(speed))
             return 0;
@@ -561,7 +578,7 @@ public class atmospheric_base_turret extends script.base_script
             speed <= 30.0f ? 1.0f + (speed - 10.0f) / 40.0f :
             speed <= 60.0f ? 1.5f + (speed - 30.0f) / 60.0f :
             speed < 100.0f ? 2.0f + (speed - 60.0f) / 40.0f : 3.0f;
-        return Math.round(base * factor);
+        return Math.max(1, Math.round(base * factor * multiplier));
     }
 
     private static boolean soldierLockCoolingDown(obj_id ship) throws InterruptedException
