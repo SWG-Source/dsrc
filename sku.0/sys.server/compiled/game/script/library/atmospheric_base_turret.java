@@ -18,7 +18,7 @@ public class atmospheric_base_turret extends script.base_script
     private static final int MISSILE_INTERVAL = 5;
     private static final float LOCK_SECONDS = 3.0f;
     private static final float MISSILE_SPEED = 150.0f;
-    private static final float MISSILE_DAMAGE = 500.0f;
+    private static final String NEXT_MISSILE_LOCK = "atmosphericTarget.nextMissileLock";
     private static final String SHOT_COUNT = "atmosphericBaseTurret.shots";
     private static final String LOCK_SOURCE = "atmosphericBaseTurret.lockSource";
     private static final String LOCK_UNTIL = "atmosphericBaseTurret.lockUntil";
@@ -339,7 +339,7 @@ public class atmospheric_base_turret extends script.base_script
                 }
                 shipNearby = true;
                 float distance = getDistance(turret, ship);
-                if (soldier && (hasLock(ship) || soldierLockCoolingDown(ship)))
+                if (soldier && (missileUnavailable(ship) || soldierLockCoolingDown(ship)))
                     continue;
                 String rejection = getTargetFailure(turret, ship);
                 if (diagnostic)
@@ -358,7 +358,9 @@ public class atmospheric_base_turret extends script.base_script
         if (isIdValid(target) && !isIdValid(groundTarget))
         {
             int shots = utils.hasScriptVar(turret, SHOT_COUNT) ? utils.getIntScriptVar(turret, SHOT_COUNT) : 0;
-            if (soldier || (!patrol && shots >= MISSILE_INTERVAL - 1))
+            // Keep firing bolts while a ship is protected or this source delays its attempt.
+            if ((soldier || (!patrol && shots >= MISSILE_INTERVAL - 1)) &&
+                !missileUnavailable(target) && rand(1, 100) > missileSetting("DelayPercent", 25, 100))
             {
                 dictionary lock = new dictionary();
                 lock.put("turret", turret);
@@ -381,7 +383,7 @@ public class atmospheric_base_turret extends script.base_script
             if (queued)
             {
                 if (!patrol)
-                    utils.setScriptVar(turret, SHOT_COUNT, shots + 1);
+                    utils.setScriptVar(turret, SHOT_COUNT, Math.min(shots + 1, MISSILE_INTERVAL - 1));
                 // The barrel's muzzle may be on a client-only child of the installation.
                 location origin = getLocation(turret);
                 origin.y += MUZZLE_HEIGHT;
@@ -620,6 +622,41 @@ public class atmospheric_base_turret extends script.base_script
             getGameTime() < utils.getIntScriptVar(ship, NEXT_SOLDIER_LOCK);
     }
 
+    private static float missileSetting(String suffix, float fallback, float maximum) throws InterruptedException
+    {
+        String raw = getConfigSetting("GameServer", "atmosphericFlightNpcMissile" + suffix);
+        if (raw != null && !raw.trim().isEmpty())
+        {
+            try
+            {
+                float value = Float.parseFloat(raw);
+                if (value >= 0 && value <= maximum)
+                    return value;
+            }
+            catch (NumberFormatException ignored) {}
+        }
+        return fallback;
+    }
+
+    private static boolean missileUnavailable(obj_id ship) throws InterruptedException
+    {
+        return hasLock(ship) || (utils.hasScriptVar(ship, NEXT_MISSILE_LOCK) &&
+            getGameTime() < utils.getIntScriptVar(ship, NEXT_MISSILE_LOCK));
+    }
+
+    // Called on the ship so concurrent requests from different sources share one deadline.
+    private static void startMissileCooldown(obj_id ship, boolean intercepted) throws InterruptedException
+    {
+        int low = Math.round(missileSetting("CooldownMinSeconds", 8, 3600));
+        int high = Math.round(missileSetting("CooldownMaxSeconds", 15, 3600));
+        int seconds = low == high ? low : rand(Math.min(low, high), Math.max(low, high));
+        if (intercepted)
+            seconds = Math.max(seconds, Math.round(missileSetting("CountermeasureSeconds", 10, 3600)));
+        utils.setScriptVar(ship, NEXT_MISSILE_LOCK, getGameTime() + seconds);
+        if (returnFireDiagnosticsEnabled())
+            System.out.println("GCW_MISSILE_COOLDOWN ship=" + ship + " seconds=" + seconds + " intercepted=" + intercepted);
+    }
+
     private static boolean hasLock(obj_id ship) throws InterruptedException
     {
         return utils.hasScriptVar(ship, LOCK_SOURCE) && utils.getIntScriptVar(ship, LOCK_UNTIL) >= getGameTime();
@@ -634,7 +671,7 @@ public class atmospheric_base_turret extends script.base_script
     public static void beginMissileLock(obj_id ship, dictionary params) throws InterruptedException
     {
         obj_id turret = params.getObjId("turret");
-        if (hasLock(ship) || impactFailure(ship, turret) != null)
+        if (missileUnavailable(ship) || impactFailure(ship, turret) != null)
         {
             return;
         }
@@ -673,6 +710,7 @@ public class atmospheric_base_turret extends script.base_script
             return;
         }
         clearLock(ship);
+        startMissileCooldown(ship, true);
         obj_id pilot = getPilotId(ship);
         if (isIdValid(pilot))
         {
@@ -689,6 +727,7 @@ public class atmospheric_base_turret extends script.base_script
             return;
         }
         clearLock(ship);
+        startMissileCooldown(ship, false);
         obj_id pilot = getPilotId(ship);
         if (pilot != params.getObjId("pilot") || impactFailure(ship, turret) != null ||
             (!hasScript(turret, TARGET_SCRIPT) && isIdValid(advanced_turret.getCurrentTarget(turret))))
@@ -717,7 +756,11 @@ public class atmospheric_base_turret extends script.base_script
         obj_id turret = params.getObjId("turret");
         if (getPilotId(ship) == params.getObjId("pilot") && impactFailure(ship, turret) == null)
         {
-            atmospheric_combat_feedback.applyShipImpact(turret, ship, MISSILE_DAMAGE, atmospheric_combat_feedback.TURRET_IMPACT);
+            float low = missileSetting("DamageMin", 350, Float.MAX_VALUE);
+            float high = missileSetting("DamageMax", 650, Float.MAX_VALUE);
+            float damage = low == high ? low : rand(Math.min(low, high), Math.max(low, high));
+            damage *= missileSetting("DamageMultiplier", 1.0f, 1000);
+            atmospheric_combat_feedback.applyShipImpact(turret, ship, damage, atmospheric_combat_feedback.TURRET_IMPACT);
             playClientEffectObj(getPilotId(ship), "clienteffect/combat_rocket_1_hit_creature.cef", ship, "");
         }
     }
