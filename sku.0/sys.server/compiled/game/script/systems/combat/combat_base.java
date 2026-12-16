@@ -1697,6 +1697,11 @@ public class combat_base extends script.base_script
     {
         obj_id attacker = attackerData.id;
         obj_id defender = defenderData.id;
+        // Lucky Break can trigger on an earlier target after the attacker's stats were cached.
+        if (getEnhancedSkillStatisticModifierUncapped(attacker, "crit_always") > 0 && isMob(defender) && !isPlayer(defender) && !isIdValid(getMaster(defender)))
+        {
+            return HIT_RESULT_CRITICAL;
+        }
         boolean attackCanPunish = actionData.canBePunishing == 1;
         boolean mobCanPunish = utils.getIntScriptVar(attackerData.id, "combat.immune.no_punish") == 0 ? true : false;
         int punishingBlow = 0;
