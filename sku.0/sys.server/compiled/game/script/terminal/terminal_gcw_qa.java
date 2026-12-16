@@ -14,8 +14,11 @@ public class terminal_gcw_qa extends script.base_script
 {
     public static final String TEMPLATE = "object/tangible/terminal/terminal_gcw_qa.iff";
     public static final String PAGE = "gcwQaFrog.page";
+    private static final String BF_REQUEST = "gcwQaFrog.battlefieldRequest";
+    private static final String BF_PLAYER = "gcwQaFrog.battlefieldPlayer";
+    private static final String MASSASSI = "massassi_isle";
     private static final String FACTION = "gcwQaFrog.faction";
-    private static final String[] MENUS = { "Rebel Bases", "Imperial Bases", "City Invasions" };
+    private static final String[] MENUS = { "Rebel Bases", "Imperial Bases", "City Invasions", "Massassi Isle - Battlefield Status" };
     private static final String[] CITIES = { gcw.CITY_BESTINE, gcw.CITY_DEARIC, gcw.CITY_KEREN };
     private static final String[] SEQUENCERS = { gcw.GCW_SEQUENCER_BESTINE, gcw.GCW_SEQUENCER_DEARIC, gcw.GCW_SEQUENCER_KEREN };
     private static final String[] BASES = {
@@ -84,7 +87,7 @@ public class terminal_gcw_qa extends script.base_script
             forceCloseSUIPage(oldPage);
         }
 
-        int page = sui.listbox(self, player, "Choose faction supplies or manage a local test invasion.",
+        int page = sui.listbox(self, player, "Choose supplies, manage a city invasion or inspect a battlefield.",
             sui.OK_CANCEL, "GCW Frog", MENUS, "handleFactionSelection", true, false);
         if (page >= 0)
         {
@@ -108,6 +111,19 @@ public class terminal_gcw_qa extends script.base_script
             return SCRIPT_CONTINUE;
         }
 
+        if (row == 3)
+        {
+            // Query one controller without taking a cluster lock or entering the normal queue UI.
+            int request = getClusterWideData("pvp", MASSASSI, false, self);
+            utils.setScriptVar(self, BF_REQUEST, request);
+            utils.setScriptVar(self, BF_PLAYER, player);
+            dictionary timeout = new dictionary();
+            timeout.put("request", request);
+            timeout.put("status", "Massassi Isle did not respond. Check the battlefield controller and try again.");
+            if (!messageTo(self, "showBattlefieldQaStatus", timeout, 10.0f, false))
+                showBattlefieldQaStatus(self, timeout);
+            return SCRIPT_CONTINUE;
+        }
         if (row == 2)
         {
             int cityPage = sui.listbox(self, player, "Visit the city first. A QA override ends the current event for everyone in that city.",
@@ -124,6 +140,40 @@ public class terminal_gcw_qa extends script.base_script
             utils.setScriptVar(player, PAGE, page);
             utils.setScriptVar(player, FACTION, row == 0 ? "rebel" : "imperial");
         }
+        return SCRIPT_CONTINUE;
+    }
+
+    public int OnClusterWideDataResponse(obj_id self, String manager, String name, int request,
+        String[] keys, dictionary[] data, int lockKey) throws InterruptedException
+    {
+        if (!"pvp".equals(manager) || !MASSASSI.equals(name) || !utils.hasScriptVar(self, BF_REQUEST) ||
+            request != utils.getIntScriptVar(self, BF_REQUEST))
+            return SCRIPT_CONTINUE;
+
+        dictionary query = new dictionary();
+        query.put("request", request);
+        query.put("frog", self);
+        if (keys != null && keys.length == 1 && MASSASSI.equals(keys[0]) &&
+            data != null && data.length == 1 && data[0] != null)
+        {
+            obj_id controller = data[0].getObjId("battlefield");
+            if (isIdValid(controller) && messageTo(controller, "getMassassiQaStatus", query, 0.0f, false))
+                return SCRIPT_CONTINUE;
+        }
+        query.put("status", "No registered Massassi Isle battlefield controller is available.");
+        return showBattlefieldQaStatus(self, query);
+    }
+
+    public int showBattlefieldQaStatus(obj_id self, dictionary params) throws InterruptedException
+    {
+        // A newer request, the reply or the timeout may already have superseded this message.
+        if (!utils.hasScriptVar(self, BF_REQUEST) || params.getInt("request") != utils.getIntScriptVar(self, BF_REQUEST))
+            return SCRIPT_CONTINUE;
+        obj_id player = utils.getObjIdScriptVar(self, BF_PLAYER);
+        utils.removeScriptVar(self, BF_REQUEST);
+        utils.removeScriptVar(self, BF_PLAYER);
+        if (canUse(player) && utils.isNestedWithin(self, player))
+            sendSystemMessageTestingOnly(player, params.getString("status"));
         return SCRIPT_CONTINUE;
     }
 

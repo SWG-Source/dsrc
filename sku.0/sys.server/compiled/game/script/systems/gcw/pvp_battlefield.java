@@ -223,11 +223,7 @@ public class pvp_battlefield extends script.base_script
             extra = " Rebels Accepted: " + bfActiveGetRebelCount(self) + " Imperials Accepted: " + bfActiveGetImperialCount(self);
             break;
             case pvp.PVP_STATE_INVITE_OVER:
-            int minimumTeamSize = BATTLEFIELD_MINIMUM_TEAM_SIZE;
-            if (getConfigSetting("GameServer", "BfMinimumTeamSize") != null && (getConfigSetting("GameServer", "BfMinimumTeamSize")).length() > 0)
-            {
-                minimumTeamSize = utils.stringToInt(getConfigSetting("GameServer", "BfMinimumTeamSize"));
-            }
+            int minimumTeamSize = minimumBattlefieldTeamSize();
             extra = "checkBattlefieldState Invitations over.  minimumTeamSize: " + minimumTeamSize;
             if (bfActiveGetRebelCount(self) < minimumTeamSize || bfActiveGetImperialCount(self) < minimumTeamSize)
             {
@@ -970,11 +966,7 @@ public class pvp_battlefield extends script.base_script
         }
         int rebelPlayersSize = bfQueueGetSize(controller, BATTLEFIELD_REBEL_INDIVIDUAL_QUEUE);
         int imperialPlayersSize = bfQueueGetSize(controller, BATTLEFIELD_IMPERIAL_INDIVIDUAL_QUEUE);
-        int minimumTeamSize = BATTLEFIELD_MINIMUM_TEAM_SIZE;
-        if (getConfigSetting("GameServer", "BfMinimumTeamSize") != null && (getConfigSetting("GameServer", "BfMinimumTeamSize")).length() > 0)
-        {
-            minimumTeamSize = utils.stringToInt(getConfigSetting("GameServer", "BfMinimumTeamSize"));
-        }
+        int minimumTeamSize = minimumBattlefieldTeamSize();
         if (rebelPlayersSize < minimumTeamSize || imperialPlayersSize < minimumTeamSize)
         {
             return false;
@@ -1708,6 +1700,29 @@ public class pvp_battlefield extends script.base_script
         bfQueueRemovePlayer(self, player, faction);
         return SCRIPT_CONTINUE;
     }
+    private int minimumBattlefieldTeamSize() throws InterruptedException
+    {
+        String setting = getConfigSetting("GameServer", "BfMinimumTeamSize");
+        return setting == null || setting.isEmpty() ? BATTLEFIELD_MINIMUM_TEAM_SIZE : utils.stringToInt(setting);
+    }
+
+    public int getMassassiQaStatus(obj_id self, dictionary params) throws InterruptedException
+    {
+        obj_id frog = params.getObjId("frog");
+        if (!isIdValid(frog) || !"massassi_isle".equals(getStringObjVar(self, "battlefieldName")))
+            return SCRIPT_CONTINUE;
+
+        int state = utils.getIntScriptVar(self, "battlefield.state");
+        String phase = state >= 0 && state < BATTLEFIELD_STATUS.length ? BATTLEFIELD_STATUS[state] : "Unknown";
+        String status = "Massassi Isle - " + phase + " (controller " + self + "). Minimum per side " + minimumBattlefieldTeamSize() +
+            ". Rebel / Imperial counts - active " + bfActiveGetRebelCount(self) + " / " + bfActiveGetImperialCount(self) +
+            ", queued solo " + bfQueueGetSize(self, BATTLEFIELD_REBEL_INDIVIDUAL_QUEUE) + " / " + bfQueueGetSize(self, BATTLEFIELD_IMPERIAL_INDIVIDUAL_QUEUE) +
+            ", queued groups " + bfQueueGetSize(self, BATTLEFIELD_REBEL_GROUP_QUEUE) + " / " + bfQueueGetSize(self, BATTLEFIELD_IMPERIAL_GROUP_QUEUE) + ".";
+        params.put("status", status);
+        messageTo(frog, "showBattlefieldQaStatus", params, 0.0f, false);
+        return SCRIPT_CONTINUE;
+    }
+
     public int getBattlefieldStatus(obj_id self, dictionary params) throws InterruptedException
     {
         obj_id player = params.getObjId("player");
