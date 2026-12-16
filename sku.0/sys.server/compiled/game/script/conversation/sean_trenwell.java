@@ -93,7 +93,7 @@ public class sean_trenwell extends script.base_script
         if (hasObjVar(player, "bestine.votedSean"))
         {
             int electionPlayerIsIn = getIntObjVar(player, "bestine.votedSean");
-            if (electionPlayerIsIn <= electionNum)
+            if (electionPlayerIsIn == electionNum)
             {
                 return true;
             }
@@ -274,7 +274,7 @@ public class sean_trenwell extends script.base_script
         if (hasObjVar(player, "bestine.rewardgivensean"))
         {
             int electionPlayerRewarded = getIntObjVar(player, "bestine.rewardgivensean");
-            if (electionPlayerRewarded <= electionNum)
+            if (electionPlayerRewarded == electionNum)
             {
                 return true;
             }
