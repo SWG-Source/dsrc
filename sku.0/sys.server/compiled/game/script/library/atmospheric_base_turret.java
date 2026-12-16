@@ -99,7 +99,7 @@ public class atmospheric_base_turret extends script.base_script
             return;
         String prefix = "object/tangible/destructible/gcw_" + (side == factions.FACTION_FLAG_REBEL ? "rebel_" : "imperial_");
         String name = getTemplateName(kit);
-        if (isScaledObjective(prefix, name) || (prefix + "tower.iff").equals(name))
+        if (isScaledObjective(prefix, name))
         {
             // Like GCW towers, completed objectives must participate in PvP status replication.
             // This does not bypass faction, declaration, session or invulnerability checks.
@@ -569,10 +569,10 @@ public class atmospheric_base_turret extends script.base_script
     private static boolean isScaledObjective(String prefix, String name)
     {
         return (prefix + "vehicle.iff").equals(name) || (prefix + "vehicle_boss.iff").equals(name) ||
-            (prefix + "barricade.iff").equals(name);
+            (prefix + "barricade.iff").equals(name) || (prefix + "tower.iff").equals(name);
     }
 
-    // Called after eligibility checks. HQ defenses and invasion towers keep base damage.
+    // Called after eligibility checks. HQ defenses keep base damage.
     private static boolean usesPveMultiplier(obj_id target) throws InterruptedException
     {
         if (!hasScript(target, TARGET_SCRIPT))

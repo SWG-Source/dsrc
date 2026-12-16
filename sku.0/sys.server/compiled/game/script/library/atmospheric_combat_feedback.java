@@ -49,10 +49,16 @@ public class atmospheric_combat_feedback extends script.base_script
             messageTo(shooter, "reportAtmosphericGroundHit", data, 0.0f, false);
             return;
         }
-        prose_package line = prose.getPackage(GROUND_IMPACT, ship, target, healthDamage);
+        // Resolve static objective names while the object is still available. The pilot
+        // may have flown out of visibility by the time the client renders the hit.
+        string_id name = isIdValid(target) && exists(target) && !isMob(target) ? getNameStringId(target) : null;
+        boolean named = name != null && !name.getTable().isEmpty() && !name.getAsciiId().isEmpty();
+        prose_package line = prose.getPackage(GROUND_IMPACT, ship, named ? null : target, healthDamage);
+        if (named)
+            prose.setTT(line, name);
         combat.sendCombatSpamMessageProse(shooter, target, line, true, false, false, COMBAT_RESULT_HIT);
         if ("true".equalsIgnoreCase(getConfigSetting("GameServer", "atmosphericBaseTurretReturnFireDiagnostics")))
-            System.out.println("GCW_COMBAT_CHAT shooter=" + shooter + " ship=" + ship + " target=" + target + " damage=" + healthDamage);
+            System.out.println("GCW_COMBAT_CHAT shooter=" + shooter + " ship=" + ship + " target=" + target + " damage=" + healthDamage + " named=" + named);
     }
 
     private static float[] getShipDamageState(obj_id ship) throws InterruptedException
