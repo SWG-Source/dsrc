@@ -1,0 +1,80 @@
+name: December 2026 parity
+
+on:
+  pull_request:
+    branches: [dec2026-parity-bug-bash]
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+  push:
+    branches: [dec2026-parity-bug-bash]
+    paths: [.github/workflows/dec2026-parity.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: parity-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ticket:
+    name: Parity ticket and verification
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    steps:
+      - name: Check current Jira link, Game Update and focused test results
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" > "$RUNNER_TEMP/pr.json"
+          python3 - "$RUNNER_TEMP/pr.json" <<'PY'
+          import json, os, re, sys
+          with open(sys.argv[1]) as f:
+              pr = json.load(f)
+          if pr["base"]["ref"] != "dec2026-parity-bug-bash" or pr["head"]["sha"] != os.environ["PR_HEAD"]:
+              sys.exit("The PR base or head changed. Check the latest run.")
+          title = pr["title"]
+          body = re.sub(r"<!--.*?-->", "", pr["body"] or "", flags=re.S).replace("\r", "")
+          key = re.match(r"(SWG-[1-9]\d*)\b", title)
+          if not key or key[1] not in re.findall(r"\bSWG-[1-9]\d*\b", pr["head"]["ref"]):
+              sys.exit("Start the title with the same SWG key used in the source branch.")
+          if not re.search(r"https://cekisswg\.atlassian\.net/browse/" + key[1] + r"(?=[\s)?#>]|$)", body):
+              sys.exit("Link the matching SWG implementation ticket in the PR body.")
+          gu = re.search(r"\b(?:GU|Game Update)\s*-?(\d+(?:\.(?:\d+|BugBash))*)\b", title, re.I)
+          if not gu:
+              sys.exit("Include the Game Update in the title, for example GU16.10.")
+          update = gu[1]
+          if update == "16" and re.search(r"Bug\s*Bash", title, re.I):
+              update = "16.BugBash"
+          notes = re.findall(r"\bGU-([\d.]+(?:BugBash)?)-\d+\b", body, re.I)
+          if notes and update.lower() not in {note.lower() for note in notes}:
+              sys.exit("Check the Game Update in the title against the note IDs in the body.")
+          section = re.search(r"^## Verification[ \t]*\n(.*?)(?=^#|\Z)", body, re.M | re.S | re.I)
+          evidence = section[1] if section else ""
+          for label in ("Tested", "Result"):
+              item = re.search(r"^" + label + r"\b[ :\t]+([^\n]+)", evidence, re.M | re.I)
+              if not item or not item[1].strip() or re.match(r"(?:todo|tbd|pending|n/a|none|not run|<|\[)", item[1].strip(), re.I):
+                  sys.exit("Under ## Verification add Tested and Result lines with the scenario and observed outcome.")
+          PY
+
+  build:
+    name: Parity Java and data tables
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '11'
+      - name: Install Ant and the 32-bit table compiler dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ant lib32z1 lib32stdc++6
+          chmod u+x include/DataTableTool
+      - name: Compile Java and data tables
+        run: ant -noinput -buildfile build.xml compile_java compile_tab
