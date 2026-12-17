@@ -21,7 +21,11 @@ public class prisoner_pirate_cave extends script.base_script
     public boolean prisoner_pirate_cave_condition_isTravelingWithOwner(obj_id player, obj_id npc) throws InterruptedException
     {
         faceTo(npc, player);
-        return hasObjVar(npc, "traveling") && (getObjIdObjVar(npc, "playerOwner") == player) && getIntObjVar(npc, "traveling") == 1 && groundquests.isTaskActive(player, "u16_nym_themepark_pirate_prisoner_rescue_collection", "isEscortingPrisoner") || groundquests.isTaskActive(player, "u16_nym_themepark_pirate_prisoner_rescue_retry_01", "isEscortingPrisoner") || groundquests.isTaskActive(player, "u16_nym_themepark_pirate_prisoner_rescue_retry_02", "isEscortingPrisoner");
+        return prisoner_pirate_cave_condition_isTraveling(player, npc)
+                && player.equals(getObjIdObjVar(npc, "playerOwner"))
+                && (groundquests.isTaskActive(player, "u16_nym_themepark_pirate_prisoner_rescue_collection", "isEscortingPrisoner")
+                    || groundquests.isTaskActive(player, "u16_nym_themepark_pirate_prisoner_rescue_retry_01", "isEscortingPrisoner")
+                    || groundquests.isTaskActive(player, "u16_nym_themepark_pirate_prisoner_rescue_retry_02", "isEscortingPrisoner"));
     }
     public boolean prisoner_pirate_cave_condition_hasArrived(obj_id player, obj_id npc) throws InterruptedException
     {
@@ -95,6 +99,13 @@ public class prisoner_pirate_cave extends script.base_script
         {
             if (prisoner_pirate_cave_condition__defaultCondition(player, npc))
             {
+                // Another player may have started the escort while this conversation was open.
+                if (!prisoner_pirate_cave_condition_hasRescueTask(player, npc))
+                {
+                    utils.removeScriptVar(player, "conversation.prisoner_pirate_cave.branchId");
+                    npcEndConversationWithMessage(player, new string_id(c_stringFile, "s_19"));
+                    return SCRIPT_CONTINUE;
+                }
                 prisoner_pirate_cave_action_startEscort(player, npc);
                 string_id message = new string_id(c_stringFile, "s_14");
                 utils.removeScriptVar(player, "conversation.prisoner_pirate_cave.branchId");
@@ -350,7 +361,7 @@ public class prisoner_pirate_cave extends script.base_script
         {
             return SCRIPT_OVERRIDE;
         }
-        if (prisoner_pirate_cave_condition_hasArrived(player, npc))
+        if (prisoner_pirate_cave_condition_hasArrived(player, npc) && player.equals(getObjIdObjVar(npc, "playerOwner")))
         {
             string_id message = new string_id(c_stringFile, "s_16");
             chat.chat(npc, player, message);
