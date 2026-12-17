@@ -889,6 +889,16 @@ public class borvo_the_hutt extends script.base_script
             }
             return SCRIPT_CONTINUE;
         }
+        if (groundquests.hasCompletedQuest(player, "quest/borvo_bounty_hunter")
+                && !groundquests.isQuestActiveOrComplete(player, "quest/borvo_ex_partner")
+                && !borvo_the_hutt_condition_isOnContentPath(player, npc))
+        {
+            string_id message = new string_id(c_stringFile, "s_99");
+            string_id[] responses = { new string_id(c_stringFile, "s_101"), new string_id(c_stringFile, "s_105"), new string_id(c_stringFile, "s_109") };
+            utils.setScriptVar(player, "conversation.borvo_the_hutt.branchId", 6);
+            npcStartConversation(player, npc, "borvo_the_hutt", message, responses);
+            return SCRIPT_CONTINUE;
+        }
         if (borvo_the_hutt_condition_canTalkToBorvo(player, npc))
         {
             string_id message = new string_id(c_stringFile, "s_28");
