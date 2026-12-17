@@ -1137,27 +1137,24 @@ public class combat_ship_player extends script.base_script
 
     public int cmdSpacePvpNeutral(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
     {
-        if (!isGod(self))
-        {
-            sendSystemMessageTestingOnly(self, "Clearing ship PvP requires god mode.");
-            return SCRIPT_CONTINUE;
-        }
         obj_id ship = space_transition.getContainingShip(self);
         if (!isIdValid(ship) || !exists(ship) || getPilotId(ship) != self || !space_utils.isPlayerControlledShip(ship))
         {
-            sendSystemMessageTestingOnly(self, "You must be piloting a ship to clear ship PvP.");
+            sendSystemMessage(self, "You must be piloting a ship to clear ship PvP.", null);
             return SCRIPT_CONTINUE;
         }
         if (hasObjVar(ship, "intBattlefieldTeam") || space_transition.isSpaceBattlefieldZone() ||
             "space_heavy1".equals(getCurrentSceneName()))
         {
-            sendSystemMessageTestingOnly(self, "Ship PvP is controlled by this zone.");
+            sendSystemMessage(self, "Ship PvP is controlled by this zone.", null);
             return SCRIPT_CONTINUE;
         }
+        boolean wasDeclared = pvpGetType(ship) == PVPTYPE_DECLARED;
         space_transition.clearOvertStatus(ship);
         space_transition.updateShipFaction(ship, self);
-        sendSystemMessageTestingOnly(self, "Ship PvP registration cleared. Ground faction and pilot career are unchanged.");
-        CustomerServiceLog("space_commands", "QA pilot " + self + " cleared ship PvP on " + ship);
+        if (!wasDeclared)
+            space_transition.reportShipStandDown(ship, self);
+        CustomerServiceLog("space_commands", "Pilot " + self + " cleared ship PvP on " + ship);
         return SCRIPT_CONTINUE;
     }
 
