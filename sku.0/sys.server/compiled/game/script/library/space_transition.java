@@ -1038,6 +1038,32 @@ public class space_transition extends script.base_script
             updatePVPStatus(ship);
         }
     }
+    public static boolean conflictsWithGroundFaction(obj_id player, int faction) throws InterruptedException
+    {
+        return (faction == atmospheric_flight.FACTION_REBEL_HASH && factions.isImperial(player)) ||
+            (faction == atmospheric_flight.FACTION_IMPERIAL_HASH && factions.isRebel(player));
+    }
+
+    private static final String REGISTRATION_GENERATION = "space.registrationGeneration";
+
+    public static int registrationGeneration(obj_id ship) throws InterruptedException
+    {
+        return utils.hasScriptVar(ship, REGISTRATION_GENERATION) ? utils.getIntScriptVar(ship, REGISTRATION_GENERATION) : 0;
+    }
+
+    public static void cancelShipRegistration(obj_id ship) throws InterruptedException
+    {
+        // A queued callback must not start a fresh registration after a reset.
+        utils.setScriptVar(ship, REGISTRATION_GENERATION, registrationGeneration(ship) + 1);
+        if (utils.hasScriptVar(ship, "space.goOvert") && !hasObjVar(ship, "spaceFaction.overt"))
+            pvpPrepareToBeNeutral(ship);
+        utils.removeScriptVar(ship, "space.goOvert");
+        utils.removeScriptVar(ship, "space.goOvertCounter");
+        utils.removeScriptVar(ship, "space.goOvertStartTime");
+        utils.removeScriptVar(ship, "space.FactionOverride");
+        utils.removeScriptVar(ship, "space.FactionOverrideStartTimer");
+    }
+
     public static void setPlayerOvert(long player) throws InterruptedException
     {
         final obj_id playerObjId = obj_id.getObjId(player);
@@ -1059,6 +1085,11 @@ public class space_transition extends script.base_script
     public static void setPlayerOvert(obj_id player, int overrideFaction) throws InterruptedException
     {
         obj_id ship = getContainingShip(player);
+        if (!isIdValid(ship) || conflictsWithGroundFaction(player, overrideFaction))
+        {
+            sendSystemMessageTestingOnly(player, "You cannot register with the faction opposing your ground allegiance.");
+            return;
+        }
         setObjVar(ship, "spaceFaction.FactionOverride", overrideFaction);
         shipSetSpaceFaction(ship, overrideFaction);
         setPlayerOvert(player);
@@ -1075,6 +1106,7 @@ public class space_transition extends script.base_script
     {
         if (isIdValid(objShip))
         {
+            cancelShipRegistration(objShip);
             if (hasObjVar(objShip, "intBattlefieldTeam"))
             {
                 removeObjVar(objShip, "intBattlefieldTeam");
@@ -1088,7 +1120,17 @@ public class space_transition extends script.base_script
     {
         if (hasObjVar(objShip, "spaceFaction.FactionOverride"))
         {
-            shipSetSpaceFaction(objShip, getIntObjVar(objShip, "spaceFaction.FactionOverride"));
+            int faction = getIntObjVar(objShip, "spaceFaction.FactionOverride");
+            obj_id pilot = getPilotId(objShip);
+            if (isIdValid(pilot) && !hasObjVar(objShip, "intBattlefieldTeam") && conflictsWithGroundFaction(pilot, faction))
+            {
+                // Recheck when a delayed declaration activates or a stored ship is relaunched.
+                clearOvertStatus(objShip);
+                shipSetSpaceFaction(objShip, getPlayerSpaceFaction(pilot));
+                sendSystemMessageTestingOnly(pilot, "Ship registration cleared because it conflicts with your ground faction.");
+            }
+            else
+                shipSetSpaceFaction(objShip, faction);
         }
         if (hasObjVar(objShip, "spaceFaction.overt"))
         {
