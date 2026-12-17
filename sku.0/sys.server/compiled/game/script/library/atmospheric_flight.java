@@ -331,6 +331,8 @@ public class atmospheric_flight extends script.base_script
         {
             return false;
         }
+        if (!passesRestussCombatCheck(ship, shooter, target))
+            return false;
         return pvpCanAttack(shooter, target) && checkShipToGroundSpeed(ship, shooter);
     }
 
@@ -721,6 +723,27 @@ public class atmospheric_flight extends script.base_script
                 if (area != null && restuss_event.PVP_REGION_NAME.equals(area.getName()))
                     return true;
         return false;
+    }
+
+    public static boolean passesRestussCombatCheck(obj_id ship, obj_id shooter, obj_id target) throws InterruptedException
+    {
+        if (!"rori".equals(getCurrentSceneName()) ||
+            (!isRestussAirspace(getWorldLocation(ship)) && !isRestussAirspace(getWorldLocation(target))))
+            return true;
+        return canFightInRestuss(ship, shooter);
+    }
+
+    // Ground declaration alone cannot substitute for a registered ship.
+    private static boolean canFightInRestuss(obj_id ship, obj_id shooter) throws InterruptedException
+    {
+        if (!isPvpEnabled() || !hasObjVar(ship, "spaceFaction.overt") ||
+            !hasObjVar(ship, "spaceFaction.FactionOverride") || pvpGetType(ship) != PVPTYPE_DECLARED)
+            return false;
+        int faction = shipGetSpaceFaction(ship);
+        obj_id pilot = getPilotId(ship);
+        return (faction == FACTION_REBEL_HASH || faction == FACTION_IMPERIAL_HASH) &&
+            getIntObjVar(ship, "spaceFaction.FactionOverride") == faction &&
+            canEnterRestuss(pilot, faction) && (shooter == pilot || canEnterRestuss(shooter, faction));
     }
 
     private static boolean canEnterRestuss(obj_id player, int faction) throws InterruptedException

@@ -70,6 +70,33 @@ public class atmospheric_base_turret extends script.base_script
     private static final String NEXT_SOLDIER_LOCK = "atmosphericTarget.nextSoldierLock";
     private static final String SOLDIER = "atmosphericTarget.soldier";
 
+    private static final String RESTUSS = "atmosphericTarget.restuss";
+
+    private static int restussSide(String name)
+    {
+        if ("restuss_rebel_trooper_st3".equals(name) || "restuss_elite_rebel_commando".equals(name))
+            return factions.FACTION_FLAG_REBEL;
+        if ("restuss_imperial_stormtrooper_st3".equals(name) || "restuss_elite_dark_trooper".equals(name))
+            return factions.FACTION_FLAG_IMPERIAL;
+        return 0;
+    }
+
+    // Only event spawners opt in. Bosses, the Emperor's Hand and convoy cargo stay ground-only.
+    public static void registerRestussSoldier(obj_id npc) throws InterruptedException
+    {
+        if (!isIdValid(npc) || !exists(npc) || !isMob(npc) || isPlayer(npc) ||
+            isIdValid(getMaster(npc)) || hasScript(npc, TARGET_SCRIPT) || !"rori".equals(getCurrentSceneName()))
+            return;
+        int side = restussSide(getCreatureName(npc));
+        if (side == 0 || !atmospheric_flight.isEnabled() || !atmospheric_flight.isPvpEnabled())
+            return;
+        utils.setScriptVar(npc, RESTUSS, true);
+        utils.setScriptVar(npc, SOLDIER, true);
+        utils.setScriptVar(npc, TARGET_SIDE, side);
+        setObjVar(npc, "atmosphericPatrol.soldier", 1);
+        enableTarget(npc);
+    }
+
     private static final String PATROL_ATTACKER = "atmosphericTarget.creditAttacker";
     private static final String PATROL_HEALTH = "atmosphericTarget.creditHealth";
 
@@ -124,11 +151,16 @@ public class atmospheric_base_turret extends script.base_script
 
         utils.setScriptVar(npc, TARGET_SIDE, side);
         utils.setScriptVar(npc, INVASION_SESSION, utils.getIntScriptVar(city, trial.MESSAGE_SESSION));
-        // Invasion targets can otherwise stream out at ordinary ground NPC distances.
+        enableTarget(npc);
+        return true;
+    }
+
+    private static void enableTarget(obj_id npc) throws InterruptedException
+    {
+        // Event targets can otherwise stream out at ordinary ground NPC distances.
         updateNetworkTriggerVolume(npc, atmospheric_target_practice.VISIBILITY_RANGE);
         attachScript(npc, TARGET_SCRIPT);
         schedulePulse(npc, rand(1.0f, 2.0f));
-        return true;
     }
 
     private static int patrolHealth(obj_id npc) throws InterruptedException
@@ -186,7 +218,17 @@ public class atmospheric_base_turret extends script.base_script
         }
         if (hasScript(turret, TARGET_SCRIPT))
         {
-            if (!currentInvasion(turret) || !utils.hasScriptVar(turret, TARGET_SIDE) ||
+            if (utils.hasScriptVar(turret, RESTUSS))
+            {
+                if (!isMob(turret) || !utils.hasScriptVar(turret, SOLDIER) ||
+                    restussSide(getCreatureName(turret)) != utils.getIntScriptVar(turret, TARGET_SIDE) ||
+                    pvpGetAlignedFaction(turret) != invasionFaction(turret) ||
+                    !atmospheric_flight.isRestussAirspace(getWorldLocation(turret)))
+                    return "inactive Restuss soldier";
+            }
+            else if (!currentInvasion(turret))
+                return "inactive invasion";
+            if (!utils.hasScriptVar(turret, TARGET_SIDE) ||
                 invasionFaction(turret) == 0 || isInvulnerable(turret))
                 return "inactive invasion target";
             if (!isMob(turret))
@@ -285,7 +327,9 @@ public class atmospheric_base_turret extends script.base_script
         if (atmospheric_flight.battlefieldParticipant(pilot) || atmospheric_flight.isBattlefieldLocation(getWorldLocation(ship)) ||
             atmospheric_flight.isBattlefieldLocation(getWorldLocation(turret)))
             return "battlefield airspace";
-        int baseFaction = utils.hasScriptVar(turret, INVASION_SESSION) ? invasionFaction(turret) :
+        if (!atmospheric_flight.passesRestussCombatCheck(ship, pilot, turret))
+            return "Restuss requires matching ground and ship Special Forces";
+        int baseFaction = (utils.hasScriptVar(turret, INVASION_SESSION) || utils.hasScriptVar(turret, RESTUSS)) ? invasionFaction(turret) :
             pvpGetAlignedFaction(getObjIdObjVar(turret, hq.VAR_DEFENSE_PARENT));
         int pilotFaction = pvpGetAlignedFaction(pilot);
         boolean opposing = (baseFaction == atmospheric_flight.FACTION_IMPERIAL_HASH &&
@@ -308,7 +352,8 @@ public class atmospheric_base_turret extends script.base_script
         if (failure != null)
         {
             // Patrols can spawn before the city enters combat or while temporarily protected.
-            if (hasScript(turret, TARGET_SCRIPT) && sameInvasionSession(turret) && (!isMob(turret) || !isDead(turret)))
+            if (hasScript(turret, TARGET_SCRIPT) && (!isMob(turret) || !isDead(turret)) &&
+                (utils.hasScriptVar(turret, RESTUSS) || sameInvasionSession(turret)))
                 schedulePulse(turret, IDLE_SCAN_SECONDS);
             if (diagnostic)
                 System.out.println("HQ_ANTIAIR stopped turret=" + turret + " reason=" + failure);
@@ -441,6 +486,8 @@ public class atmospheric_base_turret extends script.base_script
             shooter = atmospheric_flight.getAirToGroundShooter(ship, weaponIndex, autoTurret);
             if (!isIdValid(shooter) || !exists(shooter))
                 failure = "gunner unavailable";
+            else if (shooter != getPilotId(ship) && !atmospheric_flight.passesRestussCombatCheck(ship, shooter, turret))
+                failure = "Restuss gunner not eligible";
             else if (pvpGetType(shooter) != PVPTYPE_DECLARED)
                 failure = "gunner not declared";
             else if (pvpGetAlignedFaction(shooter) != getIntObjVar(ship, "spaceFaction.FactionOverride"))
@@ -702,7 +749,7 @@ public class atmospheric_base_turret extends script.base_script
             utils.setScriptVar(ship, LOCK_SOURCE, turret);
             utils.setScriptVar(ship, LOCK_UNTIL, expires);
             play2dNonLoopingSound(pilot, "sound/cbt_msl_alarm_incoming.snd");
-            String source = soldier ? "Invasion soldier" :
+            String source = utils.hasScriptVar(turret, RESTUSS) ? "Restuss soldier" : soldier ? "Invasion soldier" :
                 utils.hasScriptVar(turret, INVASION_SESSION) ? "Invasion turret" : "HQ turret";
             sendSystemMessage(pilot, source + " missile lock! Fire countermeasures within 3 seconds.", null);
         }
@@ -723,6 +770,31 @@ public class atmospheric_base_turret extends script.base_script
         }
     }
 
+    private static float restussMissileSpeed(int profile)
+    {
+        if (profile == 0)
+            return SOLDIER_MISSILE_MAX_SPEED;
+        if (profile == 1)
+            return (SOLDIER_MISSILE_MIN_SPEED + SOLDIER_MISSILE_MAX_SPEED) / 2.0f;
+        return SOLDIER_MISSILE_MIN_SPEED;
+    }
+
+    // Split the configured damage range into thirds. Faster rounds use the lower bands.
+    private static float missileDamage(int profile) throws InterruptedException
+    {
+        float a = missileSetting("DamageMin", 350, Float.MAX_VALUE);
+        float b = missileSetting("DamageMax", 650, Float.MAX_VALUE);
+        float low = Math.min(a, b);
+        float high = Math.max(a, b);
+        if (profile >= 0)
+        {
+            float width = (high - low) / 3.0f;
+            high = profile == 2 ? high : low + (profile + 1) * width;
+            low += profile * width;
+        }
+        return (low == high ? low : rand(low, high)) * missileSetting("DamageMultiplier", 1.0f, 1000);
+    }
+
     public static void finishMissileLock(obj_id ship, dictionary params) throws InterruptedException
     {
         obj_id turret = params.getObjId("turret");
@@ -740,7 +812,15 @@ public class atmospheric_base_turret extends script.base_script
             return;
         }
         boolean soldier = utils.hasScriptVar(turret, SOLDIER);
-        float speed = soldier ? rand(SOLDIER_MISSILE_MIN_SPEED, SOLDIER_MISSILE_MAX_SPEED) : MISSILE_SPEED;
+        int profile = utils.hasScriptVar(turret, RESTUSS) ? rand(0, 2) : -1;
+        float speed;
+        if (profile >= 0)
+        {
+            speed = restussMissileSpeed(profile);
+            params.put("restussDamage", missileDamage(profile));
+        }
+        else
+            speed = soldier ? rand(SOLDIER_MISSILE_MIN_SPEED, SOLDIER_MISSILE_MAX_SPEED) : MISSILE_SPEED;
         float flightTime = Math.max(0.25f, getDistance(turret, ship) / speed);
         if (messageTo(ship, "applyHqMissileHit", params, flightTime, false))
         {
@@ -752,7 +832,9 @@ public class atmospheric_base_turret extends script.base_script
                 speed, flightTime + 1.0f, true, 255, 180, 80, 255);
             if (soldier && returnFireDiagnosticsEnabled())
                 System.out.println("GCW_SOLDIER_LAUNCH ship=" + ship + " soldier=" + turret +
-                    " speed=" + speed + " flightTime=" + flightTime);
+                    " speed=" + speed + " flightTime=" + flightTime +
+                    (profile < 0 ? "" : " profile=" + (profile == 0 ? "light" : profile == 1 ? "standard" : "heavy") +
+                        " damage=" + params.getFloat("restussDamage")));
         }
     }
 
@@ -761,10 +843,7 @@ public class atmospheric_base_turret extends script.base_script
         obj_id turret = params.getObjId("turret");
         if (getPilotId(ship) == params.getObjId("pilot") && impactFailure(ship, turret) == null)
         {
-            float low = missileSetting("DamageMin", 350, Float.MAX_VALUE);
-            float high = missileSetting("DamageMax", 650, Float.MAX_VALUE);
-            float damage = low == high ? low : rand(Math.min(low, high), Math.max(low, high));
-            damage *= missileSetting("DamageMultiplier", 1.0f, 1000);
+            float damage = params.containsKey("restussDamage") ? params.getFloat("restussDamage") : missileDamage(-1);
             atmospheric_combat_feedback.applyShipImpact(turret, ship, damage, atmospheric_combat_feedback.TURRET_IMPACT);
             playClientEffectObj(getPilotId(ship), "clienteffect/combat_rocket_1_hit_creature.cef", ship, "");
         }
