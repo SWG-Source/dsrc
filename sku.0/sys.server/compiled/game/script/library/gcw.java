@@ -1290,19 +1290,21 @@ public class gcw extends script.base_script
         {
             pointValue *= multiplier;
         }
+        boolean airborne = !pvpKill && pointType == GCW_POINT_TYPE_GROUND_PVE &&
+            atmospheric_flight.isAirborneOccupant(attacker);
+        int before = airborne ? pvpGetCurrentGcwPoints(attacker) : 0;
         pvpModifyCurrentGcwPoints(attacker, pointValue);
-        prose_package pp = new prose_package();
-        pp.target.set(getName(victim));
-        pp.digitInteger = pointValue;
-        if (pvpKill)
+        // Include any native region bonus in the pilot's notification only.
+        int earned = airborne ? pvpGetCurrentGcwPoints(attacker) - before : pointValue;
+        if (earned > 0)
         {
-            pp.stringId = SID_PVP_KILL_POINT_GRANT;
+            prose_package pp = new prose_package();
+            pp.target.set(getName(victim));
+            pp.digitInteger = earned;
+            pp.stringId = pvpKill ? SID_PVP_KILL_POINT_GRANT : SID_GENERIC_POINT_GRANT;
             sendSystemMessageProse(attacker, pp);
-        }
-        else
-        {
-            pp.stringId = SID_GENERIC_POINT_GRANT;
-            sendSystemMessageProse(attacker, pp);
+            if (airborne)
+                combat.sendCombatSpamMessageProse(attacker, pp);
         }
         doGcwPointCsLogging(attacker, pointValue, pointType, information);
         gcwInvasionCreditForGCW(attacker, pointValue);

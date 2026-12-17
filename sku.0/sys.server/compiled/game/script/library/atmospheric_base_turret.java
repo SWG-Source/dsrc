@@ -109,9 +109,12 @@ public class atmospheric_base_turret extends script.base_script
         if (credited <= 0)
             return;
         // Use normal kill ownership and GCW eligibility without awarding ground weapon XP.
-        if (utils.hasScriptVar(target, RESTUSS) && credited == utils.getIntScriptVar(target, PATROL_HEALTH))
-            utils.setScriptVar(target, RESTUSS_SHOOTER, attacker);
         xp.updateCombatXpList(target, attacker, xp.PERMISSIONS_ONLY, credited);
+        if (utils.hasScriptVar(target, RESTUSS) && credited == utils.getIntScriptVar(target, PATROL_HEALTH))
+        {
+            utils.setScriptVar(target, RESTUSS_SHOOTER, attacker);
+            utils.setScriptVar(target, RESTUSS_SOLO, hasSoloRestussDamage(target, attacker, credited));
+        }
         if (returnFireDiagnosticsEnabled())
             System.out.println("GCW_PATROL_CREDIT target=" + target + " shooter=" + attacker + " damage=" + credited);
     }
@@ -120,6 +123,29 @@ public class atmospheric_base_turret extends script.base_script
     // Claim only this shooter's award, leaving other contributors to normal XP processing.
     private static final String RESTUSS_SHOOTER = "atmosphericTarget.restussShooter";
     private static final String RESTUSS_CREDIT = "atmosphericTarget.restussCredit";
+
+    private static final String RESTUSS_SOLO = "atmosphericTarget.restussSolo";
+
+    // Death processing can clear the XP ledger before the native damage call returns.
+    private static boolean hasSoloRestussDamage(obj_id target, obj_id shooter, int credited) throws InterruptedException
+    {
+        int total = utils.getIntScriptVar(target, xp.VAR_DAMAGE_TALLY);
+        int npc = utils.getIntScriptVar(target, xp.VAR_NPC_DAMAGE);
+        int personal = utils.getIntScriptVar(target, xp.VAR_ATTACKER_LIST + "." + shooter + ".damage");
+        obj_id[] contributors = utils.getObjIdBatchScriptVar(target, xp.VAR_ATTACKER_LIST + ".attackers");
+        if (returnFireDiagnosticsEnabled())
+            System.out.println("GCW_RESTUSS_DAMAGE target=" + target + " shooter=" + shooter +
+                " total=" + total + " personal=" + personal + " npc=" + npc +
+                " contributors=" + (contributors == null ? -1 : contributors.length));
+        if (total <= 0 || npc < 0 || personal < credited || personal != total - npc ||
+            npc / (float)total > xp.MAX_NPC_DAMAGE_PERCENT)
+            return false;
+        if (contributors != null)
+            for (obj_id contributor : contributors)
+                if (contributor != shooter)
+                    return false;
+        return true;
+    }
 
     public static boolean claimRestussCredit(obj_id target, obj_id attacker) throws InterruptedException
     {
@@ -146,9 +172,7 @@ public class atmospheric_base_turret extends script.base_script
             hasObjVar(target, "storytellerid") || utils.hasScriptVar(target, "storytellerid"))
             return "excluded";
 
-        // Respect the ordinary XP ownership rules. Never guess a winner for a contested kill.
-        obj_id[] contributors = utils.getObjIdBatchScriptVar(target, xp.VAR_ATTACKER_LIST + ".attackers");
-        if (contributors == null || contributors.length != 1 || contributors[0] != shooter)
+        if (!utils.getBooleanScriptVar(target, RESTUSS_SOLO))
             return "no-sole-shooter";
         if (hasObjVar(target, xp.VAR_TOP_GROUP))
         {
@@ -156,10 +180,6 @@ public class atmospheric_base_turret extends script.base_script
             if (!isIdValid(winner) || (winner != shooter && winner != getGroupObject(shooter)))
                 return "different-winner";
         }
-        int total = utils.getIntScriptVar(target, xp.VAR_DAMAGE_TALLY);
-        int npc = utils.getIntScriptVar(target, xp.VAR_NPC_DAMAGE);
-        if (total <= 0 || npc / (float)total > xp.MAX_NPC_DAMAGE_PERCENT)
-            return "insufficient-player-damage";
         gcw.grantModifiedGcwPoints(target, shooter, false, gcw.GCW_POINT_TYPE_GROUND_PVE, getName(target));
         return "submitted";
     }
