@@ -1149,6 +1149,8 @@ public class combat_ship_player extends script.base_script
             sendSystemMessage(self, "Ship PvP is controlled by this zone.", null);
             return SCRIPT_CONTINUE;
         }
+        if (blockRestussRegistration(self, ship))
+            return SCRIPT_CONTINUE;
         boolean wasDeclared = pvpGetType(ship) == PVPTYPE_DECLARED;
         space_transition.clearOvertStatus(ship);
         space_transition.updateShipFaction(ship, self);
@@ -1188,8 +1190,18 @@ public class combat_ship_player extends script.base_script
         if (isSpaceScene() || !atmospheric_flight.isRestussAirspace(getWorldLocation(ship)))
             return false;
         space_transition.cancelShipRegistration(ship);
-        sendSystemMessage(player, "You cannot register a ship's allegiance in Restuss airspace.", null);
+        sendSystemMessage(player, "Leave Restuss airspace before changing ship PvP status.", null);
         return true;
+    }
+
+    private void scheduleShipDeclaration(obj_id pilot, obj_id ship, dictionary request, int faction) throws InterruptedException
+    {
+        request.put("pilot", pilot);
+        request.put("faction", faction);
+        if (messageTo(ship, "finishShipDeclaration", request, 15, false))
+            sendSystemMessage(pilot, "You can accelerate. Special Forces registration completes in 15 seconds.", null);
+        else
+            space_transition.cancelShipRegistration(ship);
     }
 
     public int spacePvpRebel(obj_id self, dictionary params) throws InterruptedException
@@ -1271,13 +1283,7 @@ public class combat_ship_player extends script.base_script
             sendSystemMessage(self, "Your ship is already being registered as Special Forces with the Empire.", null);
             return SCRIPT_CONTINUE;
         }
-        sendSystemMessage(self, "Your allegiance with the Rebel Navy has been registered. You can now accelerate freely. Your Special Forces status will start in 15 seconds.", null);
-        setObjVar(ship, "spaceFaction.FactionOverride", (370444368));
-        setObjVar(ship, "spaceFaction.overt", 1);
-        messageTo(ship, "checkSpacePVPStatus", null, 15, false);
-        utils.removeScriptVar(ship, "space.goOvertStartTimer");
-        utils.removeScriptVar(ship, "space.goOvert");
-        CustomerServiceLog("space_commands", "Player " + self + " in ship " + ship + " has been flagged as Rebel Special Forces");
+        scheduleShipDeclaration(self, ship, params, atmospheric_flight.FACTION_REBEL_HASH);
         return SCRIPT_CONTINUE;
     }
     public int spacePvpImperial(obj_id self, dictionary params) throws InterruptedException
@@ -1359,13 +1365,7 @@ public class combat_ship_player extends script.base_script
             sendSystemMessage(self, "Your ship is already being registered as Special Forces with the Rebellion.", null);
             return SCRIPT_CONTINUE;
         }
-        sendSystemMessage(self, "Your allegiance with the Imperial Navy has been registered. You can now accelerate freely. Your Special Forces status will start in 15 seconds.", null);
-        setObjVar(ship, "spaceFaction.FactionOverride", (-615855020));
-        setObjVar(ship, "spaceFaction.overt", 1);
-        messageTo(ship, "checkSpacePVPStatus", null, 15, false);
-        utils.removeScriptVar(ship, "space.goOvertTimer");
-        utils.removeScriptVar(ship, "space.goOvert");
-        CustomerServiceLog("space_commands", "Player " + self + " in ship " + ship + " has been flagged as Imperial Special Forces");
+        scheduleShipDeclaration(self, ship, params, atmospheric_flight.FACTION_IMPERIAL_HASH);
         return SCRIPT_CONTINUE;
     }
     public int spaceRebelHelper(obj_id self, dictionary params) throws InterruptedException
@@ -2685,6 +2685,8 @@ public class combat_ship_player extends script.base_script
             sendSystemMessage(self, "You must be the ship's pilot to use this command.", null);
             return SCRIPT_CONTINUE;
         }
+        if (blockRestussRegistration(self, ship))
+            return SCRIPT_CONTINUE;
         String zone = getCurrentSceneName();
         if (zone.equals("space_heavy1"))
         {
@@ -2723,6 +2725,8 @@ public class combat_ship_player extends script.base_script
             sendSystemMessage(self, "You must be the ship's pilot to use this command.", null);
             return SCRIPT_CONTINUE;
         }
+        if (blockRestussRegistration(self, ship))
+            return SCRIPT_CONTINUE;
         String zone = getCurrentSceneName();
         if (zone.equals("space_heavy1"))
         {

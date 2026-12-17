@@ -18,8 +18,32 @@ public class player_faction extends script.base_script
     public static final string_id SID_DUNGEON_NOCHANGE = new string_id("faction_recruiter", "dungeon_nochange");
     public static final String COLOR_REBELS = "\\" + colors_hex.COLOR_REBELS;
     public static final String COLOR_IMPERIALS = "\\" + colors_hex.COLOR_IMPERIALS;
+    private boolean blockRestussFlightChange(obj_id player, boolean completing) throws InterruptedException
+    {
+        if (!"rori".equals(getCurrentSceneName()))
+            return false;
+        obj_id ship = atmospheric_flight.getActiveShipForPlayer(player);
+        if (!isIdValid(ship) || !atmospheric_flight.isRestussAirspace(getWorldLocation(ship)))
+            return false;
+        if (completing && hasObjVar(player, "intChangingFactionStatus"))
+        {
+            removeObjVar(player, "intChangingFactionStatus");
+            int current = pvpGetType(player);
+            if (current == PVPTYPE_DECLARED)
+                pvpPrepareToBeDeclared(player);
+            else if (current == PVPTYPE_COVERT)
+                pvpPrepareToBeCovert(player);
+            else
+                pvpPrepareToBeNeutral(player);
+        }
+        sendSystemMessage(player, "Leave Restuss airspace before changing ground PvP status.", null);
+        return true;
+    }
+
     public int cmdPVP(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
     {
+        if (blockRestussFlightChange(self, false))
+            return SCRIPT_CONTINUE;
         if (factions.isInAdhocPvpArea(self))
         {
             pvpMakeDeclared(self);
@@ -189,6 +213,8 @@ public class player_faction extends script.base_script
     }
     public int msgGoCovert(obj_id self, dictionary params) throws InterruptedException
     {
+        if (blockRestussFlightChange(self, true))
+            return SCRIPT_CONTINUE;
         obj_id top = getTopMostContainer(self);
         if (isIdValid(top))
         {
@@ -217,6 +243,8 @@ public class player_faction extends script.base_script
     }
     public int msgGoOnLeave(obj_id self, dictionary params) throws InterruptedException
     {
+        if (blockRestussFlightChange(self, true))
+            return SCRIPT_CONTINUE;
         if (hasScript(self, "force_rank_light_novice") || hasScript(self, "force_rank_dark_novice"))
         {
             return SCRIPT_CONTINUE;
@@ -226,6 +254,8 @@ public class player_faction extends script.base_script
     }
     public int msgGoOvert(obj_id self, dictionary params) throws InterruptedException
     {
+        if (blockRestussFlightChange(self, true))
+            return SCRIPT_CONTINUE;
         if (hasScript(self, "force_rank_light_novice") || hasScript(self, "force_rank_dark_novice"))
         {
             return SCRIPT_CONTINUE;

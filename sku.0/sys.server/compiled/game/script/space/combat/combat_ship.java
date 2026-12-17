@@ -1139,6 +1139,41 @@ public class combat_ship extends script.base_script
         }
         return SCRIPT_CONTINUE;
     }
+    // Keep registration pending throughout the final delay. A status refresh must
+    // never be able to promote the ship before the boundary check.
+    public int finishShipDeclaration(obj_id self, dictionary params) throws InterruptedException
+    {
+        if (params.getObjId("ship") != self ||
+            params.getInt("generation") != space_transition.registrationGeneration(self) ||
+            !utils.hasScriptVar(self, "space.goOvert"))
+            return SCRIPT_CONTINUE;
+
+        obj_id pilot = params.getObjId("pilot");
+        int faction = params.getInt("faction");
+        boolean rebel = faction == atmospheric_flight.FACTION_REBEL_HASH;
+        if (!isIdValid(pilot) || !exists(pilot) || getPilotId(self) != pilot ||
+            (!rebel && faction != atmospheric_flight.FACTION_IMPERIAL_HASH) ||
+            !(rebel ? "rebel" : "imperial").equals(utils.getStringScriptVar(self, "space.goOvert")))
+        {
+            space_transition.cancelShipRegistration(self);
+            return SCRIPT_CONTINUE;
+        }
+        if ((!isSpaceScene() && atmospheric_flight.isRestussAirspace(getWorldLocation(self))) ||
+            space_transition.conflictsWithGroundFaction(pilot, faction) ||
+            (hasObjVar(self, "spaceFaction.FactionOverride") && getIntObjVar(self, "spaceFaction.FactionOverride") != faction))
+        {
+            space_transition.cancelShipRegistration(self);
+            sendSystemMessage(pilot, "Ship registration cancelled. Check your faction and register outside Restuss.", null);
+            return SCRIPT_CONTINUE;
+        }
+        setObjVar(self, "spaceFaction.FactionOverride", faction);
+        setObjVar(self, "spaceFaction.overt", 1);
+        space_transition.cancelShipRegistration(self);
+        space_transition.updatePVPStatus(self);
+        CustomerServiceLog("space_commands", "Player " + pilot + " in ship " + self + " registered Special Forces for " + faction);
+        return SCRIPT_CONTINUE;
+    }
+
     public int checkSpacePVPStatus(obj_id self, dictionary params) throws InterruptedException
     {
         space_transition.updatePVPStatus(self);
