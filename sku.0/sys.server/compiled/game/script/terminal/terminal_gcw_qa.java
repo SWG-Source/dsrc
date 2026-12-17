@@ -3,6 +3,10 @@ package script.terminal;
 import script.dictionary;
 import script.library.faction_perk;
 import script.library.gcw;
+import script.library.ai_lib;
+import script.library.factions;
+import script.library.group;
+import script.library.pvp;
 import script.library.sui;
 import script.library.utils;
 import script.menu_info;
@@ -14,11 +18,13 @@ public class terminal_gcw_qa extends script.base_script
 {
     public static final String TEMPLATE = "object/tangible/terminal/terminal_gcw_qa.iff";
     public static final String PAGE = "gcwQaFrog.page";
+    private static final String BF_ACTION = "gcwQaFrog.battlefieldAction";
+    private static final String BF_SESSION = "battlefield.massassiQa";
     private static final String BF_REQUEST = "gcwQaFrog.battlefieldRequest";
     private static final String BF_PLAYER = "gcwQaFrog.battlefieldPlayer";
     private static final String MASSASSI = "massassi_isle";
     private static final String FACTION = "gcwQaFrog.faction";
-    private static final String[] MENUS = { "Rebel Bases", "Imperial Bases", "City Invasions", "Massassi Isle - Battlefield Status" };
+    private static final String[] MENUS = { "Rebel Bases", "Imperial Bases", "City Invasions", "Battlefields" };
     private static final String[] CITIES = { gcw.CITY_BESTINE, gcw.CITY_DEARIC, gcw.CITY_KEREN };
     private static final String[] SEQUENCERS = { gcw.GCW_SEQUENCER_BESTINE, gcw.GCW_SEQUENCER_DEARIC, gcw.GCW_SEQUENCER_KEREN };
     private static final String[] BASES = {
@@ -87,7 +93,7 @@ public class terminal_gcw_qa extends script.base_script
             forceCloseSUIPage(oldPage);
         }
 
-        int page = sui.listbox(self, player, "Choose supplies, manage a city invasion or inspect a battlefield.",
+        int page = sui.listbox(self, player, "Choose supplies, manage a city invasion or manage a battlefield.",
             sui.OK_CANCEL, "GCW Frog", MENUS, "handleFactionSelection", true, false);
         if (page >= 0)
         {
@@ -113,15 +119,12 @@ public class terminal_gcw_qa extends script.base_script
 
         if (row == 3)
         {
-            // Query one controller without taking a cluster lock or entering the normal queue UI.
-            int request = getClusterWideData("pvp", MASSASSI, false, self);
-            utils.setScriptVar(self, BF_REQUEST, request);
-            utils.setScriptVar(self, BF_PLAYER, player);
-            dictionary timeout = new dictionary();
-            timeout.put("request", request);
-            timeout.put("status", "Massassi Isle did not respond. Check the battlefield controller and try again.");
-            if (!messageTo(self, "showBattlefieldQaStatus", timeout, 10.0f, false))
-                showBattlefieldQaStatus(self, timeout);
+            int page = sui.listbox(self, player,
+                "Solo QA moves you to your faction spawn for 15 minutes. Start on foot outside combat. No match rewards.",
+                sui.OK_CANCEL, "Battlefields - Massassi Isle", new String[]{"Refresh status", "Start solo QA", "End my solo QA"},
+                "handleMassassiSelection", true, false);
+            if (page >= 0)
+                utils.setScriptVar(player, PAGE, page);
             return SCRIPT_CONTINUE;
         }
         if (row == 2)
@@ -143,6 +146,48 @@ public class terminal_gcw_qa extends script.base_script
         return SCRIPT_CONTINUE;
     }
 
+    private boolean readyForMassassi(obj_id player) throws InterruptedException
+    {
+        return isPlayerConnected(player) && isInWorldCell(player) && getTopMostContainer(player) == player &&
+            !isSpaceScene() && !isDead(player) && !isIncapacitated(player) && !ai_lib.isInCombat(player) &&
+            !group.isGrouped(player) && (factions.isRebel(player) || factions.isImperial(player)) &&
+            hasScript(player, "systems.gcw.player_pvp") && !utils.hasScriptVar(player, "battlefield.active") &&
+            !utils.hasScriptVar(player, "battlefield.queue") && !utils.hasScriptVar(player, "battlefield.invited") &&
+            !utils.hasScriptVar(player, "battlefield.invitation.controller");
+    }
+
+    public int handleMassassiSelection(obj_id self, dictionary params) throws InterruptedException
+    {
+        obj_id player = params == null ? null : sui.getPlayerId(params);
+        if (!isCurrentPage(player, params))
+            return SCRIPT_CONTINUE;
+        utils.removeScriptVar(player, PAGE);
+        int action = sui.getListboxSelectedRow(params);
+        if (!canUse(player) || !utils.isNestedWithin(self, player) ||
+            sui.getIntButtonPressed(params) != sui.BP_OK || action < 0 || action > 2)
+            return SCRIPT_CONTINUE;
+        if (action == 1 && !readyForMassassi(player))
+        {
+            sendSystemMessageTestingOnly(player, "Use a Rebel or Imperial character outdoors, on foot, ungrouped and outside combat and battlefield queues.");
+            return SCRIPT_CONTINUE;
+        }
+        if (utils.hasScriptVar(self, BF_REQUEST))
+        {
+            sendSystemMessageTestingOnly(player, "Waiting for the battlefield controller.");
+            return SCRIPT_CONTINUE;
+        }
+        int request = getClusterWideData("pvp", MASSASSI, false, self);
+        utils.setScriptVar(self, BF_REQUEST, request);
+        utils.setScriptVar(self, BF_PLAYER, player);
+        utils.setScriptVar(self, BF_ACTION, action);
+        dictionary timeout = new dictionary();
+        timeout.put("request", request);
+        timeout.put("status", "Massassi Isle did not respond. Check the battlefield controller and try again.");
+        if (!messageTo(self, "showBattlefieldQaStatus", timeout, 10.0f, false))
+            showBattlefieldQaStatus(self, timeout);
+        return SCRIPT_CONTINUE;
+    }
+
     public int OnClusterWideDataResponse(obj_id self, String manager, String name, int request,
         String[] keys, dictionary[] data, int lockKey) throws InterruptedException
     {
@@ -153,6 +198,18 @@ public class terminal_gcw_qa extends script.base_script
         dictionary query = new dictionary();
         query.put("request", request);
         query.put("frog", self);
+        obj_id player = utils.getObjIdScriptVar(self, BF_PLAYER);
+        int action = utils.getIntScriptVar(self, BF_ACTION);
+        if (!canUse(player) || !utils.isNestedWithin(self, player) || (action == 1 && !readyForMassassi(player)))
+        {
+            query.put("status", "Battlefield request cancelled. Check your character and try again.");
+            return showBattlefieldQaStatus(self, query);
+        }
+        query.put("action", action);
+        query.put("player", player);
+        query.put("name", getName(player));
+        query.put("faction", factions.getFactionFlag(player));
+        query.put("deadline", getCalendarTime() + 8);
         if (keys != null && keys.length == 1 && MASSASSI.equals(keys[0]) &&
             data != null && data.length == 1 && data[0] != null)
         {
@@ -172,8 +229,26 @@ public class terminal_gcw_qa extends script.base_script
         obj_id player = utils.getObjIdScriptVar(self, BF_PLAYER);
         utils.removeScriptVar(self, BF_REQUEST);
         utils.removeScriptVar(self, BF_PLAYER);
-        if (canUse(player) && utils.isNestedWithin(self, player))
+        int action = utils.getIntScriptVar(self, BF_ACTION);
+        utils.removeScriptVar(self, BF_ACTION);
+        if (!canUse(player) || !utils.isNestedWithin(self, player))
+            return SCRIPT_CONTINUE;
+        if (action == 1 && params.containsKey("spawn"))
+        {
+            obj_id controller = params.getObjId("controller");
+            if (!readyForMassassi(player) || factions.getFactionFlag(player) != params.getInt("faction") ||
+                getCalendarTime() > params.getInt("deadline") || !messageTo(controller, "confirmMassassiQa", params, 0, false))
+            {
+                sendSystemMessageTestingOnly(player, "Massassi Isle start cancelled.");
+                return SCRIPT_CONTINUE;
+            }
+            utils.setScriptVar(player, BF_SESSION, params.getInt("request"));
+            utils.setScriptVar(player, "battlefield.active", controller);
             sendSystemMessageTestingOnly(player, params.getString("status"));
+            pvp.battlefieldWarp(player, params.getLocation("spawn"));
+            return SCRIPT_CONTINUE;
+        }
+        sendSystemMessageTestingOnly(player, params.getString("status"));
         return SCRIPT_CONTINUE;
     }
 

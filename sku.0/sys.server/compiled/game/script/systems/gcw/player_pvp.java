@@ -711,6 +711,8 @@ public class player_pvp extends script.base_script
     }
     public boolean canReceiveReward(obj_id self) throws InterruptedException
     {
+        if (utils.hasScriptVar(self, "battlefield.massassiQa"))
+            return false;
         if (!isPlayerActive(self))
         {
             return false;
@@ -1017,6 +1019,18 @@ public class player_pvp extends script.base_script
         messageTo(controller, "refuseBattlefieldInvitation", params, 0.0f, false);
         return SCRIPT_CONTINUE;
     }
+    public int endMassassiQa(obj_id self, dictionary params) throws InterruptedException
+    {
+        if (!utils.hasScriptVar(self, "battlefield.massassiQa") ||
+            params.getInt("request") != utils.getIntScriptVar(self, "battlefield.massassiQa") ||
+            params.getObjId("controller") != utils.getObjIdScriptVar(self, "battlefield.active"))
+            return SCRIPT_CONTINUE;
+        // Never extract a passenger or pilot from a moving ship during cleanup.
+        if (atmospheric_flight.isAirborneOccupant(self) || isSpaceScene())
+            return receiveBattlefieldOver(self, null);
+        return receiveBattlefieldOver(self, params);
+    }
+
     public int receiveBattlefieldOver(obj_id self, dictionary params) throws InterruptedException
     {
         buff.removeBuff(self, "battlefield_communication_run");
