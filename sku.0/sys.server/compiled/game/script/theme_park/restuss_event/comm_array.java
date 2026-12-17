@@ -386,6 +386,8 @@ public class comm_array extends script.base_script
     }
     public int beginSpawnImperial(obj_id self, dictionary params) throws InterruptedException
     {
+        if (!FAC_IMPERIAL.equals(getStringObjVar(self, OBJ_FACTION)))
+            return SCRIPT_CONTINUE;
         String datatable = getStringObjVar(self, "spawn_table_imperial");
         if (datatable == null || datatable.equals(""))
         {
@@ -413,6 +415,8 @@ public class comm_array extends script.base_script
     }
     public int beginSpawnRebel(obj_id self, dictionary params) throws InterruptedException
     {
+        if (!FAC_REBEL.equals(getStringObjVar(self, OBJ_FACTION)))
+            return SCRIPT_CONTINUE;
         String datatable = getStringObjVar(self, "spawn_table_rebel");
         if (datatable == null || datatable.equals(""))
         {

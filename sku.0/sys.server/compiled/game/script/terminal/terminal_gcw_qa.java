@@ -27,7 +27,12 @@ public class terminal_gcw_qa extends script.base_script
     private static final String BF_PLAYER = "gcwQaFrog.battlefieldPlayer";
     private static final String MASSASSI = "massassi_isle";
     private static final String FACTION = "gcwQaFrog.faction";
-    private static final String[] MENUS = { "Rebel Bases", "Imperial Bases", "City Invasions", "Battlefields", "Restuss - Airspace Status" };
+    private static final String[] MENUS = { "Rebel Bases", "Imperial Bases", "City Invasions", "Battlefields", "Restuss - Airspace Status", "Restuss - Communication Arrays" };
+    private static final String[] ARRAY_NAMES = { "North", "East", "South", "West" };
+    private static final location[] ARRAY_LOCATIONS = {
+        new location(5361, 80, 5763, "rori"), new location(5435, 80, 5620, "rori"),
+        new location(5255, 80, 5533, "rori"), new location(5169, 80, 5681, "rori")
+    };
     private static final String[] CITIES = { gcw.CITY_BESTINE, gcw.CITY_DEARIC, gcw.CITY_KEREN };
     private static final String[] SEQUENCERS = { gcw.GCW_SEQUENCER_BESTINE, gcw.GCW_SEQUENCER_DEARIC, gcw.GCW_SEQUENCER_KEREN };
     private static final String[] BASES = {
@@ -96,7 +101,7 @@ public class terminal_gcw_qa extends script.base_script
             forceCloseSUIPage(oldPage);
         }
 
-        int page = sui.listbox(self, player, "Choose supplies, manage a city invasion or manage a battlefield.",
+        int page = sui.listbox(self, player, "Choose supplies or manage a GCW event.",
             sui.OK_CANCEL, "GCW Frog", MENUS, "handleFactionSelection", true, false);
         if (page >= 0)
         {
@@ -120,6 +125,11 @@ public class terminal_gcw_qa extends script.base_script
             return SCRIPT_CONTINUE;
         }
 
+        if (row == 5)
+        {
+            showRestussArrays(self, player);
+            return SCRIPT_CONTINUE;
+        }
         if (row == 4)
         {
             obj_id ship = atmospheric_flight.getActiveShipForPlayer(player);
@@ -359,6 +369,97 @@ public class terminal_gcw_qa extends script.base_script
         }
         CustomerServiceLog("qaTool", "GCW Frog: " + player + " issued " + template + " (" + deed + ").");
         sendSystemMessageTestingOnly(player, "Issued " + (faction.equals("rebel") ? "Rebel " : "Imperial ") + DEEDS[row] + " deed.");
+        return SCRIPT_CONTINUE;
+    }
+
+    private boolean restussAvailable(obj_id player) throws InterruptedException
+    {
+        if ("rori".equals(getCurrentSceneName()) && getRegion("rori", restuss_event.PVP_REGION_NAME) != null)
+            return true;
+        sendSystemMessageTestingOnly(player, "Use this on Rori while the Restuss PvP event is active.");
+        return false;
+    }
+
+    private obj_id findArray(int index) throws InterruptedException
+    {
+        obj_id array = getFirstObjectWithTemplate(ARRAY_LOCATIONS[index], 5.0f, "object/tangible/quest/restuss_comm_array.iff");
+        return isIdValid(array) && exists(array) && hasScript(array, "theme_park.restuss_event.comm_array") ? array : null;
+    }
+
+    private void showRestussArrays(obj_id self, obj_id player) throws InterruptedException
+    {
+        if (!restussAvailable(player))
+            return;
+        String[] choices = new String[ARRAY_NAMES.length * 2];
+        for (int i = 0; i < ARRAY_NAMES.length; ++i)
+        {
+            obj_id array = findArray(i);
+            String owner = isIdValid(array) ? getStringObjVar(array, "faction") : "unavailable";
+            location point = ARRAY_LOCATIONS[i];
+            String label = ARRAY_NAMES[i] + " (" + (int)point.x + ", " + (int)point.z + ") [" + owner + "] - ";
+            choices[2 * i] = label + "Set Rebel";
+            choices[2 * i + 1] = label + "Set Imperial";
+        }
+        int page = sui.listbox(self, player,
+            "Replace one array's banner and defenders. Current owner in brackets. No hack or quest credit.",
+            sui.OK_CANCEL, "Restuss - Communication Arrays", choices, "handleRestussArray", true, false);
+        if (page >= 0)
+            utils.setScriptVar(player, PAGE, page);
+    }
+
+    public int handleRestussArray(obj_id self, dictionary params) throws InterruptedException
+    {
+        obj_id player = params == null ? null : sui.getPlayerId(params);
+        if (!isCurrentPage(player, params))
+            return SCRIPT_CONTINUE;
+        utils.removeScriptVar(player, PAGE);
+        int row = sui.getListboxSelectedRow(params);
+        if (!canUse(player) || !utils.isNestedWithin(self, player) || sui.getIntButtonPressed(params) != sui.BP_OK ||
+            row < 0 || row >= ARRAY_NAMES.length * 2 || !restussAvailable(player))
+            return SCRIPT_CONTINUE;
+
+        int index = row / 2;
+        obj_id array = findArray(index);
+        String label = ARRAY_NAMES[index] + " Restuss array";
+        if (!isIdValid(array))
+        {
+            sendSystemMessageTestingOnly(player, label + " is unavailable. Move closer and retry.");
+            return SCRIPT_CONTINUE;
+        }
+        if (utils.hasScriptVar(array, "beingHacked") || utils.hasScriptVar(array, "cantHack"))
+        {
+            sendSystemMessageTestingOnly(player, label + " has a hack or cooldown in progress.");
+            return SCRIPT_CONTINUE;
+        }
+        boolean rebel = row % 2 == 0;
+        String side = rebel ? "Rebel" : "Imperial";
+        if (side.equals(getStringObjVar(array, "faction")))
+        {
+            sendSystemMessageTestingOnly(player, label + " is already " + side + ".");
+            return SCRIPT_CONTINUE;
+        }
+        String table = getStringObjVar(array, rebel ? "spawn_table_rebel" : "spawn_table_imperial");
+        int count = table == null || table.isEmpty() ? 0 : dataTableGetNumRows(table);
+        String previous = getStringObjVar(array, rebel ? "spawn_table_imperial" : "spawn_table_rebel");
+        if (count < 2 || previous == null || previous.isEmpty() || dataTableGetNumRows(previous) != count)
+        {
+            sendSystemMessageTestingOnly(player, label + " has an unexpected spawn table. No change made.");
+            return SCRIPT_CONTINUE;
+        }
+        // Only remove this array's own children. Old respawn messages compare the slot ID.
+        for (int slot = 0; slot < count; ++slot)
+        {
+            String key = "spawned" + slot;
+            if (!hasObjVar(array, key))
+                continue;
+            obj_id child = getObjIdObjVar(array, key);
+            if (isIdValid(child) && exists(child) && getObjIdObjVar(child, "mom") == array)
+                destroyObject(child);
+            utils.removeObjVar(array, key);
+        }
+        utils.setObjVar(array, "faction", side);
+        messageTo(array, rebel ? "beginSpawnRebel" : "beginSpawnImperial", null, 0.0f, false);
+        sendSystemMessageTestingOnly(player, label + " switched to " + side + ". Spawning defenders.");
         return SCRIPT_CONTINUE;
     }
 
