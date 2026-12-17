@@ -58,7 +58,27 @@ public class boss_nyms_themepark extends script.base_script
             return SCRIPT_CONTINUE;
         }
         CustomerServiceLog("nyms_themepark", "boss_nyms_themepark.OnAboutToBeIncapacitated() Boss Mob slot and quest name data validated. Boss: " + bossQuest + " Slot: " + bossQuestSlot);
-        obj_id[] attackerList = utils.getObjIdBatchScriptVar(self, "creditForKills.attackerList.attackers");
+        // Summoned bosses use the wave owner and group. Dungeon elites use damage credit.
+        boolean summonedBoss = !bossQuestTask.isEmpty();
+        obj_id[] attackerList;
+        if (summonedBoss)
+        {
+            obj_id controller = getObjIdObjVar(self, trial.PARENT);
+            if (!isIdValid(controller) || !exists(controller))
+            {
+                return SCRIPT_CONTINUE;
+            }
+            obj_id summoner = utils.getObjIdScriptVar(controller, "waveEventPlayer");
+            if (!isIdValid(summoner) || !exists(summoner))
+            {
+                return SCRIPT_CONTINUE;
+            }
+            attackerList = group.isGrouped(summoner) ? getGroupMemberIds(getGroupObject(summoner)) : new obj_id[] { summoner };
+        }
+        else
+        {
+            attackerList = utils.getObjIdBatchScriptVar(self, "creditForKills.attackerList.attackers");
+        }
         if (attackerList != null && attackerList.length > 0)
         {
             CustomerServiceLog("nyms_themepark", "boss_nyms_themepark.OnAboutToBeIncapacitated() Boss Mob attackerList = " + attackerList.length);
@@ -86,7 +106,7 @@ public class boss_nyms_themepark extends script.base_script
                 }
                 CustomerServiceLog("nyms_themepark", "boss_nyms_themepark.OnAboutToBeIncapacitated() attackerList player " + obj_id + " had all prerequisites for the boss collection. This player received credit.");
                 modifyCollectionSlotValue(obj_id, bossQuestSlot, 1);
-                if (group.isGrouped(obj_id)) {
+                if (!summonedBoss && group.isGrouped(obj_id)) {
                     obj_id groupObj = getGroupObject(obj_id);
                     obj_id[] groupMembers = getGroupMemberIds(groupObj);
                     for (obj_id groupMember : groupMembers) {
