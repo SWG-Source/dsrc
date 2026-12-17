@@ -2331,9 +2331,10 @@ public class combat_base extends script.base_script
             }
             else 
             {
-                float percentReduction = rand(evadeValue / 2.0f, evadeValue);
+                float baseRoll = rand(evadeValue / 2.0f, evadeValue);
+                float percentReduction = Math.min(99.0f, baseRoll + getEnhancedSkillStatisticModifierUncapped(defender, "expertise_evasion_value"));
                 evadeReduction = (int)(hitData.rawDamage * (percentReduction / 100.0f));
-                weaponData.elementalValue = (int)(weaponData.elementalValue * (percentReduction / 100.0f));
+                weaponData.elementalValue = (int)(weaponData.elementalValue * (baseRoll / 100.0f));
                 hitData.rawDamage -= evadeReduction;
                 hitData.evadeAmmount = percentReduction;
             }
