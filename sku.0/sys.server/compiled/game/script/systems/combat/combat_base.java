@@ -2169,50 +2169,14 @@ public class combat_base extends script.base_script
         dict.put("maxDamage", maxDamage);
         return dict;
     }
-    public int expertiseDamageModify(obj_id attacker, obj_id defender, hit_result hitData, combat_data actionData) throws InterruptedException
+    private int expertiseDamageIncrease(obj_id attacker, obj_id defender, hit_result hitData, combat_data actionData) throws InterruptedException
     {
         int newDamage = hitData.damage;
-        int damageDecrease = getSkillStatisticModifier(attacker, "expertise_damage_decrease_chance");
-        if (damageDecrease > 0)
-        {
-            float spotASuckerDecreaseChance = rand(0, damageDecrease) * 0.01f;
-            if (spotASuckerDecreaseChance > 1.0f)
-            {
-                spotASuckerDecreaseChance = 1.0f;
-            }
-            newDamage *= 1.0f - spotASuckerDecreaseChance;
-        }
         float smugglerRankBonus = getSkillStatisticModifier(attacker, "expertise_sm_rank_damage_bonus");
         if (smugglerRankBonus > 0)
         {
             smugglerRankBonus *= 0.01f;
             newDamage += newDamage * smugglerRankBonus;
-        }
-        int jediAnticipateAggression = getSkillStatisticModifier(defender, "expertise_damage_reduce_anticipate_aggression");
-        if (jediAnticipateAggression > 0)
-        {
-            float conversionPercentage = jediAnticipateAggression / 100.0f;
-            int oldDamage = hitData.damage;
-            newDamage -= (int)(oldDamage * conversionPercentage);
-            if (rand(0, 9) < 1)
-            {
-                playClientEffectObj(defender, "appearance/pt_jedi_anticipate_aggression.prt", defender, "root");
-            }
-        }
-        damageDecrease = getSkillStatisticModifier(defender, "damage_decrease_percentage");
-        if (damageDecrease > 0)
-        {
-            newDamage -= (int)(hitData.damage * (float)(damageDecrease / 100.0f));
-        }
-        int areaDamageDecrease = getSkillStatisticModifier(defender, "area_damage_decrease_percentage");
-        if (areaDamageDecrease > 0 && combat.isAreaAttack(actionData.attackType))
-        {
-            newDamage -= (int)(hitData.damage * (float)(areaDamageDecrease / 100.0f));
-        }
-        int areaDamageResist = getSkillStatisticModifier(defender, "area_damage_resist_full_percentage");
-        if (areaDamageResist > 0 && combat.isAreaAttack(actionData.attackType) && rand(0, 99) < areaDamageResist)
-        {
-            newDamage = 0;
         }
         if (hitData.critDamage > 0)
         {
@@ -2226,8 +2190,57 @@ public class combat_base extends script.base_script
                 buff.applyBuff(defender, attacker, "sm_nerf_herder_root");
             }
         }
-        newDamage = ai_lib.triggerSharedHealthLink(defender, newDamage);
         return newDamage;
+    }
+    private float expertiseDamageReduce(obj_id attacker, obj_id defender, float increasedDamage, combat_data actionData) throws InterruptedException
+    {
+        // These reductions stack against the same increased hit, with each deduction truncated separately.
+        float newDamage = increasedDamage;
+        int damageDecrease = getSkillStatisticModifier(attacker, "expertise_damage_decrease_chance");
+        if (damageDecrease > 0)
+        {
+            float spotASuckerDecreaseChance = rand(0, damageDecrease) * 0.01f;
+            if (spotASuckerDecreaseChance > 1.0f)
+            {
+                spotASuckerDecreaseChance = 1.0f;
+            }
+            if (spotASuckerDecreaseChance > 0.0f)
+            {
+                newDamage = (int)(newDamage * (1.0f - spotASuckerDecreaseChance));
+            }
+        }
+        int jediAnticipateAggression = getSkillStatisticModifier(defender, "expertise_damage_reduce_anticipate_aggression");
+        if (jediAnticipateAggression > 0)
+        {
+            float conversionPercentage = jediAnticipateAggression / 100.0f;
+            newDamage -= (int)(increasedDamage * conversionPercentage);
+            if (rand(0, 9) < 1)
+            {
+                playClientEffectObj(defender, "appearance/pt_jedi_anticipate_aggression.prt", defender, "root");
+            }
+        }
+        damageDecrease = getSkillStatisticModifier(defender, "damage_decrease_percentage");
+        if (damageDecrease > 0)
+        {
+            newDamage -= (int)(increasedDamage * (damageDecrease / 100.0f));
+        }
+        int areaDamageDecrease = getSkillStatisticModifier(defender, "area_damage_decrease_percentage");
+        if (areaDamageDecrease > 0 && combat.isAreaAttack(actionData.attackType))
+        {
+            newDamage -= (int)(increasedDamage * (areaDamageDecrease / 100.0f));
+        }
+        int areaDamageResist = getSkillStatisticModifier(defender, "area_damage_resist_full_percentage");
+        if (areaDamageResist > 0 && combat.isAreaAttack(actionData.attackType) && rand(0, 99) < areaDamageResist)
+        {
+            newDamage = 0;
+        }
+        return newDamage;
+    }
+    public int expertiseDamageModify(obj_id attacker, obj_id defender, hit_result hitData, combat_data actionData) throws InterruptedException
+    {
+        int increasedDamage = expertiseDamageIncrease(attacker, defender, hitData, actionData);
+        int reducedDamage = (int)expertiseDamageReduce(attacker, defender, increasedDamage, actionData);
+        return ai_lib.triggerSharedHealthLink(defender, reducedDamage);
     }
     public void doWrappedDamage(obj_id attacker, obj_id defender, weapon_data weaponData, hit_result hitData, combat_data actionData) throws InterruptedException
     {
@@ -2378,7 +2391,10 @@ public class combat_base extends script.base_script
         {
             hitData.damageType = actionData.overloadWeaponDamageType;
         }
-        hitData.damage = expertiseDamageModify(attacker, defender, hitData, actionData);
+        // Linked targets share the base hit. An overload replaces it outright.
+        boolean separateBaseHit = overloadDamage > 0 || utils.hasScriptVar(defender, ai_lib.SHARED_HEALTH_LIST);
+        hitData.damage = separateBaseHit ? expertiseDamageModify(attacker, defender, hitData, actionData)
+                : expertiseDamageIncrease(attacker, defender, hitData, actionData);
         float expertiseDamageBonus = 0;
         obj_id expert = attacker;
         if (!isPlayer(attacker) && utils.hasScriptVar(attacker, "objOwner"))
@@ -2427,17 +2443,18 @@ public class combat_base extends script.base_script
                 expertiseDamageBonus += getEnhancedSkillStatisticModifierUncapped(expert, "expertise_damage_area_effect");
             }
         }
+        int nicheDamageReduction = 0;
         if (hasObjVar(attacker, "specialNicheType"))
         {
             String subType = getStringObjVar(attacker, "specialNicheType");
             expertiseDamageBonus += getEnhancedSkillStatisticModifierUncapped(defender, "increase_damage_taken_from_" + subType);
-            expertiseDamageBonus -= getEnhancedSkillStatisticModifierUncapped(defender, "reduce_damage_taken_from_" + subType);
+            nicheDamageReduction += getEnhancedSkillStatisticModifierUncapped(defender, "reduce_damage_taken_from_" + subType);
         }
         if (hasObjVar(defender, "specialNicheType"))
         {
             String subType = getStringObjVar(defender, "specialNicheType");
             expertiseDamageBonus += getEnhancedSkillStatisticModifierUncapped(attacker, "increase_damage_dealt_to_" + subType);
-            expertiseDamageBonus -= getEnhancedSkillStatisticModifierUncapped(attacker, "reduce_damage_dealt_to_" + subType);
+            nicheDamageReduction += getEnhancedSkillStatisticModifierUncapped(attacker, "reduce_damage_dealt_to_" + subType);
         }
         if (overloadDamage > 0)
         {
@@ -2455,17 +2472,27 @@ public class combat_base extends script.base_script
         }
         expertiseDamageBonus += getEnhancedSkillStatisticModifierUncapped(expert, "combat_multiply_damage_dealt");
         expertiseDamageBonus += getEnhancedSkillStatisticModifierUncapped(defender, "combat_multiply_damage_taken");
-        float tempDamageFloat = hitData.damage;
-        tempDamageFloat = tempDamageFloat * (1.0f + ((float)expertiseDamageBonus / 100.0f));
+        float damageMultiplier = 1.0f + expertiseDamageBonus / 100.0f;
+        float tempDamageFloat = hitData.damage * damageMultiplier;
+        tempDamageFloat += getEnhancedSkillStatisticModifierUncapped(expert, "combat_add_damage_dealt");
+        tempDamageFloat += getEnhancedSkillStatisticModifierUncapped(defender, "combat_add_damage_taken");
+        if (!separateBaseHit)
+        {
+            tempDamageFloat = expertiseDamageReduce(attacker, defender, tempDamageFloat, actionData);
+        }
+        if (nicheDamageReduction > 0)
+        {
+            tempDamageFloat *= 1.0f - nicheDamageReduction / 100.0f;
+            // Armor receives the equivalent net percentage for the elemental portion of the hit.
+            expertiseDamageBonus -= damageMultiplier * nicheDamageReduction;
+        }
         int expertiseDamageReduction = 0;
         expertiseDamageReduction += getEnhancedSkillStatisticModifierUncapped(expert, "combat_divide_damage_dealt");
         expertiseDamageReduction += getEnhancedSkillStatisticModifierUncapped(defender, "combat_divide_damage_taken");
         expertiseDamageReduction = expertiseDamageReduction > 100 ? 100 : expertiseDamageReduction;
         tempDamageFloat = tempDamageFloat * (1.0f - (expertiseDamageReduction / 100.0f));
         hitData.damage = (int)tempDamageFloat;
-        hitData.damage += getEnhancedSkillStatisticModifierUncapped(expert, "combat_add_damage_dealt");
         hitData.damage -= getEnhancedSkillStatisticModifierUncapped(expert, "combat_subtract_damage_dealt");
-        hitData.damage += getEnhancedSkillStatisticModifierUncapped(defender, "combat_add_damage_taken");
         hitData.damage -= getEnhancedSkillStatisticModifierUncapped(defender, "combat_subtract_damage_taken");
         if (isPlayer(attacker))
         {
