@@ -266,6 +266,32 @@ public class atmospheric_flight extends script.base_script
         return false;
     }
 
+    // Check the ground recipient at impact. GCW matches use named normal regions,
+    // whereas older battlefields use the PvP/PvE region types.
+    public static boolean battlefieldBlocksShipFire(obj_id target) throws InterruptedException
+    {
+        location point = getWorldLocation(target);
+        if (point == null || battlefield.getBattlefield(point) != null)
+            return true;
+        region[] areas = getRegionsAtPoint(point);
+        if (areas == null)
+            return false;
+        for (region area : areas)
+        {
+            String name = area == null ? null : area.getName();
+            if (name == null)
+                continue;
+            if (name.startsWith(gcw.PVP_BATTLEFIELD_REGION + "_"))
+                return true;
+            // The faction spawns sit just outside the capture area. Protect enrolled
+            // players there without granting immunity elsewhere on the planet.
+            if (name.contains("_pvp_battlefield") && name.endsWith("_no_build") &&
+                isPlayer(target) && utils.hasScriptVar(target, "battlefield.active"))
+                return true;
+        }
+        return false;
+    }
+
     public static boolean canShipGunDamageGroundPlayer(obj_id ship, obj_id shooter, obj_id target) throws InterruptedException
     {
         if (!isPvpEnabled() || !isIdValid(ship) || !exists(ship) || !isAtmosphericShip(ship) || !space_utils.isPlayerControlledShip(ship))
@@ -280,7 +306,7 @@ public class atmospheric_flight extends script.base_script
         {
             return false;
         }
-        if (getDistance(ship, target) > GROUND_TO_AIR_RANGE || battlefield.getBattlefield(target) != null)
+        if (getDistance(ship, target) > GROUND_TO_AIR_RANGE || battlefieldBlocksShipFire(target))
         {
             return false;
         }

@@ -67,7 +67,8 @@ public class atmospheric_target_practice extends script.base_script
 
     public static void handleShipHit(obj_id target, obj_id ship, int weaponIndex, boolean isMissile, boolean autoTurret) throws InterruptedException
     {
-        if (isMissile || autoTurret || !isEligibleRat(target) || !isIdValid(ship) || !exists(ship) ||
+        if (isMissile || autoTurret || !isEligibleRat(target) ||
+            atmospheric_flight.battlefieldBlocksShipFire(target) || !isIdValid(ship) || !exists(ship) ||
             !space_utils.isPlayerControlledShip(ship) || !atmospheric_flight.isAtmosphericShip(ship))
         {
             return;

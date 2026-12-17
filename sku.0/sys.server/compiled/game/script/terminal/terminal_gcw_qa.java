@@ -4,6 +4,7 @@ import script.dictionary;
 import script.library.faction_perk;
 import script.library.gcw;
 import script.library.ai_lib;
+import script.library.atmospheric_flight;
 import script.library.factions;
 import script.library.group;
 import script.library.pvp;
@@ -249,6 +250,13 @@ public class terminal_gcw_qa extends script.base_script
             return SCRIPT_CONTINUE;
         }
         sendSystemMessageTestingOnly(player, params.getString("status"));
+        if (action == 0 && isInWorldCell(player) && getTopMostContainer(player) == player && !isSpaceScene())
+        {
+            boolean blocked = atmospheric_flight.battlefieldBlocksShipFire(player);
+            sendSystemMessageTestingOnly(player, blocked ?
+                "Ground check here - battlefield protection blocks incoming ship fire." :
+                "Ground check here - outside battlefield protection. Normal combat rules apply.");
+        }
         return SCRIPT_CONTINUE;
     }
 

@@ -430,6 +430,8 @@ public class atmospheric_base_turret extends script.base_script
         {
             failure = isNearbyShip(turret, ship) ? getTargetFailure(turret, ship) : "ship out of range or outside atmosphere";
         }
+        if (failure == null && atmospheric_flight.battlefieldBlocksShipFire(turret))
+            failure = "battlefield ground target";
         obj_id shooter = null;
         if (failure == null)
         {
