@@ -2990,14 +2990,14 @@ public class combat_ship_player extends script.base_script
                 if (!isSpaceScene())
                 {
                     setObjVar(ship, atmospheric_flight.OBJVAR_ACTIVE, 1);
-                    atmospheric_flight.land(self, ship);
+                    atmospheric_flight.landOnLogout(self, ship);
                     return SCRIPT_CONTINUE;
                 }
                 removeObjVar(ship, atmospheric_flight.OBJVAR_ACTIVE);
             }
             if (atmospheric_flight.isAtmosphericShip(ship) && getOwner(ship) == self && getPilotId(ship) == self)
             {
-                atmospheric_flight.land(self, ship);
+                atmospheric_flight.landOnLogout(self, ship);
                 return SCRIPT_CONTINUE;
             }
             if (space_utils.isShipWithInterior(ship) && space_utils.isInStation(self))

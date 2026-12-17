@@ -13,6 +13,7 @@ public class atmospheric_flight extends script.base_script
     public static final String CONFIG_COLLISION_DAMAGE_ENABLED = "atmosphericFlightCollisionDamageEnabled";
     public static final String CONFIG_PVP_ENABLED = "atmosphericFlightPvpEnabled";
     public static final String CONFIG_POB_ENABLED = "atmosphericFlightPobEnabled";
+    private static final String LAUNCH_POINT = "atmosphericFlight.launchPoint";
     public static final String OBJVAR_ACTIVE = "atmosphericFlight.active";
     public static final String OBJVAR_SPACE_TRANSITION_PENDING = "atmosphericFlight.spaceTransitionPending";
     public static final String OBJVAR_DESTRUCTION_PENDING = "atmosphericFlight.destructionPending";
@@ -92,6 +93,9 @@ public class atmospheric_flight extends script.base_script
         {
             return "That atmospheric ship does not have a valid pilot.";
         }
+        if (battlefieldBlocksShipFire(player) || battlefieldParticipant(pilot) ||
+            isBattlefieldLocation(getWorldLocation(ship)))
+            return "Air-to-ground combat is disabled in battlefields.";
         if (group.inSameGroup(player, pilot))
         {
             return "You cannot attack a ship piloted by a member of your group.";
@@ -198,6 +202,17 @@ public class atmospheric_flight extends script.base_script
 
     public static obj_id getAirToGroundShooter(obj_id ship, int weaponIndex, boolean fromPlayerAutoTurret) throws InterruptedException
     {
+        obj_id shooter = resolveGroundShooter(ship, weaponIndex, fromPlayerAutoTurret);
+        if (!isIdValid(shooter) || battlefieldParticipant(shooter))
+            return null;
+        obj_id pilot = getPilotId(ship);
+        if (shooter != pilot && battlefieldParticipant(pilot))
+            return null;
+        return isBattlefieldLocation(getWorldLocation(ship)) ? null : shooter;
+    }
+
+    private static obj_id resolveGroundShooter(obj_id ship, int weaponIndex, boolean fromPlayerAutoTurret) throws InterruptedException
+    {
         if (!isIdValid(ship) || fromPlayerAutoTurret || weaponIndex < 0 || weaponIndex > 7)
         {
             return null;
@@ -266,30 +281,36 @@ public class atmospheric_flight extends script.base_script
         return false;
     }
 
-    // Check the ground recipient at impact. GCW matches use named normal regions,
-    // whereas older battlefields use the PvP/PvE region types.
-    public static boolean battlefieldBlocksShipFire(obj_id target) throws InterruptedException
+    public static boolean battlefieldParticipant(obj_id player) throws InterruptedException
     {
-        location point = getWorldLocation(target);
-        if (point == null || battlefield.getBattlefield(point) != null)
+        return isIdValid(player) && exists(player) && utils.hasScriptVar(player, "battlefield.active");
+    }
+
+    // Match PlayerShipController's overflight check. GCW regions have normal PvP
+    // type, whereas older battlefields use the PvP/PvE region types.
+    public static boolean isBattlefieldLocation(location point) throws InterruptedException
+    {
+        if (point == null)
             return true;
         region[] areas = getRegionsAtPoint(point);
         if (areas == null)
             return false;
         for (region area : areas)
         {
-            String name = area == null ? null : area.getName();
-            if (name == null)
+            if (area == null)
                 continue;
-            if (name.startsWith(gcw.PVP_BATTLEFIELD_REGION + "_"))
-                return true;
-            // The faction spawns sit just outside the capture area. Protect enrolled
-            // players there without granting immunity elsewhere on the planet.
-            if (name.contains("_pvp_battlefield") && name.endsWith("_no_build") &&
-                isPlayer(target) && utils.hasScriptVar(target, "battlefield.active"))
+            String name = area.getName();
+            if (area.getPvPType() == regions.PVP_REGION_TYPE_BATTLEFIELD_PVP ||
+                area.getPvPType() == regions.PVP_REGION_TYPE_BATTLEFIELD_PVE ||
+                (name != null && name.startsWith(gcw.PVP_BATTLEFIELD_REGION + "_")))
                 return true;
         }
         return false;
+    }
+
+    public static boolean battlefieldBlocksShipFire(obj_id target) throws InterruptedException
+    {
+        return (isPlayer(target) && battlefieldParticipant(target)) || isBattlefieldLocation(getWorldLocation(target));
     }
 
     public static boolean canShipGunDamageGroundPlayer(obj_id ship, obj_id shooter, obj_id target) throws InterruptedException
@@ -411,6 +432,8 @@ public class atmospheric_flight extends script.base_script
         {
             return false;
         }
+        if (battlefieldBlocksShipFire(player))
+            return false;
         if (isPobLandingInterlockActive(ship))
         {
             CustomerServiceLog("atmospheric_flight", "POB_LAUNCH_BLOCKED|PLAYER:" + player + "|SHIP:" + ship + "|READY_AT:" + getIntObjVar(ship, OBJVAR_POB_LANDING_READY_AT) + "|NOW:" + getGameTime());
@@ -529,6 +552,11 @@ public class atmospheric_flight extends script.base_script
 
         location unpackLocation = getLocation(player);
         unpackLocation.cell = null;
+        if (isBattlefieldLocation(unpackLocation))
+        {
+            sendSystemMessageTestingOnly(player, "You cannot launch inside a battlefield.");
+            return false;
+        }
 
         Vector passengers = getValidPobPassengers(player, ship, requestedPassengers);
 
@@ -548,6 +576,7 @@ public class atmospheric_flight extends script.base_script
         }
 
         restorePvpStatus(ship);
+        setObjVar(ship, LAUNCH_POINT, unpackLocation);
         setLocation(ship, launchLocation);
         boardPobPassengers(player, ship, passengers, unpackLocation, launchLocation);
         CustomerServiceLog("atmospheric_flight", "LAUNCH|PLAYER:" + player + "|SHIP:" + ship + "|PASSENGERS:" + passengers.size() + "|LOCATION:" + launchLocation);
@@ -591,6 +620,12 @@ public class atmospheric_flight extends script.base_script
             if (!isPlayerActive(passenger))
             {
                 logPobPassengerRejected(player, passenger, ship, "NOT_ACTIVE");
+                continue;
+            }
+            if (battlefieldBlocksShipFire(passenger))
+            {
+                logPobPassengerRejected(player, passenger, ship, "BATTLEFIELD");
+                sendSystemMessageTestingOnly(passenger, "You cannot board an atmospheric ship from a battlefield.");
                 continue;
             }
             if (!features.isSpaceEdition(passenger))
@@ -668,6 +703,41 @@ public class atmospheric_flight extends script.base_script
 
     public static boolean land(obj_id player, obj_id ship) throws InterruptedException
     {
+        return land(player, ship, false);
+    }
+
+    public static boolean landOnLogout(obj_id player, obj_id ship) throws InterruptedException
+    {
+        return land(player, ship, true);
+    }
+
+    private static location recoveryPoint(obj_id ship, location point) throws InterruptedException
+    {
+        if (!isBattlefieldLocation(point))
+            return point;
+        location launch = hasObjVar(ship, LAUNCH_POINT) ? getLocationObjVar(ship, LAUNCH_POINT) : null;
+        if (launch != null && point.area.equals(launch.area) && !isBattlefieldLocation(launch))
+            return launch;
+
+        // Already airborne when the restriction was installed. Find ground beyond the perimeter.
+        for (int distance = 100; distance <= 2000; distance += 100)
+        {
+            for (int sign = -1; sign <= 1; sign += 2)
+            {
+                location outside = new location(point);
+                outside.x += sign * distance;
+                if (Math.abs(outside.x) < 8000 && !isBattlefieldLocation(outside))
+                {
+                    outside.y = getHeightAtLocation(outside.x, outside.z);
+                    return outside;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static boolean land(obj_id player, obj_id ship, boolean logout) throws InterruptedException
+    {
         if (!isAtmosphericShip(ship) || getOwner(ship) != player || getPilotId(ship) != player)
         {
             sendSystemMessageTestingOnly(player, "You are not piloting your ship in atmospheric flight.");
@@ -676,6 +746,17 @@ public class atmospheric_flight extends script.base_script
 
         location landingLocation = getLocation(ship);
         landingLocation.cell = null;
+        if (logout)
+        {
+            landingLocation = recoveryPoint(ship, landingLocation);
+            if (landingLocation == null)
+                return false;
+        }
+        else if (isBattlefieldLocation(landingLocation))
+        {
+            sendSystemMessageTestingOnly(player, "You cannot land inside a battlefield. Fly beyond its boundary first.");
+            return false;
+        }
         landingLocation.y = getHeightAtLocation(landingLocation.x, landingLocation.z);
 
         if (space_utils.isShipWithInterior(ship))
@@ -854,6 +935,9 @@ public class atmospheric_flight extends script.base_script
 
     private static void emergencyDestructionRecovery(obj_id ship, obj_id pilot, location crashLocation, String reason) throws InterruptedException
     {
+        location safeGround = recoveryPoint(ship, crashLocation);
+        if (safeGround != null)
+            crashLocation = safeGround;
         obj_id owner = getOwner(ship);
 
         Vector players = space_utils.getPlayersInShip(ship);

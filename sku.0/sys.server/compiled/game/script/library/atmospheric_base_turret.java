@@ -282,6 +282,9 @@ public class atmospheric_base_turret extends script.base_script
         {
             return "pilot missing or not declared";
         }
+        if (atmospheric_flight.battlefieldParticipant(pilot) || atmospheric_flight.isBattlefieldLocation(getWorldLocation(ship)) ||
+            atmospheric_flight.isBattlefieldLocation(getWorldLocation(turret)))
+            return "battlefield airspace";
         int baseFaction = utils.hasScriptVar(turret, INVASION_SESSION) ? invasionFaction(turret) :
             pvpGetAlignedFaction(getObjIdObjVar(turret, hq.VAR_DEFENSE_PARENT));
         int pilotFaction = pvpGetAlignedFaction(pilot);
