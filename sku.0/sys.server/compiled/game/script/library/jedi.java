@@ -1389,6 +1389,34 @@ public class jedi extends script.base_script
         int eDamageAmount = getIntObjVar(saber, VAR_SABER_DEFAULT_STATS + "." + VAR_ELEMENTAL_DAM_AMNT);
         setWeaponElementalValue(saber, eDamageAmount);
     }
+    private static float getSaberColorCrystalModifier(obj_id saber, int colorRow) throws InterruptedException
+    {
+        float modifier = dataTableGetFloat(JEDI_CRYSTAL_COLOR_TABLE, colorRow, "damage_amount");
+        // GU19 crystals can share a blade color but have different damage bonuses.
+        obj_id[] crystals = hasColorCrystal(saber) ? getContents(getObjectInSlot(saber, "saber_inv")) : null;
+        if (crystals == null)
+        {
+            return modifier;
+        }
+        for (obj_id crystal : crystals)
+        {
+            if (!isColorCrystal(crystal) || isDisabled(crystal))
+            {
+                continue;
+            }
+            String itemName = getStaticItemName(crystal);
+            if ("item_crystal_allyas_exile_01".equals(itemName) || "item_crystal_allyas_redemption_01".equals(itemName))
+            {
+                return 0.06f;
+            }
+            if ("item_echo_base_permafrost_crystal_06_01".equals(itemName) || "item_outbreak_undead_blackwing_crystal".equals(itemName))
+            {
+                return 0.05f;
+            }
+            break;
+        }
+        return modifier;
+    }
     public static void setSaberColorCrystalDamage(obj_id saber) throws InterruptedException
     {
         int color = getIntObjVar(saber, VAR_SABER_BASE + "." + VAR_COLOR);
@@ -1400,7 +1428,7 @@ public class jedi extends script.base_script
             return;
         }
         int damageType = dataTableGetInt(JEDI_CRYSTAL_COLOR_TABLE, colorRow, "elemental_type");
-        float damageAmt = dataTableGetFloat(JEDI_CRYSTAL_COLOR_TABLE, colorRow, "damage_amount");
+        float damageAmt = getSaberColorCrystalModifier(saber, colorRow);
         setWeaponElementalType(saber, damageType);
         setWeaponElementalValue(saber, (int)((getWeaponMaxDamage(saber) * damageAmt) + 1));
     }
