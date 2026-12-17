@@ -109,9 +109,59 @@ public class atmospheric_base_turret extends script.base_script
         if (credited <= 0)
             return;
         // Use normal kill ownership and GCW eligibility without awarding ground weapon XP.
+        if (utils.hasScriptVar(target, RESTUSS) && credited == utils.getIntScriptVar(target, PATROL_HEALTH))
+            utils.setScriptVar(target, RESTUSS_SHOOTER, attacker);
         xp.updateCombatXpList(target, attacker, xp.PERMISSIONS_ONLY, credited);
         if (returnFireDiagnosticsEnabled())
             System.out.println("GCW_PATROL_CREDIT target=" + target + " shooter=" + attacker + " damage=" + credited);
+    }
+
+    // Both the normal XP death handler and the post-hit check can see the same kill.
+    // Claim only this shooter's award, leaving other contributors to normal XP processing.
+    private static final String RESTUSS_SHOOTER = "atmosphericTarget.restussShooter";
+    private static final String RESTUSS_CREDIT = "atmosphericTarget.restussCredit";
+
+    public static boolean claimRestussCredit(obj_id target, obj_id attacker) throws InterruptedException
+    {
+        if (utils.getObjIdScriptVar(target, RESTUSS_SHOOTER) != attacker)
+            return true;
+        if (utils.hasScriptVar(target, RESTUSS_CREDIT))
+            return false;
+        utils.setScriptVar(target, RESTUSS_CREDIT, true);
+        return true;
+    }
+
+    private static String restussKillResult(obj_id target, obj_id shooter) throws InterruptedException
+    {
+        if (!exists(target))
+            return "removed";
+        if (utils.getObjIdScriptVar(target, RESTUSS_SHOOTER) != shooter)
+            return "unconfirmed-damage";
+        if (utils.hasScriptVar(target, RESTUSS_CREDIT))
+            return "handled";
+        if (!isDead(target))
+            return "death-unconfirmed";
+        if (!utils.hasScriptVar(target, RESTUSS) || restussSide(getCreatureName(target)) == 0 ||
+            hasObjVar(target, gcw.GCW_POINT_OVERRIDE) || hasObjVar(target, "combat.zeroXP") ||
+            hasObjVar(target, "storytellerid") || utils.hasScriptVar(target, "storytellerid"))
+            return "excluded";
+
+        // Respect the ordinary XP ownership rules. Never guess a winner for a contested kill.
+        obj_id[] contributors = utils.getObjIdBatchScriptVar(target, xp.VAR_ATTACKER_LIST + ".attackers");
+        if (contributors == null || contributors.length != 1 || contributors[0] != shooter)
+            return "no-sole-shooter";
+        if (hasObjVar(target, xp.VAR_TOP_GROUP))
+        {
+            obj_id winner = getObjIdObjVar(target, xp.VAR_TOP_GROUP);
+            if (!isIdValid(winner) || (winner != shooter && winner != getGroupObject(shooter)))
+                return "different-winner";
+        }
+        int total = utils.getIntScriptVar(target, xp.VAR_DAMAGE_TALLY);
+        int npc = utils.getIntScriptVar(target, xp.VAR_NPC_DAMAGE);
+        if (total <= 0 || npc / (float)total > xp.MAX_NPC_DAMAGE_PERCENT)
+            return "insufficient-player-damage";
+        gcw.grantModifiedGcwPoints(target, shooter, false, gcw.GCW_POINT_TYPE_GROUND_PVE, getName(target));
+        return "submitted";
     }
 
     private static boolean registerPatrol(obj_id npc, obj_id city, int side) throws InterruptedException
@@ -513,6 +563,7 @@ public class atmospheric_base_turret extends script.base_script
         {
             if (isMob(turret))
             {
+                boolean restussSoldier = utils.hasScriptVar(turret, RESTUSS);
                 int health = patrolHealth(turret);
                 // Report once from the synchronous health delta, including lethal hits.
                 float speed = getShipCurrentSpeed(ship);
@@ -538,6 +589,12 @@ public class atmospheric_base_turret extends script.base_script
                     }
                 }
                 int remaining = exists(turret) ? patrolHealth(turret) : 0;
+                if (restussSoldier && accepted && health > 0 && remaining <= 0)
+                {
+                    String result = restussKillResult(turret, shooter);
+                    if (diagnostic)
+                        System.out.println("GCW_RESTUSS_KILL target=" + turret + " shooter=" + shooter + " result=" + result);
+                }
                 if (accepted && remaining < health)
                 {
                     atmospheric_combat_feedback.reportGroundImpact(shooter, ship, turret, health - Math.max(0, remaining));

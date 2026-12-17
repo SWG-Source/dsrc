@@ -1257,10 +1257,12 @@ public class gcw extends script.base_script
     }
     public static void grantModifiedGcwPoints(obj_id victim, obj_id attacker, boolean pvpKill, int point_type, String information) throws InterruptedException
     {
+        boolean patrol = point_type == GCW_POINT_TYPE_GROUND_PVE && isIdValid(victim) &&
+            hasScript(victim, "systems.gcw.gcw_atmospheric_target");
+        if (patrol && !pvpKill && !atmospheric_base_turret.claimRestussCredit(victim, attacker))
+            return;
         int pointValue = getNpcKillCredit(victim, attacker);
-        boolean trace = point_type == GCW_POINT_TYPE_GROUND_PVE && isIdValid(victim) &&
-            hasScript(victim, "systems.gcw.gcw_atmospheric_target") &&
-            "true".equalsIgnoreCase(getConfigSetting("GameServer", "atmosphericBaseTurretReturnFireDiagnostics"));
+        boolean trace = patrol && "true".equalsIgnoreCase(getConfigSetting("GameServer", "atmosphericBaseTurretReturnFireDiagnostics"));
         int before = trace ? pvpGetCurrentGcwPoints(attacker) : 0;
         grantModifiedGcwPoints(victim, attacker, pointValue, pvpKill, point_type, information);
         if (trace)
