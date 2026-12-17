@@ -102,7 +102,7 @@ public class victor_visalis extends script.base_script
         if (hasObjVar(player, "bestine.votedVictor"))
         {
             int electionPlayerIsIn = getIntObjVar(player, "bestine.votedVictor");
-            if (electionPlayerIsIn <= electionNum)
+            if (electionPlayerIsIn == electionNum)
             {
                 return true;
             }
@@ -211,7 +211,7 @@ public class victor_visalis extends script.base_script
         if (hasObjVar(player, "bestine.rewardgiven"))
         {
             int electionPlayerIsIn = getIntObjVar(player, "bestine.rewardgiven");
-            if (electionPlayerIsIn <= electionNum)
+            if (electionPlayerIsIn == electionNum)
             {
                 return true;
             }
