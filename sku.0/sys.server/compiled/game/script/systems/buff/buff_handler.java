@@ -634,6 +634,7 @@ public class buff_handler extends script.base_script
         buff.playStanceVisual(self, effectName);
         if (subtype.equals("expertise_stance"))
         {
+            utils.setScriptVar(self, "expertise_stance_glance", getSkillStatisticModifier(self, "expertise_stance_glance_buff_line"));
             int parryMod = (int)getSkillStatisticModifier(self, "expertise_stance_parry");
             if (parryMod > 0)
             {
@@ -732,6 +733,7 @@ public class buff_handler extends script.base_script
             {
                 buff.applyBuff(self, self, "fs_perceptive_sentinel_4");
             }
+            combat.cacheDefenderData(self);
         }
         if (subtype.equals("expertise_focus"))
         {
@@ -845,6 +847,11 @@ public class buff_handler extends script.base_script
         effectName = effectName.substring(0, (effectName.lastIndexOf("_")));
         combat.removeCombatBuffEffect(self, effectName);
         utils.removeScriptVarTree(self, "stance." + subtype);
+        if (subtype.equals("expertise_stance"))
+        {
+            utils.removeScriptVarTree(self, "expertise_stance_glance");
+            combat.cacheDefenderData(self);
+        }
         return SCRIPT_CONTINUE;
     }
     public int dancePartyAddBuffHandler(obj_id self, String effectName, String subtype, float duration, float value, String buffName, obj_id caster) throws InterruptedException
