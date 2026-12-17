@@ -1126,9 +1126,29 @@ public class combat_ship_player extends script.base_script
         zoneToCommand(self);
         return SCRIPT_CONTINUE;
     }
+    // Check both command entry and each delayed registration tick.
+    private boolean blockRestussRegistration(obj_id player, obj_id ship) throws InterruptedException
+    {
+        if (!isIdValid(ship) || !exists(ship) || getPilotId(ship) != player)
+            return true;
+        if (isSpaceScene() || !atmospheric_flight.isRestussAirspace(getWorldLocation(ship)))
+            return false;
+        if (utils.hasScriptVar(ship, "space.goOvert") && !hasObjVar(ship, "spaceFaction.overt"))
+        {
+            utils.removeScriptVar(ship, "space.goOvert");
+            utils.removeScriptVar(ship, "space.goOvertCounter");
+            utils.removeScriptVar(ship, "space.goOvertStartTime");
+            pvpPrepareToBeNeutral(ship);
+        }
+        sendSystemMessage(player, "You cannot register a ship's allegiance in Restuss airspace.", null);
+        return true;
+    }
+
     public int spacePvpRebel(obj_id self, dictionary params) throws InterruptedException
     {
         obj_id ship = space_transition.getContainingShip(self);
+        if (blockRestussRegistration(self, ship))
+            return SCRIPT_CONTINUE;
         if (hasObjVar(ship, "spaceFaction.FactionOverride") && hasObjVar(ship, "spaceFaction.overt"))
         {
             int faction = getIntObjVar(ship, "spaceFaction.FactionOverride");
@@ -1215,6 +1235,8 @@ public class combat_ship_player extends script.base_script
     public int spacePvpImperial(obj_id self, dictionary params) throws InterruptedException
     {
         obj_id ship = space_transition.getContainingShip(self);
+        if (blockRestussRegistration(self, ship))
+            return SCRIPT_CONTINUE;
         if (hasObjVar(ship, "spaceFaction.FactionOverride") && hasObjVar(ship, "spaceFaction.overt"))
         {
             int faction = getIntObjVar(ship, "spaceFaction.FactionOverride");
@@ -2521,6 +2543,8 @@ public class combat_ship_player extends script.base_script
             sendSystemMessage(self, "You must be the ship's pilot to use this command.", null);
             return SCRIPT_CONTINUE;
         }
+        if (blockRestussRegistration(self, ship))
+            return SCRIPT_CONTINUE;
         String zone = getCurrentSceneName();
         if (zone.equals("space_heavy1"))
         {
@@ -2564,6 +2588,8 @@ public class combat_ship_player extends script.base_script
             sendSystemMessage(self, "You must be the ship's pilot to use this command.", null);
             return SCRIPT_CONTINUE;
         }
+        if (blockRestussRegistration(self, ship))
+            return SCRIPT_CONTINUE;
         String zone = getCurrentSceneName();
         if (zone.equals("space_heavy1"))
         {

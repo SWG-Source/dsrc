@@ -1,6 +1,8 @@
 package script.terminal;
 
 import script.dictionary;
+import script.location;
+import script.library.restuss_event;
 import script.library.faction_perk;
 import script.library.gcw;
 import script.library.ai_lib;
@@ -25,7 +27,7 @@ public class terminal_gcw_qa extends script.base_script
     private static final String BF_PLAYER = "gcwQaFrog.battlefieldPlayer";
     private static final String MASSASSI = "massassi_isle";
     private static final String FACTION = "gcwQaFrog.faction";
-    private static final String[] MENUS = { "Rebel Bases", "Imperial Bases", "City Invasions", "Battlefields" };
+    private static final String[] MENUS = { "Rebel Bases", "Imperial Bases", "City Invasions", "Battlefields", "Restuss - Airspace Status" };
     private static final String[] CITIES = { gcw.CITY_BESTINE, gcw.CITY_DEARIC, gcw.CITY_KEREN };
     private static final String[] SEQUENCERS = { gcw.GCW_SEQUENCER_BESTINE, gcw.GCW_SEQUENCER_DEARIC, gcw.GCW_SEQUENCER_KEREN };
     private static final String[] BASES = {
@@ -118,6 +120,28 @@ public class terminal_gcw_qa extends script.base_script
             return SCRIPT_CONTINUE;
         }
 
+        if (row == 4)
+        {
+            obj_id ship = atmospheric_flight.getActiveShipForPlayer(player);
+            location point = getWorldLocation(isIdValid(ship) ? ship : player);
+            String status;
+            if (point == null || !"rori".equals(point.area))
+                status = "Check Restuss airspace from Rori.";
+            else if (getRegion("rori", restuss_event.PVP_REGION_NAME) == null)
+                status = "Restuss PvP region is inactive. Airspace restrictions are off.";
+            else if (!atmospheric_flight.isRestussAirspace(point))
+                status = "Restuss PvP region is active. You are outside it.";
+            else if (!isIdValid(ship))
+                status = "Restuss PvP region is active. You are inside it on the ground.";
+            else
+            {
+                String failure = atmospheric_flight.restussLandingFailure(ship, point);
+                status = "Inside Restuss at " + Math.round(point.y - getHeightAtLocation(point.x, point.z)) +
+                    " m above terrain. " + (failure == null ? "Restuss landing checks passed." : failure);
+            }
+            sendSystemMessageTestingOnly(player, status);
+            return SCRIPT_CONTINUE;
+        }
         if (row == 3)
         {
             int page = sui.listbox(self, player,

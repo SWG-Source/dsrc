@@ -711,12 +711,71 @@ public class atmospheric_flight extends script.base_script
         return land(player, ship, true);
     }
 
+    public static boolean isRestussAirspace(location point) throws InterruptedException
+    {
+        if (point == null || !"rori".equals(point.area))
+            return false;
+        region[] areas = getRegionsAtPoint(point);
+        if (areas != null)
+            for (region area : areas)
+                if (area != null && restuss_event.PVP_REGION_NAME.equals(area.getName()))
+                    return true;
+        return false;
+    }
+
+    private static boolean canEnterRestuss(obj_id player, int faction) throws InterruptedException
+    {
+        return isIdValid(player) && exists(player) && getLevel(player) >= 75 &&
+            pvpGetType(player) == PVPTYPE_DECLARED && pvpGetAlignedFaction(player) == faction;
+    }
+
+    public static String restussLandingFailure(obj_id ship, location point) throws InterruptedException
+    {
+        if (!isRestussAirspace(point))
+            return null;
+        if (!isPvpEnabled())
+            return "Atmospheric PvP is disabled. Land outside Restuss.";
+        int faction = shipGetSpaceFaction(ship);
+        if ((faction != FACTION_REBEL_HASH && faction != FACTION_IMPERIAL_HASH) ||
+            !hasObjVar(ship, "spaceFaction.overt") || pvpGetType(ship) != PVPTYPE_DECLARED)
+            return "Register your ship as Special Forces outside Restuss before landing here.";
+        String crewFailure = "Restuss requires the pilot and all passengers to be level 75 or higher and ground Special Forces of the ship's faction.";
+        if (!canEnterRestuss(getPilotId(ship), faction))
+            return crewFailure;
+        Vector crew = space_transition.getContainedPlayers(ship);
+        if (crew != null)
+            for (Object member : crew)
+                if (!canEnterRestuss((obj_id)member, faction))
+                    return crewFailure;
+        if (!(point.y - getHeightAtLocation(point.x, point.z) <= 150.0f))
+            return "Descend to 150 m or less above terrain to land in Restuss.";
+        return null;
+    }
+
+    // Touchdown need not cross a region boundary. Restore the ground region flag
+    // after validation even when OnEnterRegion fired only during the flyover.
+    private static void markRestussLanding(obj_id ship, location point) throws InterruptedException
+    {
+        if (!isRestussAirspace(point))
+            return;
+        utils.setScriptVar(getPilotId(ship), factions.IN_ADHOC_PVP_AREA, true);
+        Vector crew = space_transition.getContainedPlayers(ship);
+        if (crew != null)
+            for (Object member : crew)
+                utils.setScriptVar((obj_id)member, factions.IN_ADHOC_PVP_AREA, true);
+    }
+
+    private static boolean safeRecoveryLocation(location point) throws InterruptedException
+    {
+        return !isBattlefieldLocation(point) && !isRestussAirspace(point);
+    }
+
     private static location recoveryPoint(obj_id ship, location point) throws InterruptedException
     {
-        if (!isBattlefieldLocation(point))
+        if (safeRecoveryLocation(point))
             return point;
         location launch = hasObjVar(ship, LAUNCH_POINT) ? getLocationObjVar(ship, LAUNCH_POINT) : null;
-        if (launch != null && point.area.equals(launch.area) && !isBattlefieldLocation(launch))
+        if (launch != null && point.area.equals(launch.area) && safeRecoveryLocation(launch))
             return launch;
 
         // Already airborne when the restriction was installed. Find ground beyond the perimeter.
@@ -726,7 +785,7 @@ public class atmospheric_flight extends script.base_script
             {
                 location outside = new location(point);
                 outside.x += sign * distance;
-                if (Math.abs(outside.x) < 8000 && !isBattlefieldLocation(outside))
+                if (Math.abs(outside.x) < 8000 && safeRecoveryLocation(outside))
                 {
                     outside.y = getHeightAtLocation(outside.x, outside.z);
                     return outside;
@@ -757,6 +816,15 @@ public class atmospheric_flight extends script.base_script
             sendSystemMessageTestingOnly(player, "You cannot land inside a battlefield. Fly beyond its boundary first.");
             return false;
         }
+        else
+        {
+            String failure = restussLandingFailure(ship, landingLocation);
+            if (failure != null)
+            {
+                sendSystemMessageTestingOnly(player, failure);
+                return false;
+            }
+        }
         landingLocation.y = getHeightAtLocation(landingLocation.x, landingLocation.z);
 
         if (space_utils.isShipWithInterior(ship))
@@ -765,6 +833,7 @@ public class atmospheric_flight extends script.base_script
         }
 
         setLocation(ship, landingLocation);
+        markRestussLanding(ship, landingLocation);
         removeObjVar(ship, OBJVAR_ACTIVE);
         CustomerServiceLog("atmospheric_flight", "LAND|PLAYER:" + player + "|SHIP:" + ship + "|LOCATION:" + landingLocation);
         space_transition.packShip(ship);
@@ -795,6 +864,7 @@ public class atmospheric_flight extends script.base_script
         }
 
         setLocation(ship, landingLocation);
+        markRestussLanding(ship, landingLocation);
         removeObjVar(ship, OBJVAR_ACTIVE);
 
         obj_id pilot = getPilotId(ship);

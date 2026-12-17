@@ -10127,6 +10127,8 @@ public class base_player extends script.base_script
         }
         if (regionName.equals(restuss_event.PVP_REGION_NAME))
         {
+            if (atmospheric_flight.isAirborneOccupant(self))
+                return SCRIPT_CONTINUE;
             if ((!factions.isImperial(self) && !factions.isRebel(self)) || !factions.isCovert(self) || getLevel(self) < 75)
             {
                 if (getLevel(self) < 75)
@@ -10347,6 +10349,8 @@ public class base_player extends script.base_script
         }
         if (regionName.equals(restuss_event.PVP_REGION_NAME))
         {
+            if (atmospheric_flight.isAirborneOccupant(self) && !utils.hasScriptVar(self, factions.IN_ADHOC_PVP_AREA))
+                return SCRIPT_CONTINUE;
             sendSystemMessage(self, restuss_event.SID_PVP_EXIT_MESSAGE);
             if (utils.hasScriptVar(self, factions.IN_ADHOC_PVP_AREA))
             {

@@ -1,5 +1,6 @@
 package script.theme_park.restuss_event;
 
+import script.library.atmospheric_flight;
 import script.library.factions;
 import script.library.regions;
 import script.library.restuss_event;
@@ -51,7 +52,7 @@ public class pvp_region extends script.base_script
             return;
         }
         for (obj_id player : players) {
-            if (factions.isImperial(player) || factions.isRebel(player)) {
+            if (atmospheric_flight.isAirborneOccupant(player) || factions.isImperial(player) || factions.isRebel(player)) {
                 continue;
             }
             warpPlayer(player, "rori", 5305, 80, 6188, null, 0, 0, 0);
