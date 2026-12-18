@@ -26,7 +26,7 @@ public class crafting_station_incubator extends script.systems.crafting.item.cra
         new resource_weight("useModifier", new resource_weight.weight[]
         {
             new resource_weight.weight(craftinglib.RESOURCE_TOUGHNESS, 1),
-            new resource_weight.weight(craftinglib.RESOURCE_HEAT_RESIST, 1)
+            new resource_weight.weight(craftinglib.RESOURCE_QUALITY, 1)
         }),
         new resource_weight("mechanism_quality", new resource_weight.weight[]
         {
