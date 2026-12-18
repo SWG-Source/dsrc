@@ -221,6 +221,12 @@ public class minigame extends script.base_script
         setFishingState(target, FS_CAST);
         LOG("fishing", "startFishing: storing initial data...");
         initializeFishingData(target, pole, castLoc);
+        if (isPlayer(target))
+        {
+            obj_id bait = getBait(pole);
+            String condition = getBaitStatusName(bait, getIntObjVar(bait, VAR_FISHING_BAIT_STATUS));
+            sendSystemMessage(target, utils.getStringName(bait) + " (" + condition + ")", null);
+        }
         dictionary params = new dictionary();
         params.put("pole", pole);
         params.put("castLoc", castLoc);
