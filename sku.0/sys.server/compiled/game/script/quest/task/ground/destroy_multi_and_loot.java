@@ -68,6 +68,14 @@ public class destroy_multi_and_loot extends script.quest.task.ground.base_task
                                 {
                                     creatureAcceptable = true;
                                 }
+                                // The Huntress accepts Plainswalkers even though they have their own social group.
+                                else if ("malkloc_plainswalker".equals(killedCreatureSocialGroup)
+                                        && "malkloc".equals(creatureSocialGroup)
+                                        && "quest/wod_sister1".equals(questName)
+                                        && "huntMalkloc".equals(groundquests.getTaskStringDataEntry(questCrc, taskId, "TASK_NAME")))
+                                {
+                                    creatureAcceptable = true;
+                                }
                                 if (creatureAcceptable)
                                 {
                                     if (regionAcceptable)
