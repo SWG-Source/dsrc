@@ -17,10 +17,10 @@ item_treasure_map_bar_piece_straight_s2_schematic	Bar Counter Large Schematic
 object/tangible/painting/painting_bothan_m.iff	Bothan Buff (Painting)
 object/tangible/painting/painting_bothan_f.iff	Bothan Beauty (Painting)
 object/tangible/veteran_reward/one_year_anniversary/painting_01.iff	Cast Wing in Flight
-item_painting_corl_02	Corellian Seaside (Painting)
+object/tangible/painting/painting_corl_02.iff	Corellian Seaside (Painting)
 item_content_decor_hologram_disk_03_01	Data Disk Hologram
 item_content_bubble_tank_02_01	Decorative Bubble Tank
-item_painting_droid_bright	Droid in Contrast
+object/tangible/painting/painting_droid_bright.iff	Droid in Contrast
 object/tangible/container/drum/treasure_drum.iff	Drum
 object/tangible/veteran_reward/one_year_anniversary/painting_09.iff	Emperor's Eyes (TIE Sentinel)
 item_event_lifeday_family_painting	Family Bonds

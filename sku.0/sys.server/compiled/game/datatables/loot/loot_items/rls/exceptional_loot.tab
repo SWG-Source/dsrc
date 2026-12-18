@@ -7,7 +7,7 @@ weapon_energy_lance_legendary	A Legendary Nightsister Energy Lance
 weapon_2h_sword_maul_legendary	A Legendary Power Hammer
 weapon_stun_baton_legendary	A Legendary Stun Baton
 weapon_rifle_legendary_t21	A Legendary T21 Rifle
-item_painting_rodian_f_ad_01	Advertisement (Rodian)
+object/tangible/painting/painting_rodian_f_ad_01.iff	Advertisement (Rodian)
 item_crystal_tyranus_cunning_01	Cunning of Tyranus
 item_forage_worm_dna	DNA Storage Device (Forage Worm)
 item_housepack_emperor_chair_01_01	Emperor's Senate Office Chair
