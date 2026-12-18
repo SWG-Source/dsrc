@@ -190,6 +190,8 @@ public class loader extends script.base_script
         dungeon_info.put("position_z", loc.z);
         replaceClusterWideData(manage_name, "base_cwdata_manager" + "-" + self, dungeon_info, true, lock_key);
         releaseClusterWideDataLock(manage_name, lock_key);
+        // A late initialization can miss the register's startup snapshot.
+        gcw.modifyPlanetaryBaseCount(self, intFac, 1);
         return SCRIPT_CONTINUE;
     }
 }

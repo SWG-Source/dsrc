@@ -682,6 +682,7 @@ public class gcw extends script.base_script
         }
         dictionary dict = new dictionary();
         dict.put("faction", faction);
+        dict.put("base", base.toString());
         dict.put("delta", delta);
         messageTo(planetRegister, "alterBaseCount", dict, 0, false);
     }
