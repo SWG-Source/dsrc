@@ -259,6 +259,8 @@ public class autostack extends script.base_script
         }
         setCount(item, (oldStackSize - newStackSize));
         setCount(newItem, newStackSize);
+        utils.setScriptVar(newItem, "unstacking", 1);
+        messageTo(newItem, "clearUnstackingScriptVar", null, 3, false);
         utils.removeScriptVar(player, "autostack.ignoreitems");
     }
     public boolean isContainerValidForStacking(obj_id self) throws InterruptedException
