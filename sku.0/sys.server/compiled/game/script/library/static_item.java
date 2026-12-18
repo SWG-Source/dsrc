@@ -5,8 +5,6 @@ import script.location;
 import script.obj_id;
 import script.string_id;
 
-import java.util.Arrays;
-
 public class static_item extends script.base_script
 {
     public static_item()
@@ -123,11 +121,19 @@ public class static_item extends script.base_script
         {
             setCount(newItem, chargeList);
         }
-        // Fixing because of null pointer.  Non-static arrays were referenced in a static method.
-        String[] no_trade_shared_items = dataTableGetStringColumn(ITEM_NO_TRADE_SHARED_TABLE, 0);
-        String[] no_trade_removable_items = dataTableGetStringColumn(ITEM_NO_TRADE_REMOVABLE_TABLE, 0);
-
-        if(no_trade_shared_items != null && no_trade_removable_items != null && (Arrays.asList(no_trade_shared_items).contains(itemName) || Arrays.asList(no_trade_removable_items).contains(itemName))) {
+        // GU16.14 keys are removable on existing items but unrestricted on new grants.
+        int removableRow = dataTableSearchColumnForString(itemName, 0, ITEM_NO_TRADE_REMOVABLE_TABLE);
+        if (removableRow >= 0 && dataTableGetInt(ITEM_NO_TRADE_REMOVABLE_TABLE, removableRow, "legacyOnly") != 0)
+        {
+            // The anniversary paintings also inherit this restriction from their templates.
+            if (hasScript(newItem, "item.special.nomove_furniture"))
+            {
+                detachScript(newItem, "item.special.nomove_furniture");
+                removeObjVar(newItem, "noTrade");
+            }
+        }
+        else if (removableRow >= 0 || dataTableSearchColumnForString(itemName, 0, ITEM_NO_TRADE_SHARED_TABLE) >= 0)
+        {
             setObjVar(newItem, "noTrade", 1);
         }
         initializeObject(newItem, itemData);
@@ -152,10 +158,9 @@ public class static_item extends script.base_script
             }
         }
         attachScript(object, "item.static_item_base");
-        // attaching the no_trade_removable script. 
-        // Doing this here instead of the above because this runs on Init for all existing static_items instead of only at creation time
-        String[] no_trade_removable_items = dataTableGetStringColumn(ITEM_NO_TRADE_REMOVABLE_TABLE, 0);
-        if(no_trade_removable_items != null && Arrays.asList(no_trade_removable_items).contains(itemName)) {
+        // Also restore the removal action on existing items after a character transfer.
+        if (dataTableSearchColumnForString(itemName, 0, ITEM_NO_TRADE_REMOVABLE_TABLE) >= 0)
+        {
             attachScript(object, "item.special.no_trade_removable");
         }
         if (!jedi.isCrystalTuned(object))

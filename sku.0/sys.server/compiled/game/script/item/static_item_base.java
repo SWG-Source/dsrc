@@ -83,7 +83,9 @@ public class static_item_base extends script.base_script
         }
         else 
         {
-            if (static_item.isUniqueStaticItem(self))
+            // GU16.14 makes the Holiday Firework Package tradable, but it remains unique.
+            if (static_item.isUniqueStaticItem(self)
+                    && (!"item_event_firework_show_04_02".equals(getStaticItemName(self)) || hasObjVar(self, "noTrade")))
             {
                 obj_id owner = getOwner(self);
                 obj_id inv = utils.getInventoryContainer(owner);

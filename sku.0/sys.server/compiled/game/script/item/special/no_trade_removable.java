@@ -52,6 +52,9 @@ public class no_trade_removable extends script.base_script {
                 if (hasScript(self, NO_TRADE_SCRIPT_NAME)) {
                     detachScript(self, NO_TRADE_SCRIPT_NAME);
                 }
+                if (hasScript(self, "item.special.nomove_furniture")) {
+                    detachScript(self, "item.special.nomove_furniture");
+                }
                 sendSystemMessage(player, SID_ITEM_MADE_TRADABLE);
                 CustomerServiceLog("noTrade", getPlayerName(player) + " (" + player + ") removed the noTrade ObjVar from object " + getTemplateName(self) + " (" + self + ")");
                 detachScript(self, SCRIPT_NAME);
