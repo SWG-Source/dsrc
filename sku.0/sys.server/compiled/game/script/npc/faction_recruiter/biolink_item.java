@@ -26,8 +26,7 @@ public class biolink_item extends script.base_script
     public static final string_id SID_SPECIES_CANNOT_EQUIP = new string_id("base_player", "species_cannot_equip");
     public int OnAttach(obj_id self) throws InterruptedException
     {
-        setBioLink(self, null);
-        return SCRIPT_CONTINUE;
+        return OnInitialize(self);
     }
     public int OnInitialize(obj_id self) throws InterruptedException
     {
