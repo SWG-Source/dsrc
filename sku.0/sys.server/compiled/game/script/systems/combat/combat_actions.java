@@ -450,6 +450,13 @@ public class combat_actions extends script.systems.combat.combat_base {
         if (baseCooldownTime < 0) {
             return SCRIPT_OVERRIDE;
         }
+        // The first two set ranks share an innate modifier. Use the equipped set buff to select the bead.
+        for (int rank = 3; rank >= 1; --rank) {
+            if (buff.hasBuff(self, "set_bonus_bh_utility_a_" + rank)) {
+                buff.applyBuff(self, self, "flawless_bead_" + rank);
+                break;
+            }
+        }
         float cooldownTimeMod = getEnhancedSkillStatisticModifierUncapped(self, "expertise_cooldown_line_bh_flawless_strike");
         setCommandTimerValue(self, TIMER_COOLDOWN, baseCooldownTime - cooldownTimeMod);
         return SCRIPT_CONTINUE;
