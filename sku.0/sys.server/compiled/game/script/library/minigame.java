@@ -423,7 +423,8 @@ public class minigame extends script.base_script
             debugSpeakMsg(target, "God Mode is keeping your bait fresh!");
         }
         LOG("fishing", "updateBaitStatus: roll = " + roll);
-        if (roll < 20)
+        // Keep the natural wear roll. Synthetic bait advances on one in 50 wear events.
+        if (roll < 20 && (!isSyntheticBait(bait) || rand(1, 50) == 1))
         {
             status++;
         }
