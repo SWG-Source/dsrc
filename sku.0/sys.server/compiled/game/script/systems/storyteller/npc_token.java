@@ -116,6 +116,12 @@ public class npc_token extends script.base_script
         }
         else if (menuItem == menu_info_types.SERVER_MENU1)
         {
+            obj_id whatAmIStandingOn = getStandingOn(player);
+            if (isIdValid(whatAmIStandingOn) && player_structure.isBuilding(whatAmIStandingOn))
+            {
+                sendSystemMessage(player, new string_id("storyteller", "placement_not_on_a_building"));
+                return SCRIPT_CONTINUE;
+            }
             sendDirtyObjectMenuNotification(self);
             location startLoc = newLoc;
             location columnPosition = startLoc;
