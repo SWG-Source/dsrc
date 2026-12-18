@@ -67,6 +67,7 @@ human_male	hair	hslider	eyebrows	index_style_eyebrow							1				hair	4	cosmetic
 human_male	hair	hslider	beard	index_style_beard							1				hair	4	cosmetic
 human_male	hair	color	color_hair	index_color_1										1	hair	1	cosmetic
 human_male	hair	color	color_facial_hair	index_color_facial_hair			index_color_1								hair	2	cosmetic
+human_male	hair_trim	color	color_trim	index_color_2										1	hair	2	cosmetic
 moncal_male	body	hslider	muscle	blend_muscle											body	3	physical
 moncal_male	body	hslider	height		1										body	5	physical
 moncal_male	body	hslider	weight	"blend_skinny,blend_fat"											body	7	physical
@@ -362,6 +363,7 @@ human_female	cosmetic	color	color_lip	index_color_lips								0			face	1	cosmeti
 human_female	hair	hslider	eyebrows	index_style_eyebrow							1				hair	4	cosmetic
 human_female	hair	color	color_hair	index_color_1										1	hair	1	cosmetic
 human_female	hair	color	color_eyebrows	index_color_facial_hair			index_color_1								hair	1	cosmetic
+human_female	hair_trim	color	color_trim	index_color_2										1	hair	2	cosmetic
 ithorian_female	body	hslider	muscle	blend_muscle											body	3	physical
 ithorian_female	body	hslider	height		1										body	5	physical
 ithorian_female	body	hslider	weight	"blend_skinny,blend_fat"											body	7	physical

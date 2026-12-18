@@ -68,11 +68,13 @@ human_female	eyes_nose			head	1.1
 human_female	face			head	1.1
 human_female	cosmetic			head	1.1
 human_female	hair	1		head	1.1
+human_female	hair_trim	1		head	1.1
 human_male	body			root	
 human_male	eyes_nose			head	1.1
 human_male	face			head	1.1
 human_male	freckles			head	1.1
 human_male	hair	1		head	1.1
+human_male	hair_trim	1		head	1.1
 ithorian_female	body			root	1.17
 ithorian_female	trunk			face_focus	0.8
 ithorian_female	face			face_focus	0.8
