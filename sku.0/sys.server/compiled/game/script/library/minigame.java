@@ -332,6 +332,7 @@ public class minigame extends script.base_script
         {
             cleanupBait(target, pole);
             utils.removeScriptVar(pole, SCRIPTVAR_IN_USE);
+            sendDirtyObjectMenuNotification(pole);
         }
         if (!utils.hasScriptVar(target, "noAnimate"))
         {
@@ -453,26 +454,34 @@ public class minigame extends script.base_script
         int baitStatus = getIntObjVar(pole, VAR_FISHING_BAIT_STATUS);
         if (baitStatus > BS_FRESH)
         {
-            incrementCount(bait, -1);
-            String stringStatus = getBaitStatusName(bait, baitStatus);
-            if (stringStatus != null)
-            {
-                prose_package ppTossBait = prose.getPackage(PROSE_TOSS_BAIT, bait, stringStatus);
-                sendSystemMessageProse(target, ppTossBait);
-            }
-            else 
-            {
-                sendSystemMessage(target, SID_TOSS_BAIT);
-            }
-            if (getCount(bait) < 1)
-            {
-                sendSystemMessage(target, new string_id(STF_FISH, "out_of_bait"));
-                destroyObject(bait);
-            }
+            discardBait(target, bait, baitStatus);
         }
         else if (baitStatus == BS_NONE)
         {
             removeObjVar(bait, VAR_FISHING_BAIT_STATUS);
+        }
+    }
+    public static void discardBait(obj_id target, obj_id bait, int baitStatus) throws InterruptedException
+    {
+        if (!incrementCount(bait, -1))
+        {
+            return;
+        }
+        // The condition belongs to the active unit, not the remaining stack.
+        removeObjVar(bait, VAR_FISHING_BAIT_STATUS);
+        String stringStatus = getBaitStatusName(bait, baitStatus);
+        if (stringStatus != null)
+        {
+            sendSystemMessageProse(target, prose.getPackage(PROSE_TOSS_BAIT, bait, stringStatus));
+        }
+        else
+        {
+            sendSystemMessage(target, SID_TOSS_BAIT);
+        }
+        if (getCount(bait) < 1)
+        {
+            sendSystemMessage(target, new string_id(STF_FISH, "out_of_bait"));
+            destroyObject(bait);
         }
     }
     public static boolean isFishingPoleBaited(obj_id pole) throws InterruptedException

@@ -22,6 +22,36 @@ public class pole extends script.base_script
     private static final string_id SID_NO_FISH_IN_SPACE = new string_id("space/space_interaction", "no_fish_in_space");
     private static final string_id ELUSIVE_FISH_LEADERBOARD = new string_id(minigame.STF_FISH, "mnu_fishing_record_elusive_fish");
     private static final String STF_FISH = "fishing";
+    private static final String DISCARD_OFFER = "fishing.discardOffer";
+    private static final int DISCARD_WORN = menu_info_types.SERVER_MENU4;
+    private static final int DISCARD_SHREDDED = menu_info_types.SERVER_MENU5;
+    private int syntheticDiscardAction(obj_id bait) throws InterruptedException
+    {
+        if (!minigame.isSyntheticBait(bait) || !hasObjVar(bait, minigame.VAR_FISHING_BAIT_STATUS))
+        {
+            return 0;
+        }
+        switch (getIntObjVar(bait, minigame.VAR_FISHING_BAIT_STATUS))
+        {
+            case minigame.BS_SOGGY:
+                return DISCARD_WORN;
+            case minigame.BS_MUSH:
+                return DISCARD_SHREDDED;
+            default:
+                return 0;
+        }
+    }
+    public int OnReceivedItem(obj_id self, obj_id srcContainer, obj_id transferer, obj_id item) throws InterruptedException
+    {
+        sendDirtyObjectMenuNotification(self);
+        return SCRIPT_CONTINUE;
+    }
+    public int OnLostItem(obj_id self, obj_id destContainer, obj_id transferer, obj_id item) throws InterruptedException
+    {
+        utils.removeScriptVar(self, DISCARD_OFFER);
+        sendDirtyObjectMenuNotification(self);
+        return SCRIPT_CONTINUE;
+    }
     public int OnObjectMenuRequest(obj_id self, obj_id player, menu_info mi) throws InterruptedException
     {
         String planetName = getCurrentSceneName();
@@ -43,7 +73,15 @@ public class pole extends script.base_script
             {
                 if (held == self)
                 {
-                    mi.addRootMenu(menu_info_types.SERVER_MENU2, MNU_START_FISHING);
+                    int start = mi.addRootMenu(menu_info_types.SERVER_MENU2, MNU_START_FISHING);
+                    obj_id bait = minigame.getBait(self);
+                    int discard = syntheticDiscardAction(bait);
+                    if (discard != 0)
+                    {
+                        utils.setScriptVar(self, DISCARD_OFFER, bait);
+                        String label = discard == DISCARD_WORN ? "mnu_discard_worn_synthetic_bait" : "mnu_discard_shredded_synthetic_bait";
+                        mi.addSubMenu(start, discard, new string_id(STF_FISH, label));
+                    }
                 }
             }
             else 
@@ -73,6 +111,15 @@ public class pole extends script.base_script
             if (item == menu_info_types.SERVER_MENU2)
             {
                 queueCommand(player, (138370278), null, "", COMMAND_PRIORITY_DEFAULT);
+            }
+            else if (item == DISCARD_WORN || item == DISCARD_SHREDDED)
+            {
+                obj_id offered = utils.getObjIdScriptVar(self, DISCARD_OFFER);
+                utils.removeScriptVar(self, DISCARD_OFFER);
+                if (held == self && !minigame.isPoleInUse(self) && offered == minigame.getBait(self) && item == syntheticDiscardAction(offered))
+                {
+                    minigame.discardBait(player, offered, getIntObjVar(offered, minigame.VAR_FISHING_BAIT_STATUS));
+                }
             }
             else if (item == menu_info_types.SERVER_MENU3)
             {
