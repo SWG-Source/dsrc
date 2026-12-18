@@ -415,8 +415,19 @@ public class bounty_hunter extends script.base_script
     public static void endBountySession(obj_id hunter, obj_id target, boolean hunterWon) throws InterruptedException
     {
     }
+    private static void recordBountyFight(obj_id hunter, obj_id target, boolean hunterWon, boolean space) throws InterruptedException
+    {
+        String scene = space ? "space" : "ground";
+        modifyCollectionSlotValue(hunter, (hunterWon ? "pbs_kill_bh_kills_" : "pbs_kill_bh_killed_") + scene, 1);
+        modifyCollectionSlotValue(target, (hunterWon ? "pbs_kill_mark_killed_" : "pbs_kill_mark_kills_") + scene, 1);
+    }
     public static void winBountyMission(obj_id hunter, obj_id target) throws InterruptedException
     {
+        winBountyMission(hunter, target, false);
+    }
+    public static void winBountyMission(obj_id hunter, obj_id target, boolean space) throws InterruptedException
+    {
+        recordBountyFight(hunter, target, true, space);
         int bountyValue = 0;
         if (hasObjVar(target, "bounty.amount"))
         {
@@ -469,6 +480,11 @@ public class bounty_hunter extends script.base_script
     }
     public static void loseBountyMission(obj_id hunter, obj_id target) throws InterruptedException
     {
+        loseBountyMission(hunter, target, false);
+    }
+    public static void loseBountyMission(obj_id hunter, obj_id target, boolean space) throws InterruptedException
+    {
+        recordBountyFight(hunter, target, false, space);
         prose_package pp = new prose_package();
         pp = prose.setStringId(pp, new string_id("bounty_hunter", "bounty_failed_hunter"));
         pp = prose.setTT(pp, target);
