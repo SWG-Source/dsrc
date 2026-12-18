@@ -3,6 +3,7 @@ package script.library;
 import script.combat_engine.hit_result;
 import script.dictionary;
 import script.location;
+import script.systems.gcw.gcw_city;
 import script.obj_id;
 
 public class atmospheric_base_turret extends script.base_script
@@ -72,6 +73,8 @@ public class atmospheric_base_turret extends script.base_script
 
     private static final String RESTUSS = "atmosphericTarget.restuss";
 
+    private static final int CONDITION_COMBATANT_NPC = 0x80000000;
+    private static final String COMBATANT_NPC = "atmosphericTarget.combatant";
     private static final String OVERRIDE = "atmosphericTarget.override";
     private static final String OVERRIDE_HIT = "atmosphericTarget.overrideHit";
     private static final String OVERRIDE_MARKER = "atmosphericPatrol.override";
@@ -97,6 +100,7 @@ public class atmospheric_base_turret extends script.base_script
                 if (!atmospheric_target_practice.isEligibleRat(npc))
                     updateNetworkTriggerVolume(npc, 0.0f);
                 utils.removeScriptVar(npc, OVERRIDE);
+                utils.removeScriptVar(npc, COMBATANT_NPC);
                 utils.removeScriptVar(npc, SOLDIER);
                 utils.removeScriptVar(npc, TARGET_SIDE);
                 utils.removeScriptVar(npc, PULSE_PENDING);
@@ -110,7 +114,11 @@ public class atmospheric_base_turret extends script.base_script
         int side = pvpGetAlignedFaction(npc) == atmospheric_flight.FACTION_REBEL_HASH ?
             factions.FACTION_FLAG_REBEL : factions.FACTION_FLAG_IMPERIAL;
         utils.setScriptVar(npc, TARGET_SIDE, side);
-        utils.setScriptVar(npc, OVERRIDE, rule == atmospheric_npc_targets.LAUNCHER_WITH_LOOT);
+        utils.setScriptVar(npc, OVERRIDE, (rule & atmospheric_npc_targets.LAUNCHER_WITH_LOOT) != 0);
+        if ((rule & atmospheric_npc_targets.COMBATANT) != 0)
+            utils.setScriptVar(npc, COMBATANT_NPC, true);
+        else
+            utils.removeScriptVar(npc, COMBATANT_NPC);
         utils.setScriptVar(npc, SOLDIER, true);
         setObjVar(npc, OVERRIDE_MARKER, 1);
         setObjVar(npc, "atmosphericPatrol.soldier", 1);
@@ -410,8 +418,73 @@ public class atmospheric_base_turret extends script.base_script
         }
     }
 
+    // Use the city controller's announcement footprint throughout construction and combat.
+    // Horizontal distance prevents altitude or shooting across the perimeter from bypassing it.
+    private static boolean inActiveInvasion(location point) throws InterruptedException
+    {
+        if (point == null)
+            return true;
+        location center;
+        float radius;
+        String city;
+        String controller;
+        switch (point.area)
+        {
+            case "tatooine":
+                center = gcw_city.BESTINE_ANNOUNCEMENT_ORIGIN;
+                radius = gcw_city.BESTINE_ANNOUNCEMENT_RADIUS;
+                city = gcw.CITY_BESTINE;
+                controller = gcw.GCW_SEQUENCER_BESTINE;
+                break;
+            case "talus":
+                center = gcw_city.DEARIC_ANNOUNCEMENT_ORIGIN;
+                radius = gcw_city.DEARIC_ANNOUNCEMENT_RADIUS;
+                city = gcw.CITY_DEARIC;
+                controller = gcw.GCW_SEQUENCER_DEARIC;
+                break;
+            case "naboo":
+                center = gcw_city.KEREN_ANNOUNCEMENT_ORIGIN;
+                radius = gcw_city.KEREN_ANNOUNCEMENT_RADIUS;
+                city = gcw.CITY_KEREN;
+                controller = gcw.GCW_SEQUENCER_KEREN;
+                break;
+            default:
+                return false;
+        }
+        float dx = point.x - center.x, dz = point.z - center.z;
+        if (dx * dx + dz * dz > radius * radius)
+            return false;
+        obj_id sequencer = utils.stringToObjId(controller);
+        if (isIdValid(sequencer) && exists(sequencer) && utils.hasScriptVar(sequencer, "gcw.invasionRunning"))
+            return true;
+        obj_id planet = getPlanetByName("tatooine");
+        return !isIdValid(planet) || utils.hasScriptVar(planet, "gcw.invasionRunning." + city);
+    }
+
+    private static boolean allowsCombatant(obj_id npc) throws InterruptedException
+    {
+        return utils.hasScriptVar(npc, COMBATANT_NPC) && utils.hasScriptVar(npc, OVERRIDE) &&
+            !utils.hasScriptVar(npc, INVASION_SESSION) && !utils.hasScriptVar(npc, RESTUSS) &&
+            !inActiveInvasion(getWorldLocation(npc));
+    }
+
+    private static boolean combatantEngagement(obj_id npc, obj_id ship) throws InterruptedException
+    {
+        return allowsCombatant(npc) && !inActiveInvasion(getWorldLocation(ship)) &&
+            !atmospheric_flight.isRestussAirspace(getWorldLocation(ship));
+    }
+
+    private static boolean eligibleStatus(int status, boolean combatant)
+    {
+        return status == PVPTYPE_DECLARED || (combatant && status == PVPTYPE_COVERT);
+    }
+
     private static void refreshTargetCondition(obj_id turret, boolean targetable) throws InterruptedException
     {
+        if (targetable && allowsCombatant(turret))
+            setCondition(turret, CONDITION_COMBATANT_NPC);
+        else if (hasCondition(turret, CONDITION_COMBATANT_NPC))
+            clearCondition(turret, CONDITION_COMBATANT_NPC);
         if (targetable)
         {
             setCondition(turret, CONDITION_ATMOSPHERIC_HQ_TURRET);
@@ -444,8 +517,11 @@ public class atmospheric_base_turret extends script.base_script
 
     private static String getTargetFailure(obj_id turret, obj_id ship) throws InterruptedException
     {
-        if (pvpGetType(ship) != PVPTYPE_DECLARED || !hasObjVar(ship, "spaceFaction.overt") ||
-            !hasObjVar(ship, "spaceFaction.FactionOverride"))
+        boolean combatant = combatantEngagement(turret, ship);
+        int shipStatus = pvpGetType(ship);
+        if (!eligibleStatus(shipStatus, combatant) ||
+            (shipStatus == PVPTYPE_DECLARED && (!hasObjVar(ship, "spaceFaction.overt") ||
+            !hasObjVar(ship, "spaceFaction.FactionOverride"))))
         {
             return "ship not declared";
         }
@@ -455,7 +531,7 @@ public class atmospheric_base_turret extends script.base_script
             return "ship protected or destroyed";
         }
         obj_id pilot = getPilotId(ship);
-        if (!isIdValid(pilot) || !exists(pilot) || pvpGetType(pilot) != PVPTYPE_DECLARED)
+        if (!isIdValid(pilot) || !exists(pilot) || !eligibleStatus(pvpGetType(pilot), combatant))
         {
             return "pilot missing or not declared";
         }
@@ -474,7 +550,9 @@ public class atmospheric_base_turret extends script.base_script
             pilotFaction == atmospheric_flight.FACTION_REBEL_HASH) ||
             (baseFaction == atmospheric_flight.FACTION_REBEL_HASH &&
             pilotFaction == atmospheric_flight.FACTION_IMPERIAL_HASH);
-        if (!opposing || getIntObjVar(ship, "spaceFaction.FactionOverride") != pilotFaction)
+        int shipFaction = shipStatus == PVPTYPE_COVERT ? space_transition.shipCombatantFaction(ship, pilot) :
+            getIntObjVar(ship, "spaceFaction.FactionOverride");
+        if (!opposing || shipFaction != pilotFaction)
         {
             return "faction mismatch (base=" + baseFaction + ", pilot=" + pilotFaction + ")";
         }
@@ -626,9 +704,9 @@ public class atmospheric_base_turret extends script.base_script
                 failure = "gunner unavailable";
             else if (shooter != getPilotId(ship) && !atmospheric_flight.passesRestussCombatCheck(ship, shooter, turret))
                 failure = "Restuss gunner not eligible";
-            else if (pvpGetType(shooter) != PVPTYPE_DECLARED)
+            else if (!eligibleStatus(pvpGetType(shooter), combatantEngagement(turret, ship)))
                 failure = "gunner not declared";
-            else if (pvpGetAlignedFaction(shooter) != getIntObjVar(ship, "spaceFaction.FactionOverride"))
+            else if (pvpGetAlignedFaction(shooter) != pvpGetAlignedFaction(getPilotId(ship)))
                 failure = "gunner faction does not match ship";
             else if (hasScript(turret, TARGET_SCRIPT) ? !pvpCanAttack(shooter, turret) :
                 !advanced_turret.validateAttacker(turret, shooter))

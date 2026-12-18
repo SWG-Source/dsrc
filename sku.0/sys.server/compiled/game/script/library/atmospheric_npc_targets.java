@@ -13,8 +13,14 @@ public class atmospheric_npc_targets extends script.base_script
     private static final String LOOT_SHOOTER = "atmosphericFlight.npcLootShooter";
     // The game script loader cannot resolve nested enum classes.
     public static final int DENY = 0, LAUNCHER = 1, LAUNCHER_WITH_LOOT = 2;
+    public static final int COMBATANT = 4;
 
     private static void addRule(Map<String, Integer> rules, String key, String attack, String loot, String response)
+    {
+        addRule(rules, key, attack, loot, response, null);
+    }
+
+    private static void addRule(Map<String, Integer> rules, String key, String attack, String loot, String response, String minimum)
     {
         if (key == null || key.trim().isEmpty())
             return;
@@ -28,6 +34,8 @@ public class atmospheric_npc_targets extends script.base_script
                 rule = LAUNCHER;
         }
         // An invalid/duplicate exact row must also block a broader group rule.
+        if (rule != DENY && "combatant".equals(minimum))
+            rule |= COMBATANT;
         rules.put(id, rule);
     }
 
@@ -38,10 +46,12 @@ public class atmospheric_npc_targets extends script.base_script
             dataTableHasColumn(TABLE, "can_attack") && dataTableHasColumn(TABLE, "can_drop_loot") &&
             dataTableHasColumn(TABLE, "response"))
         {
+            boolean hasMinimum = dataTableHasColumn(TABLE, "min_pvp_status");
             int rows = dataTableGetNumRows(TABLE);
             for (int i = 0; i < rows; ++i)
                 addRule(rules, dataTableGetString(TABLE, i, "npc_id"), dataTableGetString(TABLE, i, "can_attack"),
-                    dataTableGetString(TABLE, i, "can_drop_loot"), dataTableGetString(TABLE, i, "response"));
+                    dataTableGetString(TABLE, i, "can_drop_loot"), dataTableGetString(TABLE, i, "response"),
+                    hasMinimum ? dataTableGetString(TABLE, i, "min_pvp_status") : null);
         }
         if ("true".equalsIgnoreCase(getConfigSetting("GameServer", "atmosphericBaseTurretReturnFireDiagnostics")))
             System.out.println("GCW_OVERRIDE_RULES scene=" + getCurrentSceneName() + " rules=" + rules);
