@@ -4877,11 +4877,33 @@ public class pet_lib extends script.base_script
         }
         return true;
     }
+    public static boolean canUsePetDeviceDuringPerformance(obj_id player, obj_id device) throws InterruptedException
+    {
+        if (!hasScript(player, performance.DANCE_HEARTBEAT_SCRIPT) && !hasScript(player, performance.MUSIC_HEARTBEAT_SCRIPT))
+        {
+            return false;
+        }
+        if (getContainedBy(device) != utils.getPlayerDatapad(player) || isMountPcd(device))
+        {
+            return false;
+        }
+        int type = getPcdPetType(device);
+        // Call and Store share PET_CALL. Only Call is allowed for a droid.
+        if (type == PET_TYPE_DROID)
+        {
+            return !callable.hasCDCallable(device);
+        }
+        return type == PET_TYPE_FAMILIAR || type == PET_TYPE_NPC || beast_lib.isValidBCD(device);
+    }
     public static void createPetFromData(obj_id petControlDevice) throws InterruptedException
     {
         createPetFromData(petControlDevice, null);
     }
     public static void createPetFromData(obj_id petControlDevice, obj_id objContainer) throws InterruptedException
+    {
+        createPetFromData(petControlDevice, objContainer, null);
+    }
+    public static void createPetFromData(obj_id petControlDevice, obj_id objContainer, obj_id deviceCaller) throws InterruptedException
     {
         String creatureName = getStringObjVar(petControlDevice, "pet.creatureName");
         if (creatureName == null || creatureName.equals(""))
@@ -4947,7 +4969,9 @@ public class pet_lib extends script.base_script
             }
         }
         obj_id pet = null;
-        if (getPosture(master) != POSTURE_UPRIGHT)
+        int posture = getPosture(master);
+        if (posture != POSTURE_UPRIGHT && !(posture == POSTURE_SKILL_ANIMATING && deviceCaller == master &&
+                getPerformanceType(master) != 0 && canUsePetDeviceDuringPerformance(master, petControlDevice)))
         {
             sendSystemMessage(master, SID_SYS_CANT_CALL);
             return;

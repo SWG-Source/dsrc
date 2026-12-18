@@ -50,7 +50,8 @@ public class beast_control_device extends script.base_script
     }
     public int OnObjectMenuSelect(obj_id self, obj_id player, int item) throws InterruptedException
     {
-        if (ai_lib.aiIsDead(player) || getPerformanceType(player) != 0)
+        if (ai_lib.aiIsDead(player) || (getPerformanceType(player) != 0 &&
+                (item != menu_info_types.PET_CALL || !pet_lib.canUsePetDeviceDuringPerformance(player, self))))
         {
             sendSystemMessage(player, new string_id("spam", "cant_do_it_state"));
             return SCRIPT_CONTINUE;

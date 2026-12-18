@@ -189,7 +189,8 @@ public class pet_control_device extends script.base_script
     }
     public int OnObjectMenuSelect(obj_id self, obj_id player, int item) throws InterruptedException
     {
-        if (ai_lib.aiIsDead(player) || getPerformanceType(player) != 0)
+        if (ai_lib.aiIsDead(player) || (getPerformanceType(player) != 0 &&
+                (item != menu_info_types.PET_CALL || !pet_lib.canUsePetDeviceDuringPerformance(player, self))))
         {
             sendSystemMessage(player, new string_id("spam", "cant_do_it_state"));
             return SCRIPT_CONTINUE;
@@ -372,6 +373,7 @@ public class pet_control_device extends script.base_script
             dictionary data = new dictionary();
             data.put("player", player);
             data.put("pcd", self);
+            data.put("performanceCall", getPerformanceType(player) != 0);
             utils.setScriptVar(player, CALLED_FOR_PET, getGameTime());
             utils.setScriptVar(player, pet_lib.CALL_FINISH, callTime);
             utils.setScriptVar(player, "petCreationPending", (getGameTime() + pet_lib.BUTTON_MASHING_DELAY));
@@ -440,6 +442,14 @@ public class pet_control_device extends script.base_script
     {
         obj_id player = params.getObjId("player");
         obj_id pcd = params.getObjId("pcd");
+        boolean performanceCall = params.getBoolean("performanceCall");
+        // A delayed Call must not create a second pet or follow a transferred device.
+        if (performanceCall && (ai_lib.aiIsDead(player) || getContainedBy(pcd) != utils.getPlayerDatapad(player) ||
+                pet_lib.isMountPcd(pcd) || callable.hasCDCallable(pcd) || pet_lib.hasMaxPets(player, pet_lib.getPcdPetType(pcd))))
+        {
+            utils.removeScriptVar(player, CALLED_FOR_PET);
+            return SCRIPT_CONTINUE;
+        }
         if (ai_lib.isInCombat(player) || pet_lib.wasInCombat(player))
         {
             utils.removeScriptVar(player, CALLED_FOR_PET);
@@ -476,7 +486,7 @@ public class pet_control_device extends script.base_script
                 return SCRIPT_CONTINUE;
             }
         }
-        pet_lib.createPetFromData(pcd);
+        pet_lib.createPetFromData(pcd, null, performanceCall ? player : null);
         obj_id pet = callable.getCDCallable(pcd);
         if (pet_lib.isMountPcd(pcd))
         {
