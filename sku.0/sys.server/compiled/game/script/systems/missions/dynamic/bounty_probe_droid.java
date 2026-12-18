@@ -126,8 +126,12 @@ public class bounty_probe_droid extends script.systems.missions.base.mission_dyn
         }
         else if (item == menu_info_types.SERVER_PROBE_DROID_FIND_TARGET)
         {
+            if (!bounty_hunter.canLaunchBountyDroid(player, objMission))
+            {
+                return SCRIPT_CONTINUE;
+            }
             location currentPlayerLocation = getLocation(player);
-            if (isValidId(currentPlayerLocation.cell))
+            if (isValidId(currentPlayerLocation.cell) && !(isSpaceScene() && intDroidType == DROID_SEEKER))
             {
                 string_id strResponse = new string_id("mission/mission_generic", "not_in_house");
                 sendSystemMessage(player, strResponse);
@@ -152,12 +156,19 @@ public class bounty_probe_droid extends script.systems.missions.base.mission_dyn
                 {
                     dctParams.put("playerBounty", 1);
                 }
-                location locHeading = getHeading(player);
-                location locSpawnLocation = getLocation(player);
-                locSpawnLocation.x = locSpawnLocation.x + locHeading.x;
-                locSpawnLocation.z = locSpawnLocation.z + locHeading.z;
-                obj_id objSeeker = createObject("object/creature/npc/droid/bounty_seeker.iff", locSpawnLocation);
-                messageTo(objSeeker, "takeOff", null, 5, true);
+                if (!isSpaceScene())
+                {
+                    location locHeading = getHeading(player);
+                    location locSpawnLocation = getLocation(player);
+                    locSpawnLocation.x = locSpawnLocation.x + locHeading.x;
+                    locSpawnLocation.z = locSpawnLocation.z + locHeading.z;
+                    obj_id objSeeker = createObject("object/creature/npc/droid/bounty_seeker.iff", locSpawnLocation);
+                    messageTo(objSeeker, "takeOff", null, 5, true);
+                }
+                else
+                {
+                    utils.setScriptVar(objMission, "intTracking", 1);
+                }
                 messageTo(objMission, "halfwayNotification", dctParams, 40, true);
                 messageTo(objMission, "halfwayNotification", dctParams, 60, true);
                 messageTo(objMission, "findTarget", dctParams, 10, true);

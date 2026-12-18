@@ -607,14 +607,32 @@ public class bounty_hunter extends script.base_script
         }
         return points;
     }
+    public static boolean canLaunchBountyDroid(obj_id player, obj_id mission) throws InterruptedException
+    {
+        if (!isSpaceScene())
+        {
+            return true;
+        }
+        if (!isIdValid(mission) || !isIdValid(getObjIdObjVar(mission, "objTarget")))
+        {
+            sendSystemMessage(player, new string_id("mission/mission_generic", "in_space"));
+            return false;
+        }
+        obj_id ship = space_transition.getContainingShip(player);
+        if (!isIdValid(ship) || getOwner(ship) != player)
+        {
+            sendSystemMessage(player, "You must be aboard your own ship to launch a bounty droid.", null);
+            return false;
+        }
+        return true;
+    }
     public static void probeDroidTrackTarget(obj_id player, obj_id droid) throws InterruptedException
     {
         int intDroidType = getIntObjVar(droid, "intDroidType");
-        obj_id objBountyMission = getBountyMission(player);
         obj_id objMission = getBountyMission(player);
         dictionary dctParams = new dictionary();
         dctParams.put("objPlayer", player);
-        if (!hasCommand(player, "droid_track"))
+        if (!hasCommand(player, "droid_track") || !canLaunchBountyDroid(player, objMission))
         {
             return;
         }
@@ -663,7 +681,7 @@ public class bounty_hunter extends script.base_script
         if (intDroidType == DROID_SEEKER)
         {
             location locSpawnLocation = getLocation(player);
-            if (isValidId(locSpawnLocation.cell))
+            if (!isSpaceScene() && isValidId(locSpawnLocation.cell))
             {
                 string_id strResponse = new string_id("mission/mission_generic", "not_in_house");
                 sendSystemMessage(player, strResponse);
@@ -686,11 +704,14 @@ public class bounty_hunter extends script.base_script
             {
                 dctParams.put("playerBounty", 1);
             }
-            location locHeading = getHeading(player);
-            locSpawnLocation.x = locSpawnLocation.x + locHeading.x;
-            locSpawnLocation.z = locSpawnLocation.z + locHeading.z;
-            obj_id objSeeker = createObject("object/creature/npc/droid/bounty_seeker.iff", locSpawnLocation);
-            messageTo(objSeeker, "takeOff", null, 5, true);
+            if (!isSpaceScene())
+            {
+                location locHeading = getHeading(player);
+                locSpawnLocation.x = locSpawnLocation.x + locHeading.x;
+                locSpawnLocation.z = locSpawnLocation.z + locHeading.z;
+                obj_id objSeeker = createObject("object/creature/npc/droid/bounty_seeker.iff", locSpawnLocation);
+                messageTo(objSeeker, "takeOff", null, 5, true);
+            }
             string_id strSpam = new string_id("mission/mission_generic", "seeker_droid_launched");
             sendSystemMessage(player, strSpam);
             messageTo(objMission, "halfwayNotification", dctParams, 40, true);
@@ -716,6 +737,10 @@ public class bounty_hunter extends script.base_script
             return false;
         }
         if (!isValidId(droid) || !exists(droid))
+        {
+            return false;
+        }
+        if (!canLaunchBountyDroid(player, objMission))
         {
             return false;
         }
