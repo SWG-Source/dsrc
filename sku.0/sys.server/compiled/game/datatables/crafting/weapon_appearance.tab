@@ -1937,7 +1937,7 @@ slot																																		resource	0	sword_core_jacket	steel_duraniu
 slot																																		resource	0	grip	petrochem_inert_polymer	60																												
 slot																																		template	0	vibration_generator	object/tangible/component/weapon/vibro_unit_base.iff	1																												
 slot																																		template	0	weapon_core	object/tangible/component/weapon/core/weapon_core_melee_base.iff	1																												
-weapon	pistol	weapon_appearance_pistol_mandalorian		systems.crafting.weapon.core.crafting_new_weapon_final	0	weapon	7	weapon_crafting		object/weapon/ranged/pistol/pistol_mandalorian.iff	object/weapon/ranged/pistol/pistol_mandalorian.iff	40	450	800	1100	0	0	0	0	0	0	energy	none	-1	-1	pistol	pistol	1	1	100	100		35							sys.server/compiled/game/object/draft_schematic/weapon/appearance/																							0	42	0	20
+weapon	pistol	weapon_appearance_pistol_mandalorian		systems.crafting.weapon.core.crafting_new_weapon_final	0	weapon	7	weapon_crafting		object/weapon/ranged/pistol/pistol_mandalorian.iff	object/weapon/ranged/pistol/pistol_mandalorian.iff	40	450	800	1100	0	0	0	0	0	0	energy	none	-1	-1	pistol	pistol	1	1	100	100		35							sys.server/compiled/game/object/draft_schematic/weapon/appearance/																							0	52	0	30
 slot																																		resource	0	frame_assembly	steel_ditanium	85																												
 slot																																		resource	0	receiver_assembly	copper_mythra	40																												
 slot																																		resource	0	grip_assembly	petrochem_inert_polymer	28																												
@@ -1945,7 +1945,7 @@ slot																																		template	0	barrel_pistol_projectile	object
 slot																																		template	0	weapon_core	object/tangible/component/weapon/core/weapon_core_ranged_base.iff	1																												
 slot																																		template	1	scope	object/tangible/component/weapon/scope_weapon_base.iff	1	scope																											
 slot																																		template	1	stock	object/tangible/component/weapon/stock_base.iff	1	stock																											
-weapon	pistol	weapon_appearance_pistol_rebel		systems.crafting.weapon.core.crafting_new_weapon_final	0	weapon	7	weapon_crafting		object/weapon/ranged/pistol/pistol_rebel.iff	object/weapon/ranged/pistol/pistol_rebel.iff	40	450	800	1100	0	0	0	0	0	0	energy	none	-1	-1	pistol	pistol	1	1	100	100		35							sys.server/compiled/game/object/draft_schematic/weapon/appearance/																							0	42	0	20
+weapon	pistol	weapon_appearance_pistol_rebel		systems.crafting.weapon.core.crafting_new_weapon_final	0	weapon	7	weapon_crafting		object/weapon/ranged/pistol/pistol_rebel.iff	object/weapon/ranged/pistol/pistol_rebel.iff	40	450	800	1100	0	0	0	0	0	0	energy	none	-1	-1	pistol	pistol	1	1	100	100		35							sys.server/compiled/game/object/draft_schematic/weapon/appearance/																							0	52	0	30
 slot																																		resource	0	frame_assembly	steel_thoranium	85																												
 slot																																		resource	0	receiver_assembly	copper_codoan	40																												
 slot																																		resource	0	grip_assembly	petrochem_inert_polymer	28																												
@@ -1953,7 +1953,7 @@ slot																																		template	0	barrel_pistol_projectile	object
 slot																																		template	0	weapon_core	object/tangible/component/weapon/core/weapon_core_ranged_base.iff	1																												
 slot																																		template	1	scope	object/tangible/component/weapon/scope_weapon_base.iff	1	scope																											
 slot																																		template	1	stock	object/tangible/component/weapon/stock_base.iff	1	stock																											
-weapon	carbine	weapon_appearance_carbine_mandalorian		systems.crafting.weapon.core.crafting_new_weapon_final	0	weapon	7	weapon_crafting		object/weapon/ranged/carbine/carbine_mandalorian.iff	object/weapon/ranged/carbine/carbine_mandalorian.iff	40	450	800	1100	0	0	0	0	0	0	energy	none	-1	-1	carbine	carbine	1	1	100	100		50							sys.server/compiled/game/object/draft_schematic/weapon/appearance/																							0	42	0	20
+weapon	carbine	weapon_appearance_carbine_mandalorian		systems.crafting.weapon.core.crafting_new_weapon_final	0	weapon	7	weapon_crafting		object/weapon/ranged/carbine/carbine_mandalorian.iff	object/weapon/ranged/carbine/carbine_mandalorian.iff	40	450	800	1100	0	0	0	0	0	0	energy	none	-1	-1	carbine	carbine	1	1	100	100		50							sys.server/compiled/game/object/draft_schematic/weapon/appearance/																							0	52	0	30
 slot																																		resource	0	frame_assembly	steel_carbonite	100																												
 slot																																		resource	0	receiver_assembly	copper_polysteel	45																												
 slot																																		resource	0	grip_assembly	petrochem_inert_polymer	28																												
@@ -1961,7 +1961,7 @@ slot																																		template	0	barrel_rifle_projectile	object/
 slot																																		template	0	weapon_core	object/tangible/component/weapon/core/weapon_core_ranged_base.iff	1																												
 slot																																		template	1	scope	object/tangible/component/weapon/scope_weapon_base.iff	1	scope																											
 slot																																		template	1	stock	object/tangible/component/weapon/stock_base.iff	1	stock																											
-weapon	rifle	weapon_appearance_rifle_mandalorian		systems.crafting.weapon.core.crafting_new_weapon_final	0	weapon	7	weapon_crafting		object/weapon/ranged/rifle/rifle_mandalorian.iff	object/weapon/ranged/rifle/rifle_mandalorian.iff	40	450	800	1100	0	0	0	0	0	0	energy	none	-1	-1	rifle	rifle	1	1	100	100		64							sys.server/compiled/game/object/draft_schematic/weapon/appearance/																							0	42	0	20
+weapon	rifle	weapon_appearance_rifle_mandalorian		systems.crafting.weapon.core.crafting_new_weapon_final	0	weapon	7	weapon_crafting		object/weapon/ranged/rifle/rifle_mandalorian.iff	object/weapon/ranged/rifle/rifle_mandalorian.iff	40	450	800	1100	0	0	0	0	0	0	energy	none	-1	-1	rifle	rifle	1	1	100	100		64							sys.server/compiled/game/object/draft_schematic/weapon/appearance/																							0	53	0	31
 slot																																		resource	0	frame_assembly	steel_quadranium	130																												
 slot																																		resource	0	receiver_assembly	copper_thallium	70																												
 slot																																		resource	0	grip_assembly	petrochem_inert_polymer	28																												
@@ -1969,7 +1969,7 @@ slot																																		template	0	barrel_rifle_blaster	object/tan
 slot																																		template	0	weapon_core	object/tangible/component/weapon/core/weapon_core_ranged_base.iff	1																												
 slot																																		template	1	scope	object/tangible/component/weapon/scope_weapon_base.iff	1	scope																											
 slot																																		template	1	stock	object/tangible/component/weapon/stock_base.iff	1	stock																											
-weapon	rifle	weapon_appearance_rifle_rebel		systems.crafting.weapon.core.crafting_new_weapon_final	0	weapon	7	weapon_crafting		object/weapon/ranged/rifle/rifle_rebel.iff	object/weapon/ranged/rifle/rifle_rebel.iff	40	450	800	1100	0	0	0	0	0	0	energy	none	-1	-1	rifle	rifle	1	1	100	100		64							sys.server/compiled/game/object/draft_schematic/weapon/appearance/																							0	42	0	20
+weapon	rifle	weapon_appearance_rifle_rebel		systems.crafting.weapon.core.crafting_new_weapon_final	0	weapon	7	weapon_crafting		object/weapon/ranged/rifle/rifle_rebel.iff	object/weapon/ranged/rifle/rifle_rebel.iff	40	450	800	1100	0	0	0	0	0	0	energy	none	-1	-1	rifle	rifle	1	1	100	100		64							sys.server/compiled/game/object/draft_schematic/weapon/appearance/																							0	53	0	31
 slot																																		resource	0	frame_assembly	steel_cubirian	130																												
 slot																																		resource	0	receiver_assembly	copper_beyrllius	70																												
 slot																																		resource	0	grip_assembly	petrochem_inert_polymer	28																												
