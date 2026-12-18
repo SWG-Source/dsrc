@@ -761,7 +761,7 @@ public class mission_dynamic_base extends script.systems.missions.base.mission_b
             bhMin = (int)(hunterLevel * 0.75);
             bhMax = (int)(hunterLevel * 1.5);
         }
-        dictionary dctJediInfo = requestJedi(IGNORE_JEDI_STAT, 15000, bhMin, bhMax, IGNORE_JEDI_STAT, -3);
+        dictionary dctJediInfo = requestJedi(IGNORE_JEDI_STAT, 15000, 1, Integer.MAX_VALUE, IGNORE_JEDI_STAT, -3);
         if (dctJediInfo == null)
         {
             LIVE_LOG("bh_jedi_mission", "mission_dynamic_base.createJediBountyMission: No PvP target found (null)");
@@ -784,6 +784,8 @@ public class mission_dynamic_base extends script.systems.missions.base.mission_b
         location bountyHunterLocation = getLocation(bountyHunterId);
         location[] jediLocation = dctJediInfo.getLocationArray("location");
         int[] smugglerFlags = dctJediInfo.getIntArray("smuggler");
+        int[] levels = dctJediInfo.getIntArray("level");
+        int[] spaceBounties = dctJediInfo.getIntArray("spaceBounty");
         if (objJedis == null || objJedis.length == 0)
         {
             LIVE_LOG("bh_jedi_mission", "mission_dynamic_base.createJediBountyMission: No PvP bounty found (no data)");
@@ -795,9 +797,13 @@ public class mission_dynamic_base extends script.systems.missions.base.mission_b
         Vector jediIdx = new Vector();
         for (int i = 0; i < objJedis.length; i++)
         {
-            jediIdx = utils.addElement(jediIdx, i);
+            // Range filtering in the manager would discard out-of-range space marks.
+            if ((spaceBounties != null && spaceBounties[i] > 0) || (levels[i] >= bhMin && levels[i] <= bhMax))
+            {
+                jediIdx = utils.addElement(jediIdx, i);
+                jediList = utils.addElement(jediList, objJedis[i]);
+            }
         }
-        jediList = utils.concatArrays(jediList, objJedis);
         obj_id[] SamePlanetObjId = new obj_id[jediList.size()];
         int SamePlanetCounter = 0;
         int[] SamePlanetInt = new int[jediList.size()];
@@ -844,7 +850,7 @@ public class mission_dynamic_base extends script.systems.missions.base.mission_b
         }
         if (jediList.size() <= 0 && SamePlanetCounter > 0)
         {
-            int randomChoice = rand(0, SamePlanetObjId.length - 1);
+            int randomChoice = rand(0, SamePlanetCounter - 1);
             obj_id farthestBounty = null;
             int farthestBountyIndex = -1;
             for (int i = 0; i <= 100; ++i)
@@ -859,7 +865,7 @@ public class mission_dynamic_base extends script.systems.missions.base.mission_b
                         break;
                     }
                 }
-                randomChoice = rand(0, SamePlanetObjId.length - 1);
+                randomChoice = rand(0, SamePlanetCounter - 1);
                 if (i >= 100)
                 {
                     farthestBounty = SamePlanetObjId[randomChoice];
