@@ -8676,3 +8676,7 @@ item_schematic_hide_rack_s03	object/tangible/loot/loot_schematic/generic_limited
 item_schematic_hide_rack_s04	object/tangible/loot/loot_schematic/generic_limited_use.iff							1		item.loot_schematic.loot_schematic
 item_schematic_fruit_stand_lg	object/tangible/loot/loot_schematic/generic_limited_use.iff							1		item.loot_schematic.loot_schematic
 item_schematic_lugjack_machine	object/tangible/loot/loot_schematic/generic_limited_use.iff							1		item.loot_schematic.loot_schematic
+item_schematic_gungan_statue_s01	object/tangible/loot/loot_schematic/generic_limited_use.iff							1		item.loot_schematic.loot_schematic
+item_schematic_gungan_statue_s02	object/tangible/loot/loot_schematic/generic_limited_use.iff							1		item.loot_schematic.loot_schematic
+item_schematic_gungan_statue_s03	object/tangible/loot/loot_schematic/generic_limited_use.iff							1		item.loot_schematic.loot_schematic
+item_schematic_gungan_statue_s04	object/tangible/loot/loot_schematic/generic_limited_use.iff							1		item.loot_schematic.loot_schematic

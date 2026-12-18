@@ -2,7 +2,7 @@
 @class draft_schematic_object_template 7
 
 itemsPerContainer = 10
-craftedObjectTemplate = "object/tangible/furniture/tatooine/uber_gungan_statue_s01.iff"
+craftedObjectTemplate = "object/tangible/furniture/tatooine/uber_gungan_statue_s02.iff"
 
 slots = [
 	[
@@ -30,5 +30,5 @@ manufactureScripts = [ "systems.crafting.furniture.specific_item.furniture_item"
 @class object_template 5
 
 complexity = 16
-sharedTemplate = "object/draft_schematic/furniture/shared_furniture_statue_gungan_statue_s01.iff"
+sharedTemplate = "object/draft_schematic/furniture/shared_furniture_statue_gungan_statue_s02.iff"
 volume = 2
