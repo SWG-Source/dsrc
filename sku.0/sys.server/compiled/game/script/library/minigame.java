@@ -1431,6 +1431,35 @@ public class minigame extends script.base_script
         }
         return dataTableGetRow(fishLootTable, name);
     }
+    public static float rollFishLength(dictionary params) throws InterruptedException
+    {
+        float lengthMin = params.getFloat(COL_LENGTH_MIN);
+        float lengthNorm = params.getFloat(COL_LENGTH_NORM);
+        float absoluteLengthMax = params.getFloat(COL_LENGTH_MAX);
+        float dLength = lengthNorm - lengthMin;
+        float lengthMax = lengthNorm + dLength;
+        float length = rand(lengthMin, lengthMax);
+        float lengthPercentile = 1.0f;
+        if (lengthMin != lengthMax)
+        {
+            lengthPercentile = (length - lengthMin) / (lengthMax - lengthMin);
+            if (lengthPercentile > 0.95f)
+            {
+                float dPercentile = 0.0f;
+                do
+                {
+                    float toAdd = rand(0.0f, dLength);
+                    length += toAdd;
+                    dPercentile = toAdd / dLength;
+                } while (dPercentile > 0.95f && length < absoluteLengthMax);
+            }
+        }
+        if (length > absoluteLengthMax)
+        {
+            length = absoluteLengthMax;
+        }
+        return length;
+    }
     public static boolean setFishData(obj_id fish, dictionary params, obj_id player, location castLoc) throws InterruptedException
     {
         LOG("fishingLog", "static fish - after passing to SetFishData -  " + fish);
@@ -1470,31 +1499,8 @@ public class minigame extends script.base_script
         setObjVar(fish, VAR_FISH_NAME, name);
         setObjVar(fish, VAR_FISH_LOCATION, castLoc);
         setObjVar(fish, VAR_FISH_STAMP, getGameTime());
-        float lengthMin = params.getFloat(COL_LENGTH_MIN);
         float lengthNorm = params.getFloat(COL_LENGTH_NORM);
-        float absoluteLengthMax = params.getFloat(COL_LENGTH_MAX);
-        float dLength = lengthNorm - lengthMin;
-        float lengthMax = lengthNorm + dLength;
-        float length = rand(lengthMin, lengthMax);
-        float lengthPercentile = 1.0f;
-        if (lengthMin != lengthMax)
-        {
-            lengthPercentile = (length - lengthMin) / (lengthMax - lengthMin);
-            if (lengthPercentile > 0.95f)
-            {
-                float dPercentile = 0.0f;
-                do
-                {
-                    float toAdd = rand(0.0f, dLength);
-                    length += toAdd;
-                    dPercentile = toAdd / dLength;
-                } while (dPercentile > 0.95f && length < absoluteLengthMax);
-            }
-        }
-        if (length > absoluteLengthMax)
-        {
-            length = absoluteLengthMax;
-        }
+        float length = rollFishLength(params);
         setObjVar(fish, VAR_FISH_LENGTH, length);
         int xp = (int)(90.0f * (length / lengthNorm));
         utils.setScriptVar(fish, "fish_xp", xp);

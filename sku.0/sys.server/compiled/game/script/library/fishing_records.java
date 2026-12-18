@@ -3,6 +3,8 @@ package script.library;
 import script.dictionary;
 import script.location;
 import script.obj_id;
+import script.string_id;
+import java.util.Arrays;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
@@ -12,6 +14,8 @@ public class fishing_records extends script.base_script
 {
     public static final String BEST = "fishing.best.";
     private static final int LENGTH = 0, NAME = 1, PLACE = 2, TIME = 3, BAIT = 4, HOLDER = 5, ORDER = 6;
+    private static final String HOLDERS = "datatables/fishing/fish/record_holders.iff";
+    private static final String DIALOG = "utterance/fishing_record";
     private static final String SEQUENCE = "fishing.recordSequence";
 
     public static void submit(obj_id angler, obj_id fish, String pair) throws InterruptedException
@@ -84,6 +88,10 @@ public class fishing_records extends script.base_script
             fishing.claimElusive(master, pair, request.getObjId("fish"), row[NAME],
                     obj_id.getObjId(Long.parseLong(row[HOLDER])), row[LENGTH], row[PLACE], row[TIME]);
         }
+        if (!hasObjVar(master, BEST + pair))
+        {
+            seed(master);
+        }
         String[] old = getStringArrayObjVar(master, BEST + pair);
         int sequence = getIntObjVar(master, SEQUENCE) + 1;
         row[ORDER] = Integer.toString(sequence);
@@ -96,6 +104,12 @@ public class fishing_records extends script.base_script
                 title(old, pair, sequence, false);
             }
             title(row, pair, sequence, true);
+            if (old != null && "0".equals(old[HOLDER]))
+            {
+                dictionary comm = new dictionary();
+                comm.put("speaker", old[NAME]);
+                messageTo(obj_id.getObjId(Long.parseLong(row[HOLDER])), "handleFishingComm", comm, 0, true);
+            }
         }
     }
 
@@ -149,7 +163,8 @@ public class fishing_records extends script.base_script
             return new String[] {label, type, planet, "-", "-", "-", "-", "-"};
         }
         int stamp = Integer.parseInt(row[TIME]);
-        return new String[] {label, type, planet, row[LENGTH] + "m", row[NAME], row[PLACE],
+        String name = "0".equals(row[HOLDER]) ? getString(new string_id(DIALOG, row[NAME])) : row[NAME];
+        return new String[] {label, type, planet, row[LENGTH] + "m", name, row[PLACE],
                 stamp == 0 ? "-" : getCalendarTimeStringGMT(stamp), row[BAIT]};
     }
 
@@ -284,5 +299,50 @@ public class fishing_records extends script.base_script
             }
         }
         return count;
+    }
+
+    // Assign each speaker once per galaxy. Keep their original keys after players take over.
+    public static void seed(obj_id master) throws InterruptedException
+    {
+        String[] pairs = dataTableGetStringColumn(fishing.ELUSIVE_FISH_TABLE, "fish");
+        ArrayList<String> pool = new ArrayList<>(Arrays.asList(dataTableGetStringColumn(HOLDERS, "speaker")));
+        String origin = "fishing.originalHolder.";
+        for (String pair : pairs)
+        {
+            if (hasObjVar(master, origin + pair))
+            {
+                pool.remove(getStringObjVar(master, origin + pair));
+            }
+        }
+        for (String pair : pairs)
+        {
+            if (hasObjVar(master, BEST + pair))
+            {
+                continue;
+            }
+            dictionary template = dataTableGetRow(minigame.TBL_TEMPLATE, pair);
+            if (template == null || pool.isEmpty())
+            {
+                LOG("fishing", "Cannot seed missing fishing record " + pair);
+                continue;
+            }
+            String speaker = getStringObjVar(master, origin + pair);
+            if (speaker == null || speaker.isEmpty())
+            {
+                speaker = pool.remove(rand(0, pool.size() - 1));
+                setObjVar(master, origin + pair, speaker);
+            }
+            String[] row = {Float.toString(minigame.rollFishLength(template)), speaker, "-", "0", "-", "0", "0"};
+            setObjVar(master, BEST + pair, row);
+        }
+    }
+
+    public static void sendComm(obj_id angler, String speaker) throws InterruptedException
+    {
+        String portrait = dataTableGetString(HOLDERS, speaker, "portrait");
+        // The Comm client separates consecutive localized prose packages with a newline.
+        String text = packOutOfBandProsePackage(null, prose.getPackage(new string_id(DIALOG, speaker)));
+        text = packOutOfBandProsePackage(text, prose.getPackage(new string_id(DIALOG, speaker + "_d")));
+        _commPlayers(angler, portrait, new obj_id[] {angler}, text, false);
     }
 }

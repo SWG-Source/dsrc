@@ -37,6 +37,7 @@ public class master_object extends script.base_script {
     public int handleControllerInitialization(obj_id self, dictionary params) throws InterruptedException {
 
         setName(self, "Master Fishing Object");
+        fishing_records.seed(self);
         if (!hasMessageTo(self, "refreshFishingTravel")) {
             refreshFishingTravel(self, null);
         }
@@ -101,6 +102,7 @@ public class master_object extends script.base_script {
     }
 
     public int handleReadFishingRecords(obj_id self, dictionary params) throws InterruptedException {
+        fishing_records.seed(self);
         dictionary rows = fishing_records.records(self);
         rows.put("pair", params.getString("pair"));
         messageTo(params.getObjId("viewer"), "handleFishingRecords", rows, 0, false);

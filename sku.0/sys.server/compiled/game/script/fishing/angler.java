@@ -80,4 +80,10 @@ public class angler extends script.base_script
         fishing.creditElusive(self, params.getString("pair"), params.getObjId("fish"));
         return SCRIPT_CONTINUE;
     }
+
+    public int handleFishingComm(obj_id self, dictionary params) throws InterruptedException
+    {
+        fishing_records.sendComm(self, params.getString("speaker"));
+        return SCRIPT_CONTINUE;
+    }
 }
