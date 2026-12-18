@@ -4,6 +4,7 @@ import script.dictionary;
 import script.library.gcw;
 import script.library.utils;
 import script.obj_id;
+import script.string_id;
 
 public class planetary_base_register extends script.base_script
 {
@@ -25,6 +26,7 @@ public class planetary_base_register extends script.base_script
     public int OnInitialize(obj_id self) throws InterruptedException
     {
         setControlData(self);
+        utils.removeScriptVar(getPlanetByName(getLocation(self).area), gcw.BASE_COUNTS_READY);
         messageTo(self, "performQuery", null, 30.0f, false);
         return SCRIPT_CONTINUE;
     }
@@ -91,6 +93,7 @@ public class planetary_base_register extends script.base_script
         utils.removeScriptVar(self, CHANGES);
         utils.removeScriptVar(self, QUERY);
         publishCounts(self, bases);
+        utils.setScriptVar(getPlanetByName(scene), gcw.BASE_COUNTS_READY, true);
         return SCRIPT_CONTINUE;
     }
     private dictionary getEntries(obj_id self, String key) throws InterruptedException
@@ -129,6 +132,46 @@ public class planetary_base_register extends script.base_script
         obj_id planet = getPlanetByName(getLocation(self).area);
         utils.setScriptVar(planet, gcw.GCW_BASE_COUNT_REBEL, rebel);
         utils.setScriptVar(planet, gcw.GCW_BASE_COUNT_IMPERIAL, imperial);
+    }
+    // Serialize competing placements until the construction marker becomes an HQ.
+    private static final String RESERVED = "gcw.reservedBaseSlots";
+    public int reserveBaseSlot(obj_id self, dictionary params) throws InterruptedException
+    {
+        dictionary pending = utils.getDictionaryScriptVar(self, RESERVED);
+        if (pending == null)
+        {
+            pending = new dictionary();
+        }
+        String key = params.getString("slot");
+        if (pending.containsKey(key))
+        {
+            return SCRIPT_CONTINUE;
+        }
+        String side = params.getString("side");
+        obj_id player = params.getObjId("player");
+        String error = gcw.getBasePlacementError(getLocation(self).area, side, pending);
+        if (error != null)
+        {
+            sendSystemMessage(player, new string_id("gcw", error));
+            return SCRIPT_CONTINUE;
+        }
+        pending.put(key, side);
+        utils.setScriptVar(self, RESERVED, pending);
+        if (!messageTo(player, "placeReservedBase", params, 0, false, self, "releaseBaseSlot"))
+        {
+            releaseBaseSlot(self, params);
+        }
+        return SCRIPT_CONTINUE;
+    }
+    public int releaseBaseSlot(obj_id self, dictionary params) throws InterruptedException
+    {
+        dictionary pending = utils.getDictionaryScriptVar(self, RESERVED);
+        if (pending != null)
+        {
+            pending.remove(params.getString("slot"));
+            utils.setScriptVar(self, RESERVED, pending);
+        }
+        return SCRIPT_CONTINUE;
     }
     public int alterBaseCount(obj_id self, dictionary params) throws InterruptedException
     {

@@ -1,6 +1,8 @@
 package script.structure;
 
 import script.*;
+import script.library.gcw;
+import script.library.utils;
 import script.library.player_structure;
 import script.library.sui;
 
@@ -25,13 +27,43 @@ public class temporary_structure extends script.base_script
         {
             loc.y = params.getFloat("placementHeight");
         }
-        destroyObject(self);
-        obj_id structure = player_structure.createPlayerStructure(template, owner, loc, rot, deed_info);
+        String slot = getStringObjVar(self, "gcw.reservedBaseSlot");
+        if (slot != null)
+        {
+            removeObjVar(self, "gcw.reservedBaseSlot");
+        }
+        try
+        {
+            destroyObject(self);
+            player_structure.createPlayerStructure(template, owner, loc, rot, deed_info);
+        }
+        finally
+        {
+            releaseBaseSlot(loc, slot);
+        }
         dictionary new_params = new dictionary();
         new_params.put("structure", self);
         new_params.put("template", template);
         messageTo(owner, "OnRemoveStructure", new_params, 0, true);
         return SCRIPT_CONTINUE;
+    }
+    public int OnDestroy(obj_id self) throws InterruptedException
+    {
+        if (hasObjVar(self, "gcw.reservedBaseSlot"))
+        {
+            releaseBaseSlot(getLocation(self), getStringObjVar(self, "gcw.reservedBaseSlot"));
+        }
+        return SCRIPT_CONTINUE;
+    }
+    private void releaseBaseSlot(location loc, String slot) throws InterruptedException
+    {
+        if (slot == null || slot.isEmpty())
+        {
+            return;
+        }
+        dictionary params = new dictionary();
+        params.put("slot", slot);
+        messageTo(utils.getObjIdScriptVar(getPlanetByName(loc.area), gcw.GCW_BASE_MANAGER), "releaseBaseSlot", params, 0, false);
     }
     public int msgDestroyStructure(obj_id self, dictionary params) throws InterruptedException
     {

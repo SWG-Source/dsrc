@@ -18,7 +18,6 @@ public class terminal_gcw_publish_gift extends script.terminal.base.base_termina
     public static final int FACTION_NEUTRAL = 0;
     public static final int FACTION_IMPERIAL = 1;
     public static final int FACTION_REBEL = 2;
-    public static final int MINIMUM_TIME_FOR_UPDATE = 30;
     public static final string_id SID_IN_HOUSE_ONLY = new string_id("gcw", "gcw_terminal_used_in_house_only");
     public static final string_id SID_IN_INVENTORY_ONLY = new string_id("gcw", "gcw_intelpad_used_in_inventory_only");
     public static final String WAR_INTELPAD_TEMPLATE = "object/tangible/droid/war_intel_datapad.iff";
@@ -80,7 +79,6 @@ public class terminal_gcw_publish_gift extends script.terminal.base.base_termina
         mi.addSubMenu(gcwMenu, menu_info_types.SERVER_MENU2, SID_MENU_GCW_FACTIONAL_PRESENCE);
         mi.addSubMenu(gcwMenu, menu_info_types.SERVER_MENU3, SID_MENU_GCW_PERSONAL_CONTRIBUTION);
         mi.addSubMenu(gcwMenu, menu_info_types.SERVER_MENU4, SID_MENU_GCW_REGION_DEFENDER);
-        updateGCWInfo(self);
         return super.OnObjectMenuRequest(self, player, mi);
     }
     public int OnObjectMenuSelect(obj_id self, obj_id player, int item) throws InterruptedException
@@ -357,14 +355,6 @@ public class terminal_gcw_publish_gift extends script.terminal.base.base_termina
         }
         return SCRIPT_CONTINUE;
     }
-    public int OnClusterWideDataResponse(obj_id self, String strCategory, String strSubCategory, int intRequestId, String[] strElementNames, dictionary[] dctData, int intLockKey) throws InterruptedException
-    {
-        blog("OnClusterWideDataResponse: " + strSubCategory);
-        final int imperialPlanetaryScore = getGcwGroupImperialScorePercentile(strSubCategory);
-        utils.setScriptVar(self, "Imperial." + strSubCategory + ".controlScore", imperialPlanetaryScore);
-        utils.setScriptVar(self, "Rebel." + strSubCategory + ".controlScore", (100 - imperialPlanetaryScore));
-        return SCRIPT_CONTINUE;
-    }
     public int refreshSuiGcwData(obj_id self, dictionary params) throws InterruptedException
     {
         obj_id player = sui.getPlayerId(params);
@@ -405,31 +395,6 @@ public class terminal_gcw_publish_gift extends script.terminal.base.base_termina
         }
         sui.removePid(player, PID_NAME);
         return SCRIPT_CONTINUE;
-    }
-    public boolean updateGCWInfo(obj_id self) throws InterruptedException
-    {
-        blog("in updateGCWInfo");
-        if (!utils.hasScriptVar(self, "lastUpdate"))
-        {
-            utils.setScriptVar(self, "lastUpdate", getGameTime());
-        }
-        else 
-        {
-            int lastUpdateTime = utils.getIntScriptVar(self, "lastUpdate");
-            int timePassed = getGameTime() - lastUpdateTime;
-            blog("timePassed: " + timePassed);
-            if (timePassed < MINIMUM_TIME_FOR_UPDATE)
-            {
-                return false;
-            }
-        }
-        for (int i = 0; i < PLANETS_DATA[0].length; i++)
-        {
-            blog("in loop planet: " + PLANETS_DATA[0][i]);
-            String strPlanet = PLANETS_DATA[0][i];
-            int requestId = getClusterWideData("gcw", strPlanet, false, self);
-        }
-        return true;
     }
     public void openSui(obj_id player) throws InterruptedException
     {
@@ -636,22 +601,15 @@ public class terminal_gcw_publish_gift extends script.terminal.base.base_termina
         }
         int maxPlanet = gcw.getCurrentPlanetaryFactionBaseMaxPlanet(planet);
         gcwData += sui.colorGreen() + planetName + sui.colorWhite() + sui.newLine();
-        String planetScoreReb = "Unknown";
-        String planetScoreImp = "Unknown";
-        if (utils.hasScriptVar(self, "Rebel." + planet + ".controlScore"))
-        {
-            planetScoreReb = "" + utils.getIntScriptVar(self, "Rebel." + planet + ".controlScore");
-        }
-        if (utils.hasScriptVar(self, "Imperial." + planet + ".controlScore"))
-        {
-            planetScoreImp = "" + utils.getIntScriptVar(self, "Imperial." + planet + ".controlScore");
-        }
+        int planetScoreImp = getGcwGroupImperialScorePercentile(planet);
+        int planetScoreReb = 100 - planetScoreImp;
+        int maxImperial = gcw.imperialBaseLimit(maxPlanet, planetScoreImp);
         gcwData += sui.colorGreen() + " Planetary Score Rebel: " + sui.colorWhite() + planetScoreReb + sui.newLine();
         gcwData += sui.colorGreen() + " Planetary Score Imperial: " + sui.colorWhite() + planetScoreImp + sui.newLine();
         gcwData += sui.colorBlue() + " Total Player Bases: " + sui.colorWhite() + gcw.getCurrentPlanetaryFactionBaseCountPlanet(planet) + sui.newLine();
         gcwData += sui.colorBlue() + " Total Player Base Max: " + sui.colorWhite() + maxPlanet + sui.newLine();
-        gcwData += sui.colorBlue() + " Total Imperial Bases: " + sui.colorWhite() + gcw.getImperialBaseCount(planetId) + sui.newLine();
-        gcwData += sui.colorBlue() + " Total Alliance Bases: " + sui.colorWhite() + gcw.getRebelBaseCount(planetId) + sui.newLine();
+        gcwData += sui.colorBlue() + " Total Imperial Bases: " + sui.colorWhite() + gcw.getImperialBaseCount(planetId) + " / " + maxImperial + sui.newLine();
+        gcwData += sui.colorBlue() + " Total Alliance Bases: " + sui.colorWhite() + gcw.getRebelBaseCount(planetId) + " / " + (maxPlanet - maxImperial) + sui.newLine();
         if (utils.hasScriptVarTree(planetId, gcw.VAR_BASE_HACK_DICTIONARY))
         {
             gcwData += sui.colorRed() + getPlayerBaseData(player, planetId, maxPlanet) + sui.colorWhite();

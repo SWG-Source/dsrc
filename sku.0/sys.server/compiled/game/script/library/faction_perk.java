@@ -154,7 +154,6 @@ public class faction_perk extends script.base_script
         }
         if (!gcw.canPlaceFactionBaseByPlanet(player, deed, getLocation(player).area))
         {
-            sendSystemMessage(player, new string_id("gcw", "cannot_place_additional_base"));
             return false;
         }
         int used = getIntObjVar(player, player_structure.VAR_LOTS_USED);

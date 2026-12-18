@@ -105,6 +105,53 @@ public class player_building extends script.base_script
     public static final int VAR_TRUE = 1;
     public int OnPlaceStructure(obj_id self, obj_id player, obj_id deed, location position, int rotation) throws InterruptedException
     {
+        if (isIdValid(deed) && exists(deed) && player_structure.isFactionPerkBaseDeed(deed))
+        {
+            String planet = getLocation(self).area;
+            if (!gcw.canPlaceFactionBaseByPlanet(self, deed, planet))
+            {
+                return SCRIPT_CONTINUE;
+            }
+            obj_id register = utils.getObjIdScriptVar(getPlanetByName(planet), gcw.GCW_BASE_MANAGER);
+            dictionary request = new dictionary();
+            request.put("slot", deed.toString());
+            request.put("side", factions.getFaction(deed));
+            request.put("player", self);
+            request.put("deed", deed);
+            request.put("position", position);
+            request.put("rotation", rotation);
+            request.put("register", register);
+            if (!messageTo(register, "reserveBaseSlot", request, 0, false))
+            {
+                sendSystemMessage(player, new string_id("gcw", "cannot_place_additional_base"));
+            }
+            return SCRIPT_CONTINUE;
+        }
+        return placeStructure(self, player, deed, position, rotation, null);
+    }
+    public int placeReservedBase(obj_id self, dictionary params) throws InterruptedException
+    {
+        obj_id deed = params.getObjId("deed");
+        location position = params.getLocation("position");
+        try
+        {
+            if (isIdValid(deed) && exists(deed) && getLocation(self).area.equals(position.area)
+                    && gcw.canPlaceFactionBaseByPlanet(self, deed, position.area))
+            {
+                return placeStructure(self, self, deed, position, params.getInt("rotation"), params);
+            }
+            return SCRIPT_CONTINUE;
+        }
+        finally
+        {
+            if (!params.containsKey("building"))
+            {
+                messageTo(params.getObjId("register"), "releaseBaseSlot", params, 0, false);
+            }
+        }
+    }
+    private int placeStructure(obj_id self, obj_id player, obj_id deed, location position, int rotation, dictionary reservation) throws InterruptedException
+    {
         LOG("LOG_CHANNEL", "player_building::OnPlaceStructure");
         LOG("LOG_CHANNEL", "player ->" + player + " deed ->" + deed + " pos ->" + position + " rotation ->" + rotation);
         if (!isIdValid(player))
@@ -192,6 +239,11 @@ public class player_building extends script.base_script
         }
         if (player_structure.isFactionPerkBase(template))
         {
+            if (reservation != null)
+            {
+                setObjVar(structure, "gcw.reservedBaseSlot", reservation.getString("slot"));
+                reservation.put("building", true);
+            }
             if (hasObjVar(player, "factionBaseCount"))
             {
                 int factionBaseCount = getIntObjVar(player, "factionBaseCount");

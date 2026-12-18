@@ -631,15 +631,61 @@ public class gcw extends script.base_script
     }
     public static boolean canPlaceFactionBaseByPlanet(obj_id player, obj_id deed, String planet) throws InterruptedException
     {
-        if (isGcwRestrictedSceneName(planet))
+        if (!player_structure.isFactionPerkBaseDeed(deed))
         {
+            // Preserve the existing planet gate on other faction perks.
+            if (!isGcwRestrictedSceneName(planet) && getCurrentPlanetaryFactionBaseCountPlanet(planet) < getCurrentPlanetaryFactionBaseMaxPlanet(planet))
+            {
+                return true;
+            }
+            sendSystemMessage(player, new string_id("gcw", "cannot_place_additional_base"));
             return false;
         }
-        return canPlaceFactionBaseByScore(player, deed, planet);
+        String side = factions.getFaction(deed);
+        String error = getBasePlacementError(planet, side, null);
+        if (error != null)
+        {
+            sendSystemMessage(player, new string_id("gcw", error));
+            return false;
+        }
+        return side != null && side.equals(factions.getFaction(player));
     }
-    public static boolean canPlaceFactionBaseByScore(obj_id player, obj_id deed, String planet) throws InterruptedException
+    public static final String BASE_COUNTS_READY = "gcw.baseCountsReady";
+    public static int imperialBaseLimit(int max, int imperialScore)
     {
-        return (getCurrentPlanetaryFactionBaseCountPlanet(planet) < getCurrentPlanetaryFactionBaseMaxPlanet(planet));
+        return (max * imperialScore + 50) / 100;
+    }
+    public static String getBasePlacementError(String planet, String side, dictionary pending) throws InterruptedException
+    {
+        int max = getCurrentPlanetaryFactionBaseMaxPlanet(planet);
+        obj_id id = getPlanetByName(planet);
+        if (isGcwRestrictedSceneName(planet) || max < 1 || !utils.hasScriptVar(id, BASE_COUNTS_READY))
+        {
+            return "cannot_place_additional_base";
+        }
+        int imperial = getImperialBaseCount(id);
+        int rebel = getRebelBaseCount(id);
+        if (pending != null)
+        {
+            for (Object value : pending.values())
+            {
+                if ("Imperial".equals(value))
+                {
+                    ++imperial;
+                }
+                else
+                {
+                    ++rebel;
+                }
+            }
+        }
+        if (imperial + rebel >= max)
+        {
+            return "cannot_place_additional_base";
+        }
+        int limit = imperialBaseLimit(max, getGcwGroupImperialScorePercentile(planet));
+        boolean available = ("Imperial".equals(side) && imperial < limit) || ("Rebel".equals(side) && rebel < max - limit);
+        return available ? null : "cannot_place_additional_base_faction";
     }
     public static int getCurrentPlanetaryFactionBaseCountPlanet(String planet) throws InterruptedException
     {
