@@ -8686,3 +8686,7 @@ item_target_dummy_stormtrooper	object/tangible/tcg/series3/target_dummy_deed.iff
 item_schematic_jubilee_wheel	object/tangible/loot/loot_schematic/generic_limited_use.iff							1		item.loot_schematic.loot_schematic
 item_painting_zabrak_female	object/tangible/painting/painting_zabrak_f.iff
 item_painting_zabrak_male	object/tangible/painting/painting_zabrak_m.iff
+saga_relic_destroy_nuna	object/tangible/saga_system/saga_relic_destroy.iff	storyteller						1		object.autostack,systems.player_quest.consume_relic			Chronicle Relic: Kill Nunas	This grants a task that requires Nunas to be killed.
+saga_relic_destroy_loot_nuna	object/tangible/saga_system/saga_relic_destroy_loot.iff	storyteller						1		object.autostack,systems.player_quest.consume_relic			Chronicle Relic: Collect Loot from Nunas	This grants a task that requires Nunas to be killed until some number of items have been collected from them.
+saga_relic_destroy_durni	object/tangible/saga_system/saga_relic_destroy.iff	storyteller						1		object.autostack,systems.player_quest.consume_relic			Chronicle Relic: Kill Durni	This grants a task that requires Durni to be killed.
+saga_relic_destroy_loot_durni	object/tangible/saga_system/saga_relic_destroy_loot.iff	storyteller						1		object.autostack,systems.player_quest.consume_relic			Chronicle Relic: Collect Loot from Durni	This grants a task that requires Durni to be killed until some number of items have been collected from them.

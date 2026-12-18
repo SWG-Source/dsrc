@@ -1737,3 +1737,7 @@ relic_pvp_kill_major	none	other	-1				string:chronicles.slotName=saga_relic_pvp_
 relic_pvp_kill_lt_colonel	none	other	-1				string:chronicles.slotName=saga_relic_pvp_objective:relic_pvp_kill_lt_colonel	pvp	4				
 relic_pvp_kill_colonel	none	other	-1				string:chronicles.slotName=saga_relic_pvp_objective:relic_pvp_kill_colonel	pvp	4				
 relic_pvp_kill_general	none	other	-1				string:chronicles.slotName=saga_relic_pvp_objective:relic_pvp_kill_general	pvp	4				
+saga_relic_destroy_nuna	none	other	-1				string:chronicles.slotName=saga_relic_destroy_multiple:relic_destroy_nuna	nuna	1
+saga_relic_destroy_loot_nuna	none	other	-1				string:chronicles.slotName=saga_relic_destroy_multiple_loot:relic_destroy_loot_nuna	nuna	1
+saga_relic_destroy_durni	none	other	-1				string:chronicles.slotName=saga_relic_destroy_multiple:relic_destroy_durni	durni	2
+saga_relic_destroy_loot_durni	none	other	-1				string:chronicles.slotName=saga_relic_destroy_multiple_loot:relic_destroy_loot_durni	durni	2
