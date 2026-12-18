@@ -26,13 +26,13 @@ public class spawn_manager extends script.base_script
     }
     public int doSpawn(obj_id self, dictionary params) throws InterruptedException
     {
-        hq.loadInteriorHqSpawns(self);
+        hq.loadHqSpawns(self);
         return SCRIPT_CONTINUE;
     }
     public int handleTheaterComplete(obj_id self, dictionary params) throws InterruptedException
     {
         LOG("hq", "(" + self + ") received handleTheaterComplete...");
-        LOG("hq", "handleTheaterComplete: attempting to load exterior spawns...");
+        hq.loadExteriorHqSpawns(self);
         return SCRIPT_CONTINUE;
     }
     public int handleDefenderRespawn(obj_id self, dictionary params) throws InterruptedException

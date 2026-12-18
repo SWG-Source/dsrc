@@ -270,17 +270,19 @@ public class hq extends script.base_script
     }
     public static void loadExteriorHqSpawns(obj_id hq) throws InterruptedException
     {
-        LOG("hq", "loadExteriorHqSpawns entered...");
+        if (!utils.hasScriptVar(hq, SCRIPTVAR_THEATER_OBJECTS) || utils.hasScriptVar(hq, SCRIPTVAR_SPAWN_EXTERIOR))
+        {
+            return;
+        }
         String filename = utils.getTemplateFilenameNoPath(hq);
         if (filename != null && !filename.equals(""))
         {
-            if (!filename.contains("_pvp"))
+            // Both variants share positions. The egg still uses the actual HQ template for its roster.
+            String layout = filename.replace("_pvp.iff", ".iff");
+            obj_id[] exteriorSpawns = spawnExterior(hq, TBL_SPAWN_EXTERIOR_PATH + layout);
+            if (exteriorSpawns != null && exteriorSpawns.length > 0)
             {
-                obj_id[] exteriorSpawns = spawnExterior(hq, TBL_SPAWN_EXTERIOR_PATH + filename);
-                if (exteriorSpawns != null && exteriorSpawns.length > 0)
-                {
-                    utils.setBatchScriptVar(hq, SCRIPTVAR_SPAWN_EXTERIOR, exteriorSpawns);
-                }
+                utils.setBatchScriptVar(hq, SCRIPTVAR_SPAWN_EXTERIOR, exteriorSpawns);
             }
         }
     }
@@ -300,6 +302,8 @@ public class hq extends script.base_script
         {
             return null;
         }
+        // Only eggs outside the theater footprint have patrol paths.
+        float theaterRadius = getFloatObjVar(hq, "poi.fltSize") - 20.0f;
         int numCols = dataTableGetNumColumns(tbl);
         for (int i = 0; i < numCols; i++)
         {
@@ -314,7 +318,7 @@ public class hq extends script.base_script
                         float dz = utils.stringToFloat(st.nextToken());
                         if (dx != Float.NEGATIVE_INFINITY && dz != Float.NEGATIVE_INFINITY) {
                             location spawnLoc = player_structure.transformDeltaWorldCoord(here, dx, dz, yaw);
-                            if (spawnLoc != null) {
+                            if (spawnLoc != null && getDistance(here, spawnLoc) > theaterRadius) {
                                 obj_id spawn = create.object(TEMPLATE_SPAWN_EGG, spawnLoc);
                                 LOG("hq", "spawnExterior: spawn egg id = " + spawn);
                                 if (isIdValid(spawn)) {
@@ -327,7 +331,7 @@ public class hq extends script.base_script
                                     }
                                     setObjVar(spawn, VAR_SPAWN_PARENT, hq);
                                     factions.setFaction(spawn, myFac);
-                                    messageTo(spawn, "handleSpawnRequest", null, rand(1, 5), false);
+                                    messageTo(spawn, "handlePatrolSpawnRequest", null, rand(1, 5), false);
                                     spawns = utils.addElement(spawns, spawn);
                                 }
                             }
@@ -379,6 +383,7 @@ public class hq extends script.base_script
         if (extSpawn != null && extSpawn.length > 0)
         {
             utils.destroyObjects(extSpawn);
+            utils.removeBatchScriptVar(hq, SCRIPTVAR_SPAWN_EXTERIOR);
         }
         if (utils.hasScriptVar(hq, SCRIPTVAR_SPAWN_REINFORCEMENT))
         {

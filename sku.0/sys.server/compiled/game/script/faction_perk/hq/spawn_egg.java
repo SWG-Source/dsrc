@@ -15,10 +15,11 @@ public class spawn_egg extends script.base_script
     private static final String VAR_SPAWN_PATHPOINTS = hq.VAR_SPAWN_BASE + ".pathPoints";
     private static final String VAR_SPAWN_FORMATION = hq.VAR_SPAWN_BASE + ".formation";
     private static final String VAR_CLEANING_UP = hq.VAR_SPAWN_BASE + ".cleaningUp";
-    public int OnAttach(obj_id self) throws InterruptedException
+    public int handlePatrolSpawnRequest(obj_id self, dictionary params) throws InterruptedException
     {
+        // OnAttach runs before the HQ assigns this egg its parent.
         createPatrolPathPoints(self);
-        return SCRIPT_CONTINUE;
+        return handleSpawnRequest(self, params);
     }
     public int OnDestroy(obj_id self) throws InterruptedException
     {
@@ -189,11 +190,11 @@ public class spawn_egg extends script.base_script
             String tbl_formation = hq.TBL_SPAWN_FORMATION_PATH + args[1] + ".iff";
             String col = args[2];
             String[] tmpkeys = dataTableGetStringColumnNoDefaults(tbl_formation, col);
-            if (tmpkeys == null || tmpkeys.length == 0)
+            if (tmpkeys == null || tmpkeys.length < 2)
             {
                 return null;
             }
-            Vector keys = new Vector();
+            Vector keys = new Vector(java.util.Arrays.asList(tmpkeys));
             int formation = utils.stringToInt(((String)keys.get(0)));
             if (formation < ai_lib.FORMATION_COLUMN)
             {
