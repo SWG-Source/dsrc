@@ -210,6 +210,11 @@ public class effect_token extends script.base_script
                 return SCRIPT_CONTINUE;
             }
         }
+        if (storyteller.allowTokenPlacementOnRoofs(self))
+        {
+            names[idx] = "storyteller_allow_roof_deploy";
+            attribs[idx] = "True";
+        }
         return SCRIPT_CONTINUE;
     }
 }
