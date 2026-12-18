@@ -2,6 +2,7 @@ package script.guild;
 
 import script.dictionary;
 import script.library.guild;
+import script.library.guild_recruiting;
 import script.library.objvar_mangle;
 import script.library.utils;
 import script.obj_id;
@@ -25,6 +26,20 @@ public class master_guild_object extends script.base_script
     public int OnInitialize(obj_id self) throws InterruptedException
     {
         messageTo(self, "onGuildUpdatePulse", null, getGuildProcessInterval(), false);
+        messageTo(self, "snapshotRecruitingActivity", null, 0, false);
+        return SCRIPT_CONTINUE;
+    }
+    public int snapshotRecruitingActivity(obj_id self, dictionary params) throws InterruptedException
+    {
+        if (!isIdValid(getMasterGuildObject()))
+            messageTo(self, "snapshotRecruitingActivity", null, 1, false);
+        else
+            guild_recruiting.snapshotActivity(self);
+        return SCRIPT_CONTINUE;
+    }
+    public int updateGuildRecruiting(obj_id self, dictionary params) throws InterruptedException
+    {
+        guild_recruiting.update(self, params);
         return SCRIPT_CONTINUE;
     }
     public int onGuildUpdatePulse(obj_id self, dictionary params) throws InterruptedException

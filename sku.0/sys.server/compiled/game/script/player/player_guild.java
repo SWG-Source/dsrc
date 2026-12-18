@@ -2,6 +2,7 @@ package script.player;
 
 import script.dictionary;
 import script.library.guild;
+import script.library.guild_recruiting;
 import script.library.player_structure;
 import script.library.sui;
 import script.library.utils;
@@ -45,10 +46,50 @@ public class player_guild extends script.base_script
     }
     public int OnLogout(obj_id self) throws InterruptedException
     {
+        utils.removeScriptVarTree(self, "guildRecruitingPages");
         utils.removeScriptVar(self, "guild.loginNotified");
         dictionary params = new dictionary();
         params.put("login", false);
         messageTo(self, "handleStatusUpdate", params, 1, false);
+        return SCRIPT_CONTINUE;
+    }
+    public int cmdGuildRecruitingInfo(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
+    {
+        guild_recruiting.show(self, params == null ? 0 : findGuild(params.trim()));
+        return SCRIPT_CONTINUE;
+    }
+    public int onGuildsListResponse(obj_id self, dictionary params) throws InterruptedException
+    {
+        String key = guild_recruiting.PAGES + "list." + params.getInt("pageId");
+        int[] ids = utils.getIntArrayScriptVar(self, key);
+        utils.removeScriptVar(self, key);
+        if (ids == null || sui.getIntButtonPressed(params) != sui.BP_OK || sui.getTableSelectedRow(params) < 0)
+            return SCRIPT_CONTINUE;
+        int row = sui.getTableLogicalIndex(params);
+        if (row >= 0 && row < ids.length && guildExists(ids[row]) && guildGetCountMembersOnly(ids[row]) >= 5)
+            guild_recruiting.show(self, ids[row]);
+        return SCRIPT_CONTINUE;
+    }
+    public int onRecruitingDetails(obj_id self, dictionary params) throws InterruptedException
+    {
+        guild_recruiting.respond(self, params);
+        return SCRIPT_CONTINUE;
+    }
+    public int onRecruitingSetting(obj_id self, dictionary params) throws InterruptedException
+    {
+        guild_recruiting.selectSetting(self, params);
+        return SCRIPT_CONTINUE;
+    }
+    public int onRecruitingValue(obj_id self, dictionary params) throws InterruptedException
+    {
+        guild_recruiting.enterValue(self, params);
+        return SCRIPT_CONTINUE;
+    }
+    public int refreshGuildRecruiting(obj_id self, dictionary params) throws InterruptedException
+    {
+        if (params.getBoolean("invalid"))
+            sendSystemMessageTestingOnly(self, "Enter a non-negative whole number.");
+        guild_recruiting.edit(self, params.getInt("id"));
         return SCRIPT_CONTINUE;
     }
     public int cmdGuildNotify(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException

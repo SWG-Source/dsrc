@@ -252,6 +252,10 @@ public class terminal_guild extends script.terminal.base.base_terminal
             {
                 mi.addSubMenu(guildManagementMenu, menu_info_types.SERVER_MENU2, guild.SID_MAKE_NEW_SCREEN);
             }
+            if (player == guildLeader)
+            {
+                mi.addSubMenu(guildManagementMenu, menu_info_types.SERVER_MENU24, new string_id("guild", "menu_recruiting_info"));
+            }
             if (player == guildLeader || isGod(player))
             {
                 final int factionId = guildGetCurrentFaction(guildId);
@@ -370,7 +374,11 @@ public class terminal_guild extends script.terminal.base.base_terminal
             return SCRIPT_CONTINUE;
         }
         final obj_id guildLeader = guildGetLeader(guildId);
-        if (item == menu_info_types.ITEM_USE || item == menu_info_types.SERVER_GUILD_INFO)
+        if (item == menu_info_types.SERVER_MENU24)
+        {
+            guild_recruiting.edit(player, guildId);
+        }
+        else if (item == menu_info_types.ITEM_USE || item == menu_info_types.SERVER_GUILD_INFO)
         {
             guild.showGuildInfo(player);
         }
@@ -964,15 +972,18 @@ public class terminal_guild extends script.terminal.base.base_terminal
         {
             return SCRIPT_CONTINUE;
         }
+        int[] listedGuilds = new int[validatedIds.size()];
         String[][] guildsData = new String[validatedIds.size()][3];
         for (int i = 0, j = validatedIds.size(); i < j; i++)
         {
-            guildsData[i][0] = guildGetName((Integer) validatedIds.get(i));
-            guildsData[i][1] = guildGetAbbrev((Integer) validatedIds.get(i));
-            guildsData[i][2] = "" + guildGetCountMembersOnly((Integer) validatedIds.get(i));
+            listedGuilds[i] = (Integer) validatedIds.get(i);
+            guildsData[i][0] = guildGetName(listedGuilds[i]);
+            guildsData[i][1] = guildGetAbbrev(listedGuilds[i]);
+            guildsData[i][2] = "" + guildGetCountMembersOnly(listedGuilds[i]);
         }
-        int pid = sui.tableRowMajor(self, player, sui.OK_CANCEL, "List of Guilds", "onGuildsListResponse", null, table_titles, table_types, guildsData);
-        guild.setWindowPid(self, pid);
+        int pid = sui.tableRowMajor(player, player, sui.OK_CANCEL, "List of Guilds", "onGuildsListResponse", null, table_titles, table_types, guildsData);
+        if (pid >= 0)
+            utils.setScriptVar(player, guild_recruiting.PAGES + "list." + pid, listedGuilds);
         return SCRIPT_CONTINUE;
     }
 }
