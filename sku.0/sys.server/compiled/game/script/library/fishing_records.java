@@ -83,6 +83,11 @@ public class fishing_records extends script.base_script
         {
             setObjVar(master, SEQUENCE, sequence);
             messageTo(request.getObjId("fish"), "handleRecordFish", request, 0, true);
+            if (old != null && !old[HOLDER].equals(row[HOLDER]) && !"0".equals(old[HOLDER]))
+            {
+                title(old, pair, sequence, false);
+            }
+            title(row, pair, sequence, true);
         }
     }
 
@@ -161,5 +166,15 @@ public class fishing_records extends script.base_script
         String[] types = {"text", "text", "text", "text", "text", "text", "text", "text"};
         sui.table(viewer, viewer, sui.OK_ONLY, "@fishing:mnu_fishing_record", "noHandler",
                 personal == null ? getClusterName() : personal, columns, types, rows.toArray(new String[0][]), true, true);
+    }
+
+    private static void title(String[] row, String pair, int sequence, boolean grant) throws InterruptedException
+    {
+        dictionary change = new dictionary();
+        change.put("pair", pair);
+        change.put("sequence", sequence);
+        change.put("grant", grant);
+        change.put("galaxy", getClusterName());
+        messageTo(obj_id.getObjId(Long.parseLong(row[HOLDER])), "handleFishingTitle", change, 0, true);
     }
 }
