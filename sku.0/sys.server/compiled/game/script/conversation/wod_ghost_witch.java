@@ -32,6 +32,10 @@ public class wod_ghost_witch extends script.base_script
     {
         return groundquests.isTaskActive(player, "wod_themepark_ns_recon", "ghostSpeak") || groundquests.isTaskActive(player, "wod_themepark_sm_recon", "ghostSpeak");
     }
+    private boolean hasCompletedRecon(obj_id player) throws InterruptedException
+    {
+        return groundquests.hasCompletedQuest(player, "wod_themepark_ns_recon") || groundquests.hasCompletedQuest(player, "wod_themepark_sm_recon");
+    }
     public boolean wod_ghost_witch_condition_onReturnTPSister3(obj_id player, obj_id npc) throws InterruptedException
     {
         return groundquests.isTaskActive(player, "wod_sister3", "returnGhost");
@@ -123,7 +127,10 @@ public class wod_ghost_witch extends script.base_script
     {
         faceTo(npc, player);
         groundquests.grantQuest(player, "quest/wod_sister1");
-        groundquests.sendSignal(player, "hasSpokenGhost");
+        if (wod_ghost_witch_condition_onReturnTPRecon(player, npc))
+        {
+            groundquests.sendSignal(player, "hasSpokenGhost");
+        }
     }
     public void wod_ghost_witch_action_grantTPSister3(obj_id player, obj_id npc) throws InterruptedException
     {
@@ -1061,7 +1068,8 @@ public class wod_ghost_witch extends script.base_script
     {
         if (response.equals("s_105"))
         {
-            if (wod_ghost_witch_condition__defaultCondition(player, npc))
+            if (!wod_ghost_witch_condition_hasQuestActive(player, npc) && !wod_ghost_witch_condition_completedTPSister1(player, npc)
+                    && (hasCompletedRecon(player) || wod_ghost_witch_condition_onReturnTPRecon(player, npc)))
             {
                 wod_ghost_witch_action_grantTPSister1(player, npc);
                 string_id message = new string_id(c_stringFile, "s_109");
@@ -1349,6 +1357,15 @@ public class wod_ghost_witch extends script.base_script
             {
                 chat.chat(npc, player, message);
             }
+            return SCRIPT_CONTINUE;
+        }
+        // Reconnaissance ends before the offer. Resume at the introduction to Naija after a deletion or interruption.
+        if (hasCompletedRecon(player))
+        {
+            string_id message = new string_id(c_stringFile, "s_80");
+            string_id[] responses = { new string_id(c_stringFile, "s_82") };
+            utils.setScriptVar(player, "conversation.wod_ghost_witch.branchId", 31);
+            npcStartConversation(player, npc, "wod_ghost_witch", message, responses);
             return SCRIPT_CONTINUE;
         }
         if (wod_ghost_witch_condition__defaultCondition(player, npc))
