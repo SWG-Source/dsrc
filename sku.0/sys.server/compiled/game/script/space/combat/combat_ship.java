@@ -152,6 +152,10 @@ public class combat_ship extends script.base_script
         {
             bounty_hunter.loseBountyMission(victim, killer, true);
         }
+        else if (!pvpIsDueling(attackerShip, victimShip) && getTotalMoney(victim) >= bounty_hunter.MIN_BOUNTY_SET)
+        {
+            bounty_hunter.showSetBountySUI(victim, killer, true);
+        }
         pvp.incrementPlayerDeathBounty(killer, victim, true);
     }
     public int OnShipWasHit(obj_id self, obj_id objAttacker, int intWeaponIndex, boolean isMissile, int missileType, int intTargetedComponent, boolean fromPlayerAutoTurret, float hitLocationX_o, float hitLocationY_o, float hitLocationZ_o) throws InterruptedException
