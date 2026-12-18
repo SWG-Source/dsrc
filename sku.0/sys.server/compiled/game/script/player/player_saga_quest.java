@@ -997,6 +997,10 @@ public class player_saga_quest extends script.base_script
     }
     public int OnLogin(obj_id self) throws InterruptedException
     {
+        if (hasSkill(self, badge.CHRONICLE_MASTER_SKILL))
+        {
+            badge.grantMasterSkillBadge(self, badge.CHRONICLE_MASTER_SKILL);
+        }
         obj_id[] activeHolocrons = pgc_quests.getActivateQuestHolocrons(self);
         if (activeHolocrons != null && activeHolocrons.length > 0)
         {

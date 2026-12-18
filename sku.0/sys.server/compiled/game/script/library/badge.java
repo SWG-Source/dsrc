@@ -12,6 +12,7 @@ public class badge extends script.base_script
     public static final String SFX_REVOKE = "sound/music_gloom_a.snd";
     public static final String STF_COLLECTION_N = "collection_n";
     public static final String BADGE_BOOK = "badge_book";
+    public static final String CHRONICLE_MASTER_SKILL = "class_chronicles_master";
     public static final string_id SID_PROSE_GRANT = new string_id(STF_COLLECTION_N, "prose_grant");
     public static final string_id SID_PROSE_REVOKE = new string_id(STF_COLLECTION_N, "prose_revoke");
     public static final string_id SID_PROSE_HASBADGE = new string_id(STF_COLLECTION_N, "prose_hasbadge");
@@ -393,6 +394,9 @@ public class badge extends script.base_script
                 break;
             case "class_entertainer_phase4_master":
                 badgeId = "new_prof_entertainer_master";
+                break;
+            case CHRONICLE_MASTER_SKILL:
+                badgeId = "new_prof_chronicle_master";
                 break;
             case "class_trader_phase4_master":
                 badgeId = "new_prof_trader_master";
