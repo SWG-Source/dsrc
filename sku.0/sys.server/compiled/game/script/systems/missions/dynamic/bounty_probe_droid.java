@@ -131,7 +131,7 @@ public class bounty_probe_droid extends script.systems.missions.base.mission_dyn
                 return SCRIPT_CONTINUE;
             }
             location currentPlayerLocation = getLocation(player);
-            if (isValidId(currentPlayerLocation.cell) && !(isSpaceScene() && intDroidType == DROID_SEEKER))
+            if (!isSpaceScene() && isValidId(currentPlayerLocation.cell))
             {
                 string_id strResponse = new string_id("mission/mission_generic", "not_in_house");
                 sendSystemMessage(player, strResponse);
@@ -193,6 +193,28 @@ public class bounty_probe_droid extends script.systems.missions.base.mission_dyn
     {
         debugServerConsoleMsg(self, "PROBE_DROID STARTED");
         obj_id objPlayer = params.getObjId("objPlayer");
+        if (isSpaceScene())
+        {
+            // No ground delivery or NPC conversation aboard a ship.
+            obj_id mission = getBountyMission(objPlayer);
+            if (!isIdValid(mission) || mission != params.getObjId("objMission") ||
+                    getIntObjVar(mission, "intState") != STATE_BOUNTY_PROBE ||
+                    utils.hasScriptVar(mission, "intTracking") ||
+                    !bounty_hunter.canLaunchBountyDroid(objPlayer, mission))
+            {
+                return SCRIPT_CONTINUE;
+            }
+            params.put("intTrackType", DROID_FIND_TARGET);
+            utils.setScriptVar(mission, "intTracking", 1);
+            if (!messageTo(mission, "findTarget", params, 10, true))
+            {
+                utils.removeScriptVar(mission, "intTracking");
+                return SCRIPT_CONTINUE;
+            }
+            sendSystemMessage(objPlayer, new string_id("mission/mission_generic", "probe_droid_takeoff"));
+            consumeProbe(self);
+            return SCRIPT_CONTINUE;
+        }
         location locCurrentLocation = getLocation(objPlayer);
         region rgnCities[] = getRegionsWithMunicipalAtPoint(locCurrentLocation, regions.MUNI_TRUE);
         region geoCities[] = getRegionsWithGeographicalAtPoint(locCurrentLocation, regions.GEO_CITY);
@@ -206,12 +228,6 @@ public class bounty_probe_droid extends script.systems.missions.base.mission_dyn
         location locSpawnLocation = groundquests.getRandom2DLocationAroundLocation(objPlayer, 3, 3, 64, 64);
         if (locSpawnLocation != null)
         {
-            if (isSpaceScene())
-            {
-                string_id strResponse = new string_id("mission/mission_generic", "in_space");
-                sendSystemMessage(objPlayer, strResponse);
-                return SCRIPT_CONTINUE;
-            }
             rgnCities = getRegionsWithMunicipalAtPoint(locSpawnLocation, regions.MUNI_TRUE);
             geoCities = getRegionsWithGeographicalAtPoint(locSpawnLocation, regions.GEO_CITY);
             if (rgnCities != null || geoCities != null)
@@ -293,8 +309,12 @@ public class bounty_probe_droid extends script.systems.missions.base.mission_dyn
         dctParams.put("intDroidType", intDroidType);
         dctParams.put("objMission", objMission);
         messageTo(objDroid, "setup_Droid", dctParams, 0, true);
-        int intCount = getCount(self);
-        intCount = intCount - 1;
+        consumeProbe(self);
+        return SCRIPT_CONTINUE;
+    }
+    private void consumeProbe(obj_id self) throws InterruptedException
+    {
+        int intCount = getCount(self) - 1;
         if (intCount < 0)
         {
             destroyObject(self);
@@ -303,6 +323,5 @@ public class bounty_probe_droid extends script.systems.missions.base.mission_dyn
         {
             setCount(self, intCount);
         }
-        return SCRIPT_CONTINUE;
     }
 }

@@ -745,7 +745,7 @@ public class bounty_hunter extends script.base_script
             return false;
         }
         location currentPlayerLocation = getLocation(player);
-        if (isValidId(currentPlayerLocation.cell))
+        if (!isSpaceScene() && isValidId(currentPlayerLocation.cell))
         {
             string_id strResponse = new string_id("mission/mission_generic", "not_in_house");
             sendSystemMessage(player, strResponse);
@@ -753,6 +753,7 @@ public class bounty_hunter extends script.base_script
         }
         dictionary dctParams = new dictionary();
         dctParams.put("objPlayer", player);
+        dctParams.put("objMission", objMission);
         dctParams.put("intDroidType", DROID_PROBOT);
         dctParams.put("objDroid", droid);
         dctParams.put("intTrackType", DROID_TRACK_TARGET);
