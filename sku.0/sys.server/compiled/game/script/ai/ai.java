@@ -80,6 +80,13 @@ public class ai extends script.base_script
     {
         LOGC(aiLoggingEnabled(self), "debug_ai", "ai::OnAttach() self(" + self + ":" + getName(self) + ")");
         initializeScript();
+        if (atmospheric_npc_targets.needsSpawnCheck(self))
+            messageTo(self, "checkAtmosphericNpcOverride", null, 2, false);
+        return SCRIPT_CONTINUE;
+    }
+    public int checkAtmosphericNpcOverride(obj_id self, dictionary params) throws InterruptedException
+    {
+        atmospheric_base_turret.registerOverride(self);
         return SCRIPT_CONTINUE;
     }
     public int OnShipWasHit(obj_id self, obj_id attackingShip, int weaponIndex, boolean isMissile, int missileType, int targetedComponent, boolean fromPlayerAutoTurret, float hitLocationX_o, float hitLocationY_o, float hitLocationZ_o) throws InterruptedException
@@ -97,6 +104,7 @@ public class ai extends script.base_script
     {
         LOGC(aiLoggingEnabled(self), "debug_ai", "ai::OnAddedToWorld() self(" + self + ":" + getName(self) + ")");
         initializeScript();
+        atmospheric_base_turret.registerOverride(self);
         return SCRIPT_CONTINUE;
     }
     public int OnRemovingFromWorld(obj_id self) throws InterruptedException
@@ -914,6 +922,7 @@ public class ai extends script.base_script
     public int OnIncapacitated(obj_id self, obj_id attacker) throws InterruptedException
     {
         atmospheric_target_practice.recordShipKill(self, attacker);
+        atmospheric_base_turret.recordOverrideKill(self, attacker);
         LOGC(aiLoggingEnabled(self), "debug_ai", ("ai::OnIncapacitated() self(" + self + ":" + getName(self) + ") attacker(" + attacker + ")"));
         debugSpeakMsgc(aiLoggingEnabled(self), self, "OnIncapacitated");
         chat.setBadMood(self);
@@ -1001,7 +1010,7 @@ public class ai extends script.base_script
     }
     public int aiCorpsePrepared(obj_id self, dictionary params) throws InterruptedException
     {
-        if (hasObjVar(self, atmospheric_target_practice.SHIP_KILL))
+        if (hasObjVar(self, atmospheric_target_practice.SHIP_KILL) || hasObjVar(self, atmospheric_npc_targets.NO_LOOT))
         {
             removeObjVar(self, corpse.VAR_HAS_RESOURCE);
             xp.cleanupCreditForKills();

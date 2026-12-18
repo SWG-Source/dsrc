@@ -1,0 +1,4 @@
+npc_id	can_attack	can_drop_loot	response
+s	s	s	s
+stormtrooper	0	0	launcher
+rebel_trooper	0	0	launcher

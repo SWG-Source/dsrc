@@ -72,6 +72,59 @@ public class atmospheric_base_turret extends script.base_script
 
     private static final String RESTUSS = "atmosphericTarget.restuss";
 
+    private static final String OVERRIDE = "atmosphericTarget.override";
+    private static final String OVERRIDE_HIT = "atmosphericTarget.overrideHit";
+    private static final String OVERRIDE_MARKER = "atmosphericPatrol.override";
+
+    // Run after equipment, quest scripts and event spawners have initialized.
+    public static void registerOverride(obj_id npc) throws InterruptedException
+    {
+        boolean previous = hasObjVar(npc, OVERRIDE_MARKER);
+        if (hasScript(npc, TARGET_SCRIPT) && (!previous || utils.hasScriptVar(npc, OVERRIDE)))
+            return;
+        atmospheric_npc_targets.Rule rule = atmospheric_npc_targets.resolve(npc);
+        if (rule == atmospheric_npc_targets.Rule.DENY || isSpaceScene() || !atmospheric_flight.isEnabled() ||
+            !atmospheric_flight.isPvpEnabled() || !atmospheric_flight.isPlanetEnabled(getCurrentSceneName()))
+        {
+            if (previous)
+            {
+                refreshTargetCondition(npc, false);
+                if (!atmospheric_target_practice.isEligibleRat(npc))
+                    updateNetworkTriggerVolume(npc, 0.0f);
+                utils.removeScriptVar(npc, OVERRIDE);
+                utils.removeScriptVar(npc, SOLDIER);
+                utils.removeScriptVar(npc, TARGET_SIDE);
+                utils.removeScriptVar(npc, PULSE_PENDING);
+                removeObjVar(npc, OVERRIDE_MARKER);
+                removeObjVar(npc, "atmosphericPatrol.soldier");
+                if (hasScript(npc, TARGET_SCRIPT))
+                    detachScript(npc, TARGET_SCRIPT);
+            }
+            return;
+        }
+        int side = pvpGetAlignedFaction(npc) == atmospheric_flight.FACTION_REBEL_HASH ?
+            factions.FACTION_FLAG_REBEL : factions.FACTION_FLAG_IMPERIAL;
+        utils.setScriptVar(npc, TARGET_SIDE, side);
+        utils.setScriptVar(npc, OVERRIDE, rule == atmospheric_npc_targets.Rule.LAUNCHER_WITH_LOOT);
+        utils.setScriptVar(npc, SOLDIER, true);
+        setObjVar(npc, OVERRIDE_MARKER, 1);
+        setObjVar(npc, "atmosphericPatrol.soldier", 1);
+        enableTarget(npc);
+        if (returnFireDiagnosticsEnabled())
+            System.out.println("GCW_OVERRIDE_REGISTER npc=" + npc + " id=" + getCreatureName(npc) + " rule=" + rule);
+    }
+
+    public static void recordOverrideKill(obj_id npc, obj_id killer) throws InterruptedException
+    {
+        if (isIdValid(killer) && utils.getObjIdScriptVar(npc, OVERRIDE_HIT) == killer)
+        {
+            boolean loot = utils.getBooleanScriptVar(npc, OVERRIDE);
+            atmospheric_npc_targets.recordKill(npc, killer, loot);
+            if (returnFireDiagnosticsEnabled())
+                System.out.println("GCW_OVERRIDE_KILL npc=" + npc + " shooter=" + killer + " allowLoot=" + loot);
+        }
+    }
+
     private static int restussSide(String name)
     {
         if ("restuss_rebel_trooper_st3".equals(name) || "restuss_elite_rebel_commando".equals(name))
@@ -229,7 +282,8 @@ public class atmospheric_base_turret extends script.base_script
     {
         // Event targets can otherwise stream out at ordinary ground NPC distances.
         updateNetworkTriggerVolume(npc, atmospheric_target_practice.VISIBILITY_RANGE);
-        attachScript(npc, TARGET_SCRIPT);
+        if (!hasScript(npc, TARGET_SCRIPT))
+            attachScript(npc, TARGET_SCRIPT);
         schedulePulse(npc, rand(1.0f, 2.0f));
     }
 
@@ -288,7 +342,13 @@ public class atmospheric_base_turret extends script.base_script
         }
         if (hasScript(turret, TARGET_SCRIPT))
         {
-            if (utils.hasScriptVar(turret, RESTUSS))
+            if (utils.hasScriptVar(turret, OVERRIDE))
+            {
+                if (atmospheric_npc_targets.resolve(turret) == atmospheric_npc_targets.Rule.DENY ||
+                    pvpGetAlignedFaction(turret) != invasionFaction(turret))
+                    return "inactive atmospheric NPC";
+            }
+            else if (utils.hasScriptVar(turret, RESTUSS))
             {
                 if (!isMob(turret) || !utils.hasScriptVar(turret, SOLDIER) ||
                     restussSide(getCreatureName(turret)) != utils.getIntScriptVar(turret, TARGET_SIDE) ||
@@ -399,7 +459,10 @@ public class atmospheric_base_turret extends script.base_script
             return "battlefield airspace";
         if (!atmospheric_flight.passesRestussCombatCheck(ship, pilot, turret))
             return "Restuss requires matching ground and ship Special Forces";
-        int baseFaction = (utils.hasScriptVar(turret, INVASION_SESSION) || utils.hasScriptVar(turret, RESTUSS)) ? invasionFaction(turret) :
+        boolean override = utils.hasScriptVar(turret, OVERRIDE);
+        if (override && !pvpCanAttack(pilot, turret))
+            return "NPC ground PvP rejected pilot";
+        int baseFaction = (utils.hasScriptVar(turret, INVASION_SESSION) || override || utils.hasScriptVar(turret, RESTUSS)) ? invasionFaction(turret) :
             pvpGetAlignedFaction(getObjIdObjVar(turret, hq.VAR_DEFENSE_PARENT));
         int pilotFaction = pvpGetAlignedFaction(pilot);
         boolean opposing = (baseFaction == atmospheric_flight.FACTION_IMPERIAL_HASH &&
@@ -423,7 +486,7 @@ public class atmospheric_base_turret extends script.base_script
         {
             // Patrols can spawn before the city enters combat or while temporarily protected.
             if (hasScript(turret, TARGET_SCRIPT) && (!isMob(turret) || !isDead(turret)) &&
-                (utils.hasScriptVar(turret, RESTUSS) || sameInvasionSession(turret)))
+                (utils.hasScriptVar(turret, OVERRIDE) || utils.hasScriptVar(turret, RESTUSS) || sameInvasionSession(turret)))
                 schedulePulse(turret, IDLE_SCAN_SECONDS);
             if (diagnostic)
                 System.out.println("HQ_ANTIAIR stopped turret=" + turret + " reason=" + failure);
@@ -485,7 +548,7 @@ public class atmospheric_base_turret extends script.base_script
                 if (messageTo(target, "beginHqMissileLock", lock, 0.0f, false))
                 {
                     utils.setScriptVar(turret, SHOT_COUNT, 0);
-                    schedulePulse(turret, soldier ? soldierLockInterval(false) : LOCK_SECONDS + REFIRE_SECONDS);
+                    schedulePulse(turret, soldier ? Math.max(LOCK_SECONDS + 1, soldierLockInterval(false)) : LOCK_SECONDS + REFIRE_SECONDS);
                     return;
                 }
             }
@@ -595,6 +658,9 @@ public class atmospheric_base_turret extends script.base_script
                     // Scope credit to this hit so normal ground attacks cannot double count.
                     utils.setScriptVar(turret, PATROL_ATTACKER, shooter);
                     utils.setScriptVar(turret, PATROL_HEALTH, health);
+                    boolean override = utils.hasScriptVar(turret, OVERRIDE);
+                    if (override)
+                        utils.setScriptVar(turret, OVERRIDE_HIT, shooter);
                     try
                     {
                         accepted = applyAtmosphericPatrolDamage(ship, shooter, turret, requested);
@@ -605,6 +671,8 @@ public class atmospheric_base_turret extends script.base_script
                         {
                             utils.removeScriptVar(turret, PATROL_ATTACKER);
                             utils.removeScriptVar(turret, PATROL_HEALTH);
+                            if (override)
+                                utils.removeScriptVar(turret, OVERRIDE_HIT);
                         }
                     }
                 }
@@ -830,7 +898,8 @@ public class atmospheric_base_turret extends script.base_script
             utils.setScriptVar(ship, LOCK_SOURCE, turret);
             utils.setScriptVar(ship, LOCK_UNTIL, expires);
             play2dNonLoopingSound(pilot, "sound/cbt_msl_alarm_incoming.snd");
-            String source = utils.hasScriptVar(turret, RESTUSS) ? "Restuss soldier" : soldier ? "Invasion soldier" :
+            String source = utils.hasScriptVar(turret, OVERRIDE) ? "Faction soldier" :
+                utils.hasScriptVar(turret, RESTUSS) ? "Restuss soldier" : soldier ? "Invasion soldier" :
                 utils.hasScriptVar(turret, INVASION_SESSION) ? "Invasion turret" : "HQ turret";
             sendSystemMessage(pilot, source + " missile lock! Fire countermeasures within 3 seconds.", null);
         }
