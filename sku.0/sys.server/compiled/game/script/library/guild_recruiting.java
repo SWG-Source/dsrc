@@ -133,20 +133,19 @@ public class guild_recruiting extends script.base_script
         sui.msgboxButtonSetup(page, recruiting ? sui.OK_CANCEL : sui.OK_ONLY);
         if (recruiting)
             setSUIProperty(page, sui.MSGBOX_BTN_OK, sui.PROP_TEXT, "Request Membership");
-        if (guild.hasWindowPid(player))
-            forceCloseSUIPage(guild.getWindowPid(player));
-        guild.setWindowPid(player, page);
-        utils.setScriptVar(player, PAGES + "request", recruiting ? id : 0);
+        // The client returns the page ID even when several copies of this template are open.
+        if (recruiting)
+            utils.setScriptVar(player, PAGES + "request." + page, id);
         showSUIPage(page);
     }
 
     public static void respond(obj_id player, dictionary params) throws InterruptedException
     {
-        if (!guild.hasWindowPid(player) || guild.getWindowPid(player) != params.getInt("pageId"))
+        String key = PAGES + "request." + params.getInt("pageId");
+        if (!utils.hasScriptVar(player, key))
             return;
-        guild.removeWindowPid(player);
-        int id = utils.getIntScriptVar(player, PAGES + "request");
-        utils.removeScriptVar(player, PAGES + "request");
+        int id = utils.getIntScriptVar(player, key);
+        utils.removeScriptVar(player, key);
         if (id > 0 && sui.getIntButtonPressed(params) == sui.BP_OK && guildExists(id))
             requestMembership(player, id);
     }
