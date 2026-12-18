@@ -240,7 +240,8 @@ public class gcw_city extends script.base_script
     public int OnInitialize(obj_id self) throws InterruptedException
     {
         CustomerServiceLog("gcw_city_invasion", "gcw_city.OnInitialize: The city sequencer object is starting for the fist time.");
-        messageTo(self, "checkForInvasion", null, 1.0f, false);
+        // Delay only startup. The planet tracker still owns the normal city rotation.
+        messageTo(self, "checkForInvasion", null, 30 * 60.0f, false);
         return SCRIPT_CONTINUE;
     }
     public int checkForInvasion(obj_id self, dictionary params) throws InterruptedException
@@ -272,7 +273,7 @@ public class gcw_city extends script.base_script
                 utils.setScriptVar(self, "currentOccupyFaction", factions.FACTION_FLAG_IMPERIAL);
             }
             utils.setScriptVar(self, "cityName", cityName);
-            messageTo(planet, "gcwInvasionTracker", params, 1.0f, false);
+            messageTo(planet, "gcwInvasionTracker", params, 0.0f, false);
             messageTo(self, "updateGcwMapData", params, 5.0f, false);
         }
         return SCRIPT_CONTINUE;
