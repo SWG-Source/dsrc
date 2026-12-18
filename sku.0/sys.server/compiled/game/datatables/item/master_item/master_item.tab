@@ -8680,3 +8680,6 @@ item_schematic_gungan_statue_s01	object/tangible/loot/loot_schematic/generic_lim
 item_schematic_gungan_statue_s02	object/tangible/loot/loot_schematic/generic_limited_use.iff							1		item.loot_schematic.loot_schematic
 item_schematic_gungan_statue_s03	object/tangible/loot/loot_schematic/generic_limited_use.iff							1		item.loot_schematic.loot_schematic
 item_schematic_gungan_statue_s04	object/tangible/loot/loot_schematic/generic_limited_use.iff							1		item.loot_schematic.loot_schematic
+item_target_dummy_blacksun	object/tangible/tcg/series3/target_dummy_deed.iff							4		systems.tcg.target_creature_deed
+item_target_dummy_rebel_trooper	object/tangible/tcg/series3/target_dummy_deed.iff							4		systems.tcg.target_creature_deed
+item_target_dummy_stormtrooper	object/tangible/tcg/series3/target_dummy_deed.iff							4		systems.tcg.target_creature_deed
