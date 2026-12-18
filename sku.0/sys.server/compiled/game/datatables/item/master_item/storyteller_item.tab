@@ -1741,3 +1741,5 @@ saga_relic_destroy_nuna	none	other	-1				string:chronicles.slotName=saga_relic_d
 saga_relic_destroy_loot_nuna	none	other	-1				string:chronicles.slotName=saga_relic_destroy_multiple_loot:relic_destroy_loot_nuna	nuna	1
 saga_relic_destroy_durni	none	other	-1				string:chronicles.slotName=saga_relic_destroy_multiple:relic_destroy_durni	durni	2
 saga_relic_destroy_loot_durni	none	other	-1				string:chronicles.slotName=saga_relic_destroy_multiple_loot:relic_destroy_loot_durni	durni	2
+saga_relic_comm_maximilian_veers	none	other	-1				string:chronicles.slotName=saga_relic_comm_message:relic_comm_maximilian_veers	comm_message	1
+saga_relic_comm_obi_wan_ghost	none	other	-1				string:chronicles.slotName=saga_relic_comm_message:relic_comm_obi_wan_ghost	comm_message	1
