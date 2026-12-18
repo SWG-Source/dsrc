@@ -1055,24 +1055,24 @@ public class beast_lib extends script.base_script
         {
             return -1;
         }
-        float percentage = 0.0f;
-        if (loyalty < LOYALTY_LVL_TWO)
+        int currentThreshold = 1;
+        int nextThreshold = LOYALTY_LVL_TWO;
+        if (loyalty >= LOYALTY_LVL_FOUR)
         {
-            percentage = (float)loyalty / LOYALTY_LVL_TWO;
+            currentThreshold = LOYALTY_LVL_FOUR;
+            nextThreshold = LOYALTY_LVL_FIVE;
         }
-        else if (loyalty < LOYALTY_LVL_THREE)
+        else if (loyalty >= LOYALTY_LVL_THREE)
         {
-            percentage = (float)(loyalty - LOYALTY_LVL_TWO) / LOYALTY_LVL_THREE;
+            currentThreshold = LOYALTY_LVL_THREE;
+            nextThreshold = LOYALTY_LVL_FOUR;
         }
-        else if (loyalty < LOYALTY_LVL_FOUR)
+        else if (loyalty >= LOYALTY_LVL_TWO)
         {
-            percentage = (float)(loyalty - LOYALTY_LVL_THREE) / LOYALTY_LVL_FOUR;
+            currentThreshold = LOYALTY_LVL_TWO;
+            nextThreshold = LOYALTY_LVL_THREE;
         }
-        else if (loyalty < LOYALTY_LVL_FIVE)
-        {
-            percentage = (float)(loyalty - LOYALTY_LVL_FOUR) / LOYALTY_LVL_FIVE;
-        }
-        return (int)(percentage * 100);
+        return 100 * Math.max(0, loyalty - currentThreshold) / (nextThreshold - currentThreshold);
     }
     public static void incrementBeastLoyalty(obj_id bcd) throws InterruptedException
     {
