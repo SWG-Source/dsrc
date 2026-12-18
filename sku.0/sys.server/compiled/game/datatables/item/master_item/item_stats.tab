@@ -4903,3 +4903,4 @@ item_schematic_gungan_statue_s04			string:loot_schematic.schematic=object/draft_
 item_target_dummy_blacksun			string:targetDummyCreatureName=target_dummy_blacksun
 item_target_dummy_rebel_trooper			string:targetDummyCreatureName=target_dummy_rebel_trooper
 item_target_dummy_stormtrooper			string:targetDummyCreatureName=target_dummy_stormtrooper
+item_schematic_jubilee_wheel			string:loot_schematic.schematic=object/draft_schematic/furniture/furniture_uber_roulette.iff,string:loot_schematic.skill_req=class_munitions_phase4_05
