@@ -442,7 +442,7 @@ public class atmospheric_base_turret extends script.base_script
             schedulePulse(turret, REFIRE_SECONDS);
             return;
         }
-        float scanRange = soldier ? SOLDIER_RANGE : RANGE;
+        float scanRange = soldier ? soldierRange() : RANGE;
         obj_id[] nearby = getObjectsInRange(turret, scanRange);
         boolean shipNearby = false;
         obj_id target = null;
@@ -485,7 +485,7 @@ public class atmospheric_base_turret extends script.base_script
                 if (messageTo(target, "beginHqMissileLock", lock, 0.0f, false))
                 {
                     utils.setScriptVar(turret, SHOT_COUNT, 0);
-                    schedulePulse(turret, soldier ? SOLDIER_LOCK_MIN_SECONDS : LOCK_SECONDS + REFIRE_SECONDS);
+                    schedulePulse(turret, soldier ? soldierLockInterval(false) : LOCK_SECONDS + REFIRE_SECONDS);
                     return;
                 }
             }
@@ -575,10 +575,10 @@ public class atmospheric_base_turret extends script.base_script
                 failure = "ship below speed threshold";
         }
 
-        int base = failure == null ? atmospheric_flight.getShipGunDamageAgainstGroundObject(ship, slot) : 0;
+        float base = failure == null ? atmospheric_flight.rollGroundObjectDamage(ship, slot) : 0;
         float multiplier = base > 0 && usesPveMultiplier(turret) ?
-            pveMultiplier(getConfigSetting("GameServer", "atmosphericFlightPveShipToGroundDamageMultiplier")) : 1.0f;
-        int requested = base;
+            damageMultiplier("atmosphericFlightPveShipToGroundDamageMultiplier") : 1.0f;
+        int requested;
         if (failure == null && hasScript(turret, TARGET_SCRIPT))
         {
             if (isMob(turret))
@@ -626,7 +626,7 @@ public class atmospheric_base_turret extends script.base_script
                         " base=" + base + " speed=" + speed + " pveMultiplier=" + multiplier +
                         " requested=" + requested + " accepted=" + accepted + " before=" + health + " after=" + remaining);
             }
-            else if (requested > 0)
+            else if (base > 0)
             {
                 requested = scaleObjectiveDamage(base, multiplier);
                 // Passive objectives have no combat loop to drain the ordinary damage queue.
@@ -690,7 +690,7 @@ public class atmospheric_base_turret extends script.base_script
             return "ship unavailable or out of range";
         }
         // Recheck at warning, launch and impact so a pilot can fly out of range.
-        if (utils.hasScriptVar(turret, SOLDIER) && getDistance(turret, ship) > SOLDIER_RANGE)
+        if (utils.hasScriptVar(turret, SOLDIER) && getDistance(turret, ship) > soldierRange())
             return "outside soldier range";
         return getTargetFailure(turret, ship);
     }
@@ -714,27 +714,24 @@ public class atmospheric_base_turret extends script.base_script
     }
 
     // Static targets use the shared speed gate, but never the patrol speed bonus.
-    private static int scaleObjectiveDamage(int base, float multiplier)
+    private static int scaleObjectiveDamage(float base, float multiplier)
     {
-        return base <= 0 || multiplier == 1.0f ? base : Math.max(1, Math.round(base * multiplier));
+        return base <= 0 ? 0 : Math.max(1, Math.round(base * multiplier));
     }
 
-    private static float pveMultiplier(String configured)
+    private static float damageMultiplier(String key)
     {
-        if (configured == null || configured.trim().isEmpty())
-            return 1.0f;
-        try
-        {
-            float value = Float.parseFloat(configured);
-            return value > 0.0f && Float.isFinite(value) ? value : 1.0f;
-        }
-        catch (NumberFormatException ignored)
-        {
-            return 1.0f;
-        }
+        return atmospheric_flight.numericSetting(key, 1.0f, Float.MIN_VALUE, Float.MAX_VALUE);
     }
 
-    private static int patrolDamage(int base, float speed, float multiplier)
+    // Only automated ground fire enters this path. Player launchers use their own handler.
+    private static float incomingDamage(float damage)
+    {
+        float multiplier = damageMultiplier("atmosphericFlightPveGroundToShipDamageMultiplier");
+        return Math.min(Float.MAX_VALUE, damage * multiplier);
+    }
+
+    private static int patrolDamage(float base, float speed, float multiplier)
     {
         if (base <= 0 || !atmospheric_flight.isShipToGroundSpeedAllowed(speed))
             return 0;
@@ -753,18 +750,25 @@ public class atmospheric_base_turret extends script.base_script
 
     private static float missileSetting(String suffix, float fallback, float maximum) throws InterruptedException
     {
-        String raw = getConfigSetting("GameServer", "atmosphericFlightNpcMissile" + suffix);
-        if (raw != null && !raw.trim().isEmpty())
+        return atmospheric_flight.numericSetting("atmosphericFlightNpcMissile" + suffix, fallback, 0, maximum);
+    }
+
+    private static float soldierRange()
+    {
+        return atmospheric_flight.numericSetting("atmosphericFlightSoldierRange", SOLDIER_RANGE, 1, RANGE);
+    }
+
+    // The source scans again at the minimum. The ship owns the randomized shared deadline.
+    private static int soldierLockInterval(boolean randomize)
+    {
+        int low = Math.round(atmospheric_flight.numericSetting("atmosphericFlightSoldierLockMinSeconds", SOLDIER_LOCK_MIN_SECONDS, 1, 3600));
+        int high = Math.round(atmospheric_flight.numericSetting("atmosphericFlightSoldierLockMaxSeconds", SOLDIER_LOCK_MAX_SECONDS, 1, 3600));
+        if (low > high)
         {
-            try
-            {
-                float value = Float.parseFloat(raw);
-                if (value >= 0 && value <= maximum)
-                    return value;
-            }
-            catch (NumberFormatException ignored) {}
+            low = SOLDIER_LOCK_MIN_SECONDS;
+            high = SOLDIER_LOCK_MAX_SECONDS;
         }
-        return fallback;
+        return randomize && low != high ? rand(low, high) : low;
     }
 
     private static boolean missileUnavailable(obj_id ship) throws InterruptedException
@@ -817,7 +821,7 @@ public class atmospheric_base_turret extends script.base_script
             // Breaking a lock should buy time even when another squad is nearby.
             if (soldier)
             {
-                int interval = rand(SOLDIER_LOCK_MIN_SECONDS, SOLDIER_LOCK_MAX_SECONDS);
+                int interval = soldierLockInterval(true);
                 utils.setScriptVar(ship, NEXT_SOLDIER_LOCK, getGameTime() + interval);
                 if (returnFireDiagnosticsEnabled())
                     System.out.println("GCW_SOLDIER_LOCK ship=" + ship + " soldier=" + turret +
@@ -847,13 +851,22 @@ public class atmospheric_base_turret extends script.base_script
         }
     }
 
-    private static float restussMissileSpeed(int profile)
+    private static float soldierMissileSpeed(int profile) throws InterruptedException
     {
+        float low = atmospheric_flight.numericSetting("atmosphericFlightSoldierMissileMinSpeed", SOLDIER_MISSILE_MIN_SPEED, 1, 1000);
+        float high = atmospheric_flight.numericSetting("atmosphericFlightSoldierMissileMaxSpeed", SOLDIER_MISSILE_MAX_SPEED, 1, 1000);
+        if (low > high)
+        {
+            low = SOLDIER_MISSILE_MIN_SPEED;
+            high = SOLDIER_MISSILE_MAX_SPEED;
+        }
         if (profile == 0)
-            return SOLDIER_MISSILE_MAX_SPEED;
+            return high;
         if (profile == 1)
-            return (SOLDIER_MISSILE_MIN_SPEED + SOLDIER_MISSILE_MAX_SPEED) / 2.0f;
-        return SOLDIER_MISSILE_MIN_SPEED;
+            return (low + high) / 2.0f;
+        if (profile == 2 || low == high)
+            return low;
+        return rand(low, high);
     }
 
     // Split the configured damage range into thirds. Faster rounds use the lower bands.
@@ -869,7 +882,8 @@ public class atmospheric_base_turret extends script.base_script
             high = profile == 2 ? high : low + (profile + 1) * width;
             low += profile * width;
         }
-        return (low == high ? low : rand(low, high)) * missileSetting("DamageMultiplier", 1.0f, 1000);
+        float multiplier = atmospheric_flight.numericSetting("atmosphericFlightNpcMissileDamageMultiplier", 1.0f, Float.MIN_VALUE, 1000);
+        return Math.min(Float.MAX_VALUE, (low == high ? low : rand(low, high)) * multiplier);
     }
 
     public static void finishMissileLock(obj_id ship, dictionary params) throws InterruptedException
@@ -893,11 +907,11 @@ public class atmospheric_base_turret extends script.base_script
         float speed;
         if (profile >= 0)
         {
-            speed = restussMissileSpeed(profile);
+            speed = soldierMissileSpeed(profile);
             params.put("restussDamage", missileDamage(profile));
         }
         else
-            speed = soldier ? rand(SOLDIER_MISSILE_MIN_SPEED, SOLDIER_MISSILE_MAX_SPEED) : MISSILE_SPEED;
+            speed = soldier ? soldierMissileSpeed(profile) : MISSILE_SPEED;
         float flightTime = Math.max(0.25f, getDistance(turret, ship) / speed);
         if (messageTo(ship, "applyHqMissileHit", params, flightTime, false))
         {
@@ -921,7 +935,7 @@ public class atmospheric_base_turret extends script.base_script
         if (getPilotId(ship) == params.getObjId("pilot") && impactFailure(ship, turret) == null)
         {
             float damage = params.containsKey("restussDamage") ? params.getFloat("restussDamage") : missileDamage(-1);
-            atmospheric_combat_feedback.applyShipImpact(turret, ship, damage, atmospheric_combat_feedback.TURRET_IMPACT);
+            atmospheric_combat_feedback.applyShipImpact(turret, ship, incomingDamage(damage), atmospheric_combat_feedback.TURRET_IMPACT);
             playClientEffectObj(getPilotId(ship), "clienteffect/combat_rocket_1_hit_creature.cef", ship, "");
         }
     }
@@ -933,7 +947,7 @@ public class atmospheric_base_turret extends script.base_script
             System.out.println("HQ_ANTIAIR impact turret=" + turret + " ship=" + ship + " result=" + failure);
         if (failure == null)
         {
-            atmospheric_combat_feedback.applyShipImpact(turret, ship, SHIP_DAMAGE, atmospheric_combat_feedback.TURRET_IMPACT);
+            atmospheric_combat_feedback.applyShipImpact(turret, ship, incomingDamage(SHIP_DAMAGE), atmospheric_combat_feedback.TURRET_IMPACT);
         }
     }
 }

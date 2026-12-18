@@ -256,9 +256,30 @@ public class atmospheric_flight extends script.base_script
         return isIdValid(pilot) && isPlayer(pilot) ? pilot : null;
     }
 
+    // Keep malformed overrides from disabling combat or producing non-finite damage.
+    public static float numericSetting(String key, float fallback, float minimum, float maximum)
+    {
+        String raw = getConfigSetting("GameServer", key);
+        if (raw == null || raw.trim().isEmpty())
+            return fallback;
+        try
+        {
+            float value = Float.parseFloat(raw);
+            if (value >= minimum && value <= maximum)
+                return value;
+        }
+        catch (NumberFormatException ignored) {}
+        return fallback;
+    }
+
+    private static float minimumAttackSpeed()
+    {
+        return numericSetting("atmosphericFlightMinimumAttackSpeed", MINIMUM_SHIP_TO_GROUND_SPEED, 0, Float.MAX_VALUE);
+    }
+
     public static boolean isShipToGroundSpeedAllowed(float speed)
     {
-        return !Float.isNaN(speed) && !Float.isInfinite(speed) && speed > MINIMUM_SHIP_TO_GROUND_SPEED;
+        return !Float.isNaN(speed) && !Float.isInfinite(speed) && speed > minimumAttackSpeed();
     }
 
     public static void warnShipToGroundSpeed(obj_id shooter) throws InterruptedException
@@ -266,7 +287,7 @@ public class atmospheric_flight extends script.base_script
         int now = getGameTime();
         if (!utils.hasScriptVar(shooter, GROUND_ATTACK_SPEED_WARNING) || utils.getIntScriptVar(shooter, GROUND_ATTACK_SPEED_WARNING) <= now)
         {
-            sendSystemMessageTestingOnly(shooter, "Keep your ship moving faster than running speed to damage ground targets.");
+            sendSystemMessageTestingOnly(shooter, "Fly faster than " + minimumAttackSpeed() + " m/s to damage ground targets.");
             utils.setScriptVar(shooter, GROUND_ATTACK_SPEED_WARNING, now + 10);
         }
     }
@@ -360,6 +381,12 @@ public class atmospheric_flight extends script.base_script
 
     public static int getShipGunDamageAgainstGroundObject(obj_id ship, int slot) throws InterruptedException
     {
+        return Math.round(rollGroundObjectDamage(ship, slot));
+    }
+
+    // Retain fractional damage until patrol speed and PvE modifiers have been applied.
+    public static float rollGroundObjectDamage(obj_id ship, int slot) throws InterruptedException
+    {
         float minimum = getShipWeaponDamageMinimum(ship, slot);
         float maximum = getShipWeaponDamageMaximum(ship, slot);
         float efficiency = getShipComponentEfficiencyGeneral(ship, slot);
@@ -370,7 +397,7 @@ public class atmospheric_flight extends script.base_script
         }
         float damage = rand(minimum * efficiency, maximum * efficiency) * armor;
         damage *= 1.0f + ((float)getEnhancedSkillStatisticModifierUncapped(ship, "ship_weapon_damage") / 100.0f);
-        return Float.isNaN(damage) || Float.isInfinite(damage) ? 0 : Math.max(1, Math.round(damage));
+        return Float.isFinite(damage) ? Math.max(1.0f, damage) : 0.0f;
     }
 
     public static boolean isSupportedPobShip(obj_id ship) throws InterruptedException
