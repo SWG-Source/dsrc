@@ -188,8 +188,27 @@ public class atmospheric_missile_launcher extends script.base_script
         {
             return SCRIPT_CONTINUE;
         }
-        obj_id pack = packs[index];
-        if (!exists(pack) || !utils.isNestedWithin(pack, player) || !isValidPack(pack))
+        return loadPack(self, player, packs[index]);
+    }
+
+    public int loadDroppedPack(obj_id self, dictionary params) throws InterruptedException
+    {
+        if (params == null)
+        {
+            return SCRIPT_CONTINUE;
+        }
+        return loadPack(self, params.getObjId("player"), params.getObjId("pack"));
+    }
+
+    private int loadPack(obj_id self, obj_id player, obj_id pack) throws InterruptedException
+    {
+        if (!isAvailable(self, player) || getAmmo(self) > 0)
+        {
+            return SCRIPT_CONTINUE;
+        }
+        if (!isIdValid(pack) || !exists(pack) || isInSecureTrade(pack) ||
+            !utils.isNestedWithin(pack, utils.getInventoryContainer(player)) ||
+            getGameObjectType(pack) != GOT_ship_component_missilepack || !isValidPack(pack))
         {
             sendSystemMessageTestingOnly(player, "That missile pack is no longer available.");
             return SCRIPT_CONTINUE;
@@ -200,12 +219,39 @@ public class atmospheric_missile_launcher extends script.base_script
             sendSystemMessageTestingOnly(player, "Only a Commando may load a space-bomb missile pack.");
             return SCRIPT_CONTINUE;
         }
-        setObjVar(self, AMMO, getCount(pack));
-        setObjVar(self, AMMO_TYPE, ammoType);
-        setObjVar(self, DAMAGE_MIN, getFloatObjVar(pack, "fltMinDamage"));
-        setObjVar(self, DAMAGE_MAX, getFloatObjVar(pack, "fltMaxDamage"));
-        setObjVar(self, REFIRE, Math.max(0.1f, getFloatObjVar(pack, "fltRefireRate")));
-        destroyObject(pack);
+        // Preserve an empty launcher's previous stats if assignment or consumption fails.
+        String[] fields = { AMMO_TYPE, DAMAGE_MIN, DAMAGE_MAX, REFIRE, AMMO };
+        obj_var[] previous = new obj_var[fields.length];
+        for (int i = 0; i < fields.length; ++i)
+        {
+            previous[i] = getObjVar(self, fields[i]);
+        }
+        if (!setObjVar(self, AMMO_TYPE, ammoType) ||
+            !setObjVar(self, DAMAGE_MIN, getFloatObjVar(pack, "fltMinDamage")) ||
+            !setObjVar(self, DAMAGE_MAX, getFloatObjVar(pack, "fltMaxDamage")) ||
+            !setObjVar(self, REFIRE, getFloatObjVar(pack, "fltRefireRate")) ||
+            !setObjVar(self, AMMO, getCount(pack)) || !destroyObject(pack))
+        {
+            for (int i = 0; i < fields.length; ++i)
+            {
+                if (previous[i] == null)
+                {
+                    removeObjVar(self, fields[i]);
+                }
+                else if (previous[i].getData() instanceof Integer)
+                {
+                    setObjVar(self, fields[i], previous[i].getIntData());
+                }
+                else
+                {
+                    setObjVar(self, fields[i], previous[i].getFloatData());
+                }
+            }
+            return SCRIPT_CONTINUE;
+        }
+        utils.removeScriptVar(self, LOAD_LIST);
+        sendDirtyObjectMenuNotification(self);
+        sendDirtyAttributesNotification(self);
         sendSystemMessageTestingOnly(player, "Missile pack loaded.");
         return SCRIPT_CONTINUE;
     }
