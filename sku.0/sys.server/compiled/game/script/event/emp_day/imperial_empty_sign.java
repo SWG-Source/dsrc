@@ -26,11 +26,7 @@ public class imperial_empty_sign extends script.base_script
         {
             return SCRIPT_CONTINUE;
         }
-        if (factions.isRebel(player))
-        {
-            return SCRIPT_CONTINUE;
-        }
-        if (!hasObjVar(player, holiday.PLAYER_EMPIRE_DAY_NEUTRAL + holiday.PLANET_VAR_PLAYER_FACTION_IMP) && !factions.isImperial(player))
+        if (!sign_eligibility.canUseEmpireDaySign(player, holiday.IMPERIAL_PLAYER, holiday.IMPERIAL_RECRUITING_START_SLOT, holiday.IMPERIAL_RECRUITING_COLLECTION))
         {
             return SCRIPT_CONTINUE;
         }
@@ -60,11 +56,7 @@ public class imperial_empty_sign extends script.base_script
         {
             return SCRIPT_CONTINUE;
         }
-        if (factions.isRebel(player))
-        {
-            return SCRIPT_CONTINUE;
-        }
-        if (!hasObjVar(player, holiday.PLAYER_EMPIRE_DAY_NEUTRAL + holiday.PLANET_VAR_PLAYER_FACTION_IMP) && !factions.isImperial(player))
+        if (!sign_eligibility.canUseEmpireDaySign(player, holiday.IMPERIAL_PLAYER, holiday.IMPERIAL_RECRUITING_START_SLOT, holiday.IMPERIAL_RECRUITING_COLLECTION))
         {
             return SCRIPT_CONTINUE;
         }
@@ -141,6 +133,10 @@ public class imperial_empty_sign extends script.base_script
         }
         forceCloseSUIPage(pid);
         detachScript(player, sui.COUNTDOWNTIMER_PLAYER_SCRIPT);
+        if (!sign_eligibility.canUseEmpireDaySign(player, holiday.IMPERIAL_PLAYER, holiday.IMPERIAL_RECRUITING_START_SLOT, holiday.IMPERIAL_RECRUITING_COLLECTION))
+        {
+            return SCRIPT_CONTINUE;
+        }
         if (buff.hasBuff(player, holiday.BUFF_IMP_EMPIREDAY_RECRUITMENT_SF) && !factions.isDeclared(player))
         {
             sendSystemMessage(player, holiday.SID_NOT_SF);
