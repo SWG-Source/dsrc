@@ -205,4 +205,78 @@ public class fishing_records extends script.base_script
         }
         return best;
     }
+
+    // Snapshot just the record contribution for the guild/city travel registry.
+    // Use the guild roster because the holders need not be online on this server.
+    public static void refreshTravel(obj_id master) throws InterruptedException
+    {
+        dictionary entries = records(master);
+        Map<obj_id, Integer> holders = new HashMap<>();
+        int cutoff = getCalendarTime() - 90 * 86400;
+        for (String key : leaders(entries).values())
+        {
+            obj_id player = obj_id.getObjId(Long.parseLong(entries.getStringArray(key)[HOLDER]));
+            if (getPlayerLastLoginTime(player) >= cutoff)
+            {
+                holders.put(player, holders.getOrDefault(player, 0) + 1);
+            }
+        }
+        int[] cities = new int[7], guilds = new int[7];
+        int index = 0;
+        for (obj_id player : holders.keySet())
+        {
+            int cityId = getCitizenOfCityId(player);
+            for (int i = 0; i < holders.get(player); ++i)
+            {
+                cities[index++] = cityId;
+            }
+        }
+        index = 0;
+        int[] ids = getAllGuildIds();
+        if (ids != null)
+        {
+            for (int id : ids)
+            {
+                if (holders.isEmpty())
+                {
+                    break;
+                }
+                obj_id[] members = guildGetMemberIds(id);
+                if (members == null)
+                {
+                    continue;
+                }
+                for (obj_id member : members)
+                {
+                    if (holders.containsKey(member) && guildGetMemberPermissions(id, member) != guild.GUILD_PERMISSIONS_NONE)
+                    {
+                        int count = holders.remove(member);
+                        for (int i = 0; i < count; ++i)
+                        {
+                            guilds[index++] = id;
+                        }
+                    }
+                }
+            }
+        }
+        setObjVar(master, "fishing.travel.city", cities);
+        setObjVar(master, "fishing.travel.guild", guilds);
+    }
+
+    public static int points(obj_id master, String group, int id) throws InterruptedException
+    {
+        int[] awarded = getIntArrayObjVar(master, "fishing.travel." + group);
+        int count = 0;
+        if (id > 0 && awarded != null)
+        {
+            for (int recipient : awarded)
+            {
+                if (recipient == id)
+                {
+                    ++count;
+                }
+            }
+        }
+        return count;
+    }
 }

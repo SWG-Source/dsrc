@@ -37,6 +37,9 @@ public class master_object extends script.base_script {
     public int handleControllerInitialization(obj_id self, dictionary params) throws InterruptedException {
 
         setName(self, "Master Fishing Object");
+        if (!hasMessageTo(self, "refreshFishingTravel")) {
+            refreshFishingTravel(self, null);
+        }
         if(!hasObjVar(self, OBJVAR_CONTROLLER_SETUP_TIME)) {
             messageTo(self, "handleSetupMasterFishingObject", null, 20f, true);
         }
@@ -110,6 +113,23 @@ public class master_object extends script.base_script {
         dictionary rows = fishing_records.records(self);
         rows.put("pair", params.getString("pair"));
         messageTo(params.getObjId("viewer"), "handleFishingRecords", rows, 0, false);
+        return SCRIPT_CONTINUE;
+    }
+
+    public int refreshFishingTravel(obj_id self, dictionary params) throws InterruptedException {
+        fishing_records.refreshTravel(self);
+        // Epoch zero was Thursday 00:00 GMT. Do not use the server's local time zone.
+        int week = 7 * 86400;
+        int next = week - (getCalendarTime() - 19 * 3600) % week;
+        messageTo(self, "refreshFishingTravel", null, next, false);
+        return SCRIPT_CONTINUE;
+    }
+
+    public int requestFishingTravel(obj_id self, dictionary params) throws InterruptedException {
+        dictionary result = new dictionary();
+        result.put("guildPoints", fishing_records.points(self, "guild", params.getInt("guildId")));
+        result.put("cityPoints", fishing_records.points(self, "city", params.getInt("cityId")));
+        messageTo(params.getObjId("requester"), "handleFishingTravelPoints", result, 0, false);
         return SCRIPT_CONTINUE;
     }
 }
