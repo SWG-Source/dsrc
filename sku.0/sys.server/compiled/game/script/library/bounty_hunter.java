@@ -371,6 +371,24 @@ public class bounty_hunter extends script.base_script
         utils.setScriptVar(player, offer + ".killer", killer);
         utils.setScriptVar(player, offer + ".space", space);
     }
+    public static int spacePercent(int total, int space)
+    {
+        if (total <= 0 || space <= 0)
+        {
+            return 0;
+        }
+        if (space >= total)
+        {
+            return 100;
+        }
+        // Keep both origins visible even if one contributes less than half a percent.
+        return Math.max(1, Math.min(99, (int) ((100L * space + total / 2) / total)));
+    }
+    public static String bountyBreakdown(int total, int space)
+    {
+        int percent = spacePercent(total, space);
+        return total + " credits (" + (100 - percent) + "% ground, " + percent + "% space)";
+    }
     public static boolean hasGroundBounty(obj_id mark) throws InterruptedException
     {
         return getIntObjVar(mark, "bounty.amount") > getIntObjVar(mark, "bounty.space");

@@ -6180,7 +6180,7 @@ public class combat_actions extends script.systems.combat.combat_base {
         if (bounties != null && bounties.length > 0) {
             prose_package pp = new prose_package();
             pp.stringId = new string_id("bounty_hunter", "sm_bounty_amount_target_with_bounties");
-            prose.setDI(pp, amount);
+            prose.setTO(pp, bounty_hunter.bountyBreakdown(amount, getIntObjVar(infoTarget, "bounty.space")));
             sendSystemMessageProse(infoTarget, pp);
             for (obj_id bountyHunter : bounties) {
                 if (isIdValid(bountyHunter)) {
@@ -6193,7 +6193,7 @@ public class combat_actions extends script.systems.combat.combat_base {
         } else {
             prose_package pp = new prose_package();
             pp.stringId = new string_id("bounty_hunter", "sm_bounty_amount_target_no_bounties");
-            prose.setDI(pp, amount);
+            prose.setTO(pp, bounty_hunter.bountyBreakdown(amount, getIntObjVar(infoTarget, "bounty.space")));
             sendSystemMessageProse(infoTarget, pp);
             utils.setScriptVar(self, "bountyCheckFloodControl", getGameTime() + 60);
         }
