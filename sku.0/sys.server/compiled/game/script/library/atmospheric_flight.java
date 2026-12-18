@@ -33,6 +33,8 @@ public class atmospheric_flight extends script.base_script
     public static final float ENTER_SPACE_ALTITUDE = 6000.0f;
     public static final float ENTER_SPACE_VERIFY_DELAY = 8.0f;
     public static final float DESTRUCTION_VERIFY_DELAY = 8.0f;
+    private static final String LANDING_DEADLINE = "atmosphericFlight.landingDeadline";
+    private static final String LANDING_SEQUENCE = "atmosphericFlight.landingSequence";
     public static final float POB_LANDING_PACK_DELAY = 1.0f;
     public static final float POB_LANDING_RELAUNCH_DELAY = 5.0f;
     public static final String[] LIVE_POB_CHASSIS = {
@@ -506,6 +508,7 @@ public class atmospheric_flight extends script.base_script
         // Mark the ship active before unpacking it.  Unpack creates the ground
         // network observation volume, and nearby non-god clients must pass the
         // ship visibility check on that first volume entry.
+        utils.removeScriptVar(ship, LANDING_DEADLINE);
         setObjVar(ship, OBJVAR_ACTIVE, 1);
         if (!space_transition.unpackShipForPlayer(player, ship, unpackLocation))
         {
@@ -649,12 +652,68 @@ public class atmospheric_flight extends script.base_script
 
     public static boolean land(obj_id player, obj_id ship) throws InterruptedException
     {
+        if (!isAtmosphericShip(ship) || getOwner(ship) != player || getPilotId(ship) != player ||
+                space_utils.isShipWithInterior(ship) || !space_utils.getGunnersInShip(ship).isEmpty())
+        {
+            return landImmediately(player, ship);
+        }
+        if (hasObjVar(ship, OBJVAR_DESTRUCTION_PENDING) ||
+                (utils.hasScriptVar(ship, LANDING_DEADLINE) && utils.getIntScriptVar(ship, LANDING_DEADLINE) >= getGameTime()))
+        {
+            return false;
+        }
+
+        // A new request must not inherit queued messages from a previous flight of the same ship.
+        int sequence = utils.getIntScriptVar(ship, LANDING_SEQUENCE) + 1;
+        utils.setScriptVar(ship, LANDING_SEQUENCE, sequence);
+        utils.setScriptVar(ship, LANDING_DEADLINE, getGameTime() + 5);
+        dictionary countdown = new dictionary();
+        countdown.put("ship", ship);
+        countdown.put("sequence", sequence);
+        for (int remaining = 3; remaining >= 0; --remaining)
+        {
+            countdown.put("remaining", remaining);
+            if (!messageTo(player, "atmosphericLandingCountdown", countdown, 5 - remaining, false))
+            {
+                utils.removeScriptVar(ship, LANDING_DEADLINE);
+                return false;
+            }
+        }
+        sendSystemMessage(player, "You will land in 5 seconds. Please remain still.", null);
+        return true;
+    }
+
+    public static void updateLanding(obj_id player, dictionary countdown) throws InterruptedException
+    {
+        obj_id ship = countdown.getObjId("ship");
+        if (!isAtmosphericShip(ship) || getPilotId(ship) != player || getOwner(ship) != player ||
+                hasObjVar(ship, OBJVAR_DESTRUCTION_PENDING) || !utils.hasScriptVar(ship, LANDING_DEADLINE) ||
+                utils.getIntScriptVar(ship, LANDING_SEQUENCE) != countdown.getInt("sequence"))
+        {
+            return;
+        }
+        int remaining = countdown.getInt("remaining");
+        if (remaining > 0)
+        {
+            sendSystemMessage(player, "You will land in " + remaining + " seconds. Please remain still.", null);
+            return;
+        }
+        obj_id device = getObjIdObjVar(ship, "shipControlDevice");
+        if (landImmediately(player, ship) && isIdValid(device))
+        {
+            sendDirtyObjectMenuNotification(device);
+        }
+    }
+
+    public static boolean landImmediately(obj_id player, obj_id ship) throws InterruptedException
+    {
         if (!isAtmosphericShip(ship) || getOwner(ship) != player || getPilotId(ship) != player)
         {
             sendSystemMessageTestingOnly(player, "You are not piloting your ship in atmospheric flight.");
             return false;
         }
 
+        utils.removeScriptVar(ship, LANDING_DEADLINE);
         location landingLocation = getLocation(ship);
         landingLocation.cell = null;
         landingLocation.y = getHeightAtLocation(landingLocation.x, landingLocation.z);
@@ -1071,6 +1130,7 @@ public class atmospheric_flight extends script.base_script
         verification.put("ship", ship);
         verification.put("groundScene", getCurrentSceneName());
 
+        utils.removeScriptVar(ship, LANDING_DEADLINE);
         setObjVar(ship, OBJVAR_SPACE_TRANSITION_PENDING, hyperspacePoint);
         removeObjVar(ship, OBJVAR_ACTIVE);
         messageTo(player, "verifyAtmosphericSpaceTransition", verification, ENTER_SPACE_VERIFY_DELAY, false);

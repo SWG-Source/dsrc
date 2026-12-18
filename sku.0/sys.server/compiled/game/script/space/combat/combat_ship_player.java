@@ -203,6 +203,14 @@ public class combat_ship_player extends script.base_script
         atmospheric_flight.land(self);
         return SCRIPT_CONTINUE;
     }
+    public int atmosphericLandingCountdown(obj_id self, dictionary params) throws InterruptedException
+    {
+        if (params != null)
+        {
+            atmospheric_flight.updateLanding(self, params);
+        }
+        return SCRIPT_CONTINUE;
+    }
     public int cmdEnterSpace(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
     {
         atmospheric_flight.enterSpace(self, params == null ? null : params.trim());
@@ -3016,14 +3024,14 @@ public class combat_ship_player extends script.base_script
                 if (!isSpaceScene())
                 {
                     setObjVar(ship, atmospheric_flight.OBJVAR_ACTIVE, 1);
-                    atmospheric_flight.land(self, ship);
+                    atmospheric_flight.landImmediately(self, ship);
                     return SCRIPT_CONTINUE;
                 }
                 removeObjVar(ship, atmospheric_flight.OBJVAR_ACTIVE);
             }
             if (atmospheric_flight.isAtmosphericShip(ship) && getOwner(ship) == self && getPilotId(ship) == self)
             {
-                atmospheric_flight.land(self, ship);
+                atmospheric_flight.landImmediately(self, ship);
                 return SCRIPT_CONTINUE;
             }
             if (space_utils.isShipWithInterior(ship) && space_utils.isInStation(self))
