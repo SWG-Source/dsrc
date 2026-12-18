@@ -135,6 +135,7 @@ public class minigame extends script.base_script
         "Soggy",
         "Mush"
     };
+    private static final String[] SYNTHETIC_BAIT_STATUS = { "None", "Good", "Worn", "Shredded" };
     public static final String HANDLER_FISHING_TICK = "handleFishingTick";
     public static final String HANDLER_FISHING_SUI = "handleFishingSui";
     public static final String HANDLER_PLAY_CAST_SPLASH = "handlePlayCastSplash";
@@ -453,7 +454,7 @@ public class minigame extends script.base_script
         if (baitStatus > BS_FRESH)
         {
             incrementCount(bait, -1);
-            String stringStatus = getEncodedBaitStatus(baitStatus);
+            String stringStatus = getBaitStatusName(bait, baitStatus);
             if (stringStatus != null)
             {
                 prose_package ppTossBait = prose.getPackage(PROSE_TOSS_BAIT, bait, stringStatus);
@@ -530,15 +531,14 @@ public class minigame extends script.base_script
         }
         return getIntObjVar(bait, VAR_FISHING_BAIT_STATUS);
     }
-    public static String getEncodedBaitStatus(int status) throws InterruptedException
+    public static boolean isSyntheticBait(obj_id bait) throws InterruptedException
     {
-        if (status < 0 || status > BAIT_STATUS.length - 1)
-        {
-            return null;
-        }
-        String baitStatus = BAIT_STATUS[status];
-        string_id sidStatus = new string_id(STF_FISH, baitStatus);
-        return utils.packStringId(sidStatus);
+        return isIdValid(bait) && "object/tangible/fishing/bait/bait_synthetic.iff".equals(getTemplateName(bait));
+    }
+    private static String getBaitStatusName(obj_id bait, int status) throws InterruptedException
+    {
+        String[] names = isSyntheticBait(bait) ? SYNTHETIC_BAIT_STATUS : BAIT_STATUS;
+        return status >= BS_NONE && status < names.length ? names[status] : null;
     }
     public static location getFishingCastLocation(obj_id target) throws InterruptedException
     {
@@ -648,7 +648,7 @@ public class minigame extends script.base_script
         String title = "@" + STF_FISH + ":sui_title";
         String prompt = "";
         prompt += "STATUS      : " + FISHING_STATUS[status] + "\n";
-        prompt += "BAIT STATUS : " + BAIT_STATUS[baitStatus] + "\n";
+        prompt += "BAIT STATUS : " + getBaitStatusName(bait, baitStatus) + "\n";
         if (lineRange >= 10.0f)
         {
             prompt += "LINE RANGE  : " + ((String.valueOf(lineRange))).substring(0, 5) + " \n";
