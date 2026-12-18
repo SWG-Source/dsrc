@@ -137,7 +137,9 @@ public class atmospheric_npc_targets extends script.base_script
             return reject(npc, diagnostics, "boss");
         if (isIdValid(getMaster(npc)))
             return reject(npc, diagnostics, "master");
-        if (isIdValid(getOwner(npc)))
+        // CreatureObject initializes ordinary creatures with their own network ID as owner.
+        obj_id owner = getOwner(npc);
+        if (isIdValid(owner) && owner != npc)
             return reject(npc, diagnostics, "owner");
         if (isIdValid(getMountId(npc)))
             return reject(npc, diagnostics, "mount");
