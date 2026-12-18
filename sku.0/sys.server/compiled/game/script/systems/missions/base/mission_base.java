@@ -158,13 +158,9 @@ public class mission_base extends script.base_script
             }
             float divisor = missions.alterMissionPayoutDivisorDaily(objPlayer);
             intReward = intReward / (int)divisor;
-            if (missions.canEarnDailyMissionXp(objPlayer) && missions.isDestroyMission(objMissionData)){
-                if (beast_lib.isBeastMaster(objPlayer) && beast_lib.hasActiveBeast(objPlayer)) {
-                    dictionary returnDict = new dictionary();
-                    returnDict.addInt("xpAmount", xp.getMissionXpAmount(objPlayer, intPlayerDifficulty) / 2);
-                    beast_lib.incrementBeastExperience(beast_lib.getBeastOnPlayer(objPlayer), returnDict);
-                }
-                xp.grantMissionXp(objPlayer, intPlayerDifficulty);
+            if (missions.isDestroyMission(objMissionData))
+            {
+                missions.grantDestroyMissionXp(objPlayer, intPlayerDifficulty);
             }
             transferBankCreditsFromNamedAccount(money.ACCT_MISSION_DYNAMIC, objPlayer, intReward, "testSuccess", "testFail", dctParams);
             utils.moneyInMetric(objPlayer, money.ACCT_MISSION_DYNAMIC, intReward);

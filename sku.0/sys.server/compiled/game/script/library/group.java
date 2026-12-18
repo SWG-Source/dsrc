@@ -789,12 +789,15 @@ public class group extends script.base_script
         }
         int missionLevel = getIntObjVar(objMissionData, "intPlayerDifficulty");
         Vector targets = getPCMembersInRange(player, range);
-        if (targets != null && targets.size() > 0)
+        if (targets == null)
         {
-            for (Object target : targets) {
-                if (missions.isDestroyMission(objMissionData) && missions.canEarnDailyMissionXp(((obj_id) target))) {
-                    xp.grantMissionXp(((obj_id) target), missionLevel);
-                }
+            return false;
+        }
+        if (missions.isDestroyMission(objMissionData))
+        {
+            for (Object target : targets)
+            {
+                missions.grantDestroyMissionXp((obj_id)target, missionLevel);
             }
         }
         return (targets.size() >= getGroupSize(groupObject));

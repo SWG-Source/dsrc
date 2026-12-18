@@ -106,26 +106,44 @@ public class missions extends script.base_script
         missionData++;
         setObjVar(player, DAILY_MISSION_OBJVAR, missionData);
     }
-    public static boolean canEarnDailyMissionXp(obj_id player) throws InterruptedException
+    private static boolean hasDailyMissionXpRemaining(obj_id player) throws InterruptedException
     {
         if (!isIdValid(player))
         {
             return false;
         }
         int dailyData = getPlayerDailyCount(player);
-        if (dailyData < 0)
+        return dailyData >= 0 && dailyData < getDailyMissionXpLimit();
+    }
+    public static boolean canEarnDailyMissionXp(obj_id player) throws InterruptedException
+    {
+        return hasDailyMissionXpRemaining(player) && !utils.isProfession(player, utils.TRADER) && !utils.isProfession(player, utils.ENTERTAINER);
+    }
+    public static void grantDestroyMissionXp(obj_id player, int missionLevel) throws InterruptedException
+    {
+        if (canEarnDailyMissionXp(player))
         {
-            return false;
+            xp.grantMissionXp(player, missionLevel);
         }
-        if (utils.isProfession(player, utils.TRADER) || utils.isProfession(player, utils.ENTERTAINER))
+        if (missionLevel <= 0 || !beast_lib.hasActiveBeast(player) || !hasDailyMissionXpRemaining(player))
         {
-            return false;
+            return;
         }
-        if (dailyData < getDailyMissionXpLimit())
+        obj_id beast = beast_lib.getBeastOnPlayer(player);
+        int level = beast_lib.getBeastLevel(beast);
+        if (level < 1 || level >= 90)
         {
-            return true;
+            return;
         }
-        return false;
+        // Beast XP thresholds are cumulative. COMPNOR awards half of the full level interval.
+        int previous = level == 1 ? 0 : dataTableGetInt(beast_lib.BEASTS_STATS, level - 2, "XP");
+        int next = dataTableGetInt(beast_lib.BEASTS_STATS, level - 1, "XP");
+        if (next > previous && (level == 1 || previous > 0))
+        {
+            dictionary params = new dictionary();
+            params.addInt("xpAmount", (next - previous) / 2);
+            beast_lib.incrementBeastExperience(beast, params);
+        }
     }
     public static float alterMissionPayoutDivisor(obj_id player, float divisor, int missionLevel) throws InterruptedException
     {
