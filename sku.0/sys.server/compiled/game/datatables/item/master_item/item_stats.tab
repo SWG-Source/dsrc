@@ -4740,6 +4740,7 @@ item_cs_dna_horned_rasp			string:beast.dna.creature_template=object/mobile/beast
 item_cs_dna_jundak			string:beast.dna.creature_template=object/mobile/beast_master/bm_jundak.iff,float:beast.dna.quality=90.000000,int:beast.dna.cs_item=1								
 item_cs_dna_kubaza_beetle			string:beast.dna.creature_template=object/mobile/beast_master/bm_kubaza_beetle.iff,float:beast.dna.quality=90.000000,int:beast.dna.cs_item=1								
 item_cs_dna_mooc			string:beast.dna.creature_template=object/mobile/beast_master/bm_mooc.iff,float:beast.dna.quality=90.000000,int:beast.dna.cs_item=1								
+item_mooc_dna			string:beast.dna.creature_template=object/mobile/beast_master/bm_mooc.iff,float:beast.dna.quality=90.000000,int:beast.dna.cs_item=1								
 item_cs_dna_mutated_acklay			string:beast.dna.creature_template=object/mobile/beast_master/bm_mutated_acklay.iff,float:beast.dna.quality=90.000000,int:beast.dna.cs_item=1								
 item_cs_dna_pharple			string:beast.dna.creature_template=object/mobile/beast_master/bm_pharple.iff,float:beast.dna.quality=90.000000,int:beast.dna.cs_item=1								
 item_cs_dna_plumed_rasp			string:beast.dna.creature_template=object/mobile/beast_master/bm_plumed_rasp.iff,float:beast.dna.quality=90.000000,int:beast.dna.cs_item=1								
