@@ -16,6 +16,7 @@ public class xp extends script.base_script
     public static final float CRAFTING_MERCHANT_EXCHANGE_RATE = 0.25f;
     public static final float SQUADLEADER_XP_RATIO = 1.0f;
     public static final float SOCIAL_COMBAT_XP_MOD = 1.0f;
+    public static final String VAR_ASSEMBLY_XP_BONUS = "buff.xpBonus.crafting";
     public static final String VAR_SQUADLEADER_BASE = "squadleader";
     public static final String VAR_SQUADLEADER_XP = VAR_SQUADLEADER_BASE + ".xp";
     public static final String VAR_SQUADLEADER_AT_CAP = VAR_SQUADLEADER_BASE + ".atCap";
@@ -384,6 +385,11 @@ public class xp extends script.base_script
                     }
                 }
             }
+        }
+        if ("crafting".equals(xp_type) && utils.hasScriptVar(target, VAR_ASSEMBLY_XP_BONUS))
+        {
+            // Use the larger inspiration bonus when Flush With Success is also selected.
+            mod = Math.max(mod, 1.0f + utils.getFloatScriptVar(target, VAR_ASSEMBLY_XP_BONUS));
         }
         if (utils.hasScriptVar(target, "buff.xpBonusGeneral.types"))
         {

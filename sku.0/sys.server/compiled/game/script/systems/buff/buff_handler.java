@@ -1818,6 +1818,11 @@ public class buff_handler extends script.base_script
                     effectPackage[0] = effect;
                 }
 
+                if ("trade".equals(category))
+                {
+                    ApplyBuildaBuffTradeBuff(self, bufferId, internalDecay, buffComponentKeys[i], effectPackage, buffValue, duration);
+                    continue;
+                }
 
                 for (String e : effectPackage)
                 {
@@ -1843,14 +1848,6 @@ public class buff_handler extends script.base_script
                             ApplyBuildaBuffCombatBuff(self, bufferId, internalDecay, e, 
 		                        buffValue, duration);
                             break;
-
-                        case "trade":
-                            ApplyBuildaBuffTradeBuff(self, bufferId,
-                                    internalDecay, e, 
-                                    buffValue,
-                                    duration);
-                            break;
-
 
                         case "misc":
                             ApplyBuildaBuffMiscBuff(self, bufferId,
@@ -1980,11 +1977,9 @@ public class buff_handler extends script.base_script
 			CheckForBuildABuffCombatRecalc(self, effect);		    
 	}
 
-	public void ApplyBuildaBuffTradeBuff(obj_id self, obj_id bufferId,
-        boolean internalDecay, String effect, 
-        float buffValue,
-        float duration) throws InterruptedException
-	{
+    private void ApplyBuildaBuffTradeBuff(obj_id self, obj_id bufferId, boolean internalDecay,
+            String component, String[] effects, float buffValue, float duration) throws InterruptedException
+    {
         float tradeModifier = 0.0f;
 
         if (isIdValid(bufferId) && exists(bufferId)) {
@@ -2008,9 +2003,16 @@ public class buff_handler extends script.base_script
 
         buffValue *= 1.0f + tradeModifier;
 
-        ApplyBuildaBuffXpBuff(self, buffValue);          
-        addSkillModModifier(self, "buildabuff_" + effect, effect, (int) buffValue, duration, false, true);          
-	}
+        // Assembly grants XP once per component, regardless of the number of skill mods.
+        if ("crafting".equals(component))
+        {
+            utils.setScriptVar(self, xp.VAR_ASSEMBLY_XP_BONUS, buffValue / 100.0f);
+        }
+        for (String effect : effects)
+        {
+            addSkillModModifier(self, "buildabuff_" + effect, effect, (int) buffValue, duration, false, true);
+        }
+    }
 
     public void ApplyBuildaBuffMiscBuff(obj_id self, obj_id bufferId,
             boolean internalDecay, String effect, 
