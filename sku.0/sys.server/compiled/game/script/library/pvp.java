@@ -828,6 +828,10 @@ public class pvp extends script.base_script
     }
     public static void incrementPlayerDeathBounty(obj_id killer, obj_id victim) throws InterruptedException
     {
+        incrementPlayerDeathBounty(killer, victim, false);
+    }
+    public static void incrementPlayerDeathBounty(obj_id killer, obj_id victim, boolean space) throws InterruptedException
+    {
         if (!isIdValid(killer) || !isIdValid(victim))
         {
             return;
@@ -848,6 +852,11 @@ public class pvp extends script.base_script
         }
         bounty += 1000;
         setObjVar(killer, "bounty.amount", bounty);
+        if (space)
+        {
+            int previous = hasObjVar(killer, "bounty.space") ? getIntObjVar(killer, "bounty.space") : 0;
+            setObjVar(killer, "bounty.space", previous + 1000);
+        }
         if (bounty >= 10000)
         {
             setJediBountyValue(killer, bounty);
