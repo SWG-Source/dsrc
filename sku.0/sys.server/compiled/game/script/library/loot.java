@@ -1,6 +1,7 @@
 package script.library;
 
 import script.*;
+import script.item.special.officer_drop_item;
 
 import java.util.Enumeration;
 import java.util.Vector;
@@ -1075,7 +1076,8 @@ public class loot extends script.base_script
                 if (curItemStaticName == null) {
                     curItemStaticName = "";
                 }
-                if (item != likeItem && curItemStaticName.equals(itemStaticName)) {
+                if (item != likeItem && curItemStaticName.equals(itemStaticName)
+                        && officer_drop_item.canStack(item, likeItem)) {
                     return likeItem;
                 }
             }

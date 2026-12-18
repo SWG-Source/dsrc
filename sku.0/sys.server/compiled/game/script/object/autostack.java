@@ -1,6 +1,7 @@
 package script.object;
 
 import script.*;
+import script.item.special.officer_drop_item;
 import script.library.*;
 
 public class autostack extends script.base_script
@@ -250,6 +251,11 @@ public class autostack extends script.base_script
         else 
         {
             newItem = createObject(item, container, "");
+        }
+        if (isIdValid(newItem) && !officer_drop_item.copyExpiry(item, newItem))
+        {
+            destroyObject(newItem);
+            newItem = null;
         }
         if (!isIdValid(newItem))
         {
