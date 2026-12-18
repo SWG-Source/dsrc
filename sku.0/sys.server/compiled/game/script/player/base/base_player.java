@@ -5196,10 +5196,11 @@ public class base_player extends script.base_script
     }
     public int cmdFireAtmosphericMissile(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
     {
-        obj_id launcher = getObjectInSlot(self, "hold_r");
-        if (!isIdValid(launcher) || !hasObjVar(launcher, atmospheric_flight.OBJVAR_MISSILE_LAUNCHER))
+        obj_id launcher = target;
+        if (!isIdValid(launcher) || !hasObjVar(launcher, atmospheric_flight.OBJVAR_MISSILE_LAUNCHER) ||
+            !utils.isNestedWithin(launcher, utils.getInventoryContainer(self)))
         {
-            sendSystemMessageTestingOnly(self, "Equip a shoulder-fired atmospheric missile launcher first.");
+            sendSystemMessageTestingOnly(self, "Use the selected launcher from your inventory or toolbar.");
             return SCRIPT_CONTINUE;
         }
         dictionary data = new dictionary();

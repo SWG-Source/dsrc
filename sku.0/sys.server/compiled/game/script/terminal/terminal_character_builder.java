@@ -6558,15 +6558,9 @@ public class terminal_character_builder extends script.base_script
             weapon = "object/weapon/ranged/heavy/heavy_carbonite_rifle.iff";
             break;
             case 14:
-            obj_id launcher = createObject("object/weapon/ranged/heavy/atmospheric_missile_launcher.iff", pInv, "");
+            obj_id launcher = static_item.createNewItemFunction("item_ground_air_launcher", pInv);
             if (isIdValid(launcher))
             {
-                setWeaponMinDamage(launcher, 0);
-                setWeaponMaxDamage(launcher, 0);
-                setWeaponElementalValue(launcher, 0);
-                setName(launcher, "Shoulder-Fired Missile Launcher");
-                setObjVar(launcher, atmospheric_flight.OBJVAR_MISSILE_LAUNCHER, 1);
-                attachScript(launcher, "item.weapon.atmospheric_missile_launcher");
                 sendSystemMessageTestingOnly(player, "Atmospheric shoulder-fired missile launcher issued.");
             }
             break;

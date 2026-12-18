@@ -134,3 +134,4 @@ object/tangible/faction_perk/faction_base_item/shared_mine_disarm_kit.iff		mine_
 object/weapon/ranged/heavy/shared_heavy_carbonite_rifle.iff	fireIceGun			0
 object/weapon/ranged/heavy/shared_heavy_cr1_blast_cannon.iff	fireCr1BlastCannon			0
 object/weapon/ranged/heavy/shared_heavy_pulse_cannon.iff	firePulseCannon			0
+object/tangible/item/shared_ground_air_rocket.iff		fireGroundToAirMissile		1

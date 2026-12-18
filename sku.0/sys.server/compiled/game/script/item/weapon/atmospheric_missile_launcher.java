@@ -7,7 +7,7 @@ import java.util.Vector;
 
 public class atmospheric_missile_launcher extends script.base_script
 {
-    public static final String TEMPLATE = "object/weapon/ranged/heavy/atmospheric_missile_launcher.iff";
+    public static final String TEMPLATE = "object/tangible/item/ground_air_rocket.iff";
     public static final String ROOT = "atmosphericFlight.missileLauncher";
     public static final String AMMO = ROOT + ".ammo";
     public static final String AMMO_TYPE = ROOT + ".ammoType";
@@ -23,7 +23,6 @@ public class atmospheric_missile_launcher extends script.base_script
     public int OnAttach(obj_id self) throws InterruptedException
     {
         setObjVar(self, atmospheric_flight.OBJVAR_MISSILE_LAUNCHER, 1);
-        setName(self, "Shoulder-Fired Missile Launcher");
         return SCRIPT_CONTINUE;
     }
 
@@ -35,7 +34,7 @@ public class atmospheric_missile_launcher extends script.base_script
 
     public int migrateLegacyLauncher(obj_id self, dictionary params) throws InterruptedException
     {
-        if (TEMPLATE.equals(getTemplateName(self)))
+        if (TEMPLATE.equals(getTemplateName(self)) || isInSecureTrade(self))
         {
             return SCRIPT_CONTINUE;
         }
@@ -46,20 +45,27 @@ public class atmospheric_missile_launcher extends script.base_script
         }
         // Do not remove the old item until its replacement and ammunition are safe.
         obj_id inventory = utils.getInventoryContainer(player);
-        obj_id replacement = createObject(TEMPLATE, inventory, "");
+        obj_id replacement = static_item.createNewItemFunction("item_ground_air_launcher", inventory);
         if (!isIdValid(replacement))
         {
             return SCRIPT_CONTINUE;
         }
         // ROOT is an integer marker, not a list: copying it does not copy its children.
-        String[] ammunitionFields = { AMMO, AMMO_TYPE, DAMAGE_MIN, DAMAGE_MAX, REFIRE, COOLDOWN };
-        for (String field : ammunitionFields)
+        String[] fields = { AMMO, AMMO_TYPE, DAMAGE_MIN, DAMAGE_MAX, REFIRE, COOLDOWN,
+            faction_perk.VAR_FACTION, faction_perk.VAR_DECLARED };
+        for (String field : fields)
         {
             if (hasObjVar(self, field) && !copyObjVar(self, replacement, field))
             {
                 destroyObject(replacement);
                 return SCRIPT_CONTINUE;
             }
+        }
+        if (hasScript(self, faction_perk.SCRIPT_FACTION_ITEM) &&
+            attachScript(replacement, faction_perk.SCRIPT_FACTION_ITEM) != SCRIPT_CONTINUE)
+        {
+            destroyObject(replacement);
+            return SCRIPT_CONTINUE;
         }
         if (getAmmo(replacement) != getAmmo(self) ||
             getIntObjVar(replacement, AMMO_TYPE) != getIntObjVar(self, AMMO_TYPE) ||
@@ -72,13 +78,19 @@ public class atmospheric_missile_launcher extends script.base_script
             destroyObject(replacement);
             return SCRIPT_CONTINUE;
         }
-        sendSystemMessageTestingOnly(player, "Your atmospheric launcher has been upgraded. Equip the replacement in your inventory; ammunition and cooldown are preserved.");
+        sendSystemMessageTestingOnly(player, "Your atmospheric launcher has been upgraded. Use the replacement in your inventory. Ammunition and cooldown are preserved.");
         return SCRIPT_CONTINUE;
+    }
+
+    private boolean isAvailable(obj_id self, obj_id player) throws InterruptedException
+    {
+        return isIdValid(player) && isPlayerConnected(player) && exists(self) && TEMPLATE.equals(getTemplateName(self)) &&
+            !isInSecureTrade(self) && utils.isNestedWithin(self, utils.getInventoryContainer(player));
     }
 
     public int OnObjectMenuRequest(obj_id self, obj_id player, menu_info mi) throws InterruptedException
     {
-        if (utils.isNestedWithin(self, player))
+        if (isAvailable(self, player))
         {
             String label = getAmmo(self) > 0 ? "Fire Missile" : "Load Missile Pack";
             mi.addRootMenu(menu_info_types.ITEM_USE, new string_id("", label));
@@ -88,7 +100,7 @@ public class atmospheric_missile_launcher extends script.base_script
 
     public int OnObjectMenuSelect(obj_id self, obj_id player, int item) throws InterruptedException
     {
-        if (item != menu_info_types.ITEM_USE || !utils.isNestedWithin(self, player))
+        if (item != menu_info_types.ITEM_USE || !isAvailable(self, player))
         {
             return SCRIPT_CONTINUE;
         }
@@ -106,18 +118,8 @@ public class atmospheric_missile_launcher extends script.base_script
     public int fireFromCommand(obj_id self, dictionary params) throws InterruptedException
     {
         obj_id player = params == null ? null : params.getObjId("player");
-        if (!isIdValid(player) || !utils.isNestedWithin(self, player))
+        if (!isAvailable(self, player))
         {
-            return SCRIPT_CONTINUE;
-        }
-        if (getObjectInSlot(player, "hold_r") != self)
-        {
-            sendSystemMessageTestingOnly(player, "Equip this shoulder-fired missile launcher before using /fireAtmosphericMissile.");
-            return SCRIPT_CONTINUE;
-        }
-        if (getAmmo(self) < 1)
-        {
-            sendSystemMessageTestingOnly(player, "The equipped shoulder-fired missile launcher is out of ammunition.");
             return SCRIPT_CONTINUE;
         }
         beginFire(self, player);
@@ -240,6 +242,8 @@ public class atmospheric_missile_launcher extends script.base_script
             return;
         }
         utils.setScriptVar(player, WARMUP, self);
+        // Only the warm-up is shared. Refire is tracked separately on each item.
+        sendCooldownGroupTimingOnly(player, getStringCrc("firegroundtoairmissile"), WARMUP_SECONDS);
         dictionary data = new dictionary();
         data.put("player", player);
         data.put("target", target);
@@ -251,30 +255,28 @@ public class atmospheric_missile_launcher extends script.base_script
     {
         obj_id player = params == null ? null : params.getObjId("player");
         obj_id target = params == null ? null : params.getObjId("target");
-        if (isIdValid(player))
+        if (!isIdValid(player) || !self.equals(utils.getObjIdScriptVar(player, WARMUP)))
         {
-            utils.removeScriptVar(player, WARMUP);
+            return SCRIPT_CONTINUE;
         }
-        String targetFailure = isIdValid(player) ? atmospheric_flight.getGroundMissileTargetFailure(player, target, true) : "The firing player is no longer valid.";
-        String launcherFailure = isIdValid(player) ? getLauncherFailure(self, player) : null;
-        if (launcherFailure != null)
+        utils.removeScriptVar(player, WARMUP);
+        String failure = getLauncherFailure(self, player);
+        if (failure == null)
         {
-            targetFailure = launcherFailure;
+            failure = atmospheric_flight.getGroundMissileTargetFailure(player, target, true);
         }
-        else if (isIdValid(player) && getAmmo(self) < 1)
+        if (failure != null)
         {
-            targetFailure = "The launcher is out of ammunition.";
-        }
-        if (targetFailure != null)
-        {
-            if (isIdValid(player))
-            {
-                sendSystemMessageTestingOnly(player, "Missile launch cancelled: " + targetFailure);
-            }
+            sendSystemMessageTestingOnly(player, "Missile launch cancelled: " + failure);
             return SCRIPT_CONTINUE;
         }
         int ammo = getAmmo(self) - 1;
         setObjVar(self, AMMO, ammo);
+        sendDirtyAttributesNotification(self);
+        if (ammo == 0)
+        {
+            sendDirtyObjectMenuNotification(self);
+        }
         float refire = Math.max(0.1f, getFloatObjVar(self, REFIRE));
         setObjVar(self, COOLDOWN, getGameTime() + (int)Math.ceil(refire));
         float damage = rand(getFloatObjVar(self, DAMAGE_MIN), getFloatObjVar(self, DAMAGE_MAX)) * OVERLOAD_MULTIPLIER;
@@ -285,7 +287,7 @@ public class atmospheric_missile_launcher extends script.base_script
         float flightTime = Math.max(0.25f, getDistance(player, target) / 200.0f);
         if (!createClientProjectileObjectToObject(player,
             "object/weapon/ranged/heavy/shared_atmospheric_missile_launcher.iff",
-            self, "muzzle", target, "", 200.0f, flightTime + 1.0f, true, 255, 180, 80, 255))
+            player, "", target, "", 200.0f, flightTime + 1.0f, true, 255, 180, 80, 255))
         {
             CustomerServiceLog("atmospheric_flight", "GROUND_MISSILE_VISUAL_FAILED|ATTACKER:" + player + "|TARGET:" + target);
         }
@@ -304,9 +306,9 @@ public class atmospheric_missile_launcher extends script.base_script
 
     public String getLauncherFailure(obj_id self, obj_id player) throws InterruptedException
     {
-        if (!utils.isNestedWithin(self, player) || getObjectInSlot(player, "hold_r") != self)
+        if (!isAvailable(self, player))
         {
-            return "Equip the shoulder-fired missile launcher before firing.";
+            return "That shoulder-fired missile launcher is no longer available.";
         }
         if (getAmmo(self) < 1)
         {
