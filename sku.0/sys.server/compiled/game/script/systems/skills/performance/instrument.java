@@ -10,6 +10,7 @@ public class instrument extends script.base_script
     {
     }
     public static final string_id SID_PLAY_INSTRUMENT = new string_id("radial_performance", "play_instrument");
+    public static final string_id SID_STOP_MUSIC = new string_id("cmd_n", "stopmusic");
     public static final string_id SID_STOP_PLAYING = new string_id("radial_performance", "stop_playing");
     public static final string_id SID_MUSIC_MUST_UNEQUIP = new string_id("performance", "music_must_unequip");
     public static final string_id SID_MUSIC_TOO_FAR_AWAY = new string_id("performance", "music_too_far_away");
@@ -18,6 +19,10 @@ public class instrument extends script.base_script
     public boolean isActiveInstrument(obj_id player) throws InterruptedException
     {
         obj_id self = getSelf();
+        if (utils.hasScriptVar(player, performance.VAR_FLOOR_INSTRUMENT))
+        {
+            return utils.getObjIdScriptVar(player, performance.VAR_FLOOR_INSTRUMENT) == self && performance.getPlayingInstrumentAudioId(player) > 0;
+        }
         if (getInstrumentAudioId(player) == 0)
         {
             return false;
@@ -37,7 +42,16 @@ public class instrument extends script.base_script
     {
         if (isActiveInstrument(player) && hasScript(player, performance.MUSIC_HEARTBEAT_SCRIPT))
         {
-            mi.addRootMenu(menu_info_types.ITEM_USE, SID_STOP_PLAYING);
+            if (hasObjVar(self, "instrument.unequippable"))
+            {
+                // The client uses ITEM_USE for double-click. Keep Stop Music separate.
+                mi.addRootMenuOrServerNotify(menu_info_types.ITEM_USE, SID_PLAY_INSTRUMENT).setEnabled(false);
+                mi.addRootMenu(menu_info_types.SERVER_MENU1, SID_STOP_MUSIC);
+            }
+            else
+            {
+                mi.addRootMenu(menu_info_types.ITEM_USE, SID_STOP_PLAYING);
+            }
         }
         else if (getFirstParentInWorld(self) == player && hasObjVar(self, "instrument.unequippable"))
         {
@@ -55,6 +69,14 @@ public class instrument extends script.base_script
         boolean isInWorld = getFirstParentInWorld(self) != player;
         boolean isPlaying = hasScript(player, performance.MUSIC_HEARTBEAT_SCRIPT);
         boolean isUnequippable = hasObjVar(self, "instrument.unequippable");
+        if (isUnequippable && (isPlaying || getPerformanceType(player) != 0))
+        {
+            if (item == menu_info_types.SERVER_MENU1 && isPlaying && isActive && isInWorld)
+            {
+                queueCommand(player, (1242387165), null, "", COMMAND_PRIORITY_DEFAULT);
+            }
+            return SCRIPT_CONTINUE;
+        }
         boolean isOwnedByActivatingPlayer = false;
         if (hasObjVar(self, "instrument.owner") && getObjIdObjVar(self, "instrument.owner") == player)
         {

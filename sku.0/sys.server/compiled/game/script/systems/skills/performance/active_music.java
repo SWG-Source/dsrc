@@ -18,6 +18,17 @@ public class active_music extends script.base_script
             grantExperiencePoints(self, "entertainer_healing", (healingXP * -1));
             grantExperiencePoints(self, xp.ENTERTAINER, healingXP);
         }
+        if (isPlayer(self))
+        {
+            obj_id target = getIntendedTarget(self);
+            obj_id held = getObjectInSlot(self, "hold_r");
+            if (isIdValid(target) && exists(target) && hasObjVar(target, "instrument.unequippable") &&
+                    (!isIdValid(held) || !hasScript(held, "systems.skills.performance.instrument")))
+            {
+                utils.setScriptVar(self, performance.VAR_FLOOR_INSTRUMENT, target);
+                sendDirtyObjectMenuNotification(target);
+            }
+        }
         groundquests.questStartMusic(self);
         performance.checkAndIncrementEntertainerMissions(self, "musician");
         setObjVar(self, performance.VAR_PERFORM_FLOURISH, false);
@@ -29,6 +40,12 @@ public class active_music extends script.base_script
     }
     public int OnDetach(obj_id self) throws InterruptedException
     {
+        obj_id floor = utils.getObjIdScriptVar(self, performance.VAR_FLOOR_INSTRUMENT);
+        utils.removeScriptVar(self, performance.VAR_FLOOR_INSTRUMENT);
+        if (isIdValid(floor) && exists(floor))
+        {
+            sendDirtyObjectMenuNotification(floor);
+        }
         groundquests.questStopPerforming(self);
         performance.stopEntertainerMissionTracking(self, "musician");
         queueCommand(self, (181882275), null, "0", COMMAND_PRIORITY_IMMEDIATE);
@@ -51,7 +68,7 @@ public class active_music extends script.base_script
     }
     public int OnLostItem(obj_id self, obj_id destContainer, obj_id transferer, obj_id item) throws InterruptedException
     {
-        if (getInstrumentAudioId(self) == 0)
+        if (performance.getPlayingInstrumentAudioId(self) == 0)
         {
             performance.stopMusicNow(self);
         }
@@ -164,7 +181,7 @@ public class active_music extends script.base_script
                 return SCRIPT_CONTINUE;
             }
             performance.checkAndIncrementEntertainerMissions(self, "musician");
-            if (params.getInt("instrumentNumber") != getInstrumentAudioId(self))
+            if (params.getInt("instrumentNumber") != performance.getPlayingInstrumentAudioId(self))
             {
                 performance.stopMusic(self);
             }

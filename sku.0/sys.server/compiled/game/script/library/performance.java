@@ -59,6 +59,7 @@ public class performance extends script.base_script
     public static final String NPC_ENTERTAINMENT_MESSAGE_STOP = "handleEntertainmentStop";
     public static final String NPC_ENTERTAINMENT_NO_ENTERTAIN = "ai.noClap";
     public static final String VAR_PERFORM = "performance";
+    public static final String VAR_FLOOR_INSTRUMENT = "performance.floorInstrument";
     public static final String VAR_PERFORM_FLOURISH = "performance.flourish";
     public static final String VAR_PERFORM_COVERCHARGE = "performance.covercharge";
     public static final String VAR_PERFORM_NO_PAY = "performance.no_pay";
@@ -798,6 +799,44 @@ public class performance extends script.base_script
         }
         return null;
     }
+    public static int getPlayingInstrumentAudioId(obj_id player) throws InterruptedException
+    {
+        if (!isIdValid(player) || !utils.hasScriptVar(player, VAR_FLOOR_INSTRUMENT))
+        {
+            return getInstrumentAudioId(player);
+        }
+        // Recheck the original floor instrument, independent of the current target.
+        obj_id floor = utils.getObjIdScriptVar(player, VAR_FLOOR_INSTRUMENT);
+        if (!isIdValid(floor) || !exists(floor) || getContainedBy(player) != getContainedBy(floor))
+        {
+            return 0;
+        }
+        obj_id held = getObjectInSlot(player, "hold_r");
+        if (isIdValid(held) && (isWeapon(held) || hasScript(held, "systems.skills.performance.instrument")))
+        {
+            return 0;
+        }
+        // Match CreatureObject::instrumentTooFar, including the GameServer default.
+        float limit = utils.stringToFloat(getConfigSetting("GameServer", "maxInstrumentPlayDistance"));
+        if (limit == Float.NEGATIVE_INFINITY)
+        {
+            limit = 3.0f;
+        }
+        float distance = getDistance(getLocation(player), getLocation(floor));
+        if (distance < 0 || distance >= limit)
+        {
+            return 0;
+        }
+        return dataTableGetInt(DATATABLE_INSTRUMENT, getTemplateName(floor), DATATABLE_COL_INSTRUMENT_ID);
+    }
+    private static void refreshMusicVisuals(obj_id player) throws InterruptedException
+    {
+        // A song change keeps the same floor instrument. The native command would use the new target.
+        if (!utils.hasScriptVar(player, VAR_FLOOR_INSTRUMENT))
+        {
+            queueCommand(player, (181882275), null, "1", COMMAND_PRIORITY_IMMEDIATE);
+        }
+    }
     public static void startPlaying(obj_id actor, int performanceIndex, int performanceStartTime, int instrumentNumber) throws InterruptedException
     {
         dictionary params;
@@ -1242,7 +1281,7 @@ public class performance extends script.base_script
             performanceMessageToSelf(actor, null, SID_MUSIC_MUST_BE_PERFORMING_SELF);
             return;
         }
-        instrumentNumber = getInstrumentAudioId(actor);
+        instrumentNumber = getPlayingInstrumentAudioId(actor);
         if (instrumentNumber == 0)
         {
             performanceMessageToSelf(actor, null, SID_MUSIC_NO_INSTRUMENT);
@@ -1298,7 +1337,7 @@ public class performance extends script.base_script
             return;
         }
         setPerformanceType(actor, performanceIndex);
-        queueCommand(actor, (181882275), null, "1", COMMAND_PRIORITY_IMMEDIATE);
+        refreshMusicVisuals(actor);
         dictionary d = new dictionary();
         d.put("songName", songName);
         d.put("commandType", HOLOGRAM_COMMAND_CHANGE_SONG);
@@ -1315,7 +1354,7 @@ public class performance extends script.base_script
             performanceMessageToSelf(actor, null, SID_MUSIC_MUST_BE_PERFORMING_SELF);
             return;
         }
-        instrumentNumber = getInstrumentAudioId(actor);
+        instrumentNumber = getPlayingInstrumentAudioId(actor);
         if (instrumentNumber == 0)
         {
             performanceMessageToSelf(actor, null, SID_MUSIC_NO_INSTRUMENT);
@@ -1351,7 +1390,7 @@ public class performance extends script.base_script
             return;
         }
         setPerformanceType(actor, performanceIndex);
-        queueCommand(actor, (181882275), null, "1", COMMAND_PRIORITY_IMMEDIATE);
+        refreshMusicVisuals(actor);
         obj_id[] bandMembers = getBandMembers(actor);
         for (obj_id player : bandMembers) {
             if (player == actor) {
@@ -1361,7 +1400,7 @@ public class performance extends script.base_script
                 continue;
             }
             if (!pet_lib.isDroidPet(player)) {
-                int memberInstrumentNumber = getInstrumentAudioId(player);
+                int memberInstrumentNumber = getPlayingInstrumentAudioId(player);
                 if (memberInstrumentNumber == 0) {
                     continue;
                 }
@@ -1374,7 +1413,7 @@ public class performance extends script.base_script
                         startPlaying(player, memberPerformanceIndex, 1, memberInstrumentNumber);
                     }
                     setPerformanceType(player, memberPerformanceIndex);
-                    queueCommand(player, (181882275), null, "1", COMMAND_PRIORITY_IMMEDIATE);
+                    refreshMusicVisuals(player);
                 } else {
                     performanceMessageToSelf(player, null, SID_MUSIC_LACK_SKILL_SONG_BAND);
                     stopMusicNow(player);
@@ -1578,7 +1617,7 @@ public class performance extends script.base_script
         boolean activeBandSong = false;
         int performanceIndex = 0;
         int performanceStartTime = 0;
-        int instrumentNumber = getInstrumentAudioId(actor);
+        int instrumentNumber = getPlayingInstrumentAudioId(actor);
         obj_id[] bandMembers = getBandMembers(actor);
         for (obj_id player : bandMembers) {
             if (player == actor) {
@@ -1760,8 +1799,9 @@ public class performance extends script.base_script
                 obj_id[] members = getGroupMemberIds(group);
                 for (obj_id member : members) {
                     if (!pet_lib.isDroidPet(member)) {
-                        LOG("performance_music", "My instrument is " + getInstrumentAudioId(member));
-                        if (hasScript(member, MUSIC_HEARTBEAT_SCRIPT) && (getInstrumentAudioId(member) == instrumentNum)) {
+                        int playingInstrument = getPlayingInstrumentAudioId(member);
+                        LOG("performance_music", "My instrument is " + playingInstrument);
+                        if (hasScript(member, MUSIC_HEARTBEAT_SCRIPT) && (playingInstrument == instrumentNum)) {
                             band_members[band_size] = member;
                             ++band_size;
                         }
@@ -2816,7 +2856,7 @@ public class performance extends script.base_script
         {
             return false;
         }
-        int instrument_equipped = getInstrumentAudioId(actor);
+        int instrument_equipped = getPlayingInstrumentAudioId(actor);
         if (instrument_equipped == 0)
         {
             performanceMessageToSelf(actor, null, SID_MUSIC_NO_INSTRUMENT);

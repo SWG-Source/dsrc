@@ -290,7 +290,7 @@ public class performcommands extends script.base_script
         }
         for (obj_id member : members) {
             if (instrument != null) {
-                int instrumentNumMember = getInstrumentAudioId(member);
+                int instrumentNumMember = performance.getPlayingInstrumentAudioId(member);
                 int instrumentNumSupplied = performance.lookupInstrumentNumber(member, instrument);
                 boolean hasRightInstrument = true;
                 if (instrumentNumMember == instrumentNumSupplied) {
