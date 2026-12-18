@@ -1385,8 +1385,14 @@ public class minigame extends script.base_script
             LOG("fishingLog", "row is null...wtf");
         }
         LOG("fishingLog", "datatable ROW - " + row);
-        setFishData(fish, row, target, castLoc);
-        fishing.handleElusiveFishRollAndWin(target, fish);
+        if (setFishData(fish, row, target, castLoc) && fishing.isElusiveFishTypeEligible(fish))
+        {
+            // The ELUSIVE eligibility table is also the list of 70 non-collection pairs.
+            String pair = getStringObjVar(fish, VAR_FISH_NAME);
+            modifyCollectionSlotValue(target, "fishing_total_by_type_" + pair, 1);
+            modifyCollectionSlotValue(target, "fishing_total_by_planet_" + pair, 1);
+            fishing.handleElusiveFishRollAndWin(target, fish);
+        }
         return fish;
     }
     public static dictionary getFishData(obj_id target, location castLoc) throws InterruptedException
