@@ -39,6 +39,9 @@ public class gcw extends script.base_script
     public static final int FACTION_REBEL = 1;
     public static final int FACTION_IMPERIAL = 2;
     public static final String LIST_CREDIT_FOR_KILLS = "gcw_tracking.credit_for_kills";
+    public static final String RESTUSS_SHIP_SHOOTER = "gcw_tracking.restussShipShooter";
+    // Preserve the attacker-damage fields. The optional suffix expires with the combat list.
+    public static final String RESTUSS_SHIP_HIT = "-restussShip";
     public static final String LIST_DAILY_KILL_VALUES = "gcw_tracking.daily_kill_credit";
     public static final int NORMAL_GCW_VALUE = 5;
     public static final int ELITE_GCW_VALUE = 10;
@@ -999,6 +1002,14 @@ public class gcw extends script.base_script
     {
         return ("" + attacker + "-" + damage);
     }
+    private static boolean isRestussShipContributor(String entry) throws InterruptedException
+    {
+        if (!entry.endsWith(RESTUSS_SHIP_HIT))
+            return false;
+        String[] fields = split(entry, '-');
+        return fields.length == 3 && utils.stringToInt(fields[1]) > 0;
+    }
+
     public static boolean releaseGcwPointCredit(obj_id player) throws InterruptedException
     {
         obj_id[] gcwEnemiesList = new obj_id[0];
@@ -1017,12 +1028,14 @@ public class gcw extends script.base_script
         if (gcwEnemiesList != null && gcwEnemiesList.length > 0)
         {
             removeDayOldEntries(player);
+            Vector<obj_id> credited = new Vector<>();
             for (obj_id obj_id : gcwEnemiesList) {
                 if (!isIdValid(obj_id) || !exists(obj_id) || !verifyPvpRegionStatus(obj_id)) {
                     continue;
                 }
                 if ((float) getLevel(player) / getLevel(obj_id) >= MIN_PVP_LEVEL_RATIO_LIMIT && ((isImperialPlayer && factions.isRebel(obj_id)) || (factions.isImperial(obj_id) && isRebelPlayer))) {
-                    int points = distributeIndividualContribution(player, obj_id, 0, GCW_POINT_TYPE_GROUND_PVP);
+                    credited.add(obj_id);
+                    distributeIndividualContribution(player, obj_id, 0, GCW_POINT_TYPE_GROUND_PVP);
                     pvpModifyCurrentPvpKills(obj_id, 1);
                     incrementKillMeter(obj_id, 1);
                 }
@@ -1041,6 +1054,17 @@ public class gcw extends script.base_script
                 double vLev = getLevel(player);
                 double kLev = getLevel(killer);
                 boolean isOfLevel = (vLev / kLev) >= MIN_PVP_LEVEL_RATIO_LIMIT;
+                // Occupants may be outside the 80 m ground sweep or absent from its world query.
+                // Only an actual ship hit qualifies. Keep the usual rank, faction and daily limits.
+                if (isOfLevel && isRestussShipContributor((String)o) && !credited.contains(killer) &&
+                    isIdValid(killer) && exists(killer) && isPlayer(killer) &&
+                    ((isImperialPlayer && factions.isRebel(killer)) || (isRebelPlayer && factions.isImperial(killer))))
+                {
+                    credited.add(killer);
+                    distributeIndividualContribution(player, killer, 0, GCW_POINT_TYPE_GROUND_PVP);
+                    pvpModifyCurrentPvpKills(killer, 1);
+                    incrementKillMeter(killer, 1);
+                }
                 if (isOfLevel && killer != landedDeathBlow) {
                     pvp.bfCreditForAssist(killer);
                     gcwInvasionCreditForAssist(killer);
@@ -1290,7 +1314,7 @@ public class gcw extends script.base_script
         {
             pointValue *= multiplier;
         }
-        boolean airborne = !pvpKill && pointType == GCW_POINT_TYPE_GROUND_PVE &&
+        boolean airborne = (pointType == GCW_POINT_TYPE_GROUND_PVE || pointType == GCW_POINT_TYPE_GROUND_PVP) &&
             atmospheric_flight.isAirborneOccupant(attacker);
         int before = airborne ? pvpGetCurrentGcwPoints(attacker) : 0;
         pvpModifyCurrentGcwPoints(attacker, pointValue);

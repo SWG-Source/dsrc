@@ -1302,20 +1302,18 @@ public class player_pvp extends script.base_script
         }
         int arrayPosition = gcw.findAttackerInArray(attackList, attacker);
         doLogging("OnCreatureDamaged", "Attackers position in the array is " + arrayPosition);
-        String damageUpdate = null;
+        boolean shipHit = combinedDamage > 0 && utils.getObjIdScriptVar(self, gcw.RESTUSS_SHIP_SHOOTER) == attacker;
+        int total = combinedDamage;
+        if (arrayPosition >= 0)
+        {
+            total += gcw.getDamageFromAttacker(attackList, attacker);
+            shipHit |= ((String)attackList.get(arrayPosition)).endsWith(gcw.RESTUSS_SHIP_HIT);
+        }
+        String damageUpdate = gcw.packAttackerDamage(attacker, total) + (shipHit ? gcw.RESTUSS_SHIP_HIT : "");
         if (arrayPosition == -1)
-        {
-            damageUpdate = gcw.packAttackerDamage(attacker, combinedDamage);
-            doLogging("OnCreatureDamaged", "New entry string: " + damageUpdate);
             utils.addElement(attackList, damageUpdate);
-        }
-        else 
-        {
-            int newDamage = combinedDamage + gcw.getDamageFromAttacker(attackList, attacker);
-            damageUpdate = gcw.packAttackerDamage(attacker, newDamage);
-            doLogging("OnCreatureDamgaed", "Updated damage string: " + damageUpdate);
+        else
             attackList.set(arrayPosition, damageUpdate);
-        }
         utils.setBatchScriptVar(self, gcw.LIST_CREDIT_FOR_KILLS, attackList);
         pvp.bfCreditForDamage(attacker, combinedDamage);
         return SCRIPT_CONTINUE;

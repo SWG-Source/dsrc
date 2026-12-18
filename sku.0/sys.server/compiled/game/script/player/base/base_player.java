@@ -4986,7 +4986,19 @@ public class base_player extends script.base_script
         hit_result hit = new hit_result();
         hit.damage = damage;
         hit.success = true;
-        doDamage(shooter, self, hit);
+        // OnCreatureDamaged runs inside doDamage, before incapacitation and kill credit.
+        boolean restuss = atmospheric_flight.isRestussAirspace(getWorldLocation(self));
+        if (restuss)
+            utils.setScriptVar(self, gcw.RESTUSS_SHIP_SHOOTER, shooter);
+        try
+        {
+            doDamage(shooter, self, hit);
+        }
+        finally
+        {
+            if (restuss)
+                utils.removeScriptVar(self, gcw.RESTUSS_SHIP_SHOOTER);
+        }
         startCombat(shooter, self);
         startCombat(self, shooter);
         return SCRIPT_CONTINUE;
