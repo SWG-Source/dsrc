@@ -482,7 +482,7 @@ public class guild extends script.base_script
                     obj_id leader = guildGetLeader(guildId);
                     if (isIdValid(leader))
                     {
-                        mailToGuildMember(guildId, leader, GUILD_MAIL_SPONSOR_SUBJECT, GUILD_MAIL_SPONSOR_TEXT, getName(actor), who);
+                        mailToGuildMember(guildId, leader, GUILD_MAIL_SPONSOR_SUBJECT, GUILD_MAIL_SPONSOR_TEXT, resolveMemberName(guildId, actor), who);
                     }
                     guildAddSponsorMember(guildId, target);
                 }
