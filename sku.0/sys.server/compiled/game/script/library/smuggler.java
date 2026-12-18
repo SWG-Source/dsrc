@@ -861,6 +861,7 @@ public class smuggler extends script.base_script
                     current_bounty = 0;
                     removeObjVar(self, "bounty.amount");
                     removeObjVar(self, "bounty.space");
+                    removeObjVar(self, "bounty.contributors");
                     setJediBountyValue(self, 0);
                 }
                 else 

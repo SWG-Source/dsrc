@@ -393,6 +393,25 @@ public class bounty_hunter extends script.base_script
     {
         return getIntObjVar(mark, "bounty.amount") > getIntObjVar(mark, "bounty.space");
     }
+    public static void recordContributor(obj_id mark, obj_id payer) throws InterruptedException
+    {
+        obj_id[] previous = getObjIdArrayObjVar(mark, "bounty.contributors");
+        int count = previous == null ? 0 : previous.length;
+        for (int i = 0; i < count; ++i)
+        {
+            if (payer == previous[i])
+            {
+                return;
+            }
+        }
+        obj_id[] contributors = new obj_id[count + 1];
+        if (count > 0)
+        {
+            System.arraycopy(previous, 0, contributors, 0, count);
+        }
+        contributors[count] = payer;
+        setObjVar(mark, "bounty.contributors", contributors);
+    }
     public static void endBountySession(obj_id hunter, obj_id target, boolean hunterWon) throws InterruptedException
     {
     }
@@ -406,6 +425,16 @@ public class bounty_hunter extends script.base_script
         dictionary d = new dictionary();
         d.put("target", target);
         d.put("bounty", bountyValue);
+        // Snapshot this contract before cleanup. A later payment starts a new list.
+        obj_id[] contributors = getObjIdArrayObjVar(target, "bounty.contributors");
+        if (contributors != null && contributors.length > 0)
+        {
+            d.put("contributors", contributors);
+            String markName = getPlayerFullName(target);
+            String hunterName = getPlayerFullName(hunter);
+            d.put("markName", markName == null ? getName(target) : markName);
+            d.put("hunterName", hunterName == null ? getName(hunter) : hunterName);
+        }
         money.systemPayout(money.ACCT_BOUNTY, hunter, bountyValue, "handleAwardedPlayerBounty", d);
         float factionAdj = getBountyFactionPointAdjustment(hunter, target);
         if (factionAdj != 0.0f)

@@ -792,6 +792,7 @@ public class base_player extends script.base_script
                 {
                     removeObjVar(self, "bounty.amount");
                     removeObjVar(self, "bounty.space");
+                    removeObjVar(self, "bounty.contributors");
                 }
             }
         }
@@ -11302,6 +11303,19 @@ public class base_player extends script.base_script
             CustomerServiceLog("bounty", "%TU has defeated %TT but an error occured during the bounty (" + amount + " credits) payout!", self, target);
             return SCRIPT_CONTINUE;
         }
+        obj_id[] contributors = params.getObjIdArray("contributors");
+        if (money.getReturnCode(params) == money.RET_SUCCESS && contributors != null)
+        {
+            string_id subject = new string_id("bounty_hunter", "mail_notify_subject");
+            prose_package body = new prose_package();
+            body.stringId = new string_id("bounty_hunter", "mail_notify_body");
+            prose.setTU(body, params.getString("markName"));
+            prose.setTT(body, params.getString("hunterName"));
+            for (obj_id payer : contributors)
+            {
+                utils.sendMail(subject, body, payer, "Galactic Bounty Network");
+            }
+        }
         CustomerServiceLog("bounty", "%TU has defeated %TT and collected a bounty worth " + amount + " credits", self, target);
         return SCRIPT_CONTINUE;
     }
@@ -11617,7 +11631,7 @@ public class base_player extends script.base_script
     public int handleSetBountyTransaction(obj_id self, dictionary params) throws InterruptedException
     {
         int code = money.getReturnCode(params);
-        if (code == money.RET_FAIL)
+        if (code != money.RET_SUCCESS)
         {
             return SCRIPT_CONTINUE;
         }
@@ -11634,6 +11648,7 @@ public class base_player extends script.base_script
     {
         int amount = params.getInt("amt");
         obj_id payer = params.getObjId("payer");
+        bounty_hunter.recordContributor(self, payer);
         int bounty = getIntObjVar(self, "bounty.amount") + amount;
         if (params.getBoolean("space"))
         {
