@@ -1117,7 +1117,8 @@ public class space_transition extends script.base_script
         }
     }
     // A privateer's space track still controls NPC allies, but is not a GCW allegiance.
-    static int shipCombatantFaction(obj_id ship, obj_id pilot) throws InterruptedException
+    // Game scripts use separate class loaders, so cross-script calls require public access.
+    public static int shipCombatantFaction(obj_id ship, obj_id pilot) throws InterruptedException
     {
         if (!isIdValid(pilot))
             return 0;
