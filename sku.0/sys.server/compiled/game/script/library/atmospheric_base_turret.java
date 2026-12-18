@@ -82,8 +82,8 @@ public class atmospheric_base_turret extends script.base_script
         boolean previous = hasObjVar(npc, OVERRIDE_MARKER);
         if (hasScript(npc, TARGET_SCRIPT) && (!previous || utils.hasScriptVar(npc, OVERRIDE)))
             return;
-        atmospheric_npc_targets.Rule rule = atmospheric_npc_targets.resolve(npc);
-        if (rule == atmospheric_npc_targets.Rule.DENY || isSpaceScene() || !atmospheric_flight.isEnabled() ||
+        int rule = atmospheric_npc_targets.resolve(npc);
+        if (rule == atmospheric_npc_targets.DENY || isSpaceScene() || !atmospheric_flight.isEnabled() ||
             !atmospheric_flight.isPvpEnabled() || !atmospheric_flight.isPlanetEnabled(getCurrentSceneName()))
         {
             if (previous)
@@ -105,7 +105,7 @@ public class atmospheric_base_turret extends script.base_script
         int side = pvpGetAlignedFaction(npc) == atmospheric_flight.FACTION_REBEL_HASH ?
             factions.FACTION_FLAG_REBEL : factions.FACTION_FLAG_IMPERIAL;
         utils.setScriptVar(npc, TARGET_SIDE, side);
-        utils.setScriptVar(npc, OVERRIDE, rule == atmospheric_npc_targets.Rule.LAUNCHER_WITH_LOOT);
+        utils.setScriptVar(npc, OVERRIDE, rule == atmospheric_npc_targets.LAUNCHER_WITH_LOOT);
         utils.setScriptVar(npc, SOLDIER, true);
         setObjVar(npc, OVERRIDE_MARKER, 1);
         setObjVar(npc, "atmosphericPatrol.soldier", 1);
@@ -344,7 +344,7 @@ public class atmospheric_base_turret extends script.base_script
         {
             if (utils.hasScriptVar(turret, OVERRIDE))
             {
-                if (atmospheric_npc_targets.resolve(turret) == atmospheric_npc_targets.Rule.DENY ||
+                if (atmospheric_npc_targets.resolve(turret) == atmospheric_npc_targets.DENY ||
                     pvpGetAlignedFaction(turret) != invasionFaction(turret))
                     return "inactive atmospheric NPC";
             }

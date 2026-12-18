@@ -11,28 +11,29 @@ public class atmospheric_npc_targets extends script.base_script
     private static final String TABLE = "datatables/space/atmospheric_npc_targets.iff";
     public static final String NO_LOOT = "atmosphericFlight.npcNoLoot";
     private static final String LOOT_SHOOTER = "atmosphericFlight.npcLootShooter";
-    public enum Rule { DENY, LAUNCHER, LAUNCHER_WITH_LOOT }
+    // The game script loader cannot resolve nested enum classes.
+    public static final int DENY = 0, LAUNCHER = 1, LAUNCHER_WITH_LOOT = 2;
 
-    private static void addRule(Map<String, Rule> rules, String key, String attack, String loot, String response)
+    private static void addRule(Map<String, Integer> rules, String key, String attack, String loot, String response)
     {
         if (key == null || key.trim().isEmpty())
             return;
         String id = key.trim().toLowerCase(java.util.Locale.ROOT);
-        Rule rule = Rule.DENY;
+        int rule = DENY;
         if (!rules.containsKey(id) && key.equals(id) && "1".equals(attack) && "launcher".equals(response))
         {
             if ("1".equals(loot))
-                rule = Rule.LAUNCHER_WITH_LOOT;
+                rule = LAUNCHER_WITH_LOOT;
             else if ("0".equals(loot))
-                rule = Rule.LAUNCHER;
+                rule = LAUNCHER;
         }
         // An invalid/duplicate exact row must also block a broader group rule.
         rules.put(id, rule);
     }
 
-    private static Map<String, Rule> loadRules() throws InterruptedException
+    private static Map<String, Integer> loadRules() throws InterruptedException
     {
-        Map<String, Rule> rules = new HashMap<>();
+        Map<String, Integer> rules = new HashMap<>();
         if (dataTableOpen(TABLE) && dataTableHasColumn(TABLE, "npc_id") &&
             dataTableHasColumn(TABLE, "can_attack") && dataTableHasColumn(TABLE, "can_drop_loot") &&
             dataTableHasColumn(TABLE, "response"))
@@ -45,7 +46,7 @@ public class atmospheric_npc_targets extends script.base_script
         return rules;
     }
 
-    private static Map<String, Rule> rules;
+    private static Map<String, Integer> rules;
 
     // ai.ai may attach to a creature already in the world, before ai.soldier attaches.
     public static boolean needsSpawnCheck(obj_id npc) throws InterruptedException
@@ -54,22 +55,22 @@ public class atmospheric_npc_targets extends script.base_script
             return false;
         if (rules == null)
             rules = loadRules();
-        return rules.getOrDefault(getCreatureName(npc), Rule.DENY) != Rule.DENY ||
+        return rules.getOrDefault(getCreatureName(npc), DENY) != DENY ||
             rules.containsKey("social:imperial") || rules.containsKey("social:rebel");
     }
 
-    private static Rule lookup(obj_id npc, String name) throws InterruptedException
+    private static int lookup(obj_id npc, String name) throws InterruptedException
     {
         if (rules == null)
             rules = loadRules();
-        Rule exact = rules.get(name);
+        Integer exact = rules.get(name);
         if (exact != null)
             return exact;
         if (!hasScript(npc, "ai.soldier") || (!rules.containsKey("social:imperial") && !rules.containsKey("social:rebel")))
-            return Rule.DENY;
+            return DENY;
         String social = ai_lib.getSocialGroup(npc);
         return "imperial".equals(social) || "rebel".equals(social) ?
-            rules.getOrDefault("social:" + social, Rule.DENY) : Rule.DENY;
+            rules.getOrDefault("social:" + social, DENY) : DENY;
     }
 
     private static boolean protectedScript(String script)
@@ -89,16 +90,16 @@ public class atmospheric_npc_targets extends script.base_script
         return isIdValid(weapon) && exists(weapon) && !isDefaultWeapon(weapon) && combat.isRangedWeapon(weapon);
     }
 
-    public static Rule resolve(obj_id npc) throws InterruptedException
+    public static int resolve(obj_id npc) throws InterruptedException
     {
         if (!isIdValid(npc) || !exists(npc) || !isMob(npc) || isPlayer(npc) || !ai_lib.isNpc(npc))
-            return Rule.DENY;
+            return DENY;
         String name = getCreatureName(npc);
         if (name == null || name.isEmpty() || atmospheric_target_practice.isRatType(name) ||
             name.contains("recruiter") || name.contains("vendor") || name.startsWith("restuss_") || name.startsWith("gcw_") || name.startsWith("quest_"))
-            return Rule.DENY;
-        Rule rule = lookup(npc, name);
-        if (rule == Rule.DENY || isCreatureStatic(npc) || utils.hasScriptVar(npc, factions.IGNORE_PLAYER) ||
+            return DENY;
+        int rule = lookup(npc, name);
+        if (rule == DENY || isCreatureStatic(npc) || utils.hasScriptVar(npc, factions.IGNORE_PLAYER) ||
             !isInWorld(npc) || !isInWorldCell(npc) || isDead(npc) ||
             isIncapacitated(npc) || isInvulnerable(npc) || ai_lib.getDifficultyClass(npc) >= ai_lib.DIFFICULTY_BOSS ||
             isIdValid(getMaster(npc)) || isIdValid(getOwner(npc)) || isIdValid(getMountId(npc)) ||
@@ -106,19 +107,19 @@ public class atmospheric_npc_targets extends script.base_script
             storyteller.isStorytellerNpc(npc) || hasObjVar(npc, "storytellerid") || utils.hasScriptVar(npc, "storytellerid") ||
             hasObjVar(npc, "quest.owner") || hasObjVar(npc, "combat.zeroXP") || hasObjVar(npc, trial.PARENT) ||
             hasObjVar(npc, "gcw_participation_flag") || !armed(npc))
-            return Rule.DENY;
+            return DENY;
         int faction = pvpGetAlignedFaction(npc);
         if (faction != atmospheric_flight.FACTION_REBEL_HASH && faction != atmospheric_flight.FACTION_IMPERIAL_HASH)
-            return Rule.DENY;
+            return DENY;
         String[] scripts = getScriptList(npc);
         if (scripts == null)
-            return Rule.DENY;
+            return DENY;
         for (String script : scripts)
             if (script != null && protectedScript(script))
-                return Rule.DENY;
+                return DENY;
         if (atmospheric_flight.isBattlefieldLocation(getWorldLocation(npc)) ||
             atmospheric_flight.isRestussAirspace(getWorldLocation(npc)))
-            return Rule.DENY;
+            return DENY;
         return rule;
     }
 
