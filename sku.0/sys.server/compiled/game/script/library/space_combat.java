@@ -3423,6 +3423,14 @@ public class space_combat extends script.base_script
     }
     public static float doChassisDamage(obj_id objAttacker, obj_id objDefender, int intWeaponSlot, float fltDamage) throws InterruptedException
     {
+        if (hasScript(objDefender, "systems.gcw.space.capital_ship"))
+        {
+            int attackerType = getGameObjectType(objAttacker);
+            if (objAttacker == objDefender || (attackerType != GOT_ship_capital && attackerType != GOT_ship_station))
+            {
+                return 0.0f;
+            }
+        }
         float fltChassisHitPoints = getShipCurrentChassisHitPoints(objDefender);
         float fltMaximumChassisHitPoints = getShipMaximumChassisHitPoints(objDefender);
         if ((fltChassisHitPoints - fltDamage) < (fltMaximumChassisHitPoints / 2) && fltChassisHitPoints > (fltMaximumChassisHitPoints / 2))
