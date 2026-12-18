@@ -549,6 +549,10 @@ public class minigame extends script.base_script
     {
         return isIdValid(bait) && "object/tangible/fishing/bait/bait_synthetic.iff".equals(getTemplateName(bait));
     }
+    public static boolean isUsingSyntheticBait(obj_id target) throws InterruptedException
+    {
+        return isSyntheticBait(getBait(utils.getObjIdScriptVar(target, SCRIPTVAR_POLE)));
+    }
     private static String getBaitStatusName(obj_id bait, int status) throws InterruptedException
     {
         String[] names = isSyntheticBait(bait) ? SYNTHETIC_BAIT_STATUS : BAIT_STATUS;
@@ -1118,7 +1122,10 @@ public class minigame extends script.base_script
             return;
         }
         sendSystemMessage(target, SID_LINE_SNAP);
-        decrementBait(target);
+        if (!isUsingSyntheticBait(target))
+        {
+            decrementBait(target);
+        }
         stopFishing(target);
     }
     public static void spoolFishingLine(obj_id target) throws InterruptedException
@@ -1128,7 +1135,10 @@ public class minigame extends script.base_script
             return;
         }
         sendSystemMessage(target, SID_LINE_SPOOLED);
-        decrementBait(target);
+        if (!isUsingSyntheticBait(target))
+        {
+            decrementBait(target);
+        }
         stopFishing(target);
     }
     public static void caughtLoot(obj_id target) throws InterruptedException
