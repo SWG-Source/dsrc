@@ -1096,10 +1096,12 @@ public class beast_lib extends script.base_script
         {
             modifiedHappiness *= multiplier;
         }
-        float newLoyalty = loyalty + modifiedHappiness;
-        if (buff.hasBuff(getBCDBeastCalled(bcd), "bm_beast_steroid")) {
-            newLoyalty *= utils.getIntScriptVar(getBCDBeastCalled(bcd), "beastBuff.beastXpBonusPercent");
+        obj_id beast = getBCDBeastCalled(bcd);
+        if (buff.hasBuff(beast, "bm_beast_steroid"))
+        {
+            modifiedHappiness *= 1.0f + 0.01f * utils.getIntScriptVar(beast, "beastBuff.beastXpBonusPercent");
         }
+        float newLoyalty = loyalty + modifiedHappiness;
         if (loyalty < LOYALTY_LVL_TWO && newLoyalty >= LOYALTY_LVL_TWO)
         {
             incrementBeastLoyaltyLevel(bcd);
