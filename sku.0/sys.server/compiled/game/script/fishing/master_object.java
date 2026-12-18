@@ -105,4 +105,11 @@ public class master_object extends script.base_script {
         fishing_records.accept(self, params);
         return SCRIPT_CONTINUE;
     }
+
+    public int handleReadFishingRecords(obj_id self, dictionary params) throws InterruptedException {
+        dictionary rows = fishing_records.records(self);
+        rows.put("pair", params.getString("pair"));
+        messageTo(params.getObjId("viewer"), "handleFishingRecords", rows, 0, false);
+        return SCRIPT_CONTINUE;
+    }
 }

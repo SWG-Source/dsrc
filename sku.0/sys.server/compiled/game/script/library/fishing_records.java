@@ -3,6 +3,7 @@ package script.library;
 import script.dictionary;
 import script.location;
 import script.obj_id;
+import java.util.ArrayList;
 
 /** Lifetime records. The same row layout is used on the angler and the galaxy master. */
 public class fishing_records extends script.base_script
@@ -81,6 +82,7 @@ public class fishing_records extends script.base_script
         if (beats(row, old) && setObjVar(master, BEST + pair, row))
         {
             setObjVar(master, SEQUENCE, sequence);
+            messageTo(request.getObjId("fish"), "handleRecordFish", request, 0, true);
         }
     }
 
@@ -91,5 +93,73 @@ public class fishing_records extends script.base_script
         {
             attachScript(player, "fishing.angler");
         }
+    }
+
+    public static void requestGalaxy(obj_id player, String pair) throws InterruptedException
+    {
+        listen(player);
+        dictionary request = new dictionary();
+        request.put("viewer", player);
+        request.put("pair", pair);
+        messageTo(fishing.getMasterFishingObject(), "handleReadFishingRecords", request, 0, false);
+    }
+
+    public static dictionary records(obj_id owner) throws InterruptedException
+    {
+        dictionary entries = new dictionary();
+        for (String key : dataTableGetStringColumn(fishing.ELUSIVE_FISH_TABLE, "fish"))
+        {
+            String[] row = getStringArrayObjVar(owner, BEST + key);
+            if (row != null)
+            {
+                entries.put(key, row);
+            }
+        }
+        return entries;
+    }
+
+    public static void showPersonal(obj_id player, obj_id target) throws InterruptedException
+    {
+        if (isIdValid(target) && isPlayer(target))
+        {
+            show(player, records(target), "", getPlayerFullName(target));
+        }
+    }
+
+    private static String[] display(String pair, String[] row, String label)
+    {
+        int split = pair.indexOf('_');
+        String type = pair.substring(0, split);
+        String planet = pair.substring(split + 1);
+        if (row == null)
+        {
+            return new String[] {label, type, planet, "-", "-", "-", "-", "-"};
+        }
+        int stamp = Integer.parseInt(row[TIME]);
+        return new String[] {label, type, planet, row[LENGTH] + "m", row[NAME], row[PLACE],
+                stamp == 0 ? "-" : getCalendarTimeStringGMT(stamp), row[BAIT]};
+    }
+
+    public static void show(obj_id viewer, dictionary entries, String pair, String personal) throws InterruptedException
+    {
+        boolean single = pair != null && !pair.isEmpty();
+        ArrayList<String[]> rows = new ArrayList<>();
+        for (String key : dataTableGetStringColumn(fishing.ELUSIVE_FISH_TABLE, "fish"))
+        {
+            if (single && !key.equals(pair))
+            {
+                continue;
+            }
+            String[] row = entries.getStringArray(key);
+            rows.add(display(key, row, personal == null ? "Galaxy" : "Personal"));
+            if (single)
+            {
+                rows.add(display(key, getStringArrayObjVar(viewer, BEST + key), "Personal"));
+            }
+        }
+        String[] columns = {"Best", "Type", "Planet", "Length", "Angler", "Location", "Time (GMT)", "Bait"};
+        String[] types = {"text", "text", "text", "text", "text", "text", "text", "text"};
+        sui.table(viewer, viewer, sui.OK_ONLY, "@fishing:mnu_fishing_record", "noHandler",
+                personal == null ? getClusterName() : personal, columns, types, rows.toArray(new String[0][]), true, true);
     }
 }

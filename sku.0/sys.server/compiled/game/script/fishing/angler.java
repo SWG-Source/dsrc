@@ -14,4 +14,10 @@ public class angler extends script.base_script
         }
         return SCRIPT_CONTINUE;
     }
+
+    public int handleFishingRecords(obj_id self, dictionary params) throws InterruptedException
+    {
+        fishing_records.show(self, params, params.getString("pair"), null);
+        return SCRIPT_CONTINUE;
+    }
 }

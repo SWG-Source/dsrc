@@ -1,6 +1,7 @@
 package script.fishing;
 
 import script.library.fishing;
+import script.library.fishing_records;
 import script.library.minigame;
 import script.library.utils;
 import script.menu_info;
@@ -96,6 +97,10 @@ public class pole extends script.base_script
                 mi.addRootMenu(menu_info_types.SERVER_MENU3, MNU_STOP_FISHING);
             }
         }
+        int records = mi.addRootMenu(menu_info_types.SERVER_MENU20, new string_id(STF_FISH, "mnu_fishing_record"));
+        mi.addSubMenu(records, menu_info_types.SERVER_MENU21, new string_id(STF_FISH, "mnu_fishing_record_cluster"));
+        mi.addSubMenu(records, menu_info_types.SERVER_MENU22, new string_id(STF_FISH, "mnu_fishing_record_self"));
+        mi.addSubMenu(records, menu_info_types.SERVER_MENU23, new string_id(STF_FISH, "mnu_fishing_record_target"));
         mi.addRootMenu(menu_info_types.SERVER_MENU30, ELUSIVE_FISH_LEADERBOARD);
         return SCRIPT_CONTINUE;
     }
@@ -147,6 +152,23 @@ public class pole extends script.base_script
             {
                 minigame.stopFishing(player);
             }
+        }
+        if (item == menu_info_types.SERVER_MENU21)
+        {
+            fishing_records.requestGalaxy(player, "");
+        }
+        else if (item == menu_info_types.SERVER_MENU22)
+        {
+            fishing_records.showPersonal(player, player);
+        }
+        else if (item == menu_info_types.SERVER_MENU23)
+        {
+            obj_id target = getIntendedTarget(player);
+            if (!isIdValid(target) || !isPlayer(target))
+            {
+                target = getLookAtTarget(player);
+            }
+            fishing_records.showPersonal(player, target);
         }
         if(item == menu_info_types.SERVER_MENU30) {
             if(fishing.getElusiveFishRewardedCount() > 0) {
