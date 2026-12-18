@@ -159,7 +159,7 @@ public class space_combat extends script.base_script
                 {
                     setEfficiencyModifier(intComponentToModify, objShip, 1.0f, 1.0f);
                 }
-                setEfficiencyModifier(intComponentToModify, objShip, fltGeneralEfficiency, fltEnergyEfficiency);
+                setDroidEfficiencyModifier(intComponentToModify, objShip, fltGeneralEfficiency, fltEnergyEfficiency, dctCommandInfo.getString("strStringId"));
             }
             if (fltFrontShieldRatio > 0)
             {
@@ -196,7 +196,7 @@ public class space_combat extends script.base_script
                         if (isEfficiencyModified(WEAPON_SLOT, objShip)) {
                             setEfficiencyModifier(WEAPON_SLOT, objShip, 1.0f, 1.0f);
                         }
-                        setEfficiencyModifier(WEAPON_SLOT, objShip, fltGeneralEfficiency, fltEnergyEfficiency);
+                        setDroidEfficiencyModifier(WEAPON_SLOT, objShip, fltGeneralEfficiency, fltEnergyEfficiency, dctCommandInfo.getString("strStringId"));
                     }
                 }
             }
@@ -296,7 +296,7 @@ public class space_combat extends script.base_script
                     {
                         setEfficiencyModifier(intComponentToModify, objShip, 1.0f, 1.0f);
                     }
-                    setEfficiencyModifier(intComponentToModify, objShip, fltGeneralEfficiency, fltEnergyEfficiency);
+                    setDroidEfficiencyModifier(intComponentToModify, objShip, fltGeneralEfficiency, fltEnergyEfficiency, strStringId);
                 }
                 if (fltFrontShieldRatio > 0)
                 {
@@ -335,7 +335,7 @@ public class space_combat extends script.base_script
                             if (isEfficiencyModified(WEAPON_SLOT, objShip)) {
                                 setEfficiencyModifier(WEAPON_SLOT, objShip, 1.0f, 1.0f);
                             }
-                            setEfficiencyModifier(WEAPON_SLOT, objShip, fltGeneralEfficiency, fltEnergyEfficiency);
+                            setDroidEfficiencyModifier(WEAPON_SLOT, objShip, fltGeneralEfficiency, fltEnergyEfficiency, strStringId);
                         }
                     }
                 }
@@ -1182,6 +1182,30 @@ public class space_combat extends script.base_script
         }
         return dctParams;
     }
+    private static void setDroidEfficiencyModifier(int slot, obj_id ship, float general, float energy, String commandId) throws InterruptedException
+    {
+        if (commandId != null && (commandId.startsWith("weapons_overload_") || commandId.startsWith("engine_overload_") || commandId.startsWith("reactor_overload_")))
+        {
+            // Ship authority can move while flying or entering space. Transfer the raw pair together.
+            utils.setScriptVar(ship, ship_chassis_slot_type.names[slot] + "DroidOverload", new float[] { general, energy });
+            recalculateEfficiency(slot, ship);
+            return;
+        }
+        setEfficiencyModifier(slot, ship, general, energy);
+    }
+    private static float[] getDroidOverload(obj_id ship, String slotName) throws InterruptedException
+    {
+        String key = slotName + "DroidOverload";
+        return utils.hasScriptVar(ship, key) ? utils.getFloatArrayScriptVar(ship, key) : null;
+    }
+    private static void clearDroidOverload(obj_id ship, String slotName) throws InterruptedException
+    {
+        String key = slotName + "DroidOverload";
+        if (utils.hasScriptVar(ship, key))
+        {
+            utils.removeScriptVar(ship, key);
+        }
+    }
     public static void setEfficiencyModifier(int intSlot, obj_id objShip, float fltGeneralModifier, float fltEnergyModifier) throws InterruptedException
     {
         if ((fltGeneralModifier == 1.0f) && (fltEnergyModifier == 1.0f))
@@ -1191,6 +1215,7 @@ public class space_combat extends script.base_script
         else 
         {
             String strName = ship_chassis_slot_type.names[intSlot];
+            clearDroidOverload(objShip, strName);
             utils.setLocalVar(objShip, strName + "Efficiency", 1);
             utils.setLocalVar(objShip, strName + "EfficiencyGeneral", fltGeneralModifier);
             utils.setLocalVar(objShip, strName + "EfficiencyEnergy", fltEnergyModifier);
@@ -1200,6 +1225,7 @@ public class space_combat extends script.base_script
     public static void clearEfficiencyModifier(int intSlot, obj_id objShip) throws InterruptedException
     {
         String strName = ship_chassis_slot_type.names[intSlot];
+        clearDroidOverload(objShip, strName);
         utils.removeLocalVar(objShip, strName + "Efficiency");
         utils.removeLocalVar(objShip, strName + "EfficiencyGeneral");
         utils.removeLocalVar(objShip, strName + "EfficiencyEnergy");
@@ -1208,7 +1234,7 @@ public class space_combat extends script.base_script
     public static boolean isEfficiencyModified(int intSlot, obj_id objShip) throws InterruptedException
     {
         String strName = ship_chassis_slot_type.names[intSlot];
-        return utils.hasLocalVar(objShip, strName + "Efficiency");
+        return utils.hasScriptVar(objShip, strName + "DroidOverload") || utils.hasLocalVar(objShip, strName + "Efficiency");
     }
     public static void recalculateEfficiency(int intSlot, obj_id objShip, float fltRawEfficiency) throws InterruptedException
     {
@@ -1219,7 +1245,13 @@ public class space_combat extends script.base_script
         String strName = ship_chassis_slot_type.names[intSlot];
         float fltEnergyModifier = 1.0f;
         float fltGeneralModifier = 1.0f;
-        if (utils.hasLocalVar(objShip, strName + "Efficiency"))
+        float[] overload = getDroidOverload(objShip, strName);
+        if (overload != null)
+        {
+            fltGeneralModifier = overload[0];
+            fltEnergyModifier = overload[1];
+        }
+        else if (utils.hasLocalVar(objShip, strName + "Efficiency"))
         {
             fltGeneralModifier = utils.getFloatLocalVar(objShip, strName + "EfficiencyGeneral");
             fltEnergyModifier = utils.getFloatLocalVar(objShip, strName + "EfficiencyEnergy");
@@ -1240,7 +1272,12 @@ public class space_combat extends script.base_script
         }
         String strName = ship_chassis_slot_type.names[intSlot];
         float fltGeneralModifier = 1.0f;
-        if (utils.hasLocalVar(objShip, strName + "Efficiency"))
+        float[] overload = getDroidOverload(objShip, strName);
+        if (overload != null)
+        {
+            fltGeneralModifier = overload[0];
+        }
+        else if (utils.hasLocalVar(objShip, strName + "Efficiency"))
         {
             fltGeneralModifier = utils.getFloatLocalVar(objShip, strName + "EfficiencyGeneral");
         }
@@ -1276,6 +1313,7 @@ public class space_combat extends script.base_script
     public static void zeroEfficienciesClearPowerups(int intSlot, obj_id objShip) throws InterruptedException
     {
         String strName = ship_chassis_slot_type.names[intSlot];
+        clearDroidOverload(objShip, strName);
         utils.removeLocalVar(objShip, strName + "Efficiency");
         utils.removeLocalVar(objShip, strName + "EfficiencyGeneral");
         utils.removeLocalVar(objShip, strName + "EfficiencyEnergy");
