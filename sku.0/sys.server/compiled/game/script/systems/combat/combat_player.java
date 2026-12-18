@@ -132,7 +132,7 @@ public class combat_player extends script.systems.combat.combat_base
         if (isWeapon(objItem))
         {
             int weaponType = getWeaponType(objItem);
-            if (weaponType != WEAPON_TYPE_LIGHT_RIFLE)
+            if (weaponType != WEAPON_TYPE_LIGHT_RIFLE && weaponType != WEAPON_TYPE_RIFLE)
             {
                 int onslaughtBuff = buff.getBuffOnTargetFromGroup(self, "bh_relentless_onslaught");
                 if (onslaughtBuff != 0)
