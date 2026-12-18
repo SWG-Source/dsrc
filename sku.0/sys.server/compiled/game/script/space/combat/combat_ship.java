@@ -124,6 +124,35 @@ public class combat_ship extends script.base_script
         float fltRemainingDamage = space_combat.doShieldDamage(null, self, space_combat.SHIP, damage, frontBack);
         return SCRIPT_CONTINUE;
     }
+    private static boolean hasPlayerContract(obj_id hunter, obj_id mark) throws InterruptedException
+    {
+        return utils.isProfession(hunter, utils.BOUNTY_HUNTER)
+                && isBeingHuntedByBountyHunter(mark, hunter)
+                && isIdValid(bounty_hunter.getBountyMission(hunter, mark));
+    }
+    private static void resolveSpaceBounty(obj_id attackerShip, obj_id victimShip) throws InterruptedException
+    {
+        if (!isSpaceScene() || !space_utils.isPlayerControlledShip(attackerShip))
+        {
+            return;
+        }
+        obj_id killer = getOwner(attackerShip);
+        obj_id victim = getOwner(victimShip);
+        if (!isIdValid(killer) || !isIdValid(victim) || killer == victim || !isPlayer(killer) || !isPlayer(victim)
+                || space_transition.getContainingShip(killer) != attackerShip || space_transition.getContainingShip(victim) != victimShip)
+        {
+            return;
+        }
+        if (hasPlayerContract(killer, victim))
+        {
+            bounty_hunter.winBountyMission(killer, victim, true);
+            smuggler.checkSmugglerMissionBountyFailure(victim, killer);
+        }
+        else if (hasPlayerContract(victim, killer))
+        {
+            bounty_hunter.loseBountyMission(victim, killer, true);
+        }
+    }
     public int OnShipWasHit(obj_id self, obj_id objAttacker, int intWeaponIndex, boolean isMissile, int missileType, int intTargetedComponent, boolean fromPlayerAutoTurret, float hitLocationX_o, float hitLocationY_o, float hitLocationZ_o) throws InterruptedException
     {
         int intDisabledTime = getIntObjVar(self, "isDisabled");
@@ -329,6 +358,8 @@ public class combat_ship extends script.base_script
                         else 
                         {
                             space_combat.setDeathFlags(self);
+                            // Resolve the lethal hit once, before notifying individual officers. Ejection also sends notifications.
+                            resolveSpaceBounty(objAttacker, self);
                             space_combat.sendDestructionNotification(self, objAttacker);
                             float fltIntensity = rand(0, 1.0f);
                             handleShipDestruction(self, fltIntensity);

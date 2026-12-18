@@ -11256,6 +11256,11 @@ public class base_player extends script.base_script
         utils.removeScriptVarTree(self, "bounty");
         return SCRIPT_CONTINUE;
     }
+    public int handleSpaceBountyPayout(obj_id self, dictionary params) throws InterruptedException
+    {
+        money.systemPayout(money.ACCT_BOUNTY, self, params.getInt("bounty"), "handleAwardedPlayerBounty", params);
+        return SCRIPT_CONTINUE;
+    }
     public int handleAwardedBountyCheck(obj_id self, dictionary params) throws InterruptedException
     {
         if (utils.hasScriptVar(self, "currentBounty"))

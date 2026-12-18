@@ -421,6 +421,24 @@ public class bounty_hunter extends script.base_script
         modifyCollectionSlotValue(hunter, (hunterWon ? "pbs_kill_bh_kills_" : "pbs_kill_bh_killed_") + scene, 1);
         modifyCollectionSlotValue(target, (hunterWon ? "pbs_kill_mark_killed_" : "pbs_kill_mark_kills_") + scene, 1);
     }
+    private static void setBountyOpponent(prose_package pp, obj_id opponent, boolean space) throws InterruptedException
+    {
+        if (space)
+        {
+            // After destruction the other character may no longer be visible on the client.
+            String name = getPlayerFullName(opponent);
+            if (name == null || name.isEmpty())
+            {
+                name = getPlayerName(opponent);
+            }
+            if (name != null && !name.isEmpty())
+            {
+                prose.setTT(pp, name);
+                return;
+            }
+        }
+        prose.setTT(pp, opponent);
+    }
     public static void winBountyMission(obj_id hunter, obj_id target) throws InterruptedException
     {
         winBountyMission(hunter, target, false);
@@ -446,7 +464,15 @@ public class bounty_hunter extends script.base_script
             d.put("markName", markName == null ? getName(target) : markName);
             d.put("hunterName", hunterName == null ? getName(hunter) : hunterName);
         }
-        money.systemPayout(money.ACCT_BOUNTY, hunter, bountyValue, "handleAwardedPlayerBounty", d);
+        if (space)
+        {
+            // The lethal hit runs on the ship. Money callbacks must run on a player.
+            messageTo(hunter, "handleSpaceBountyPayout", d, 0.0f, true);
+        }
+        else
+        {
+            money.systemPayout(money.ACCT_BOUNTY, hunter, bountyValue, "handleAwardedPlayerBounty", d);
+        }
         float factionAdj = getBountyFactionPointAdjustment(hunter, target);
         if (factionAdj != 0.0f)
         {
@@ -454,11 +480,11 @@ public class bounty_hunter extends script.base_script
         }
         prose_package pp = new prose_package();
         pp = prose.setStringId(pp, new string_id("bounty_hunter", "bounty_success_hunter"));
-        pp = prose.setTT(pp, target);
+        setBountyOpponent(pp, target, space);
         pp = prose.setDI(pp, bountyValue);
         sendSystemMessageProse(hunter, pp);
         pp = prose.setStringId(pp, new string_id("bounty_hunter", "bounty_success_target"));
-        pp = prose.setTT(pp, hunter);
+        setBountyOpponent(pp, hunter, space);
         sendSystemMessageProse(target, pp);
         obj_id[] hunters = getJediBounties(target);
         if (hunters != null && hunters.length > 0)
@@ -469,7 +495,7 @@ public class bounty_hunter extends script.base_script
                 }
             }
         }
-        obj_id mission = getBountyMission(hunter);
+        obj_id mission = space ? getBountyMission(hunter, target) : getBountyMission(hunter);
         if (isIdValid(mission))
         {
             endMission(mission);
@@ -477,6 +503,12 @@ public class bounty_hunter extends script.base_script
         removeObjVar(target, "bounty");
         setJediBountyValue(target, 0);
         removeAllJediBounties(target);
+        if (space)
+        {
+            // Ship destruction does not invoke character-death flag cleanup.
+            pvpRemovePersonalEnemyFlags(target, hunter);
+            pvpRemovePersonalEnemyFlags(hunter, target);
+        }
     }
     public static void loseBountyMission(obj_id hunter, obj_id target) throws InterruptedException
     {
@@ -487,12 +519,12 @@ public class bounty_hunter extends script.base_script
         recordBountyFight(hunter, target, false, space);
         prose_package pp = new prose_package();
         pp = prose.setStringId(pp, new string_id("bounty_hunter", "bounty_failed_hunter"));
-        pp = prose.setTT(pp, target);
+        setBountyOpponent(pp, target, space);
         sendSystemMessageProse(hunter, pp);
         pp = prose.setStringId(pp, new string_id("bounty_hunter", "bounty_failed_target"));
-        pp = prose.setTT(pp, hunter);
+        setBountyOpponent(pp, hunter, space);
         sendSystemMessageProse(target, pp);
-        obj_id mission = getBountyMission(hunter);
+        obj_id mission = space ? getBountyMission(hunter, target) : getBountyMission(hunter);
         if (isIdValid(mission))
         {
             endMission(mission);
