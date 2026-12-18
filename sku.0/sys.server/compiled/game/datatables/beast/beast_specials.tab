@@ -23,11 +23,11 @@ bm_hamstring_2	bm_hamstring_2	bm_hamstring	2	95	2																						1							1
 bm_hamstring_3	bm_hamstring_3	bm_hamstring	3	185	4																						1							1	1
 bm_hamstring_4	bm_hamstring_4	bm_hamstring	4	275	6																						1							1	1
 bm_hamstring_5	bm_hamstring_5	bm_hamstring	5	365	8																						1							1	1
-bm_claw_1	bm_claw_1	bm_claw	1	5	1		1										1			1					1	1	1					1			1
-bm_claw_2	bm_claw_2	bm_claw	2	95	2		1										1			1					1	1	1					1			1
-bm_claw_3	bm_claw_3	bm_claw	3	185	4		1										1			1					1	1	1					1			1
-bm_claw_4	bm_claw_4	bm_claw	4	275	6		1										1			1					1	1	1					1			1
-bm_claw_5	bm_claw_5	bm_claw	5	365	8		1										1			1					1	1	1					1			1
+bm_claw_1	bm_claw_1	bm_claw	1	5	1		1										1			1	1				1	1	1					1			1
+bm_claw_2	bm_claw_2	bm_claw	2	95	2		1										1			1	1				1	1	1					1			1
+bm_claw_3	bm_claw_3	bm_claw	3	185	4		1										1			1	1				1	1	1					1			1
+bm_claw_4	bm_claw_4	bm_claw	4	275	6		1										1			1	1				1	1	1					1			1
+bm_claw_5	bm_claw_5	bm_claw	5	365	8		1										1			1	1				1	1	1					1			1
 bm_slash_1	bm_slash_1	bm_slash	1	5	1		1								1		1			1				1	1							1			1
 bm_slash_2	bm_slash_2	bm_slash	2	95	3		1								1		1			1				1	1							1			1
 bm_slash_3	bm_slash_3	bm_slash	3	185	5		1								1		1			1				1	1							1			1
@@ -59,11 +59,11 @@ bm_damage_poison_3	bm_damage_poison_3	bm_damage_poison	3	185	5								1				1			1
 bm_damage_poison_4	bm_damage_poison_4	bm_damage_poison	4	275	7								1				1			1										1	1	1			1
 bm_damage_poison_5	bm_damage_poison_5	bm_damage_poison	5	365	9								1				1			1										1	1	1			1
 bm_paralytic_poison	bm_paralytic_poison	bm_damage_poison	6	450	-1								1				1		1		1									1	1	1			1
-bm_damage_disease_1	bm_damage_disease_1	bm_damage_disease	1	5	1														1		1												1		1
-bm_damage_disease_2	bm_damage_disease_2	bm_damage_disease	2	95	3														1		1												1		1
-bm_damage_disease_3	bm_damage_disease_3	bm_damage_disease	3	185	5														1		1												1		1
-bm_damage_disease_4	bm_damage_disease_4	bm_damage_disease	4	275	7														1		1												1		1
-bm_damage_disease_5	bm_damage_disease_5	bm_damage_disease	5	365	9														1		1												1		1
+bm_damage_disease_1	bm_damage_disease_1	bm_damage_disease	1	5	1														1		1							1					1		1
+bm_damage_disease_2	bm_damage_disease_2	bm_damage_disease	2	95	3														1		1							1					1		1
+bm_damage_disease_3	bm_damage_disease_3	bm_damage_disease	3	185	5														1		1							1					1		1
+bm_damage_disease_4	bm_damage_disease_4	bm_damage_disease	4	275	7														1		1							1					1		1
+bm_damage_disease_5	bm_damage_disease_5	bm_damage_disease	5	365	9														1		1							1					1		1
 bm_enfeeble_1	bm_enfeeble_1	bm_enfeeble	1	5	1														1									1	1				1		1
 bm_enfeeble_2	bm_enfeeble_2	bm_enfeeble	2	95	2														1									1	1				1		1
 bm_enfeeble_3	bm_enfeeble_3	bm_enfeeble	3	185	4														1									1	1				1		1
