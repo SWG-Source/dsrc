@@ -628,6 +628,20 @@ public class atmospheric_flight extends script.base_script
         }
     }
 
+    private static void cancelPendingDeclaration(obj_id ship) throws InterruptedException
+    {
+        if (utils.hasScriptVar(ship, "space.goOvert"))
+        {
+            utils.removeScriptVar(ship, "space.goOvert");
+            utils.removeScriptVar(ship, "space.goOvertCounter");
+            utils.removeScriptVar(ship, "space.goOvertStartTime");
+            if (!hasObjVar(ship, "spaceFaction.overt"))
+            {
+                pvpPrepareToBeNeutral(ship);
+            }
+        }
+    }
+
     public static boolean land(obj_id player) throws InterruptedException
     {
         return land(player, getActiveShipForPlayer(player));
@@ -647,11 +661,17 @@ public class atmospheric_flight extends script.base_script
 
         if (space_utils.isShipWithInterior(ship))
         {
-            return beginPobLanding(player, ship, landingLocation);
+            if (!beginPobLanding(player, ship, landingLocation))
+            {
+                return false;
+            }
+            cancelPendingDeclaration(ship);
+            return true;
         }
 
         setLocation(ship, landingLocation);
         removeObjVar(ship, OBJVAR_ACTIVE);
+        cancelPendingDeclaration(ship);
         CustomerServiceLog("atmospheric_flight", "LAND|PLAYER:" + player + "|SHIP:" + ship + "|LOCATION:" + landingLocation);
         space_transition.packShip(ship);
         return true;
