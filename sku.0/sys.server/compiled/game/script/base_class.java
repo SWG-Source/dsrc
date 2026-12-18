@@ -10101,6 +10101,24 @@ public class base_class
          * @param player     the player to check
          * @return true if the player is currently AFK, false if not
          */
+        private static native int _getPlayerIdleSeconds(long player);
+        public static int getPlayerIdleSeconds(obj_id player)
+        {
+            return _getPlayerIdleSeconds(getLongWithNull(player));
+        }
+
+        private static native boolean _permitsFlaggedPlayers(long building);
+        public static boolean permitsFlaggedPlayers(obj_id building)
+        {
+            return _permitsFlaggedPlayers(getLongWithNull(building));
+        }
+
+        private static native boolean _bountyDroidEntryDenied(long hunter, boolean isPublic, boolean allowFlagged, String[] entries);
+        public static boolean bountyDroidEntryDenied(obj_id hunter, boolean isPublic, boolean allowFlagged, String[] entries)
+        {
+            return _bountyDroidEntryDenied(getLongWithNull(hunter), isPublic, allowFlagged, entries);
+        }
+
         private static native boolean _isAwayFromKeyBoard(long player);
         public static boolean isAwayFromKeyBoard(obj_id player)
         {

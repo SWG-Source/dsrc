@@ -416,7 +416,6 @@ public class mission_bounty extends script.systems.missions.base.mission_dynamic
             messageTo(self, "probe_Droid_Track_Lost", dctParams, rand(5, 10), false);
             return SCRIPT_CONTINUE;
         }
-        boolean canBeResolved = true;
         if (strHomePlanet != null && strHomePlanet.equals("dungeon1"))
         {
             string_id strSpam = new string_id("mission/mission_generic", "out_in_space");
@@ -425,104 +424,64 @@ public class mission_bounty extends script.systems.missions.base.mission_dynamic
             messageTo(self, "probe_Droid_Track_Lost", dctParams, rand(5, 10), false);
             return SCRIPT_CONTINUE;
         }
-        location locSpawnLocation = new location();
-        obj_id objTarget = null;
+        params.put("intTracksLeft", intTracksLeft);
         if (hasObjVar(objMissionData, "objTarget"))
         {
-            objTarget = getObjIdObjVar(objMissionData, "objTarget");
-            if (objTarget == null)
+            // Always sample the mark on its authoritative process, even if a
+            // local proxy has a location. Never persist a structure's lists.
+            obj_id target = getObjIdObjVar(objMissionData, "objTarget");
+            dictionary request = new dictionary();
+            request.put("mission", self);
+            request.put("params", params);
+            if (!isIdValid(target) || !messageTo(target, "requestBountyDroidReport", request, 0, false, self, "bountyDroidUnavailable"))
             {
-                CustomerServiceLog("BountyHunter", "Lost target for hunter %TU", self);
-                utils.removeScriptVar(self, "intTracking");
-                messageTo(self, "probe_Droid_Track_Lost", dctParams, rand(5, 10), false);
-                return SCRIPT_CONTINUE;
+                return bountyDroidUnavailable(self, request);
             }
-            location tmpLocation = getLocation(objTarget);
-            if (tmpLocation != null)
-            {
-                obj_id topmost = getTopMostContainer(objTarget);
-                if (topmost != null)
-                {
-                    tmpLocation = getLocation(topmost);
-                }
-                locSpawnLocation = (location)tmpLocation.clone();
-            }
-            else 
-            {
-                canBeResolved = false;
-                dictionary dctJediInfo = requestJedi(objTarget);
-                if (dctJediInfo == null)
-                {
-                    string_id strSpam = new string_id("mission/mission_generic", "jedi_not_online");
-                    sendSystemMessage(objPlayer, strSpam);
-                    utils.removeScriptVar(self, "intTracking");
-                    messageTo(self, "probe_Droid_Track_Lost", dctParams, rand(5, 10), false);
-                    return SCRIPT_CONTINUE;
-                }
-                boolean boolOnline = dctJediInfo.getBoolean("online");
-                if (boolOnline)
-                {
-                    locSpawnLocation = dctJediInfo.getLocation("location");
-                    if (locSpawnLocation == null)
-                    {
-                        CustomerServiceLog("BountyHunter", "Got null location from Jedi manager for Jedi %TT hunted by %TU", self, objTarget);
-                        utils.removeScriptVar(self, "intTracking");
-                        messageTo(self, "probe_Droid_Track_Lost", dctParams, rand(5, 10), false);
-                        return SCRIPT_CONTINUE;
-                    }
-                }
-                else 
-                {
-                    string_id strSpam = new string_id("mission/mission_generic", "jedi_not_online");
-                    sendSystemMessage(objPlayer, strSpam);
-                    utils.removeScriptVar(self, "intTracking");
-                    messageTo(self, "probe_Droid_Track_Lost", dctParams, rand(5, 10), false);
-                    return SCRIPT_CONTINUE;
-                }
-            }
+            return SCRIPT_CONTINUE;
         }
-        else if (hasObjVar(objMissionData, "intTargetCreated"))
+        location loc = hasObjVar(objMissionData, "intTargetCreated") ?
+                getMissionStartLocation(objMissionData) : getLocationObjVar(self, "locSpawnLocation");
+        return deliverDroidReport(self, params, loc, null);
+    }
+    public int bountyDroidUnavailable(obj_id self, dictionary request) throws InterruptedException
+    {
+        if (utils.hasScriptVar(self, "intTracking"))
         {
-            locSpawnLocation = getMissionStartLocation(objMissionData);
+            sendSystemMessage(getMissionHolder(self), new string_id("mission/mission_generic", "jedi_not_online"));
+            utils.removeScriptVar(self, "intTracking");
+            messageTo(self, "probe_Droid_Track_Lost", null, rand(5, 10), false);
         }
-        else 
+        return SCRIPT_CONTINUE;
+    }
+    public int receiveBountyDroidReport(obj_id self, dictionary report) throws InterruptedException
+    {
+        if (!utils.hasScriptVar(self, "intTracking"))
         {
-            locSpawnLocation = getLocationObjVar(self, "locSpawnLocation");
+            return SCRIPT_CONTINUE;
         }
+        return deliverDroidReport(self, report.getDictionary("params"), report.getLocation("location"), report);
+    }
+    private int deliverDroidReport(obj_id self, dictionary params, location locSpawnLocation, dictionary report) throws InterruptedException
+    {
+        obj_id objMissionData = getMissionData(self);
+        obj_id objPlayer = getMissionHolder(self);
+        String strHomePlanet = params.getString("strHomePlanet");
+        int intTracksLeft = params.getInt("intTracksLeft");
         float fltTrackSpeed = params.getFloat("fltTrackSpeed");
         fltTrackSpeed = fltTrackSpeed / 4;
-        params.put("intTracksLeft", intTracksLeft);
         int intDroidType = params.getInt("intDroidType");
-        boolean sendProbotResponse = false;
-        boolean sendSeekerResponse = false;
-        boolean booleanCoverState = params.getBoolean("booleanCoverState");
         if ((toLower(locSpawnLocation.area)).startsWith("kashyyyk") && intDroidType == DROID_PROBOT)
         {
             sendSystemMessage(objPlayer, new string_id("mission/mission_generic", "no_seek_kashyyyk"));
             utils.removeScriptVar(self, "intTracking");
             return SCRIPT_CONTINUE;
         }
-        if ((toLower(locSpawnLocation.area)).equals("dungeon1") && intDroidType == DROID_PROBOT)
+        if (report != null && "dungeon1".equals(locSpawnLocation.area) && intDroidType == DROID_PROBOT &&
+                "nova_orion_station".equals(getBuildoutAreaName(locSpawnLocation.x, locSpawnLocation.z, "dungeon1")))
         {
-            if (hasObjVar(objMissionData, "objTarget"))
-            {
-                if (isIdValid(objTarget))
-                {
-                    dictionary dctJediInfo = requestJedi(objTarget);
-                    location targetLoc = dctJediInfo.getLocation("location");
-                    if (targetLoc != null)
-                    {
-                        String buildoutAreaName = getBuildoutAreaName(targetLoc.x, targetLoc.z, "dungeon1");
-                        if (buildoutAreaName.equals("nova_orion_station"))
-                        {
-                            string_id strSpam = new string_id("mission/mission_generic", "bounty_on_nova_orion");
-                            sendSystemMessage(objPlayer, strSpam);
-                            utils.removeScriptVar(self, "intTracking");
-                            return SCRIPT_CONTINUE;
-                        }
-                    }
-                }
-            }
+            sendSystemMessage(objPlayer, new string_id("mission/mission_generic", "bounty_on_nova_orion"));
+            utils.removeScriptVar(self, "intTracking");
+            return SCRIPT_CONTINUE;
         }
         if ((toLower(locSpawnLocation.area)).startsWith("mustafar") && intDroidType == DROID_PROBOT)
         {
@@ -530,44 +489,25 @@ public class mission_bounty extends script.systems.missions.base.mission_dynamic
             utils.removeScriptVar(self, "intTracking");
             return SCRIPT_CONTINUE;
         }
-        if (!locSpawnLocation.area.equals(strHomePlanet))
+        if (intDroidType != DROID_PROBOT && !locSpawnLocation.area.equals(strHomePlanet))
         {
-            if (intDroidType == DROID_PROBOT)
-            {
-                sendProbotResponse = true;
-            }
-            else 
-            {
-                string_id strSpam = new string_id("mission/mission_generic", "target_not_on_planet");
-                sendSystemMessage(objPlayer, strSpam);
-                utils.removeScriptVar(self, "intTracking");
-                return SCRIPT_CONTINUE;
-            }
-        }
-        else if (canBeResolved)
-        {
-            if (intDroidType == DROID_PROBOT)
-            {
-                sendProbotResponse = true;
-            }
-            else 
-            {
-                sendSeekerResponse = true;
-            }
-        }
-        else if (objTarget != null)
-        {
-            findObjectAnywhere(objTarget, self);
-            messageTo(self, "probe_Droid_Response", params, fltTrackSpeed, true);
-        }
-        else 
-        {
-            CustomerServiceLog("BountyHunter", "Could not acquire target for hunter %TU", self);
+            sendSystemMessage(objPlayer, new string_id("mission/mission_generic", "target_not_on_planet"));
             utils.removeScriptVar(self, "intTracking");
-            messageTo(self, "probe_Droid_Track_Lost", dctParams, rand(5, 10), false);
             return SCRIPT_CONTINUE;
         }
-        if (sendProbotResponse)
+        if (report != null)
+        {
+            if (report.getBoolean("inactive"))
+            {
+                sendSystemMessage(objPlayer, new string_id("mission/mission_generic", "player_target_inactive"));
+            }
+            if (report.getBoolean("building") && bountyDroidEntryDenied(objPlayer, report.getBoolean("public"),
+                    report.getBoolean("allowFlagged"), report.getStringArray("entries")))
+            {
+                sendSystemMessage(objPlayer, new string_id("mission/mission_generic", "player_target_inaccessible"));
+            }
+        }
+        if (intDroidType == DROID_PROBOT)
         {
             reportWaypoint(self, objPlayer, locSpawnLocation);
             String strTargetLocation = "target_located_" + locSpawnLocation.area;
@@ -575,7 +515,7 @@ public class mission_bounty extends script.systems.missions.base.mission_dynamic
             sendSystemMessage(objPlayer, strSpam);
             messageTo(self, "probe_Droid_Response", params, fltTrackSpeed, true);
         }
-        else if (sendSeekerResponse)
+        else
         {
             int intTrackType = params.getInt("intTrackType");
             reportWaypoint(self, objPlayer, locSpawnLocation);
@@ -598,17 +538,6 @@ public class mission_bounty extends script.systems.missions.base.mission_dynamic
             }
             messageTo(self, "probe_Droid_Response", params, fltTrackSpeed, true);
         }
-        return SCRIPT_CONTINUE;
-    }
-    public int foundObject(obj_id self, dictionary params) throws InterruptedException
-    {
-        String sceneId = params.getString("scene");
-        location loc = params.getLocation("location");
-        loc.area = sceneId;
-        obj_id objPlayer = getMissionHolder(self);
-        reportWaypoint(self, objPlayer, loc);
-        string_id strSpam = new string_id("mission/mission_generic", "target_continue_tracking");
-        sendSystemMessage(objPlayer, strSpam);
         return SCRIPT_CONTINUE;
     }
     public int moveTarget(obj_id self, dictionary params) throws InterruptedException

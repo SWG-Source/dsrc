@@ -11688,6 +11688,35 @@ public class base_player extends script.base_script
         }
         return SCRIPT_CONTINUE;
     }
+    public int requestBountyDroidReport(obj_id self, dictionary request) throws InterruptedException
+    {
+        obj_id mission = request.getObjId("mission");
+        int idle = getPlayerIdleSeconds(self);
+        obj_id top = getTopMostContainer(self);
+        location loc = getLocation(isIdValid(top) ? top : self);
+        if (idle < 0 || loc == null)
+        {
+            messageTo(mission, "bountyDroidUnavailable", request, 0, false);
+            return SCRIPT_CONTINUE;
+        }
+        request.put("location", isSpaceScene() ? new location(0, 0, 0, loc.area) : loc);
+        request.put("inactive", idle >= 15 * 60);
+        if (isIdValid(top) && player_structure.isBuilding(top))
+        {
+            // Keep the relevant list on the servers. Only the warning goes to the client.
+            boolean isPublic = permissionsIsPublic(top);
+            request.put("building", true);
+            request.put("public", isPublic);
+            request.put("allowFlagged", permitsFlaggedPlayers(top));
+            String[] entries = isPublic ? permissionsGetBanned(top) : permissionsGetAllowed(top);
+            if (entries != null && entries.length > 0)
+            {
+                request.put("entries", entries);
+            }
+        }
+        messageTo(mission, "receiveBountyDroidReport", request, 0, false);
+        return SCRIPT_CONTINUE;
+    }
     public int handleUpdateBountyMissionTime(obj_id self, dictionary params) throws InterruptedException
     {
         int gameTime = params.getInt("gameTime");
