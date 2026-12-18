@@ -11,12 +11,12 @@ bm_bite_2	bm_bite_2	bm_bite	2	95	2			1	1	1			1	1				1	1		1	1	1		1	1	1	1	1	1	1	1	
 bm_bite_3	bm_bite_3	bm_bite	3	185	4			1	1	1			1	1				1	1		1	1	1		1	1	1	1	1	1	1	1	1	1	1
 bm_bite_4	bm_bite_4	bm_bite	4	275	6			1	1	1			1	1				1	1		1	1	1		1	1	1	1	1	1	1	1	1	1	1
 bm_bite_5	bm_bite_5	bm_bite	5	365	8			1	1	1			1	1				1	1		1	1	1		1	1	1	1	1	1	1	1	1	1	1
-bm_puncture_1	bm_puncture_1	bm_puncture	1	185	6			1				1										1									1	1		1	1
-bm_puncture_2	bm_puncture_2	bm_puncture	2	275	8			1				1										1									1	1		1	1
-bm_puncture_3	bm_puncture_3	bm_puncture	3	365	10			1				1										1									1	1		1	1
-bm_siphon_1	bm_siphon_1	bm_siphon	1	185	6			1															1												1
-bm_siphon_2	bm_siphon_2	bm_siphon	2	275	7			1															1												1
-bm_siphon_3	bm_siphon_3	bm_siphon	3	365	9			1															1												1
+bm_puncture_1	bm_puncture_1	bm_puncture	1	185	6			1				1			1							1									1	1		1	1
+bm_puncture_2	bm_puncture_2	bm_puncture	2	275	8			1				1			1							1									1	1		1	1
+bm_puncture_3	bm_puncture_3	bm_puncture	3	365	10			1				1			1							1									1	1		1	1
+bm_siphon_1	bm_siphon_1	bm_siphon	1	185	6			1														1	1												1
+bm_siphon_2	bm_siphon_2	bm_siphon	2	275	7			1														1	1												1
+bm_siphon_3	bm_siphon_3	bm_siphon	3	365	9			1														1	1												1
 bm_siphon_master	bm_siphon_master	bm_siphon	4	450	10			1															1												1
 bm_hamstring_1	bm_hamstring_1	bm_hamstring	1	5	1																						1							1	1
 bm_hamstring_2	bm_hamstring_2	bm_hamstring	2	95	2																						1							1	1
@@ -48,16 +48,16 @@ bm_dampen_pain_4	bm_dampen_pain_4	bm_dampen_pain	4	275	4				1		1	1				1				1				
 bm_dampen_pain_5	bm_dampen_pain_5	bm_dampen_pain	5	365	6				1		1	1				1				1				1		1									1
 bm_shield_master	bm_shield_master	bm_shield_master	1	450	-1		1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
 bm_deflective_hide	bm_deflective_hide	bm_deflective_hide	1	450	-1		1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
-bm_defensive_1	bm_defensive_1	bm_defensive	1	5	1										1			1			1									1	1				1
-bm_defensive_2	bm_defensive_2	bm_defensive	2	95	2										1			1			1									1	1				1
-bm_defensive_3	bm_defensive_3	bm_defensive	3	185	3										1			1			1									1	1				1
-bm_defensive_4	bm_defensive_4	bm_defensive	4	275	4										1			1			1									1	1				1
-bm_defensive_5	bm_defensive_5	bm_defensive	5	365	6										1			1			1									1	1				1
-bm_damage_poison_1	bm_damage_poison_1	bm_damage_poison	1	5	1								1				1			1										1	1	1			1
-bm_damage_poison_2	bm_damage_poison_2	bm_damage_poison	2	95	3								1				1			1										1	1	1			1
-bm_damage_poison_3	bm_damage_poison_3	bm_damage_poison	3	185	5								1				1			1										1	1	1			1
-bm_damage_poison_4	bm_damage_poison_4	bm_damage_poison	4	275	7								1				1			1										1	1	1			1
-bm_damage_poison_5	bm_damage_poison_5	bm_damage_poison	5	365	9								1				1			1										1	1	1			1
+bm_defensive_1	bm_defensive_1	bm_defensive	1	5	1										1			1			1									1	1		1		1
+bm_defensive_2	bm_defensive_2	bm_defensive	2	95	2										1			1			1									1	1		1		1
+bm_defensive_3	bm_defensive_3	bm_defensive	3	185	3										1			1			1									1	1		1		1
+bm_defensive_4	bm_defensive_4	bm_defensive	4	275	4										1			1			1									1	1		1		1
+bm_defensive_5	bm_defensive_5	bm_defensive	5	365	6										1			1			1									1	1		1		1
+bm_damage_poison_1	bm_damage_poison_1	bm_damage_poison	1	5	1								1				1			1									1	1	1	1			1
+bm_damage_poison_2	bm_damage_poison_2	bm_damage_poison	2	95	3								1				1			1									1	1	1	1			1
+bm_damage_poison_3	bm_damage_poison_3	bm_damage_poison	3	185	5								1				1			1									1	1	1	1			1
+bm_damage_poison_4	bm_damage_poison_4	bm_damage_poison	4	275	7								1				1			1									1	1	1	1			1
+bm_damage_poison_5	bm_damage_poison_5	bm_damage_poison	5	365	9								1				1			1									1	1	1	1			1
 bm_paralytic_poison	bm_paralytic_poison	bm_damage_poison	6	450	-1								1				1		1		1									1	1	1			1
 bm_damage_disease_1	bm_damage_disease_1	bm_damage_disease	1	5	1														1		1							1					1		1
 bm_damage_disease_2	bm_damage_disease_2	bm_damage_disease	2	95	3														1		1							1					1		1
