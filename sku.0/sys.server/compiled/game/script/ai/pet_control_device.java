@@ -1691,7 +1691,7 @@ public class pet_control_device extends script.base_script
             return false;
         }
         obj_id master = getContainedBy(datapad);
-        if (!isIdValid(master))
+        if (!isIdValid(master) || !pet_lib.canRecallOfficerPet(petControlDevice, master))
         {
             return false;
         }

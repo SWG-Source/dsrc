@@ -170,11 +170,23 @@ public class combat_supply_drop_controller extends script.base_script
         destroyObject(self);
         return SCRIPT_CONTINUE;
     }
+    private static String getOfficerPetTemplate(obj_id owner) throws InterruptedException
+    {
+        switch (factions.getFactionFlag(owner))
+        {
+            case factions.FACTION_FLAG_IMPERIAL:
+                return "dressed_stormtrooper_m.iff";
+            case factions.FACTION_FLAG_REBEL:
+                return "rebel_trooper";
+            default:
+                return rand(0, 1) == 0 ? "dressed_criminal_pirate_human_female_01.iff" : "dressed_criminal_pirate_human_male_01.iff";
+        }
+    }
     public void summonOfficerPet(obj_id owner, String itemString, location spawnPoint) throws InterruptedException
     {
         if (!pet_lib.hasMaxPets(owner, pet_lib.PET_TYPE_NPC) && !pet_lib.hasMaxStoredPetsOfType(owner, pet_lib.PET_TYPE_NPC))
         {
-            obj_id hireling = create.createCreature(itemString, spawnPoint, true);
+            obj_id hireling = create.createNpc(itemString, getOfficerPetTemplate(owner), spawnPoint);
             if (!isIdValid(hireling))
             {
                 return;

@@ -156,6 +156,8 @@ public class pet_lib extends script.base_script
     public static final int DETONATION_DROID_MIN_DAMAGE = 65;
     public static final int DETONATION_DROID_MAX_DAMAGE = 97;
     public static final String OBJVAR_PET_PATROL_POINTS = "pet.patrolPoints";
+    private static final String OFFICER_FACTION = "pet.officerFaction";
+    private static final String OFFICER_TEMPLATE = "pet.officerTemplate";
     public static final String DROID_HARVEST_ARRAY = "droid.toHarvest";
     public static final String[] MOUNTABILITY_STATUS_CODES = 
     {
@@ -225,6 +227,16 @@ public class pet_lib extends script.base_script
             }
         }
         setUpPetControlDevice(petControlDevice, pet);
+        if (creatureName.startsWith("officer_reinforcement_"))
+        {
+            setObjVar(petControlDevice, OFFICER_FACTION, factions.getFactionFlag(master));
+            // Retain the actual variant selected when the reinforcement arrived.
+            String template = getTemplateName(pet);
+            if (template != null && template.startsWith(create.TEMPLATE_PREFIX))
+            {
+                setObjVar(petControlDevice, OFFICER_TEMPLATE, template.substring(create.TEMPLATE_PREFIX.length()));
+            }
+        }
         if (hasObjVar(pet, "ai.petAbility.wildAbility"))
         {
             String wildAbility = getStringObjVar(pet, "ai.petAbility.wildAbility");
@@ -4848,6 +4860,23 @@ public class pet_lib extends script.base_script
         setObjVar(device, "creature_attribs." + bio_engineer.ATTRIB_DICT_RANGED_WEAPON, getStringObjVar(deed, "creature_attribs." + bio_engineer.ATTRIB_DICT_RANGED_WEAPON));
         setObjVar(device, "postCuPCD", 2);
     }
+    public static boolean canRecallOfficerPet(obj_id petControlDevice, obj_id master) throws InterruptedException
+    {
+        // Older devices have no record of the original side.
+        if (!hasObjVar(petControlDevice, OFFICER_FACTION))
+        {
+            return true;
+        }
+        int petFaction = getIntObjVar(petControlDevice, OFFICER_FACTION);
+        int masterFaction = factions.getFactionFlag(master);
+        if ((petFaction == factions.FACTION_FLAG_IMPERIAL && masterFaction == factions.FACTION_FLAG_REBEL) ||
+            (petFaction == factions.FACTION_FLAG_REBEL && masterFaction == factions.FACTION_FLAG_IMPERIAL))
+        {
+            sendSystemMessage(master, new string_id(MENU_FILE, "not_declared"));
+            return false;
+        }
+        return true;
+    }
     public static void createPetFromData(obj_id petControlDevice) throws InterruptedException
     {
         createPetFromData(petControlDevice, null);
@@ -4865,7 +4894,7 @@ public class pet_lib extends script.base_script
             return;
         }
         obj_id master = getContainedBy(datapad);
-        if (!isIdValid(master))
+        if (!isIdValid(master) || !canRecallOfficerPet(petControlDevice, master))
         {
             return;
         }
@@ -4923,7 +4952,19 @@ public class pet_lib extends script.base_script
             sendSystemMessage(master, SID_SYS_CANT_CALL);
             return;
         }
-        if (!isIdValid(objContainer))
+        if (hasObjVar(petControlDevice, OFFICER_TEMPLATE))
+        {
+            String template = getStringObjVar(petControlDevice, OFFICER_TEMPLATE);
+            dictionary creatureData = utils.dataTableGetRow(CREATURE_TABLE, creatureName);
+            if (creatureData == null)
+            {
+                return;
+            }
+            pet = isIdValid(objContainer)
+                ? create.createCreature(creatureName, template, objContainer, creatureData, false, true)
+                : create.createCreature(creatureName, template, getLocation(master), creatureData, true, true);
+        }
+        else if (!isIdValid(objContainer))
         {
             location loc = getLocation(master);
             pet = create.object(creatureName, loc, true, true);
