@@ -4,4 +4,5 @@
 
 @class object_template 7
 objectName = "item_n"  "bait_synthetic"
+detailedDescription = "item_d"  "bait_synthetic"
 appearanceFilename = "appearance/edb_con_tato_jar_guts_s02.apt"
