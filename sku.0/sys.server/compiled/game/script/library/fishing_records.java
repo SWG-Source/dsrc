@@ -4,6 +4,8 @@ import script.dictionary;
 import script.location;
 import script.obj_id;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 
 /** Lifetime records. The same row layout is used on the angler and the galaxy master. */
 public class fishing_records extends script.base_script
@@ -148,6 +150,7 @@ public class fishing_records extends script.base_script
     public static void show(obj_id viewer, dictionary entries, String pair, String personal) throws InterruptedException
     {
         boolean single = pair != null && !pair.isEmpty();
+        Map<String, String> winners = personal == null ? leaders(entries) : null;
         ArrayList<String[]> rows = new ArrayList<>();
         for (String key : dataTableGetStringColumn(fishing.ELUSIVE_FISH_TABLE, "fish"))
         {
@@ -156,7 +159,12 @@ public class fishing_records extends script.base_script
                 continue;
             }
             String[] row = entries.getStringArray(key);
-            rows.add(display(key, row, personal == null ? "Galaxy" : "Personal"));
+            String[] shown = display(key, row, personal == null ? "Galaxy" : "Personal");
+            if (winners != null && winners.containsValue(key))
+            {
+                shown[4] += "*";
+            }
+            rows.add(shown);
             if (single)
             {
                 rows.add(display(key, getStringArrayObjVar(viewer, BEST + key), "Personal"));
@@ -176,5 +184,25 @@ public class fishing_records extends script.base_script
         change.put("grant", grant);
         change.put("galaxy", getClusterName());
         messageTo(obj_id.getObjId(Long.parseLong(row[HOLDER])), "handleFishingTitle", change, 0, true);
+    }
+
+    private static Map<String, String> leaders(dictionary entries) throws InterruptedException
+    {
+        Map<String, String> best = new HashMap<>();
+        for (String key : dataTableGetStringColumn(fishing.ELUSIVE_FISH_TABLE, "fish"))
+        {
+            String[] row = entries.getStringArray(key);
+            if (row == null || "0".equals(row[HOLDER]))
+            {
+                continue;
+            }
+            String species = key.substring(0, key.indexOf('_'));
+            String previous = best.get(species);
+            if (previous == null || beats(row, entries.getStringArray(previous)))
+            {
+                best.put(species, key);
+            }
+        }
+        return best;
     }
 }
