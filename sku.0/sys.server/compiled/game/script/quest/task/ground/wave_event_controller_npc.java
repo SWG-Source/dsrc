@@ -193,7 +193,7 @@ public class wave_event_controller_npc extends script.base_script
         if ((tasks != null) && !tasks.isEmpty())
         {
             java.util.Enumeration keys = tasks.keys();
-            while (keys.hasMoreElements() || !taskFound)
+            while (keys.hasMoreElements())
             {
                 String questCrcString = (String)keys.nextElement();
                 int tempQuestCrc = utils.stringToInt(questCrcString);
@@ -311,6 +311,10 @@ public class wave_event_controller_npc extends script.base_script
                                 }
                                 if (!isIdValid(spawnedGuard))
                                 {
+                                    if (otherClanBossQuest(questCrc) != groundquests.INVALID_QUEST)
+                                    {
+                                        clearEventArea(self);
+                                    }
                                     return SCRIPT_CONTINUE;
                                 }
                                 setHibernationDelay(spawnedGuard, 3600.0f);
@@ -343,7 +347,7 @@ public class wave_event_controller_npc extends script.base_script
                 else 
                 {
                     groundquests.questOutputDebugInfo(self, TASK_TYPE, "waveEventSpawnNextWave", "No more waves to spawn...the wave event has ended.");
-                    messageTo(self, "cleanupEvent", null, 2, false);
+                    messageTo(self, "cleanupEvent", params, 2, false);
                 }
             }
             else 
@@ -390,6 +394,8 @@ public class wave_event_controller_npc extends script.base_script
                                 messageTo(self, "waveEventSpawnNextWave", webster, delay, false);
                                 return SCRIPT_CONTINUE;
                             }
+                            messageTo(self, "cleanupEvent", trial.getSessionDict(self), 2, false);
+                            return SCRIPT_CONTINUE;
                         }
                     }
                 }
@@ -426,6 +432,48 @@ public class wave_event_controller_npc extends script.base_script
         clearEventArea(self);
         return SCRIPT_CONTINUE;
     }
+    private int otherClanBossQuest(int questCrc) throws InterruptedException
+    {
+        switch (questGetQuestName(questCrc))
+        {
+            case "quest/wod_kyrisa_boss_fight":
+                return questGetQuestId("quest/wod_kyrisa_boss_fight_ns");
+            case "quest/wod_kyrisa_boss_fight_ns":
+                return questGetQuestId("quest/wod_kyrisa_boss_fight");
+            case "quest/wod_queen_mother_boss_fight":
+                return questGetQuestId("quest/wod_queen_mother_boss_fight_ns");
+            case "quest/wod_queen_mother_boss_fight_ns":
+                return questGetQuestId("quest/wod_queen_mother_boss_fight");
+            default:
+                return groundquests.INVALID_QUEST;
+        }
+    }
+    private void completeClanBossTasks(obj_id self, obj_id player, int questCrc, int taskId, int otherQuest) throws InterruptedException
+    {
+        questCompleteTask(questCrc, taskId, player);
+        obj_id[] members = groundquests.getGroupMembersInRange(self, player);
+        if (members == null)
+        {
+            return;
+        }
+        String taskName = groundquests.getTaskStringDataEntry(questCrc, taskId, "TASK_NAME");
+        int otherTask = groundquests.getTaskId(otherQuest, taskName);
+        for (obj_id member : members)
+        {
+            if (player.equals(member))
+            {
+                continue;
+            }
+            if (questIsTaskActive(questCrc, taskId, member))
+            {
+                questCompleteTask(questCrc, taskId, member);
+            }
+            else if (otherTask >= 0 && questIsTaskActive(otherQuest, otherTask, member))
+            {
+                questCompleteTask(otherQuest, otherTask, member);
+            }
+        }
+    }
     public int cleanupEvent(obj_id self, dictionary params) throws InterruptedException
     {
         obj_id player = utils.getObjIdScriptVar(self, PLAYER_SCRIPT_VAR);
@@ -448,8 +496,27 @@ public class wave_event_controller_npc extends script.base_script
             {
                 int questCrc = webster.getInt("waveEventQuestCrc");
                 int taskId = webster.getInt("waveEventTaskId");
-                questCompleteTask(questCrc, taskId, player);
-                groundquests.completeTaskForGroupMembersInRange(self, player, questCrc, taskId);
+                int otherQuest = otherClanBossQuest(questCrc);
+                if (otherQuest != groundquests.INVALID_QUEST)
+                {
+                    // Only exhaustion of the waves carries the session. Failed spawns also request cleanup.
+                    boolean wavesCleared = params != null && params.containsKey(trial.MESSAGE_SESSION);
+                    if (wavesCleared && !trial.verifySession(self, params))
+                    {
+                        return SCRIPT_CONTINUE;
+                    }
+                    if (!wavesCleared || !exists(player) || !player.isLoaded() || !questIsTaskActive(questCrc, taskId, player))
+                    {
+                        clearEventArea(self);
+                        return SCRIPT_CONTINUE;
+                    }
+                    completeClanBossTasks(self, player, questCrc, taskId, otherQuest);
+                }
+                else
+                {
+                    questCompleteTask(questCrc, taskId, player);
+                    groundquests.completeTaskForGroupMembersInRange(self, player, questCrc, taskId);
+                }
                 clearEventArea(self, player, true);
                 return SCRIPT_CONTINUE;
             }
