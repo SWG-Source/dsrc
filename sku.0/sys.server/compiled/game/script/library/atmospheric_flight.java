@@ -496,8 +496,7 @@ public class atmospheric_flight extends script.base_script
             return false;
         }
 
-        location unpackLocation = getLocation(player);
-        unpackLocation.cell = null;
+        location unpackLocation = getWorldLocation(player);
 
         Vector passengers = getValidPobPassengers(player, ship, requestedPassengers);
 
