@@ -820,7 +820,7 @@ i	i	h	i	f	f	f	f	f	f	f	s	p
 4305430	0	object/tangible/poi/spawnegg/exterior_spawnegg.iff	0	473.980957	86	1092.266602	1	0	0	0		$|
 4305431	0	object/tangible/poi/spawnegg/exterior_spawnegg.iff	0	331.491943	86	1142.664307	1	0	0	0		$|
 6036073	0	object/tangible/poi/spawnegg/exterior_spawnegg.iff	0	1597.614746	19.54624748	867.627686	1	0	0	0		$|
-1491049	0	object/tangible/space/content_infrastructure/ground_npc_spawner.iff	0	826	86	1076	0.26724	0	0.96363	0		$|
+1491049	0	object/tangible/space/content_infrastructure/ground_npc_spawner.iff	0	728.162	86	1094.706	0.869899	0	-0.49323	0		$|
 164645	0	object/tangible/space/content_infrastructure/ground_npc_spawner.iff	0	950	31	755	0.70710	0	0.70710	0		$|
 164646	0	object/tangible/space/content_infrastructure/ground_npc_spawner.iff	0	950	31	754	0.70710	0	0.70710	0		$|
 164647	0	object/tangible/space/content_infrastructure/ground_npc_spawner.iff	0	950	31	756	0.70710	0	0.70710	0		$|
