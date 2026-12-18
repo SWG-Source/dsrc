@@ -1391,6 +1391,7 @@ public class minigame extends script.base_script
             String pair = getStringObjVar(fish, VAR_FISH_NAME);
             modifyCollectionSlotValue(target, "fishing_total_by_type_" + pair, 1);
             modifyCollectionSlotValue(target, "fishing_total_by_planet_" + pair, 1);
+            fishing_records.submit(target, fish, pair);
             fishing.handleElusiveFishRollAndWin(target, fish);
         }
         return fish;
@@ -1463,7 +1464,7 @@ public class minigame extends script.base_script
             setObjVar(fish, VAR_FISH_TIME_STAMP, timeCaught);
         }
         String playerName = getPlayerFullName(player);
-        if (playerName != null || !playerName.equals(""))
+        if (playerName != null && !playerName.equals(""))
         {
             setObjVar(fish, VAR_FISH_CATCHER, playerName);
         }
