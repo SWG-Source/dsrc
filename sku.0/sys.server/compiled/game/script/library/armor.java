@@ -1673,13 +1673,14 @@ public class armor extends script.base_script
             setObjVar(newSchem, "loot_schematic.skill_req", "class_munitions_phase1_master");
         }
         obj_id bioLink = getBioLink(armor);
+        if (utils.isItemNoDrop(armor) && (bioLink == null || bioLink == utils.OBJ_ID_BIO_LINK_PENDING))
+        {
+            boolean removable = hasObjVar(armor, "noTrade") && hasScript(armor, "item.special.no_trade_removable");
+            bioLink = removable ? utils.OBJ_ID_BIO_LINK_PENDING : player;
+        }
         if (isIdValid(bioLink))
         {
             setBioLink(newSchem, bioLink);
-        }
-        if (utils.isItemNoDrop(armor))
-        {
-            setBioLink(newSchem, player);
         }
         attachScript(newSchem, "item.loot_schematic.loot_schematic");
         CustomerServiceLog("new_armor_conversion", "armor(" + armor + ") about to be destroyed on player " + getFirstName(player) + "(" + player + ") because it was converted into schematic " + schemName + "(" + newSchem + ")");

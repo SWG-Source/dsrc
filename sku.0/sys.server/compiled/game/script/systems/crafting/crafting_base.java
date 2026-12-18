@@ -492,6 +492,19 @@ public class crafting_base extends script.base_script
         {
             setBioLink(prototype, bioLink);
         }
+        if (bioLink == utils.OBJ_ID_BIO_LINK_PENDING)
+        {
+            String draft = getDraftSchematic(self);
+            if (draft != null && draft.startsWith("object/draft_schematic/armor/"))
+            {
+                String linkScript = hasObjVar(prototype, factions.VAR_FACTION)
+                        ? "npc.faction_recruiter.biolink_item" : "item.armor.biolink_item_non_faction";
+                if (!hasScript(prototype, linkScript))
+                {
+                    attachScript(prototype, linkScript);
+                }
+            }
+        }
         // Crafted Imperial Shock Trooper pieces include a belt made through the clothing path.
         String template = getTemplateName(prototype);
         if (template != null && template.startsWith("object/tangible/wearables/armor/assault_trooper/armor_assault_trooper_")
