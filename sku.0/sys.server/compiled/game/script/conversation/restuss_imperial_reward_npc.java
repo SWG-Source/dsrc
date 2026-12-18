@@ -15,7 +15,8 @@ public class restuss_imperial_reward_npc extends script.base_script
     }
     public boolean restuss_imperial_reward_npc_condition_playerTrader(obj_id player, obj_id npc) throws InterruptedException
     {
-        return (utils.isProfession(player, utils.TRADER));
+        return utils.isProfession(player, utils.TRADER) && factions.isImperial(player)
+                && restuss_event.getRestussPhase(npc) == 2;
     }
     public boolean restuss_imperial_reward_npc_condition_cost100(obj_id player, obj_id npc) throws InterruptedException
     {
@@ -473,6 +474,10 @@ public class restuss_imperial_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_imperial_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -840,6 +845,10 @@ public class restuss_imperial_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_imperial_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -933,6 +942,10 @@ public class restuss_imperial_reward_npc extends script.base_script
                     if (hasResponse1)
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
+                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
                     }
                     utils.setScriptVar(player, "conversation.restuss_imperial_reward_npc.branchId", 4);
                     npcSpeak(player, message);
@@ -1028,6 +1041,10 @@ public class restuss_imperial_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_imperial_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -1122,6 +1139,10 @@ public class restuss_imperial_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_imperial_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -1215,6 +1236,10 @@ public class restuss_imperial_reward_npc extends script.base_script
                     if (hasResponse1)
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
+                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
                     }
                     utils.setScriptVar(player, "conversation.restuss_imperial_reward_npc.branchId", 4);
                     npcSpeak(player, message);
@@ -1352,6 +1377,10 @@ public class restuss_imperial_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_imperial_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -1445,6 +1474,10 @@ public class restuss_imperial_reward_npc extends script.base_script
                     if (hasResponse1)
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
+                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
                     }
                     utils.setScriptVar(player, "conversation.restuss_imperial_reward_npc.branchId", 4);
                     npcSpeak(player, message);
@@ -1540,6 +1573,10 @@ public class restuss_imperial_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_imperial_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -1617,6 +1654,10 @@ public class restuss_imperial_reward_npc extends script.base_script
                     if (hasResponse1)
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
+                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
                     }
                     utils.setScriptVar(player, "conversation.restuss_imperial_reward_npc.branchId", 4);
                     npcSpeak(player, message);
@@ -2170,6 +2211,10 @@ public class restuss_imperial_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_imperial_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -2721,6 +2766,10 @@ public class restuss_imperial_reward_npc extends script.base_script
                     if (hasResponse1)
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
+                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
                     }
                     utils.setScriptVar(player, "conversation.restuss_imperial_reward_npc.branchId", 4);
                     npcSpeak(player, message);
@@ -3274,6 +3323,10 @@ public class restuss_imperial_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_imperial_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -3825,6 +3878,10 @@ public class restuss_imperial_reward_npc extends script.base_script
                     if (hasResponse1)
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
+                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
                     }
                     utils.setScriptVar(player, "conversation.restuss_imperial_reward_npc.branchId", 4);
                     npcSpeak(player, message);
@@ -4378,6 +4435,10 @@ public class restuss_imperial_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_imperial_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -4455,6 +4516,10 @@ public class restuss_imperial_reward_npc extends script.base_script
                     if (hasResponse1)
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
+                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
                     }
                     utils.setScriptVar(player, "conversation.restuss_imperial_reward_npc.branchId", 4);
                     npcSpeak(player, message);
@@ -5008,6 +5073,10 @@ public class restuss_imperial_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_imperial_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -5559,6 +5628,10 @@ public class restuss_imperial_reward_npc extends script.base_script
                     if (hasResponse1)
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
+                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
                     }
                     utils.setScriptVar(player, "conversation.restuss_imperial_reward_npc.branchId", 4);
                     npcSpeak(player, message);
@@ -6132,6 +6205,10 @@ public class restuss_imperial_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_imperial_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -6225,6 +6302,10 @@ public class restuss_imperial_reward_npc extends script.base_script
                     if (hasResponse1)
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
+                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
                     }
                     utils.setScriptVar(player, "conversation.restuss_imperial_reward_npc.branchId", 4);
                     npcSpeak(player, message);
@@ -6320,6 +6401,10 @@ public class restuss_imperial_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_imperial_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -6413,6 +6498,10 @@ public class restuss_imperial_reward_npc extends script.base_script
                     if (hasResponse1)
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
+                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
                     }
                     utils.setScriptVar(player, "conversation.restuss_imperial_reward_npc.branchId", 4);
                     npcSpeak(player, message);
@@ -6508,6 +6597,10 @@ public class restuss_imperial_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_imperial_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -6601,6 +6694,10 @@ public class restuss_imperial_reward_npc extends script.base_script
                     if (hasResponse1)
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
+                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
                     }
                     utils.setScriptVar(player, "conversation.restuss_imperial_reward_npc.branchId", 4);
                     npcSpeak(player, message);
@@ -6696,6 +6793,10 @@ public class restuss_imperial_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_imperial_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -6789,6 +6890,10 @@ public class restuss_imperial_reward_npc extends script.base_script
                     if (hasResponse1)
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
+                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
                     }
                     utils.setScriptVar(player, "conversation.restuss_imperial_reward_npc.branchId", 4);
                     npcSpeak(player, message);
@@ -6884,6 +6989,10 @@ public class restuss_imperial_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_imperial_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -6961,6 +7070,10 @@ public class restuss_imperial_reward_npc extends script.base_script
                     if (hasResponse1)
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
+                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
                     }
                     utils.setScriptVar(player, "conversation.restuss_imperial_reward_npc.branchId", 4);
                     npcSpeak(player, message);
@@ -7514,6 +7627,10 @@ public class restuss_imperial_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_imperial_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -8065,6 +8182,10 @@ public class restuss_imperial_reward_npc extends script.base_script
                     if (hasResponse1)
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
+                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
                     }
                     utils.setScriptVar(player, "conversation.restuss_imperial_reward_npc.branchId", 4);
                     npcSpeak(player, message);
@@ -8618,6 +8739,10 @@ public class restuss_imperial_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_imperial_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -9169,6 +9294,10 @@ public class restuss_imperial_reward_npc extends script.base_script
                     if (hasResponse1)
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
+                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
                     }
                     utils.setScriptVar(player, "conversation.restuss_imperial_reward_npc.branchId", 4);
                     npcSpeak(player, message);
@@ -9722,6 +9851,10 @@ public class restuss_imperial_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_imperial_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -10273,6 +10406,10 @@ public class restuss_imperial_reward_npc extends script.base_script
                     if (hasResponse1)
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
+                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
                     }
                     utils.setScriptVar(player, "conversation.restuss_imperial_reward_npc.branchId", 4);
                     npcSpeak(player, message);
@@ -10826,6 +10963,10 @@ public class restuss_imperial_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_imperial_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -11377,6 +11518,10 @@ public class restuss_imperial_reward_npc extends script.base_script
                     if (hasResponse1)
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
+                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
                     }
                     utils.setScriptVar(player, "conversation.restuss_imperial_reward_npc.branchId", 4);
                     npcSpeak(player, message);
@@ -12088,6 +12233,12 @@ public class restuss_imperial_reward_npc extends script.base_script
         }
         obj_id npc = self;
         int branchId = utils.getIntScriptVar(player, "conversation.restuss_imperial_reward_npc.branchId");
+        if (restuss_event.isSchematicResponse(branchId, response))
+        {
+            restuss_event.handleSchematicResponse(player, c_stringFile, "conversation.restuss_imperial_reward_npc.branchId",
+                    branchId, response, true, restuss_imperial_reward_npc_condition_playerTrader(player, npc));
+            return SCRIPT_CONTINUE;
+        }
         if (branchId == 3 && restuss_imperial_reward_npc_handleBranch3(player, npc, response) == SCRIPT_CONTINUE)
         {
             return SCRIPT_CONTINUE;

@@ -15,7 +15,8 @@ public class restuss_rebel_reward_npc extends script.base_script
     }
     public boolean restuss_rebel_reward_npc_condition_playerTrader(obj_id player, obj_id npc) throws InterruptedException
     {
-        return (utils.isProfession(player, utils.TRADER));
+        return utils.isProfession(player, utils.TRADER) && factions.isRebel(player)
+                && restuss_event.getRestussPhase(trial.getParent(npc)) == 2;
     }
     public boolean restuss_rebel_reward_npc_condition_cost1000(obj_id player, obj_id npc) throws InterruptedException
     {
@@ -474,11 +475,10 @@ public class restuss_rebel_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
-                    // apparently the dye kit was removed in patch 56 so removing the option to obtain it (no strings to get it)
-//                    if (hasResponse2)
-//                    {
-//                        responses[responseIndex++] = new string_id(c_stringFile, "s_155");
-//                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_rebel_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -760,51 +760,6 @@ public class restuss_rebel_reward_npc extends script.base_script
                 return SCRIPT_CONTINUE;
             }
         }
-        if (response.equals("s_155"))
-        {
-            if (restuss_rebel_reward_npc_condition__defaultCondition(player, npc))
-            {
-                string_id message = new string_id(c_stringFile, "s_159");
-                int numberOfResponses = 0;
-                boolean hasResponse = false;
-                boolean hasResponse0 = false;
-                if (restuss_rebel_reward_npc_condition_cost50(player, npc))
-                {
-                    ++numberOfResponses;
-                    hasResponse = true;
-                    hasResponse0 = true;
-                }
-                boolean hasResponse1 = false;
-                if (restuss_rebel_reward_npc_condition__defaultCondition(player, npc))
-                {
-                    ++numberOfResponses;
-                    hasResponse = true;
-                    hasResponse1 = true;
-                }
-                if (hasResponse)
-                {
-                    int responseIndex = 0;
-                    string_id responses[] = new string_id[numberOfResponses];
-                    if (hasResponse0)
-                    {
-                        responses[responseIndex++] = new string_id(c_stringFile, "s_163");
-                    }
-                    if (hasResponse1)
-                    {
-                        responses[responseIndex++] = new string_id(c_stringFile, "s_198");
-                    }
-                    utils.setScriptVar(player, "conversation.restuss_rebel_reward_npc.branchId", 93);
-                    npcSpeak(player, message);
-                    npcSetConversationResponses(player, responses);
-                }
-                else 
-                {
-                    utils.removeScriptVar(player, "conversation.restuss_rebel_reward_npc.branchId");
-                    npcEndConversationWithMessage(player, message);
-                }
-                return SCRIPT_CONTINUE;
-            }
-        }
         return SCRIPT_DEFAULT;
     }
     public int restuss_rebel_reward_npc_handleBranch5(obj_id player, obj_id npc, string_id response) throws InterruptedException
@@ -891,11 +846,10 @@ public class restuss_rebel_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
-        // apparently the dye kit was removed in patch 56 so removing the option to obtain it (no strings to get it)
-//                    if (hasResponse2)
-//                    {
-//                        responses[responseIndex++] = new string_id(c_stringFile, "s_155");
-//                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_rebel_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -990,11 +944,10 @@ public class restuss_rebel_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
-        // apparently the dye kit was removed in patch 56 so removing the option to obtain it (no strings to get it)
-//                    if (hasResponse2)
-//                    {
-//                        responses[responseIndex++] = new string_id(c_stringFile, "s_155");
-//                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_rebel_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -1089,11 +1042,10 @@ public class restuss_rebel_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
-        // apparently the dye kit was removed in patch 56 so removing the option to obtain it (no strings to get it)
-//                    if (hasResponse2)
-//                    {
-//                        responses[responseIndex++] = new string_id(c_stringFile, "s_155");
-//                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_rebel_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -1188,11 +1140,10 @@ public class restuss_rebel_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
-        // apparently the dye kit was removed in patch 56 so removing the option to obtain it (no strings to get it)
-//                    if (hasResponse2)
-//                    {
-//                        responses[responseIndex++] = new string_id(c_stringFile, "s_155");
-//                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_rebel_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -1287,11 +1238,10 @@ public class restuss_rebel_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
-        // apparently the dye kit was removed in patch 56 so removing the option to obtain it (no strings to get it)
-//                    if (hasResponse2)
-//                    {
-//                        responses[responseIndex++] = new string_id(c_stringFile, "s_155");
-//                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_rebel_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -1428,11 +1378,10 @@ public class restuss_rebel_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
-        // apparently the dye kit was removed in patch 56 so removing the option to obtain it (no strings to get it)
-//                    if (hasResponse2)
-//                    {
-//                        responses[responseIndex++] = new string_id(c_stringFile, "s_155");
-//                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_rebel_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -1527,11 +1476,10 @@ public class restuss_rebel_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
-        // apparently the dye kit was removed in patch 56 so removing the option to obtain it (no strings to get it)
-//                    if (hasResponse2)
-//                    {
-//                        responses[responseIndex++] = new string_id(c_stringFile, "s_155");
-//                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_rebel_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -1626,11 +1574,10 @@ public class restuss_rebel_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
-        // apparently the dye kit was removed in patch 56 so removing the option to obtain it (no strings to get it)
-//                    if (hasResponse2)
-//                    {
-//                        responses[responseIndex++] = new string_id(c_stringFile, "s_155");
-//                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_rebel_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -1709,11 +1656,10 @@ public class restuss_rebel_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
-        // apparently the dye kit was removed in patch 56 so removing the option to obtain it (no strings to get it)
-//                    if (hasResponse2)
-//                    {
-//                        responses[responseIndex++] = new string_id(c_stringFile, "s_155");
-//                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_rebel_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -2356,11 +2302,10 @@ public class restuss_rebel_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
-        // apparently the dye kit was removed in patch 56 so removing the option to obtain it (no strings to get it)
-//                    if (hasResponse2)
-//                    {
-//                        responses[responseIndex++] = new string_id(c_stringFile, "s_155");
-//                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_rebel_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -3003,11 +2948,10 @@ public class restuss_rebel_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
-        // apparently the dye kit was removed in patch 56 so removing the option to obtain it (no strings to get it)
-//                    if (hasResponse2)
-//                    {
-//                        responses[responseIndex++] = new string_id(c_stringFile, "s_155");
-//                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_rebel_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -3650,11 +3594,10 @@ public class restuss_rebel_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
-        // apparently the dye kit was removed in patch 56 so removing the option to obtain it (no strings to get it)
-//                    if (hasResponse2)
-//                    {
-//                        responses[responseIndex++] = new string_id(c_stringFile, "s_155");
-//                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_rebel_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -4297,11 +4240,10 @@ public class restuss_rebel_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
-        // apparently the dye kit was removed in patch 56 so removing the option to obtain it (no strings to get it)
-//                    if (hasResponse2)
-//                    {
-//                        responses[responseIndex++] = new string_id(c_stringFile, "s_155");
-//                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_rebel_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -4944,11 +4886,10 @@ public class restuss_rebel_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
-        // apparently the dye kit was removed in patch 56 so removing the option to obtain it (no strings to get it)
-//                    if (hasResponse2)
-//                    {
-//                        responses[responseIndex++] = new string_id(c_stringFile, "s_155");
-//                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_rebel_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -5027,11 +4968,10 @@ public class restuss_rebel_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
-        // apparently the dye kit was removed in patch 56 so removing the option to obtain it (no strings to get it)
-//                    if (hasResponse2)
-//                    {
-//                        responses[responseIndex++] = new string_id(c_stringFile, "s_155");
-//                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_rebel_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -5674,11 +5614,10 @@ public class restuss_rebel_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
-        // apparently the dye kit was removed in patch 56 so removing the option to obtain it (no strings to get it)
-//                    if (hasResponse2)
-//                    {
-//                        responses[responseIndex++] = new string_id(c_stringFile, "s_155");
-//                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_rebel_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -6321,11 +6260,10 @@ public class restuss_rebel_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
-        // apparently the dye kit was removed in patch 56 so removing the option to obtain it (no strings to get it)
-//                    if (hasResponse2)
-//                    {
-//                        responses[responseIndex++] = new string_id(c_stringFile, "s_155");
-//                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_rebel_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -6988,11 +6926,10 @@ public class restuss_rebel_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
-        // apparently the dye kit was removed in patch 56 so removing the option to obtain it (no strings to get it)
-//                    if (hasResponse2)
-//                    {
-//                        responses[responseIndex++] = new string_id(c_stringFile, "s_155");
-//                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_rebel_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -7087,11 +7024,10 @@ public class restuss_rebel_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
-        // apparently the dye kit was removed in patch 56 so removing the option to obtain it (no strings to get it)
-//                    if (hasResponse2)
-//                    {
-//                        responses[responseIndex++] = new string_id(c_stringFile, "s_155");
-//                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_rebel_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -7186,11 +7122,10 @@ public class restuss_rebel_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
-        // apparently the dye kit was removed in patch 56 so removing the option to obtain it (no strings to get it)
-//                    if (hasResponse2)
-//                    {
-//                        responses[responseIndex++] = new string_id(c_stringFile, "s_155");
-//                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_rebel_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -7285,11 +7220,10 @@ public class restuss_rebel_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
-        // apparently the dye kit was removed in patch 56 so removing the option to obtain it (no strings to get it)
-//                    if (hasResponse2)
-//                    {
-//                        responses[responseIndex++] = new string_id(c_stringFile, "s_155");
-//                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_rebel_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -7384,11 +7318,10 @@ public class restuss_rebel_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
-        // apparently the dye kit was removed in patch 56 so removing the option to obtain it (no strings to get it)
-//                    if (hasResponse2)
-//                    {
-//                        responses[responseIndex++] = new string_id(c_stringFile, "s_155");
-//                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_rebel_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -7483,11 +7416,10 @@ public class restuss_rebel_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
-        // apparently the dye kit was removed in patch 56 so removing the option to obtain it (no strings to get it)
-//                    if (hasResponse2)
-//                    {
-//                        responses[responseIndex++] = new string_id(c_stringFile, "s_155");
-//                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_rebel_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -7582,11 +7514,10 @@ public class restuss_rebel_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
-        // apparently the dye kit was removed in patch 56 so removing the option to obtain it (no strings to get it)
-//                    if (hasResponse2)
-//                    {
-//                        responses[responseIndex++] = new string_id(c_stringFile, "s_155");
-//                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_rebel_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -7681,11 +7612,10 @@ public class restuss_rebel_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
-        // apparently the dye kit was removed in patch 56 so removing the option to obtain it (no strings to get it)
-//                    if (hasResponse2)
-//                    {
-//                        responses[responseIndex++] = new string_id(c_stringFile, "s_155");
-//                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_rebel_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -7780,11 +7710,10 @@ public class restuss_rebel_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
-        // apparently the dye kit was removed in patch 56 so removing the option to obtain it (no strings to get it)
-//                    if (hasResponse2)
-//                    {
-//                        responses[responseIndex++] = new string_id(c_stringFile, "s_155");
-//                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_rebel_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -7863,11 +7792,10 @@ public class restuss_rebel_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
-        // apparently the dye kit was removed in patch 56 so removing the option to obtain it (no strings to get it)
-//                    if (hasResponse2)
-//                    {
-//                        responses[responseIndex++] = new string_id(c_stringFile, "s_155");
-//                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_rebel_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -8510,11 +8438,10 @@ public class restuss_rebel_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
-        // apparently the dye kit was removed in patch 56 so removing the option to obtain it (no strings to get it)
-//                    if (hasResponse2)
-//                    {
-//                        responses[responseIndex++] = new string_id(c_stringFile, "s_155");
-//                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_rebel_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -9157,11 +9084,10 @@ public class restuss_rebel_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
-        // apparently the dye kit was removed in patch 56 so removing the option to obtain it (no strings to get it)
-//                    if (hasResponse2)
-//                    {
-//                        responses[responseIndex++] = new string_id(c_stringFile, "s_155");
-//                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_rebel_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -9804,11 +9730,10 @@ public class restuss_rebel_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
-        // apparently the dye kit was removed in patch 56 so removing the option to obtain it (no strings to get it)
-//                    if (hasResponse2)
-//                    {
-//                        responses[responseIndex++] = new string_id(c_stringFile, "s_155");
-//                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_rebel_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -10451,11 +10376,10 @@ public class restuss_rebel_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
-        // apparently the dye kit was removed in patch 56 so removing the option to obtain it (no strings to get it)
-//                    if (hasResponse2)
-//                    {
-//                        responses[responseIndex++] = new string_id(c_stringFile, "s_155");
-//                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_rebel_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -11098,11 +11022,10 @@ public class restuss_rebel_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
-        // apparently the dye kit was removed in patch 56 so removing the option to obtain it (no strings to get it)
-//                    if (hasResponse2)
-//                    {
-//                        responses[responseIndex++] = new string_id(c_stringFile, "s_155");
-//                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_rebel_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -11745,11 +11668,10 @@ public class restuss_rebel_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
-        // apparently the dye kit was removed in patch 56 so removing the option to obtain it (no strings to get it)
-//                    if (hasResponse2)
-//                    {
-//                        responses[responseIndex++] = new string_id(c_stringFile, "s_155");
-//                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_rebel_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -12392,11 +12314,10 @@ public class restuss_rebel_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
-        // apparently the dye kit was removed in patch 56 so removing the option to obtain it (no strings to get it)
-//                    if (hasResponse2)
-//                    {
-//                        responses[responseIndex++] = new string_id(c_stringFile, "s_155");
-//                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_rebel_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -13039,11 +12960,10 @@ public class restuss_rebel_reward_npc extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_351");
                     }
-        // apparently the dye kit was removed in patch 56 so removing the option to obtain it (no strings to get it)
-//                    if (hasResponse2)
-//                    {
-//                        responses[responseIndex++] = new string_id(c_stringFile, "s_155");
-//                    }
+                    if (hasResponse2)
+                    {
+                        responses[responseIndex++] = new string_id(c_stringFile, "s_157");
+                    }
                     utils.setScriptVar(player, "conversation.restuss_rebel_reward_npc.branchId", 4);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -13846,6 +13766,12 @@ public class restuss_rebel_reward_npc extends script.base_script
         }
         obj_id npc = self;
         int branchId = utils.getIntScriptVar(player, "conversation.restuss_rebel_reward_npc.branchId");
+        if (restuss_event.isSchematicResponse(branchId, response))
+        {
+            restuss_event.handleSchematicResponse(player, c_stringFile, "conversation.restuss_rebel_reward_npc.branchId",
+                    branchId, response, false, restuss_rebel_reward_npc_condition_playerTrader(player, npc));
+            return SCRIPT_CONTINUE;
+        }
         if (branchId == 3 && restuss_rebel_reward_npc_handleBranch3(player, npc, response) == SCRIPT_CONTINUE)
         {
             return SCRIPT_CONTINUE;

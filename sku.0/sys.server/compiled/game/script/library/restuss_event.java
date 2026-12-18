@@ -270,6 +270,79 @@ public class restuss_event extends script.base_script
             return false;
         }
     }
+    // Both reward officers use branch 4 for reward types. The generated dialogue ends at 94.
+    private static final int SCHEMATIC_LIST = 95;
+    private static final int CONFIRM_DYE_KIT = 96;
+    private static final int CONFIRM_HELMET = 97;
+
+    public static boolean isSchematicResponse(int branch, string_id response)
+    {
+        return (branch == 4 && response.equals("s_157")) || branch == SCHEMATIC_LIST
+                || branch == CONFIRM_DYE_KIT || branch == CONFIRM_HELMET;
+    }
+
+    public static void handleSchematicResponse(obj_id player, String file, String branchVar, int branch,
+            string_id response, boolean imperial, boolean eligible) throws InterruptedException
+    {
+        // Consume the previous choice before doing any work, including granting the item.
+        utils.removeScriptVar(player, branchVar);
+        if (!eligible)
+        {
+            npcEndConversation(player);
+            return;
+        }
+        String dyeOffer = imperial ? "s_172" : "s_165";
+        String helmetOffer = imperial ? "s_224" : "s_217";
+        if (branch == 4)
+        {
+            utils.setScriptVar(player, branchVar, SCHEMATIC_LIST);
+            npcSpeak(player, new string_id(file, imperial ? "s_165" : "s_161"));
+            npcSetConversationResponses(player, new string_id[] {
+                    new string_id(file, dyeOffer), new string_id(file, helmetOffer),
+                    new string_id(file, imperial ? "s_205" : "s_206") });
+            return;
+        }
+        boolean selecting = branch == SCHEMATIC_LIST;
+        boolean helmet = selecting ? response.equals(helmetOffer) : branch == CONFIRM_HELMET;
+        String accept = helmet ? (imperial ? "s_226" : "s_219") : (imperial ? "s_186" : "s_172");
+        if (selecting ? !helmet && !response.equals(dyeOffer) : !response.equals(accept))
+        {
+            String decline = helmet ? (imperial ? "s_228" : "s_223") : (imperial ? "s_194" : "s_197");
+            npcEndConversationWithMessage(player, new string_id(file, decline));
+            return;
+        }
+        int price = helmet ? 800 : 50;
+        String currency = imperial ? "item_restuss_imperial_commendation_02_01" : "item_restuss_rebel_commendation_02_01";
+        obj_id[] stacks = utils.getAllStaticItemsInPlayerInventory(player, currency);
+        if (stacks == null || utils.countOfStackedItemsInArray(stacks) < price)
+        {
+            npcEndConversationWithMessage(player, new string_id(file, "s_154"));
+            return;
+        }
+        if (selecting)
+        {
+            String confirmation = helmet ? (imperial ? "s_225" : "s_218") : (imperial ? "s_176" : "s_169");
+            String cancel = helmet ? (imperial ? "s_227" : "s_220") : (imperial ? "s_192" : "s_195");
+            utils.setScriptVar(player, branchVar, helmet ? CONFIRM_HELMET : CONFIRM_DYE_KIT);
+            npcSpeak(player, new string_id(file, confirmation));
+            npcSetConversationResponses(player, new string_id[] {new string_id(file, accept), new string_id(file, cancel)});
+            return;
+        }
+        obj_id inventory = utils.getInventoryContainer(player);
+        String template = imperial ? "object/tangible/loot/loot_schematic/imperial_gunner_helmet_schematic.iff"
+                : "object/tangible/loot/loot_schematic/rebel_trooper_helmet_schematic.iff";
+        obj_id reward = helmet ? createObjectOverloaded(template, inventory)
+                : static_item.createNewItemFunction("item_restuss_schematic_dye_kit_01_01", inventory);
+        if (!isIdValid(reward))
+        {
+            npcEndConversation(player);
+            return;
+        }
+        static_item.decrementUnstackedStaticItemAmount(stacks, price);
+        CustomerServiceLog("RESTUSS_REWARDS", player + " purchased " + reward + " for " + price + " " + currency);
+        String success = helmet ? (imperial ? "s_229" : "s_221") : (imperial ? "s_188" : "s_174");
+        npcEndConversationWithMessage(player, new string_id(file, success));
+    }
     public static int getRestussPhase(obj_id npc) throws InterruptedException
     {
         obj_id top = trial.getTop(npc);
