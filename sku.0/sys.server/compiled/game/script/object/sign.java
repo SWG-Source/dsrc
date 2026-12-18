@@ -10,22 +10,19 @@ public class sign extends script.base_script
     }
     public int OnAttach(obj_id self) throws InterruptedException
     {
-        location here = getLocation(self);
-        String planet = here.area;
-        region rgnTest = getSmallestVisibleRegionAtPoint(here);
+        return initializeCityName(self);
+    }
+    public int OnInitialize(obj_id self) throws InterruptedException
+    {
+        return initializeCityName(self);
+    }
+    private int initializeCityName(obj_id self) throws InterruptedException
+    {
+        region rgnTest = getSmallestVisibleRegionAtPoint(getLocation(self));
         if (rgnTest == null)
         {
-            debugServerConsoleMsg(self, "DAN FAILED");
-            debugServerConsoleMsg(self, "location is " + here);
-            region[] rgnFoos = getRegionsAtPoint(here);
-            if (rgnFoos == null || rgnFoos.length == 0)
-            {
-                debugServerConsoleMsg(self, "fucked");
-            }
-            for (int intI = 0; intI < rgnFoos.length; intI++)
-            {
-                debugServerConsoleMsg(self, "rgnFooes[" + intI + "] is " + rgnFoos[intI].getName());
-            }
+            // spawn_tangible links the sign to its spawner after createObject returns.
+            messageTo(self, "setSpawnCityName", null, 5, false);
             return SCRIPT_OVERRIDE;
         }
         String strTest = rgnTest.getName();
@@ -39,24 +36,17 @@ public class sign extends script.base_script
         messageTo(self, "setCityName", null, 5, false);
         return SCRIPT_CONTINUE;
     }
-    public int OnInitialize(obj_id self) throws InterruptedException
+    public int setSpawnCityName(obj_id self, dictionary params) throws InterruptedException
     {
-        location here = getLocation(self);
-        String planet = here.area;
-        region rgnTest = getSmallestVisibleRegionAtPoint(here);
-        if (rgnTest == null)
+        obj_id spawner = getObjIdObjVar(self, "spawn.spawner");
+        if (isValidId(spawner) && hasObjVar(spawner, "spawn.cityName"))
         {
-            return SCRIPT_OVERRIDE;
+            string_id city = utils.unpackString(getStringObjVar(spawner, "spawn.cityName"));
+            if (city != null)
+            {
+                setName(self, city);
+            }
         }
-        String strTest = rgnTest.getName();
-        string_id city = utils.unpackString(strTest);
-        if (city == null)
-        {
-            setObjVar(self, "city", "none");
-            return SCRIPT_CONTINUE;
-        }
-        utils.setScriptVar(self, "cityName", strTest);
-        messageTo(self, "setCityName", null, 5, false);
         return SCRIPT_CONTINUE;
     }
     public int setCityName(obj_id self, dictionary params) throws InterruptedException
