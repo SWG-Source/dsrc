@@ -4890,3 +4890,9 @@ wod_potted_plant_schem_06			string:loot_schematic.schematic=object/draft_schemat
 wod_potted_plant_schem_07			string:loot_schematic.schematic=object/draft_schematic/furniture/wod_potted_plant_schem_07.iff,int:loot_schematic.uses=1,string:loot_schematic.skill_req=class_structures_phase1_novice								
 wod_potted_plant_schem_08			string:loot_schematic.schematic=object/draft_schematic/furniture/wod_potted_plant_schem_08.iff,int:loot_schematic.uses=1,string:loot_schematic.skill_req=class_structures_phase1_novice								
 wod_potted_plant_schem_09			string:loot_schematic.schematic=object/draft_schematic/furniture/wod_potted_plant_schem_09.iff,int:loot_schematic.uses=1,string:loot_schematic.skill_req=class_structures_phase1_novice								
+item_schematic_hide_rack_s01			string:loot_schematic.schematic=object/draft_schematic/furniture/furniture_hide_rack_s01.iff,string:loot_schematic.skill_req=class_domestics_phase4_05
+item_schematic_hide_rack_s02			string:loot_schematic.schematic=object/draft_schematic/furniture/furniture_hide_rack_s02.iff,string:loot_schematic.skill_req=class_domestics_phase4_05
+item_schematic_hide_rack_s03			string:loot_schematic.schematic=object/draft_schematic/furniture/furniture_hide_rack_s03.iff,string:loot_schematic.skill_req=class_domestics_phase4_05
+item_schematic_hide_rack_s04			string:loot_schematic.schematic=object/draft_schematic/furniture/furniture_hide_rack_s04.iff,string:loot_schematic.skill_req=class_domestics_phase4_05
+item_schematic_fruit_stand_lg			string:loot_schematic.schematic=object/draft_schematic/furniture/furniture_fruit_stand_lg.iff,string:loot_schematic.skill_req=class_domestics_phase4_05
+item_schematic_lugjack_machine			string:loot_schematic.schematic=object/draft_schematic/furniture/furniture_uber_lugjack.iff,string:loot_schematic.skill_req=class_munitions_phase4_05
