@@ -8694,3 +8694,6 @@ saga_relic_comm_maximilian_veers	object/tangible/saga_system/saga_relic_comm.iff
 saga_relic_comm_obi_wan_ghost	object/tangible/saga_system/saga_relic_comm.iff	storyteller						1		object.autostack,systems.player_quest.consume_relic			Chronicle Relic: Ghost of Obi-Wan Kenobi Comm Message	This grants a comm message from Ghost of Obi-Wan Kenobi.
 item_pgc_jedi_banner	object/tangible/furniture/decorative/banner_jedi.iff							4		systems.city.city_furniture			Jedi Banner	City Object: a Jedi Banner
 item_pgc_sith_banner	object/tangible/furniture/decorative/banner_sith.iff							4		systems.city.city_furniture			Sith Banner	City Object: a Sith Banner
+item_special_sign_wod_sm_banner_consumable_01	object/tangible/item/skillmod/skillmod_wod_sm_banner_s01_sign.iff									systems.sign.special_sign	2
+item_special_sign_wod_sm_banner_consumable_02	object/tangible/item/skillmod/skillmod_wod_sm_banner_s02_sign.iff									systems.sign.special_sign	2
+item_special_sign_wod_sm_banner_consumable_03	object/tangible/item/skillmod/skillmod_wod_sm_banner_s03_sign.iff									systems.sign.special_sign	2

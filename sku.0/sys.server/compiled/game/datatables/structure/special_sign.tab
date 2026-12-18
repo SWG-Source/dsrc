@@ -18,3 +18,6 @@ special_sign_chronicle_master_standing_sign	object/tangible/sign/player/pgc_sign
 special_sign_chronicle_master_hanging_sign	object/tangible/sign/player/pgc_sign_hanging.iff	player_structure:pgc_sign_hanging		1	
 special_sign_wod_standing_sign	object/tangible/sign/player/wod_sm_standing_sign_01.iff	player_structure:wod_sign_standing	standing	1	
 special_sign_wod_hanging_sign	object/tangible/sign/player/wod_sm_hanging_sign_01.iff	player_structure:wod_sign_hanging		1	
+special_sign_wod_sm_banner_01	object/tangible/sign/player/wod_sm_banner_sign_01.iff	player_structure:wod_sign_banner_01	standing	1	0
+special_sign_wod_sm_banner_02	object/tangible/sign/player/wod_sm_banner_sign_02.iff	player_structure:wod_sign_banner_02	standing	1	0
+special_sign_wod_sm_banner_03	object/tangible/sign/player/wod_sm_banner_sign_03.iff	player_structure:wod_sign_banner_03	standing	1	0
