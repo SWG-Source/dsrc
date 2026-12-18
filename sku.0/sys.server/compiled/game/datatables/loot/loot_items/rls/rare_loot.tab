@@ -27,7 +27,7 @@ item_event_lifeday_family_painting	Family Bonds
 object/tangible/painting/painting_rodian_f.iff	Feared (Painting)
 object/tangible/veteran_reward/one_year_anniversary/painting_05.iff	Fighter Study
 object/tangible/painting/painting_trandoshan_m_01.iff	Fighter's Courage (Painting)
-item_costume_geonosian	Geonosian Costume Instructions
+item_geonosian_costume	Geonosian Costume Instructions
 item_lifeday_gift_04_11	Hanging Life Day Orb
 object/tangible/veteran_reward/one_year_anniversary/painting_06.iff	Hutt Greed
 object/tangible/veteran_reward/one_year_anniversary/painting_08.iff	Imperial Oppression
@@ -43,7 +43,7 @@ item_tow_decor_painting_02_04	Living Canals
 item_schematic_lugjack_machine	Lugjack Machine Schematic
 item_lifeday_gift_04_07	Miniature Wroshyr Tree
 object/tangible/painting/painting_droid_bright.iff	Modified Fusion Reactor Schematic
-item_costume_mynock	Mynock Costume Instructions
+item_mynock_costume	Mynock Costume Instructions
 object/tangible/painting/painting_bw_stormtrooper.iff	No Division
 item_publish_gift_update_16	Nym Collectible Globe
 item_power_crystal_04_21	Perfect Power Crystal
@@ -52,7 +52,7 @@ object/tangible/painting/painting_schematic_weapon.iff	Poster of a Turret Schema
 object/tangible/painting/painting_schematic_transport_ship.iff	Poster of a Ship Schematic (Painting)
 item_lifeday_gift_04_02	Pilgrimage
 item_event_lifeday_proton_chair	Proton Chair
-item_costume_rancor	Rancor Costume Instructions
+item_rancor_costume	Rancor Costume Instructions
 object/tangible/wearables/helmet/helmet_s06.iff	Endor Rebel Helmet
 item_tow_buff_crystal_02_03	Shard of the Serpent
 item_event_lifeday_stap_speeder	Vehicle Deed: STAP-1 Vehicle Deed
@@ -61,9 +61,9 @@ item_target_dummy_rebel_trooper	Rebel Target Dummy Controller
 item_target_dummy_stormtrooper	Imperial Target Dummy Controller
 object/tangible/veteran_reward/one_year_anniversary/painting_03.iff	Tatooine Dune Speeder (Painting)
 item_lifeday_gift_04_04	Triumph
-item_costume_ugnaught	Ugnaught Costume Instructions
+item_ugnaught_costume	Ugnaught Costume Instructions
 object/tangible/painting/painting_vader_victory.iff	Victory
-item_costume_wampa	Wampa Costume Instuctions
+item_wampa_costume	Wampa Costume Instuctions
 item_publish_gift_37_04_01	War Terminal
 object/tangible/painting/painting_trandoshan_m.iff	Warrior's Honor (Painting)
 item_lifeday_gift_04_11	Wookie Life Day Orb
