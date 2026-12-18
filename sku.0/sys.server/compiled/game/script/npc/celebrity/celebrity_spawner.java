@@ -13,8 +13,13 @@ public class celebrity_spawner extends script.base_script
     public int OnInitialize(obj_id self) throws InterruptedException
     {
         location here = getLocation(self);
-        here.y = here.y + 0.5f;
+        boolean useGroundTransform = hasObjVar(self, "spawn.useGroundTransform") && getBooleanObjVar(self, "spawn.useGroundTransform");
+        here.y = useGroundTransform ? getHeightAtLocation(here.x, here.z) : here.y + 0.5f;
         obj_id celeb = create.object(getStringObjVar(self, "spawns"), here);
+        if (useGroundTransform)
+        {
+            setYaw(celeb, getYaw(self));
+        }
         setInvulnerable(celeb, true);
         ai_lib.setDefaultCalmBehavior(celeb, ai_lib.BEHAVIOR_SENTINEL);
         if (hasObjVar(self, "quest_script"))

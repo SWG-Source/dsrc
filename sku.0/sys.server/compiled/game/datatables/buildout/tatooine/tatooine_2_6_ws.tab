@@ -254,3 +254,4 @@ i	i	h	i	f	f	f	f	f	f	f	s	p
 404	0	object/tangible/poi/spawnegg/exterior_spawnegg.iff	0	34.144043	191.2199707	1923.765869	1	0	0	0		$|
 405	0	object/tangible/poi/spawnegg/exterior_spawnegg.iff	0	1263.839844	94.77199554	902.273193	1	0	0	0		$|
 -1	0	object/tangible/npc/corvette_dungeon/corvette_colonel_imperial_rescue.iff	0	831	8.25	615	1	0	0	0		$|
+-2	0	object/tangible/npc/imperial_recruiter_spawner.iff	0	787	5.0	694	0.22975292	0	0.97324899	0		spawn.useGroundTransform|0|1|$|
