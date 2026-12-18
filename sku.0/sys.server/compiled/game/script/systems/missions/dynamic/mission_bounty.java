@@ -381,7 +381,7 @@ public class mission_bounty extends script.systems.missions.base.mission_dynamic
     {
         string_id strSpam = new string_id("mission/mission_generic", "target_not_found_" + rand(1, 6));
         sendSystemMessage(getMissionHolder(self), strSpam);
-        utils.removeScriptVar(self, "intTracking");
+        finishTracking(self);
         return SCRIPT_CONTINUE;
     }
     public int probe_Droid_Track_Lost(obj_id self, dictionary params) throws InterruptedException
@@ -401,6 +401,20 @@ public class mission_bounty extends script.systems.missions.base.mission_dynamic
         sendSystemMessage(hunter, new string_id("mission/mission_generic",
                 inSpace ? "target_location_updated_space" : "target_location_updated_ground"));
     }
+    private void spaceTrackingNotice(obj_id hunter) throws InterruptedException
+    {
+        sendSystemMessage(hunter, new string_id("mission/mission_generic", "target_location_updated_space"));
+        sendSystemMessage(hunter, new string_id("mission/mission_generic", "target_continue_tracking"));
+    }
+    private void finishTracking(obj_id mission) throws InterruptedException
+    {
+        if (utils.hasScriptVar(mission, "spaceSeekerTracking"))
+        {
+            utils.removeScriptVar(mission, "spaceSeekerTracking");
+            spaceTrackingNotice(getMissionHolder(mission));
+        }
+        utils.removeScriptVar(mission, "intTracking");
+    }
     public int probe_Droid_Response(obj_id self, dictionary params) throws InterruptedException
     {
         dictionary dctParams = new dictionary();
@@ -412,7 +426,7 @@ public class mission_bounty extends script.systems.missions.base.mission_dynamic
         if (intTracksLeft < 0)
         {
             debugServerConsoleMsg(self, "intTracksLeft is " + intTracksLeft);
-            utils.removeScriptVar(self, "intTracking");
+            finishTracking(self);
             messageTo(self, "probe_Droid_Track_Lost", dctParams, rand(5, 10), false);
             return SCRIPT_CONTINUE;
         }
@@ -420,7 +434,7 @@ public class mission_bounty extends script.systems.missions.base.mission_dynamic
         {
             string_id strSpam = new string_id("mission/mission_generic", "out_in_space");
             sendSystemMessage(objPlayer, strSpam);
-            utils.removeScriptVar(self, "intTracking");
+            finishTracking(self);
             messageTo(self, "probe_Droid_Track_Lost", dctParams, rand(5, 10), false);
             return SCRIPT_CONTINUE;
         }
@@ -448,7 +462,7 @@ public class mission_bounty extends script.systems.missions.base.mission_dynamic
         if (utils.hasScriptVar(self, "intTracking"))
         {
             sendSystemMessage(getMissionHolder(self), new string_id("mission/mission_generic", "jedi_not_online"));
-            utils.removeScriptVar(self, "intTracking");
+            finishTracking(self);
             messageTo(self, "probe_Droid_Track_Lost", null, rand(5, 10), false);
         }
         return SCRIPT_CONTINUE;
@@ -473,26 +487,26 @@ public class mission_bounty extends script.systems.missions.base.mission_dynamic
         if ((toLower(locSpawnLocation.area)).startsWith("kashyyyk") && intDroidType == DROID_PROBOT)
         {
             sendSystemMessage(objPlayer, new string_id("mission/mission_generic", "no_seek_kashyyyk"));
-            utils.removeScriptVar(self, "intTracking");
+            finishTracking(self);
             return SCRIPT_CONTINUE;
         }
         if (report != null && "dungeon1".equals(locSpawnLocation.area) && intDroidType == DROID_PROBOT &&
                 "nova_orion_station".equals(getBuildoutAreaName(locSpawnLocation.x, locSpawnLocation.z, "dungeon1")))
         {
             sendSystemMessage(objPlayer, new string_id("mission/mission_generic", "bounty_on_nova_orion"));
-            utils.removeScriptVar(self, "intTracking");
+            finishTracking(self);
             return SCRIPT_CONTINUE;
         }
         if ((toLower(locSpawnLocation.area)).startsWith("mustafar") && intDroidType == DROID_PROBOT)
         {
             sendSystemMessage(objPlayer, new string_id("mission/mission_generic", "no_seek_mustafar"));
-            utils.removeScriptVar(self, "intTracking");
+            finishTracking(self);
             return SCRIPT_CONTINUE;
         }
         if (intDroidType != DROID_PROBOT && !locSpawnLocation.area.equals(strHomePlanet))
         {
             sendSystemMessage(objPlayer, new string_id("mission/mission_generic", "target_not_on_planet"));
-            utils.removeScriptVar(self, "intTracking");
+            finishTracking(self);
             return SCRIPT_CONTINUE;
         }
         if (report != null)
@@ -518,6 +532,17 @@ public class mission_bounty extends script.systems.missions.base.mission_dynamic
         else
         {
             int intTrackType = params.getInt("intTrackType");
+            if (report != null && intTrackType == DROID_TRACK_TARGET && spaceReport(locSpawnLocation))
+            {
+                updateMissionWaypoint(self, new location(0, 0, 0, locSpawnLocation.area));
+                if (!utils.hasScriptVar(self, "spaceSeekerTracking"))
+                {
+                    utils.setScriptVar(self, "spaceSeekerTracking", 1);
+                    spaceTrackingNotice(objPlayer);
+                }
+                messageTo(self, "probe_Droid_Response", params, fltTrackSpeed, true);
+                return SCRIPT_CONTINUE;
+            }
             reportWaypoint(self, objPlayer, locSpawnLocation);
             if (intTrackType == DROID_TRACK_TARGET)
             {
@@ -621,7 +646,7 @@ public class mission_bounty extends script.systems.missions.base.mission_dynamic
     }
     public int stopTracking(obj_id self, dictionary params) throws InterruptedException
     {
-        utils.removeScriptVar(self, "intTracking");
+        finishTracking(self);
         return SCRIPT_CONTINUE;
     }
     public int halfwayNotification(obj_id self, dictionary params) throws InterruptedException
