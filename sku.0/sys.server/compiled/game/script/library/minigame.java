@@ -1264,6 +1264,11 @@ public class minigame extends script.base_script
             return;
         }
         sendSystemMessage(target, SID_LOST_CATCH);
+        if (isUsingSyntheticBait(target))
+        {
+            stopFishing(target);
+            return;
+        }
         lostBait(target);
     }
     public static void markerFlyText(obj_id target, string_id sid, color textColor) throws InterruptedException
