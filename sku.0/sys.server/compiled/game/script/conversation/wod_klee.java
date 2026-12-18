@@ -81,7 +81,8 @@ public class wod_klee extends script.base_script
         {
             return false;
         }
-        if ((status < -7) && !groundquests.hasCompletedQuest(player, "wod_rubina_chest") && groundquests.hasCompletedQuest(player, "wod_sm_ghost_reward"))
+        if ((status < -7) && !groundquests.hasCompletedQuest(player, "wod_rubina_chest") &&
+                (groundquests.hasCompletedQuest(player, "wod_sm_ghost_reward") || groundquests.hasCompletedQuest(player, "wod_ns_ghost_reward")))
         {
             return true;
         }
@@ -975,7 +976,7 @@ public class wod_klee extends script.base_script
     {
         if (response.equals("s_71"))
         {
-            if (wod_klee_condition__defaultCondition(player, npc))
+            if (wod_klee_condition_hasPreqComplete(player, npc) && wod_klee_condition_hasFinishedRecon(player, npc))
             {
                 wod_klee_action_grantTPRubinaChestSM(player, npc);
                 string_id message = new string_id(c_stringFile, "s_73");
