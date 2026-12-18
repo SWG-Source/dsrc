@@ -670,6 +670,10 @@ public class survey_tool_script extends script.base_script
         }
         int action = getAttrib(player, ACTION);
         int actioncost = SAMPLE_ACTION_COST * (getLevel(player) / 2);
+        if (craftinglib.isTrader(player))
+        {
+            actioncost /= 2;
+        }
         if (!drainAttributes(player, actioncost, 0))
         {
             sendSystemMessage(player, SID_SAMPLE_MIND);
