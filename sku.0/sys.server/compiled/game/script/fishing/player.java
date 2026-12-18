@@ -151,7 +151,7 @@ public class player extends script.base_script
                 }
                 else
                 {
-                    if (rand(0, 100) < 10)
+                    if (rand(0, 100) < 10 && !minigame.isUsingSyntheticBait(self))
                     {
                         sendSystemMessage(self, new string_id(STF_FISH, "strong_nibble"));
                         if (!isGod(self))
@@ -183,7 +183,7 @@ public class player extends script.base_script
                 }
                 else
                 {
-                    if (rand(0, 100) < 10)
+                    if (rand(0, 100) < 10 && !minigame.isUsingSyntheticBait(self))
                     {
                         sendSystemMessage(self, new string_id(STF_FISH, "tore_bait"));
                         if (!isGod(self))
