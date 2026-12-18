@@ -570,12 +570,16 @@ public class reverse_engineering_tool extends script.base_script
             skillMod += luckMod;
             if (skillMod > randomRoll)
             {
-                finalPower = maxStat + 1;
+                finalPower = quality > 0 ? Math.min(finalPower, maxStat + 5) : maxStat + 1;
             }
             else 
             {
                 finalPower = maxStat;
             }
+        }
+        if (containsCraftedItem && quality > 0)
+        {
+            finalPower = Math.max(finalPower, maxStat + 1);
         }
         if (finalPower > 35)
         {
