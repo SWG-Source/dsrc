@@ -771,6 +771,11 @@ public class base_player extends script.base_script
         trial.bumpSession(self, "displayDefensiveMods");
         messageTo(self, "setDisplayOnlyDefensiveMods", trial.getSessionDict(self, "displayDefensiveMods"), 5, false);
         missions.initializeDailyOnLogin(self);
+        // The manager is rebuilt at login. Restore the optional origin alongside the total.
+        if (getIntObjVar(self, "bounty.space") > 0 && getIntObjVar(self, "bounty.amount") > 0)
+        {
+            updateJediScriptData(self, "spaceBounty", getIntObjVar(self, "bounty.space"));
+        }
         int lastDecayTime = getIntObjVar(self, "bounty.decayTime");
         int currentTime = getCalendarTime();
         if (lastDecayTime == 0)
@@ -786,6 +791,7 @@ public class base_player extends script.base_script
                 if (bounty < 10000)
                 {
                     removeObjVar(self, "bounty.amount");
+                    removeObjVar(self, "bounty.space");
                 }
             }
         }
@@ -11551,22 +11557,23 @@ public class base_player extends script.base_script
     }
     public int handleSetBounty(obj_id self, dictionary params) throws InterruptedException
     {
-        int bp = sui.getIntButtonPressed(params);
-        if (bp == sui.BP_CANCEL)
+        String offer = "setbounty." + params.getInt("pageId");
+        if (!utils.hasScriptVar(self, offer + ".killer"))
         {
             return SCRIPT_CONTINUE;
         }
-        if (!utils.hasScriptVar(self, "setbounty.killer"))
+        obj_id killer = utils.getObjIdScriptVar(self, offer + ".killer");
+        boolean space = utils.getBooleanScriptVar(self, offer + ".space");
+        utils.removeScriptVarTree(self, offer);
+        if (sui.getIntButtonPressed(params) == sui.BP_CANCEL)
         {
             return SCRIPT_CONTINUE;
         }
-        obj_id killer = utils.getObjIdScriptVar(self, "setbounty.killer");
-        utils.removeScriptVar(self, "setbounty.killer");
         int amount = utils.stringToInt(sui.getInputBoxText(params));
         if (amount < 0)
         {
             sendSystemMessage(self, new string_id("bounty_hunter", "setbounty_invalid_number"));
-            bounty_hunter.showSetBountySUI(self, killer);
+            bounty_hunter.showSetBountySUI(self, killer, space);
             return SCRIPT_CONTINUE;
         }
         if (amount > bounty_hunter.MAX_BOUNTY_SET)
@@ -11577,7 +11584,7 @@ public class base_player extends script.base_script
         if (amount < bounty_hunter.MIN_BOUNTY_SET)
         {
             sendSystemMessage(self, new string_id("bounty_hunter", "setbounty_too_little"));
-            bounty_hunter.showSetBountySUI(self, killer);
+            bounty_hunter.showSetBountySUI(self, killer, space);
             return SCRIPT_CONTINUE;
         }
         if (hasObjVar(killer, "bounty.amount"))
@@ -11597,12 +11604,13 @@ public class base_player extends script.base_script
         if (amount > total)
         {
             sendSystemMessage(self, new string_id("bounty_hunter", "setbounty_too_much"));
-            bounty_hunter.showSetBountySUI(self, killer);
+            bounty_hunter.showSetBountySUI(self, killer, space);
             return SCRIPT_CONTINUE;
         }
         dictionary d = new dictionary();
         d.put("killer", killer);
         d.put("amt", amount);
+        d.put("space", space);
         money.pay(self, money.ACCT_BOUNTY, amount, "handleSetBountyTransaction", d, true);
         return SCRIPT_CONTINUE;
     }
@@ -11613,20 +11621,30 @@ public class base_player extends script.base_script
         {
             return SCRIPT_CONTINUE;
         }
+        // The killer can have left the victim's server by the time payment clears.
         obj_id killer = params.getObjId("killer");
+        dictionary placement = new dictionary();
+        placement.put("payer", self);
+        placement.put("amt", params.getInt("amt"));
+        placement.put("space", params.getBoolean("space"));
+        messageTo(killer, "applyPaidPlayerBounty", placement, 0, true);
+        return SCRIPT_CONTINUE;
+    }
+    public int applyPaidPlayerBounty(obj_id self, dictionary params) throws InterruptedException
+    {
         int amount = params.getInt("amt");
-        int bounty = 0;
-        if (hasObjVar(killer, "bounty.amount"))
+        obj_id payer = params.getObjId("payer");
+        int bounty = getIntObjVar(self, "bounty.amount") + amount;
+        if (params.getBoolean("space"))
         {
-            bounty = getIntObjVar(killer, "bounty.amount");
+            setObjVar(self, "bounty.space", getIntObjVar(self, "bounty.space") + amount);
         }
-        bounty += amount;
+        setObjVar(self, "bounty.amount", bounty);
         if (bounty >= 10000)
         {
-            setJediBountyValue(killer, bounty);
+            setJediBountyValue(self, bounty);
         }
-        setObjVar(killer, "bounty.amount", bounty);
-        CustomerServiceLog("bounty", "%TU has taken a bounty of " + amount + " credits out on %TT", self, killer);
+        CustomerServiceLog("bounty", "%TU has taken a bounty of " + amount + " credits out on %TT", payer, self);
         return SCRIPT_CONTINUE;
     }
     public int handleBountyMissionIncomplete(obj_id self, dictionary params) throws InterruptedException

@@ -777,12 +777,12 @@ public class pclib extends script.base_script
         }
         if (isPlayer(killer) && player != killer)
         {
-            if (utils.isProfession(killer, utils.BOUNTY_HUNTER) && isBeingHuntedByBountyHunter(player, killer))
+            if (utils.isProfession(killer, utils.BOUNTY_HUNTER) && bounty_hunter.hasGroundBounty(player) && isBeingHuntedByBountyHunter(player, killer))
             {
                 bounty_hunter.winBountyMission(killer, player);
                 smuggler.checkSmugglerMissionBountyFailure(player, killer);
             }
-            else if (utils.isProfession(player, utils.BOUNTY_HUNTER) && isBeingHuntedByBountyHunter(killer, player))
+            else if (utils.isProfession(player, utils.BOUNTY_HUNTER) && bounty_hunter.hasGroundBounty(killer) && isBeingHuntedByBountyHunter(killer, player))
             {
                 bounty_hunter.loseBountyMission(player, killer);
             }

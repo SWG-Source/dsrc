@@ -345,6 +345,10 @@ public class bounty_hunter extends script.base_script
     }
     public static void showSetBountySUI(obj_id player, obj_id killer) throws InterruptedException
     {
+        showSetBountySUI(player, killer, false);
+    }
+    public static void showSetBountySUI(obj_id player, obj_id killer, boolean space) throws InterruptedException
+    {
         String prompt = "@bounty_hunter:setbounty_prompt1 ";
         prompt += getName(killer) + "? ";
         prompt += "@bounty_hunter:setbounty_prompt2";
@@ -363,7 +367,13 @@ public class bounty_hunter extends script.base_script
         subscribeToSUIProperty(pid, sui.INPUTBOX_INPUT, sui.PROP_LOCALTEXT);
         subscribeToSUIProperty(pid, sui.INPUTBOX_COMBO, sui.PROP_SELECTEDTEXT);
         showSUIPage(pid);
-        utils.setScriptVar(player, "setbounty.killer", killer);
+        String offer = "setbounty." + pid;
+        utils.setScriptVar(player, offer + ".killer", killer);
+        utils.setScriptVar(player, offer + ".space", space);
+    }
+    public static boolean hasGroundBounty(obj_id mark) throws InterruptedException
+    {
+        return getIntObjVar(mark, "bounty.amount") > getIntObjVar(mark, "bounty.space");
     }
     public static void endBountySession(obj_id hunter, obj_id target, boolean hunterWon) throws InterruptedException
     {

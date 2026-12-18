@@ -20052,7 +20052,13 @@ public class base_class
 	private static native boolean _setJediBountyValue(long jedi, int bountyValue);
 	public static boolean setJediBountyValue(obj_id jedi, int bountyValue)
 	{
-		return _setJediBountyValue(getLongWithNull(jedi), bountyValue);
+		boolean updated = _setJediBountyValue(getLongWithNull(jedi), bountyValue);
+		if (updated && bountyValue > 0)
+		{
+			// Manager script data travels with both single-mark and terminal queries.
+			updateJediScriptData(jedi, "spaceBounty", getIntObjVar(jedi, "bounty.space"));
+		}
+		return updated;
 	}
 
 	/**
