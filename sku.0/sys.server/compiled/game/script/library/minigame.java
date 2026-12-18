@@ -124,6 +124,7 @@ public class minigame extends script.base_script
     public static final String SCRIPTVAR_IN_USE = "fishing.inUse";
     public static final String VAR_FISHING_BAIT_BASE = "fishing.bait";
     public static final String VAR_FISHING_BAIT_STATUS = VAR_FISHING_BAIT_BASE + ".status";
+    public static final String VAR_KEEP_STALE_BAIT = "fishing.keepStaleBait";
     public static final int BS_NONE = 0;
     public static final int BS_FRESH = 1;
     public static final int BS_SOGGY = 2;
@@ -451,8 +452,12 @@ public class minigame extends script.base_script
         {
             return;
         }
-        int baitStatus = getIntObjVar(pole, VAR_FISHING_BAIT_STATUS);
-        if (baitStatus > BS_FRESH)
+        if (!hasObjVar(bait, VAR_FISHING_BAIT_STATUS))
+        {
+            return;
+        }
+        int baitStatus = getIntObjVar(bait, VAR_FISHING_BAIT_STATUS);
+        if (baitStatus > BS_FRESH && !isSyntheticBait(bait) && !hasObjVar(target, VAR_KEEP_STALE_BAIT))
         {
             discardBait(target, bait, baitStatus);
         }

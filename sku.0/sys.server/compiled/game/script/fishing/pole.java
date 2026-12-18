@@ -25,6 +25,8 @@ public class pole extends script.base_script
     private static final String DISCARD_OFFER = "fishing.discardOffer";
     private static final int DISCARD_WORN = menu_info_types.SERVER_MENU4;
     private static final int DISCARD_SHREDDED = menu_info_types.SERVER_MENU5;
+    private static final int KEEP_STALE = menu_info_types.SERVER_MENU6;
+    private static final int DISCARD_STALE = menu_info_types.SERVER_MENU7;
     private int syntheticDiscardAction(obj_id bait) throws InterruptedException
     {
         if (!minigame.isSyntheticBait(bait) || !hasObjVar(bait, minigame.VAR_FISHING_BAIT_STATUS))
@@ -82,6 +84,11 @@ public class pole extends script.base_script
                         String label = discard == DISCARD_WORN ? "mnu_discard_worn_synthetic_bait" : "mnu_discard_shredded_synthetic_bait";
                         mi.addSubMenu(start, discard, new string_id(STF_FISH, label));
                     }
+                    else if (isIdValid(bait) && !minigame.isSyntheticBait(bait))
+                    {
+                        boolean keep = hasObjVar(player, minigame.VAR_KEEP_STALE_BAIT);
+                        mi.addSubMenu(start, keep ? DISCARD_STALE : KEEP_STALE, new string_id(STF_FISH, keep ? "mnu_discard_stale_bait" : "mnu_keep_stale_bait"));
+                    }
                 }
             }
             else 
@@ -119,6 +126,21 @@ public class pole extends script.base_script
                 if (held == self && !minigame.isPoleInUse(self) && offered == minigame.getBait(self) && item == syntheticDiscardAction(offered))
                 {
                     minigame.discardBait(player, offered, getIntObjVar(offered, minigame.VAR_FISHING_BAIT_STATUS));
+                }
+            }
+            else if (item == KEEP_STALE || item == DISCARD_STALE)
+            {
+                obj_id bait = minigame.getBait(self);
+                if (held == self && !minigame.isPoleInUse(self) && isIdValid(bait) && !minigame.isSyntheticBait(bait))
+                {
+                    if (item == KEEP_STALE)
+                    {
+                        setObjVar(player, minigame.VAR_KEEP_STALE_BAIT, 1);
+                    }
+                    else
+                    {
+                        removeObjVar(player, minigame.VAR_KEEP_STALE_BAIT);
+                    }
                 }
             }
             else if (item == menu_info_types.SERVER_MENU3)
