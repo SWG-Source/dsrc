@@ -98,7 +98,7 @@ public class food extends script.base_script
                     {
                         value *= eff;
                     }
-                    attribs[idx] = Float.toString(value);
+                    attribs[idx] = Integer.toString(Math.round(value));
                     switch (buff_name) {
                         case "drink_ruby_bliel":
                             names[idx] = "food_stimpack_roundtime";
