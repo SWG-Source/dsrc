@@ -390,6 +390,17 @@ public class mission_bounty extends script.systems.missions.base.mission_dynamic
         sendSystemMessage(getMissionHolder(self), strSpam);
         return SCRIPT_CONTINUE;
     }
+    private static boolean spaceReport(location loc)
+    {
+        return loc.area.startsWith("space_");
+    }
+    private void reportWaypoint(obj_id mission, obj_id hunter, location loc) throws InterruptedException
+    {
+        boolean inSpace = spaceReport(loc);
+        updateMissionWaypoint(mission, inSpace ? new location(0, 0, 0, loc.area) : loc);
+        sendSystemMessage(hunter, new string_id("mission/mission_generic",
+                inSpace ? "target_location_updated_space" : "target_location_updated_ground"));
+    }
     public int probe_Droid_Response(obj_id self, dictionary params) throws InterruptedException
     {
         dictionary dctParams = new dictionary();
@@ -558,25 +569,21 @@ public class mission_bounty extends script.systems.missions.base.mission_dynamic
         }
         if (sendProbotResponse)
         {
-            updateMissionWaypoint(self, locSpawnLocation);
-            string_id strSpam = new string_id("mission/mission_generic", "target_location_updated");
-            sendSystemMessage(objPlayer, strSpam);
+            reportWaypoint(self, objPlayer, locSpawnLocation);
             String strTargetLocation = "target_located_" + locSpawnLocation.area;
-            strSpam = new string_id("mission/mission_generic", strTargetLocation);
+            string_id strSpam = new string_id("mission/mission_generic", strTargetLocation);
             sendSystemMessage(objPlayer, strSpam);
             messageTo(self, "probe_Droid_Response", params, fltTrackSpeed, true);
         }
         else if (sendSeekerResponse)
         {
             int intTrackType = params.getInt("intTrackType");
-            updateMissionWaypoint(self, locSpawnLocation);
-            string_id strSpam = new string_id("mission/mission_generic", "target_location_updated");
-            sendSystemMessage(objPlayer, strSpam);
+            reportWaypoint(self, objPlayer, locSpawnLocation);
             if (intTrackType == DROID_TRACK_TARGET)
             {
                 if (intTracksLeft > 0)
                 {
-                    strSpam = new string_id("mission/mission_generic", "target_continue_tracking");
+                    string_id strSpam = new string_id("mission/mission_generic", "target_continue_tracking");
                     sendSystemMessage(objPlayer, strSpam);
                 }
             }
@@ -599,10 +606,8 @@ public class mission_bounty extends script.systems.missions.base.mission_dynamic
         location loc = params.getLocation("location");
         loc.area = sceneId;
         obj_id objPlayer = getMissionHolder(self);
-        updateMissionWaypoint(self, loc);
-        string_id strSpam = new string_id("mission/mission_generic", "target_location_updated");
-        sendSystemMessage(objPlayer, strSpam);
-        strSpam = new string_id("mission/mission_generic", "target_continue_tracking");
+        reportWaypoint(self, objPlayer, loc);
+        string_id strSpam = new string_id("mission/mission_generic", "target_continue_tracking");
         sendSystemMessage(objPlayer, strSpam);
         return SCRIPT_CONTINUE;
     }
