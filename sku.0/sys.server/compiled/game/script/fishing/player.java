@@ -88,6 +88,10 @@ public class player extends script.base_script
     }
     public int handleFishingTick(obj_id self, dictionary params) throws InterruptedException
     {
+        if (!minigame.isCurrentCast(self, params))
+        {
+            return SCRIPT_CONTINUE;
+        }
         LOG("fishing", "** handleFishingTick: entered @ " + getGameTime() + " **");
         int action = utils.getIntScriptVar(self, minigame.SCRIPTVAR_ACTION);
         utils.removeScriptVar(self, minigame.SCRIPTVAR_ACTION);
@@ -268,22 +272,21 @@ public class player extends script.base_script
     }
     public int handlePlayCastSplash(obj_id self, dictionary params) throws InterruptedException
     {
+        if (!minigame.isCurrentCast(self, params))
+        {
+            return SCRIPT_CONTINUE;
+        }
         minigame.playCastSplash(self, params);
         messageTo(self, minigame.HANDLER_FISHING_TICK, params, minigame.FISHING_TICK, false);
         return SCRIPT_CONTINUE;
     }
     public int handleReelIn(obj_id self, dictionary params) throws InterruptedException
     {
+        if (!minigame.isCurrentCast(self, params))
+        {
+            return SCRIPT_CONTINUE;
+        }
         LOG("fishing", "** handleReelIn: entered @ " + getGameTime() + " **");
-        if (!minigame.isFishing(self))
-        {
-            return SCRIPT_CONTINUE;
-        }
-        if ((params == null) || (params.isEmpty()))
-        {
-            minigame.loseCatch(self);
-            return SCRIPT_CONTINUE;
-        }
         obj_id marker = utils.getObjIdScriptVar(self, minigame.SCRIPTVAR_MARKER);
         if (!isIdValid(marker))
         {
@@ -438,16 +441,11 @@ public class player extends script.base_script
     }
     public int handleCaughtSomething(obj_id self, dictionary params) throws InterruptedException
     {
+        if (!minigame.isCurrentCast(self, params))
+        {
+            return SCRIPT_CONTINUE;
+        }
         LOG("fishing", "** handleCaughtSomething: entered...");
-        if (!minigame.isFishing(self))
-        {
-            return SCRIPT_CONTINUE;
-        }
-        if ((params == null) || (params.isEmpty()))
-        {
-            minigame.loseCatch(self);
-            return SCRIPT_CONTINUE;
-        }
         int status = utils.getIntScriptVar(self, minigame.SCRIPTVAR_STATUS);
         if (status != minigame.FS_CAUGHT && status != minigame.FS_LOOT)
         {

@@ -72,6 +72,7 @@ public class minigame extends script.base_script
     public static final String SCRIPTVAR_STATUS = "fishing.status";
     public static final String SCRIPTVAR_SUI = "fishing.sui";
     public static final String SCRIPTVAR_POLE = "fishing.pole";
+    private static final String SCRIPTVAR_CAST_ID = "fishing.castId";
     public static final String SCRIPTVAR_LOCATION = "fishing.location";
     public static final String SCRIPTVAR_ACTION = "fishing.action";
     public static final String SCRIPTVAR_BONUS = "fishing.bonus";
@@ -228,11 +229,20 @@ public class minigame extends script.base_script
             sendSystemMessage(target, utils.getStringName(bait) + " (" + condition + ")", null);
         }
         dictionary params = new dictionary();
+        // Keep this sequence across detach so a quick recast cannot reuse the previous id.
+        int castId = utils.getIntScriptVar(target, SCRIPTVAR_CAST_ID) + 1;
+        utils.setScriptVar(target, SCRIPTVAR_CAST_ID, castId);
+        params.put("castId", castId);
         params.put("pole", pole);
         params.put("castLoc", castLoc);
         LOG("fishing", "startFishing: messaging HANDLER_PLAY_CAST_SPLASH...");
         messageTo(target, HANDLER_PLAY_CAST_SPLASH, params, castTime, false);
         return true;
+    }
+    public static boolean isCurrentCast(obj_id target, dictionary params) throws InterruptedException
+    {
+        return params != null && params.containsKey("castId") && utils.hasScriptVar(target, SCRIPTVAR_STATUS)
+            && params.getInt("castId") == utils.getIntScriptVar(target, SCRIPTVAR_CAST_ID);
     }
     public static void stopFishing(obj_id target, boolean animate) throws InterruptedException
     {
@@ -1261,6 +1271,7 @@ public class minigame extends script.base_script
             float delay = rand(1.5f, 5.0f);
             dictionary params = new dictionary();
             params.put("castLoc", castLoc);
+            params.put("castId", utils.getIntScriptVar(target, SCRIPTVAR_CAST_ID));
             messageTo(target, HANDLER_REEL_IN, params, delay, false);
         }
     }
