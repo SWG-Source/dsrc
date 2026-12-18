@@ -43,6 +43,8 @@ public class atmospheric_npc_targets extends script.base_script
                 addRule(rules, dataTableGetString(TABLE, i, "npc_id"), dataTableGetString(TABLE, i, "can_attack"),
                     dataTableGetString(TABLE, i, "can_drop_loot"), dataTableGetString(TABLE, i, "response"));
         }
+        if ("true".equalsIgnoreCase(getConfigSetting("GameServer", "atmosphericBaseTurretReturnFireDiagnostics")))
+            System.out.println("GCW_OVERRIDE_RULES scene=" + getCurrentSceneName() + " rules=" + rules);
         return rules;
     }
 
@@ -51,12 +53,13 @@ public class atmospheric_npc_targets extends script.base_script
     // ai.ai may attach to a creature already in the world, before ai.soldier attaches.
     public static boolean needsSpawnCheck(obj_id npc) throws InterruptedException
     {
-        if (!isInWorld(npc) || isPlayer(npc) || !ai_lib.isNpc(npc))
+        // World entry and equipment can still be pending. Only the delayed check grants eligibility.
+        if (isPlayer(npc))
             return false;
         if (rules == null)
             rules = loadRules();
         return rules.getOrDefault(getCreatureName(npc), DENY) != DENY ||
-            rules.containsKey("social:imperial") || rules.containsKey("social:rebel");
+            ((rules.containsKey("social:imperial") || rules.containsKey("social:rebel")) && ai_lib.isNpc(npc));
     }
 
     private static int lookup(obj_id npc, String name) throws InterruptedException
@@ -92,34 +95,88 @@ public class atmospheric_npc_targets extends script.base_script
 
     public static int resolve(obj_id npc) throws InterruptedException
     {
-        if (!isIdValid(npc) || !exists(npc) || !isMob(npc) || isPlayer(npc) || !ai_lib.isNpc(npc))
+        return resolve(npc, false);
+    }
+
+    private static int reject(obj_id npc, boolean trace, String reason) throws InterruptedException
+    {
+        if (trace)
+            System.out.println("GCW_OVERRIDE_DENY npc=" + npc + " id=" + getCreatureName(npc) +
+                " at=" + getWorldLocation(npc) + " reason=" + reason);
+        return DENY;
+    }
+
+    public static int resolve(obj_id npc, boolean diagnostics) throws InterruptedException
+    {
+        if (!isIdValid(npc) || !exists(npc) || !isMob(npc) || isPlayer(npc))
             return DENY;
         String name = getCreatureName(npc);
         if (name == null || name.isEmpty() || atmospheric_target_practice.isRatType(name) ||
             name.contains("recruiter") || name.contains("vendor") || name.startsWith("restuss_") || name.startsWith("gcw_") || name.startsWith("quest_"))
             return DENY;
         int rule = lookup(npc, name);
-        if (rule == DENY || isCreatureStatic(npc) || utils.hasScriptVar(npc, factions.IGNORE_PLAYER) ||
-            !isInWorld(npc) || !isInWorldCell(npc) || isDead(npc) ||
-            isIncapacitated(npc) || isInvulnerable(npc) || ai_lib.getDifficultyClass(npc) >= ai_lib.DIFFICULTY_BOSS ||
-            isIdValid(getMaster(npc)) || isIdValid(getOwner(npc)) || isIdValid(getMountId(npc)) ||
-            isIdValid(getRiderId(npc)) || vehicle.isVehicle(npc) || pet_lib.isPet(npc) || beast_lib.isBeast(npc) ||
-            storyteller.isStorytellerNpc(npc) || hasObjVar(npc, "storytellerid") || utils.hasScriptVar(npc, "storytellerid") ||
-            hasObjVar(npc, "quest.owner") || hasObjVar(npc, "combat.zeroXP") || hasObjVar(npc, trial.PARENT) ||
-            hasObjVar(npc, "gcw_participation_flag") || !armed(npc))
+        if (rule == DENY)
             return DENY;
+        if (!ai_lib.isNpc(npc))
+            return reject(npc, diagnostics, "notNpc");
+        if (isCreatureStatic(npc))
+            return reject(npc, diagnostics, "static");
+        if (utils.hasScriptVar(npc, factions.IGNORE_PLAYER))
+            return reject(npc, diagnostics, "ignorePlayer");
+        if (!isInWorld(npc))
+            return reject(npc, diagnostics, "outsideWorld");
+        if (!isInWorldCell(npc))
+            return reject(npc, diagnostics, "indoors");
+        if (isDead(npc))
+            return reject(npc, diagnostics, "dead");
+        if (isIncapacitated(npc))
+            return reject(npc, diagnostics, "incapacitated");
+        if (isInvulnerable(npc))
+            return reject(npc, diagnostics, "invulnerable");
+        if (ai_lib.getDifficultyClass(npc) >= ai_lib.DIFFICULTY_BOSS)
+            return reject(npc, diagnostics, "boss");
+        if (isIdValid(getMaster(npc)))
+            return reject(npc, diagnostics, "master");
+        if (isIdValid(getOwner(npc)))
+            return reject(npc, diagnostics, "owner");
+        if (isIdValid(getMountId(npc)))
+            return reject(npc, diagnostics, "mount");
+        if (isIdValid(getRiderId(npc)))
+            return reject(npc, diagnostics, "rider");
+        if (vehicle.isVehicle(npc))
+            return reject(npc, diagnostics, "vehicle");
+        if (pet_lib.isPet(npc))
+            return reject(npc, diagnostics, "pet");
+        if (beast_lib.isBeast(npc))
+            return reject(npc, diagnostics, "beast");
+        if (storyteller.isStorytellerNpc(npc))
+            return reject(npc, diagnostics, "storyteller");
+        if (hasObjVar(npc, "storytellerid"))
+            return reject(npc, diagnostics, "storytellerId");
+        if (utils.hasScriptVar(npc, "storytellerid"))
+            return reject(npc, diagnostics, "storytellerVar");
+        if (hasObjVar(npc, "quest.owner"))
+            return reject(npc, diagnostics, "questOwner");
+        if (hasObjVar(npc, "combat.zeroXP"))
+            return reject(npc, diagnostics, "zeroXP");
+        if (hasObjVar(npc, trial.PARENT))
+            return reject(npc, diagnostics, "encounterParent");
+        if (hasObjVar(npc, "gcw_participation_flag"))
+            return reject(npc, diagnostics, "gcwParticipant");
+        if (!armed(npc))
+            return reject(npc, diagnostics, "noRangedWeapon");
         int faction = pvpGetAlignedFaction(npc);
         if (faction != atmospheric_flight.FACTION_REBEL_HASH && faction != atmospheric_flight.FACTION_IMPERIAL_HASH)
-            return DENY;
+            return reject(npc, diagnostics, "faction");
         String[] scripts = getScriptList(npc);
         if (scripts == null)
-            return DENY;
+            return reject(npc, diagnostics, "missingScripts");
         for (String script : scripts)
             if (script != null && protectedScript(script))
-                return DENY;
+                return reject(npc, diagnostics, "script=" + script);
         if (atmospheric_flight.isBattlefieldLocation(getWorldLocation(npc)) ||
             atmospheric_flight.isRestussAirspace(getWorldLocation(npc)))
-            return DENY;
+            return reject(npc, diagnostics, "protectedArea");
         return rule;
     }
 

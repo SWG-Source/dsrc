@@ -101,6 +101,36 @@ public class combat_ship extends script.base_script
         }
         return SCRIPT_CONTINUE;
     }
+    // One snapshot after nearby spawners have had time to initialize. No polling during flight.
+    public int OnAddedToWorld(obj_id self) throws InterruptedException
+    {
+        if (!isSpaceScene() && atmospheric_base_turret.returnFireDiagnosticsEnabled())
+            messageTo(self, "traceNearbyAtmosphericNpcs", null, 8, false);
+        return SCRIPT_CONTINUE;
+    }
+    public int traceNearbyAtmosphericNpcs(obj_id self, dictionary params) throws InterruptedException
+    {
+        if (!isInWorld(self) || !atmospheric_flight.isAtmosphericShip(self) || !space_utils.isPlayerControlledShip(self))
+            return SCRIPT_CONTINUE;
+        obj_id[] nearby = getCreaturesInRange(self, 250.0f);
+        int logged = 0;
+        if (nearby != null)
+        {
+            for (obj_id npc : nearby)
+            {
+                if (!isIdValid(npc) || !exists(npc) || isPlayer(npc) || !ai_lib.isNpc(npc))
+                    continue;
+                System.out.println("GCW_OVERRIDE_NEARBY ship=" + self + " npc=" + npc +
+                    " id=" + getCreatureName(npc) + " at=" + getWorldLocation(npc) +
+                    " ai=" + hasScript(npc, "ai.ai") + " rule=" + atmospheric_npc_targets.resolve(npc, true) +
+                    " marked=" + hasCondition(npc, atmospheric_base_turret.CONDITION_ATMOSPHERIC_HQ_TURRET));
+                if (++logged >= 20)
+                    break;
+            }
+        }
+        System.out.println("GCW_OVERRIDE_SCAN ship=" + self + " at=" + getWorldLocation(self) + " logged=" + logged);
+        return SCRIPT_CONTINUE;
+    }
     public int OnLogin(obj_id self) throws InterruptedException
     {
         space_combat.clearDeathFlags(self);

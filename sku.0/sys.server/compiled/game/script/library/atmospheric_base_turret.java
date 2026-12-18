@@ -82,10 +82,15 @@ public class atmospheric_base_turret extends script.base_script
         boolean previous = hasObjVar(npc, OVERRIDE_MARKER);
         if (hasScript(npc, TARGET_SCRIPT) && (!previous || utils.hasScriptVar(npc, OVERRIDE)))
             return;
-        int rule = atmospheric_npc_targets.resolve(npc);
+        if (!previous && !atmospheric_npc_targets.needsSpawnCheck(npc))
+            return;
+        boolean trace = returnFireDiagnosticsEnabled();
+        int rule = atmospheric_npc_targets.resolve(npc, trace);
         if (rule == atmospheric_npc_targets.DENY || isSpaceScene() || !atmospheric_flight.isEnabled() ||
             !atmospheric_flight.isPvpEnabled() || !atmospheric_flight.isPlanetEnabled(getCurrentSceneName()))
         {
+            if (trace && rule != atmospheric_npc_targets.DENY)
+                System.out.println("GCW_OVERRIDE_DISABLED npc=" + npc + " scene=" + getCurrentSceneName());
             if (previous)
             {
                 refreshTargetCondition(npc, false);
@@ -581,7 +586,7 @@ public class atmospheric_base_turret extends script.base_script
         schedulePulse(turret, shipNearby ? REFIRE_SECONDS : IDLE_SCAN_SECONDS);
     }
 
-    private static boolean returnFireDiagnosticsEnabled() throws InterruptedException
+    public static boolean returnFireDiagnosticsEnabled() throws InterruptedException
     {
         return "true".equalsIgnoreCase(getConfigSetting("GameServer", "atmosphericBaseTurretReturnFireDiagnostics"));
     }
