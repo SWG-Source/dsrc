@@ -10,7 +10,7 @@
 
 @class object_template 8
 
-sharedTemplate = "object/tangible/ship/components/weapon/shared_shd_cygnus_experimental.iff"
+sharedTemplate = "object/tangible/ship/components/shield_generator/shared_shd_cygnus_experimental.iff"
 
 moveFlags = [ MF_player ]
 
