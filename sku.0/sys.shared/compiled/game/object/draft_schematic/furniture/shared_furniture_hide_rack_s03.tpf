@@ -11,15 +11,14 @@
 @class draft_schematic_object_template 3
 
 attributes = [
-	[name = "crafting" "complexity", experiment = "" "", value = 15..15],
-	[name = "crafting" "xp", experiment = "" "", value = 250..250],
-	[name = "crafting" "hitPoints", experiment = "" "", value = 1000..1000],
-	[name = "crafting" "quality", experiment = "crafting" "exp_quality", value = 1..100]]
+	[name = "crafting" "complexity", experiment = "" "", value = 21..21],
+	[name = "crafting" "xp", experiment = "" "", value = 5000..5000],
+	[name = "crafting" "hitPoints", experiment = "" "", value = 1000..1000]]
 
 slots = [
+	[name = "craft_furniture_ingredients_n" "stretched_hide", hardpoint = ""],
 	[name = "craft_furniture_ingredients_n" "frame", hardpoint = ""],
-	[name = "craft_item_ingredients_n" "fruit", hardpoint = ""],
-	[name = "craft_item_ingredients_n" "preservative", hardpoint = ""]]
+	[name = "craft_furniture_ingredients_n" "filament", hardpoint = ""]]
 
 craftedSharedTemplate="object/building/kashyyyk/shared_uber_animal_hide_rack_s03.iff"
 

@@ -10,14 +10,17 @@
 @class draft_schematic_object_template 3
 
 attributes = [
-	[name = "crafting" "complexity", experiment = "" "", value = 18..18],
-	[name = "crafting" "xp", experiment = "" "", value = 340..340],
-	[name = "crafting" "hitPoints", experiment = "" "", value = 1000..1000],
-	[name = "crafting" "quality", experiment = "crafting" "exp_quality", value = 1..100]]
+	[name = "crafting" "complexity", experiment = "" "", value = 21..21],
+	[name = "crafting" "xp", experiment = "" "", value = 5000..5000],
+	[name = "crafting" "hitPoints", experiment = "" "", value = 1000..1000]]
 
 slots = [
-	[name = "craft_furniture_ingredients_n" "frame", hardpoint = ""],
-	[name = "craft_furniture_ingredients_n" "base", hardpoint = ""]]
+	[name = "craft_furniture_ingredients_n" "holocron_pedestal_accents", hardpoint = ""],
+	[name = "craft_furniture_ingredients_n" "holocron_pedestal_frame", hardpoint = ""],
+	[name = "craft_structure_ingredients_n" "terminal_display", hardpoint = ""],
+	[name = "craft_structure_ingredients_n" "interface_pad", hardpoint = ""],
+	[name = "craft_structure_ingredients_n" "power_unit", hardpoint = ""],
+	[name = "craft_structure_ingredients_n" "basic_logic_unit", hardpoint = ""]]
 
 craftedSharedTemplate="object/tangible/gambling/slot/shared_uber_lugjack_machine.iff"
 
