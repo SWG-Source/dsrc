@@ -59,6 +59,9 @@ public class master_object extends script.base_script {
      * Handles all required setup for the Fishing Object, intended to only be called on a fresh server once
      */
     public int handleSetupMasterFishingObject(obj_id self, dictionary params) throws InterruptedException {
+        if (hasObjVar(self, fishing.OBJVAR_ELUSIVE_FISH_COUNT_TABLE_MADE)) {
+            return SCRIPT_CONTINUE;
+        }
         setObjVar(getPlanetByName("tatooine"), fishing.OBJVAR_PLANET_OBJECT_REFERENCE, self);
         setObjVar(self, OBJVAR_CONTROLLER_SETUP_TIME, getCalendarTime());
         String[] elusiveFishTable = dataTableGetStringColumn(fishing.ELUSIVE_FISH_TABLE, "fish");
@@ -71,26 +74,14 @@ public class master_object extends script.base_script {
         return SCRIPT_CONTINUE;
     }
 
-    /**
-     * handleUpdateElusiveFishLeaderboard
-     * Adds an array of information to the elusive fish leaderboard as passed in fishing.giveElusiveFishRewards
-     */
-    public int handleUpdateElusiveFishLeaderboard(obj_id self, dictionary params) throws InterruptedException {
-        String[] fishInfo = params.getStringArray("elusiveFishLeaderboardItems");
-        String fishType = params.getString("fishType");
-        // update total elusive fish caught count
-        setObjVar(self, fishing.OBJVAR_ELUSIVE_FISH_COUNT_TOTAL, getIntObjVar(self, fishing.OBJVAR_ELUSIVE_FISH_COUNT_TOTAL)+1);
-        // update specific elusive fish caught count
-        setObjVar(self, fishing.OBJVAR_ELUSIVE_FISH_COUNT_TABLE_TREE+fishType, getIntObjVar(self, fishing.OBJVAR_ELUSIVE_FISH_COUNT_TABLE_TREE+fishType)+1);
-        // add leaderboard entry
-        if(!hasObjVar(self, fishing.OBJVAR_ELUSIVE_FISH_LEADERBOARD_COUNT_TOTAL)) {
-            setObjVar(self, fishing.OBJVAR_ELUSIVE_FISH_LEADERBOARD_COUNT_TOTAL, 1);
-            setObjVar(self, fishing.OBJVAR_ELUSIVE_FISH_LEADERBOARD_TREE+"0", fishInfo);
-        } else {
-            int leaderboardEntries = getIntObjVar(self, fishing.OBJVAR_ELUSIVE_FISH_LEADERBOARD_COUNT_TOTAL);
-            setObjVar(self, fishing.OBJVAR_ELUSIVE_FISH_LEADERBOARD_TREE+leaderboardEntries, fishInfo);
-            setObjVar(self, fishing.OBJVAR_ELUSIVE_FISH_LEADERBOARD_COUNT_TOTAL, ++leaderboardEntries);
+    public int handleReadElusiveFish(obj_id self, dictionary params) throws InterruptedException {
+        dictionary rows = new dictionary();
+        int count = getIntObjVar(self, fishing.OBJVAR_ELUSIVE_FISH_LEADERBOARD_COUNT_TOTAL);
+        rows.put("count", count);
+        for (int i = 0; i < count; i++) {
+            rows.put("entry" + i, getStringArrayObjVar(self, fishing.OBJVAR_ELUSIVE_FISH_LEADERBOARD_TREE + i));
         }
+        messageTo(params.getObjId("viewer"), "handleElusiveList", rows, 0, false);
         return SCRIPT_CONTINUE;
     }
 

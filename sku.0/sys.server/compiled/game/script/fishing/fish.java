@@ -160,4 +160,13 @@ public class fish extends script.base_script
         }
         return SCRIPT_CONTINUE;
     }
+
+    public int handleElusiveFish(obj_id self, dictionary params) throws InterruptedException
+    {
+        if (!fishing.isElusiveFish(self) && params.getString("pair").equals(getStringObjVar(self, minigame.VAR_FISH_NAME)))
+        {
+            attachScript(self, "fishing.elusive_fish");
+        }
+        return SCRIPT_CONTINUE;
+    }
 }

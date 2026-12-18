@@ -68,4 +68,16 @@ public class angler extends script.base_script
         }
         return SCRIPT_CONTINUE;
     }
+
+    public int handleElusiveList(obj_id self, dictionary params) throws InterruptedException
+    {
+        fishing.showElusiveFishLeaderboard(self, params);
+        return SCRIPT_CONTINUE;
+    }
+
+    public int handleElusiveCredit(obj_id self, dictionary params) throws InterruptedException
+    {
+        fishing.creditElusive(self, params.getString("pair"), params.getObjId("fish"));
+        return SCRIPT_CONTINUE;
+    }
 }

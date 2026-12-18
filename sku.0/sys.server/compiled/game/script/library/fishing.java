@@ -166,98 +166,50 @@ public class fishing extends script.base_script {
         return fishTable.contains(fishType);
     }
 
-    /**
-     * hasElusiveFishBeenCollected
-     * @param fish the fish to check
-     * @return true if the elusive version of the fish type (e.g. faa_talus) has already been found/awarded
-     */
-    public static boolean hasElusiveFishBeenCollected(obj_id fish) throws InterruptedException {
-        String fishType = getStringObjVar(fish, "fish.name");
-        return getIntObjVar(getMasterFishingObject(), OBJVAR_ELUSIVE_FISH_COUNT_TABLE_TREE+fishType) >= 1;
-    }
-
-    /**
-     * handleElusiveFishRollAndWin - To be initiated by fishing process when player catches a fish
-     * This is triggered at the point of the fish actually being caught and transferred to the player, then the system rolls to
-     * decide if it should make this an elusive fish.
-     * @param player the player fishing
-     * @param fish the fish the player caught
-     */
-    public static void handleElusiveFishRollAndWin(obj_id player, obj_id fish) throws InterruptedException {
-        if(!isIdValid(player) || !isIdValid(fish)) {
-            return;
-        }
-        if(!utils.checkConfigFlag("Fishing", "elusiveFishEnabled")) {
-            return;
-        }
-        if(!utils.checkConfigFlag("Fishing", "elusiveFishOverrideOneTypePerGalaxyLimit")) {
-            if(hasReachedMaxGalaxyElusiveFish() || hasElusiveFishBeenCollected(fish) || !isElusiveFishTypeEligible(fish)) {
-                return;
-            }
-        } else {
-            if(!isElusiveFishTypeEligible(fish)) {
-                return;
-            }
+    // Record submission has already checked the 70 eligible pairs.
+    public static boolean rollElusive() throws InterruptedException {
+        if (!utils.checkConfigFlag("Fishing", "elusiveFishEnabled")) {
+            return false;
         }
         String cfgChance = getConfigSetting("Fishing", "elusiveFishChance");
         double chance = cfgChance == null ? ELUSIVE_FISH_CHANCE : Double.parseDouble(cfgChance) / 100;
-        double rollValue = Math.random();
-        if(rollValue > chance){
+        return Math.random() <= chance;
+    }
+
+    // Only the persistent master may reserve a catch. Do this before either reward message.
+    public static void claimElusive(obj_id master, String pair, obj_id fish, String name, obj_id player,
+                                    String length, String place, String time) throws InterruptedException {
+        String countKey = OBJVAR_ELUSIVE_FISH_COUNT_TABLE_TREE + pair;
+        int caught = getIntObjVar(master, countKey);
+        int total = getIntObjVar(master, OBJVAR_ELUSIVE_FISH_COUNT_TOTAL);
+        if (!utils.checkConfigFlag("Fishing", "elusiveFishOverrideOneTypePerGalaxyLimit")
+                && (caught > 0 || total >= getMaxElusiveFishAllowedInGalaxy())) {
             return;
         }
-        giveElusiveFishRewards(player, fish);
+        if (caught == 0 || utils.checkConfigFlag("Fishing", "elusiveFishShowDuplicatesOnLeaderboard")) {
+            int split = pair.indexOf('_');
+            String[] entry = { pair.substring(0, split), pair.substring(split + 1), length + "m",
+                    name, place, getCalendarTimeStringGMT(Integer.parseInt(time)) };
+            int index = getIntObjVar(master, OBJVAR_ELUSIVE_FISH_LEADERBOARD_COUNT_TOTAL);
+            setObjVar(master, countKey, caught + 1);
+            setObjVar(master, OBJVAR_ELUSIVE_FISH_COUNT_TOTAL, total + 1);
+            setObjVar(master, OBJVAR_ELUSIVE_FISH_LEADERBOARD_TREE + index, entry);
+            setObjVar(master, OBJVAR_ELUSIVE_FISH_LEADERBOARD_COUNT_TOTAL, index + 1);
+        }
+        dictionary award = new dictionary();
+        award.put("pair", pair);
+        award.put("fish", fish);
+        messageTo(fish, "handleElusiveFish", award, 0, true);
+        messageTo(player, "handleElusiveCredit", award, 0, true);
     }
 
-    /**
-     * giveElusiveFishRewards - Gives rewards and handles converting the caught fish to Elusive
-     * @param player the player who caught the fish
-     * @param fish the fish the player caught
-     */
-    public static void giveElusiveFishRewards(obj_id player, obj_id fish) throws InterruptedException {
-
-        obj_id masterFishingObject = getMasterFishingObject();
-        dictionary d = new dictionary();
-        String fishType = getStringObjVar(fish, "fish.name");
-        if(!badge.hasBadge(player, "bdg_fishing_elusive_fish_"+fishType)) {
-            badge.grantBadge(player, "bdg_fishing_elusive_fish_"+fishType);
+    public static void creditElusive(obj_id player, String pair, obj_id fish) throws InterruptedException {
+        if (!badge.hasBadge(player, "bdg_fishing_elusive_fish_" + pair)) {
+            badge.grantBadge(player, "bdg_fishing_elusive_fish_" + pair);
         }
-        // make the fish elusive
-        attachScript(fish, "fishing.elusive_fish");
-        // update the player's personal count of caught elusive fish (this is also used for granting travel point perks)
-        if(!hasObjVar(player, OBJVAR_ELUSIVE_FISH_PLAYER_CAUGHT_COUNT)) {
-            setObjVar(player, OBJVAR_ELUSIVE_FISH_PLAYER_CAUGHT_COUNT, 1);
-        } else {
-            setObjVar(player, OBJVAR_ELUSIVE_FISH_PLAYER_CAUGHT_COUNT, getIntObjVar(player, OBJVAR_ELUSIVE_FISH_PLAYER_CAUGHT_COUNT)+1);
-        }
-        // pack fish information and send to leaderboard, then log the catch
-        String species = getFishSpecies(fish);
-        String planet = getFishPlanet(fish);
-        String[] elusiveFishLeaderboardItems = {
-                "a "+species.substring(0, 1).toUpperCase() + species.substring(1),
-                planet.substring(0, 1).toUpperCase() + planet.substring(1),
-                getFishLength(fish)+"m",
-                getPlayerFullName(getFishCatcherObjectId(fish)),
-                (int)getFishCaughtLocation(fish).x+", "+(int)getFishCaughtLocation(fish).z,
-                getFishCaughtTimeReadable(fish),
-        };
-        d.put("fishType", fishType);
-        d.put("elusiveFishLeaderboardItems", elusiveFishLeaderboardItems);
-        if(hasElusiveFishBeenCollected(fish)) {
-            if (utils.checkConfigFlag("Fishing", "elusiveFishShowDuplicatesOnLeaderboard")) {
-                messageTo(masterFishingObject, "handleUpdateElusiveFishLeaderboard", d, 6f, true);
-            }
-        } else {
-            messageTo(masterFishingObject, "handleUpdateElusiveFishLeaderboard", d, 6f, true);
-        }
-        CustomerServiceLog("elusive_fish", getPlayerName(player)+" ("+player+") caught elusive fish "+fishType+" ("+fish+")");
-    }
-
-    /**
-     * hasReachedMaxGalaxyElusiveFish
-     * @return true if the galaxy has already reached its max limit on catchable elusive fish
-     */
-    public static boolean hasReachedMaxGalaxyElusiveFish() throws InterruptedException {
-        return getElusiveFishRewardedCount() >= getMaxElusiveFishAllowedInGalaxy();
+        setObjVar(player, OBJVAR_ELUSIVE_FISH_PLAYER_CAUGHT_COUNT,
+                getIntObjVar(player, OBJVAR_ELUSIVE_FISH_PLAYER_CAUGHT_COUNT) + 1);
+        CustomerServiceLog("elusive_fish", getPlayerName(player) + " (" + player + ") caught elusive fish " + pair + " (" + fish + ")");
     }
 
     /**
@@ -273,54 +225,20 @@ public class fishing extends script.base_script {
         }
     }
 
-    /**
-     * getElusiveFishRewardedCount
-     * @return the number of elusive fish that have been caught on the cluster
-     */
-    public static int getElusiveFishRewardedCount() throws InterruptedException {
-        return getIntObjVar(getMasterFishingObject(), OBJVAR_ELUSIVE_FISH_COUNT_TOTAL);
-    }
-
-    /**
-     * getCountOfSpecificElusiveFishRewarded
-     * Returns the amount of elusive fish that have been rewarded for the the fish type specified
-     * @param fish the name of the elusive fish (reference elusive fish datatable) e.g. bluefish_dantooine
-     */
-    public static int getCountOfSpecificElusiveFishRewarded(String fish) throws InterruptedException {
-        return getIntObjVar(getMasterFishingObject(), OBJVAR_ELUSIVE_FISH_COUNT_TABLE_TREE+fish);
-    }
-
-    /**
-     * showElusiveFishLeaderboard
-     * Constructs and then shows the player a SUI Table containing the Elusive Fish Leaderboard
-     * @param player the player who should get the SUI window
-     */
-    public static void showElusiveFishLeaderboard(obj_id player) throws InterruptedException {
-        int fishCount = getElusiveFishRewardedCount();
-        String prompt = "Showing all caught ELUSIVE Fish on the " + getClusterName() + " Galaxy as of " + getCalendarTimeStringGMT(getCalendarTime()) + "\n\n";
+    public static void showElusiveFishLeaderboard(obj_id player, dictionary data) throws InterruptedException {
+        int fishCount = data.getInt("count");
+        if (fishCount == 0) {
+            sendSystemMessageTestingOnly(player, "No ELUSIVE Fish have been captured yet so the Leaderboard is empty.");
+            return;
+        }
+        String prompt = "Showing all caught ELUSIVE Fish on the " + getClusterName() + " Galaxy as of " + getCalendarTimeStringGMT(getCalendarTime());
         String[] columns = { "Type", "Planet", "Length", "Angler", "Location", "Time Caught" };
         String[] columnTypes = { "text", "text", "text", "text", "text", "text" };
-        String[][] leaderboardData = new String[fishCount][columns.length];
+        String[][] leaderboardData = new String[fishCount][];
         for (int i = 0; i < fishCount; i++) {
-            String[] leaderboardEntry = getStringArrayObjVar(getMasterFishingObject(), OBJVAR_ELUSIVE_FISH_LEADERBOARD_TREE+i);
-            for (int a = 0; a < leaderboardEntry.length; a++) {
-                leaderboardData[i][a] = leaderboardEntry[a];
-            }
+            leaderboardData[i] = data.getStringArray("entry" + i);
         }
         sui.table(player, player, sui.OK_ONLY, "ELUSIVE Fish Leaderboard", "noHandler", prompt, columns, columnTypes, leaderboardData, true, true);
-    }
-
-    /**
-     * getElusiveFishCountTableTree
-     * Returns a dictionary containing the counts of each elusive fish capture
-     */
-    public static dictionary getElusiveFishCountTableTree() throws InterruptedException {
-        dictionary d = new dictionary();
-        String[] fishes = dataTableGetStringColumn(ELUSIVE_FISH_TABLE, "fish");
-        for (String fish : fishes) {
-            d.put(fish, getCountOfSpecificElusiveFishRewarded(fish));
-        }
-        return d;
     }
 
     /**

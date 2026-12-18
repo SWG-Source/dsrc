@@ -1392,7 +1392,6 @@ public class minigame extends script.base_script
             modifyCollectionSlotValue(target, "fishing_total_by_type_" + pair, 1);
             modifyCollectionSlotValue(target, "fishing_total_by_planet_" + pair, 1);
             fishing_records.submit(target, fish, pair);
-            fishing.handleElusiveFishRollAndWin(target, fish);
         }
         return fish;
     }

@@ -33,6 +33,7 @@ public class fishing_records extends script.base_script
         request.put("pair", pair);
         request.put("row", row);
         request.put("fish", fish);
+        request.put("elusive", fishing.rollElusive());
         request.put("galaxy", getClusterName());
         sendRecord(angler, request);
     }
@@ -78,6 +79,11 @@ public class fishing_records extends script.base_script
     {
         String pair = request.getString("pair");
         String[] row = request.getStringArray("row");
+        if (request.getBoolean("elusive"))
+        {
+            fishing.claimElusive(master, pair, request.getObjId("fish"), row[NAME],
+                    obj_id.getObjId(Long.parseLong(row[HOLDER])), row[LENGTH], row[PLACE], row[TIME]);
+        }
         String[] old = getStringArrayObjVar(master, BEST + pair);
         int sequence = getIntObjVar(master, SEQUENCE) + 1;
         row[ORDER] = Integer.toString(sequence);
@@ -94,7 +100,7 @@ public class fishing_records extends script.base_script
     }
 
     // fishing.player detaches when the cast ends. Replies can arrive afterwards.
-    private static void listen(obj_id player) throws InterruptedException
+    public static void listen(obj_id player) throws InterruptedException
     {
         if (!hasScript(player, "fishing.angler"))
         {

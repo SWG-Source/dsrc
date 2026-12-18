@@ -171,11 +171,10 @@ public class pole extends script.base_script
             fishing_records.showPersonal(player, target);
         }
         if(item == menu_info_types.SERVER_MENU30) {
-            if(fishing.getElusiveFishRewardedCount() > 0) {
-                fishing.showElusiveFishLeaderboard(player);
-            } else {
-                sendSystemMessageTestingOnly(player, "No ELUSIVE Fish have been captured yet so the Leaderboard is empty.");
-            }
+            fishing_records.listen(player);
+            script.dictionary request = new script.dictionary();
+            request.put("viewer", player);
+            messageTo(fishing.getMasterFishingObject(), "handleReadElusiveFish", request, 0, false);
         }
         return SCRIPT_CONTINUE;
     }
