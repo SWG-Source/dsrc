@@ -1261,6 +1261,7 @@ public class combat_base extends script.base_script
         boolean isRanged = (intWeaponAttackType == ATTACK_TYPE_RANGED);
         boolean specialAttack = actionData.commandType == combat.RIGHT_CLICK_SPECIAL;
         int critDamageIncrease = getEnhancedSkillStatisticModifierUncapped(attackerData.id, "expertise_critical_damage_increase");
+        boolean flawlessStrike = consumeFlawlessBead(attackerData.id, actionData);
         for (int i = 0; i < defenderData.length; i++)
         {
             float minDamage = weaponData.minDamage;
@@ -1285,7 +1286,7 @@ public class combat_base extends script.base_script
             }
             else 
             {
-                int defResult = getDefenderResult(attackerData, defenderData[i], actionData, isAutoAiming);
+                int defResult = flawlessStrike ? HIT_RESULT_HIT : getDefenderResult(attackerData, defenderData[i], actionData, isAutoAiming);
                 int atkResult = getAttackerResult(attackerData, defenderData[i], actionData, isAutoAiming);
                 switch (defResult)
                 {
@@ -1629,6 +1630,29 @@ public class combat_base extends script.base_script
         }
         callDefenderCombatAction(defenders, results, attackerData.id, weaponData.id);
         return hitData;
+    }
+    private boolean consumeFlawlessBead(obj_id attacker, combat_data actionData) throws InterruptedException
+    {
+        // Other professions share the dm lines. Only these Bounty Hunter specials use a bead.
+        if (!actionData.actionName.startsWith("bh_"))
+        {
+            return false;
+        }
+        switch (actionData.specialLine)
+        {
+            case "dm":
+            case "dm_cc":
+            case "dm_crit":
+            case "bh_taunt":
+            case "bh_fumble":
+            case "bh_intimidate":
+            case "bh_dread_strike":
+            case "bh_sniper":
+                int bead = buff.getBuffOnTargetFromGroup(attacker, "flawless_bead");
+                return bead != 0 && buff.removeBuff(attacker, bead);
+            default:
+                return false;
+        }
     }
     public int getDefenderResult(attacker_data attackerData, defender_data defenderData, combat_data actionData, boolean autoAim) throws InterruptedException
     {
@@ -3811,6 +3835,7 @@ public class combat_base extends script.base_script
             damToHeal = damToHeal / 100.0f;
             actionData.convertDamageToHealth += damToHeal;
         }
+        // The innate set bonus is separate from the temporary bead consumed in runHitEngine.
         float flawlessBead = getEnhancedSkillStatisticModifierUncapped(self, "flawless_bead");
         if (flawlessBead > 0 && actionData.commandType != combat.LEFT_CLICK_DEFAULT)
         {
