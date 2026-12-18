@@ -524,6 +524,14 @@ public class mission_bounty extends script.systems.missions.base.mission_dynamic
         if (intDroidType == DROID_PROBOT)
         {
             reportWaypoint(self, objPlayer, locSpawnLocation);
+            if (report != null && report.getBoolean("yacht"))
+            {
+                sendSystemMessage(objPlayer, "Your target is aboard a Sorosuub Luxury Yacht and cannot be attacked.", null);
+            }
+            if (report != null && report.getBoolean("borrowed"))
+            {
+                sendSystemMessage(objPlayer, "Your target is aboard someone else's ship and cannot be attacked for this bounty.", null);
+            }
             String strTargetLocation = "target_located_" + locSpawnLocation.area;
             string_id strSpam = new string_id("mission/mission_generic", strTargetLocation);
             sendSystemMessage(objPlayer, strSpam);

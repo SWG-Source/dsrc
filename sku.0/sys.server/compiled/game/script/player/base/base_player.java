@@ -11701,6 +11701,16 @@ public class base_player extends script.base_script
         }
         request.put("location", isSpaceScene() ? new location(0, 0, 0, loc.area) : loc);
         request.put("inactive", idle >= 15 * 60);
+        if (isSpaceScene() && request.getDictionary("params").getInt("intDroidType") == bounty_hunter.DROID_PROBOT)
+        {
+            obj_id ship = space_transition.getContainingShip(self);
+            if (isIdValid(ship))
+            {
+                request.put("yacht", "player_sorosuub_space_yacht".equals(getShipChassisType(ship)));
+                obj_id owner = getOwner(ship);
+                request.put("borrowed", isIdValid(owner) && owner != self);
+            }
+        }
         if (isIdValid(top) && player_structure.isBuilding(top))
         {
             // Keep the relevant list on the servers. Only the warning goes to the client.
