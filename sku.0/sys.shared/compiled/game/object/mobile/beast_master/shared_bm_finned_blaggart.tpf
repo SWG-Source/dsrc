@@ -11,4 +11,4 @@ snapToTerrain = true
 tintPalette = "0"
 
 appearanceFilename = "appearance/vog_eel.sat"
-clientDataFile = "clientdata/creature/client_shared_cr_vog_eel.cdf"
+clientDataFile = "clientdata/creature/client_shared_cr_crystal_snake.cdf"
