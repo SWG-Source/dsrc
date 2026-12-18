@@ -20056,7 +20056,21 @@ public class base_class
 		if (updated && bountyValue > 0)
 		{
 			// Manager script data travels with both single-mark and terminal queries.
-			updateJediScriptData(jedi, "spaceBounty", getIntObjVar(jedi, "bounty.space"));
+			int space = getIntObjVar(jedi, "bounty.space");
+			updateJediScriptData(jedi, "spaceBounty", space);
+			// Send the new split with the change. The hunter may be on another server.
+			obj_id[] hunters = getJediBounties(jedi);
+			if (hunters != null && hunters.length > 0)
+			{
+				dictionary change = new dictionary();
+				change.put("mark", jedi);
+				change.put("total", bountyValue);
+				change.put("space", space);
+				for (obj_id hunter : hunters)
+				{
+					messageTo(hunter, "handleBountyValueChanged", change, 0, false);
+				}
+			}
 		}
 		return updated;
 	}

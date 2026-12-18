@@ -947,7 +947,31 @@ public class mission_dynamic_base extends script.systems.missions.base.mission_b
             }
         }
         setupContextualizationStrings(objMissionData, MISSION_BOUNTY_DIFFICULTY_JEDI, objCreator, factionName, flag);
+        string_id title = getMissionTitle(objMissionData);
+        setObjVar(objMissionData, "bountyTitleKey", title.getAsciiId());
+        refreshBountyTitle(objMissionData, jediBountyValue, spaceBounties == null ? 0 : spaceBounties[intRoll]);
         return objMissionData;
+    }
+    public static void refreshBountyTitle(obj_id mission, int total, int space) throws InterruptedException
+    {
+        if (total <= 0)
+        {
+            return;
+        }
+        String table = "mission/mission_bounty_jedi";
+        if (!hasObjVar(mission, "bountyTitleKey"))
+        {
+            // Missions already in a datapad still have their original localized title.
+            string_id original = getMissionTitle(mission);
+            if (original == null || !table.equals(original.getTable()))
+            {
+                return;
+            }
+            setObjVar(mission, "bountyTitleKey", original.getAsciiId());
+        }
+        string_id title = new string_id(table, getStringObjVar(mission, "bountyTitleKey"));
+        int percent = bounty_hunter.spacePercent(total, space);
+        setMissionTitle(mission, new string_id(localize(title) + " (" + (100 - percent) + "% ground, " + percent + "% space)"));
     }
     public obj_id createBountyTarget(obj_id objMission) throws InterruptedException
     {

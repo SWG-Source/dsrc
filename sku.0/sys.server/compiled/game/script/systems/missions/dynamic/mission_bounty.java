@@ -15,6 +15,10 @@ public class mission_bounty extends script.systems.missions.base.mission_dynamic
     }
     public int OnInitialize(obj_id self) throws InterruptedException
     {
+        if (hasObjVar(self, "objTarget"))
+        {
+            refreshAcceptedBounty(self);
+        }
         if (!hasScript(self, "systems.missions.base.mission_cleanup_tracker"))
         {
             attachScript(self, "systems.missions.base.mission_cleanup_tracker");
@@ -31,6 +35,36 @@ public class mission_bounty extends script.systems.missions.base.mission_dynamic
                 d.put("moveTargetSequence", utils.getIntScriptVar(self, "moveTargetSequence"));
                 messageTo(self, "moveTarget", d, rand(30, 60), false);
             }
+        }
+        return SCRIPT_CONTINUE;
+    }
+    private void refreshAcceptedBounty(obj_id mission) throws InterruptedException
+    {
+        // Reconcile missed transfers on the existing bounty manager's update cadence.
+        if (!utils.hasScriptVar(mission, "bountyTitleQueued"))
+        {
+            int seconds = utils.stringToInt(getConfigSetting("GameServer", "jediUpdateLocationTimeSeconds"));
+            if (seconds <= 0)
+            {
+                seconds = 60 * 5; // ConfigServerGame default
+            }
+            if (messageTo(mission, "checkBountyTitle", null, seconds, false))
+            {
+                utils.setScriptVar(mission, "bountyTitleQueued", 1);
+            }
+        }
+        dictionary mark = requestJedi(getObjIdObjVar(mission, "objTarget"));
+        if (mark != null && mark.containsKey("bountyValue"))
+        {
+            refreshBountyTitle(mission, mark.getInt("bountyValue"), mark.getInt("spaceBounty"));
+        }
+    }
+    public int checkBountyTitle(obj_id self, dictionary params) throws InterruptedException
+    {
+        utils.removeScriptVar(self, "bountyTitleQueued");
+        if (hasObjVar(self, "objTarget") && isIdValid(getMissionHolder(self)))
+        {
+            refreshAcceptedBounty(self);
         }
         return SCRIPT_CONTINUE;
     }
@@ -101,6 +135,7 @@ public class mission_bounty extends script.systems.missions.base.mission_dynamic
             dictionary dctParams = new dictionary();
             dctParams.put("objMission", self);
             dctParams.put("objKiller", getMissionHolder(self));
+            refreshAcceptedBounty(self);
             messageTo(objTarget, "addJediListener", dctParams, 0, true);
             dictionary d = new dictionary();
             d.put("gametime", getGameTime());

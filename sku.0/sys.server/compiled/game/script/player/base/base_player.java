@@ -11647,6 +11647,15 @@ public class base_player extends script.base_script
         CustomerServiceLog("bounty", "%TU has taken a bounty of " + amount + " credits out on %TT", payer, self);
         return SCRIPT_CONTINUE;
     }
+    public int handleBountyValueChanged(obj_id self, dictionary params) throws InterruptedException
+    {
+        obj_id mission = bounty_hunter.getBountyMission(self, params.getObjId("mark"));
+        if (isIdValid(mission))
+        {
+            script.systems.missions.base.mission_dynamic_base.refreshBountyTitle(mission, params.getInt("total"), params.getInt("space"));
+        }
+        return SCRIPT_CONTINUE;
+    }
     public int handleBountyMissionIncomplete(obj_id self, dictionary params) throws InterruptedException
     {
         obj_id target = params.getObjId("target");
