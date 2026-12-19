@@ -792,7 +792,7 @@ harvesterTakeSurvey		immediate			harvesterTakeSurvey		0																					1	1	
 hasVeteranReward		immediate	cmdHasVeteranReward					admin	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	0	1												1																												gm.cmd		required							40	csr	0										
 haveconsent		front	cmdHaveConsent				0																					1	1		0	1												1																	0	0	0	0												3			0				0										
 holoEmote		immediate	cmdHoloEmote																									0	0		0	0												0																	0	0	0	0		0						systems.image_designer.holoemote		none		1							0										
-imagedesign		immediate	imageDesignRequestStart						1	1	1	1	1	0	1	0	0	0	0	1	1	0	1	0	0	0	0			0	0	1	1		1		1	1	1	1	1	1	1	0	1	1	1	1	0	1									0		0	0	0	0								systems.image_designer.player_image_designer		optional		2			0				0										
+imagedesign		immediate	imageDesignRequestStart						1	1	1	1	1	0	1	0	0	0	0	1	1	0	1	1	0	0	0			0	0	1	1		1		1	1	1	1	1	1	1	0	1	1	1	1	0	1									0		0	0	0	0								systems.image_designer.player_image_designer		optional		2			0				0										
 initializeComponent		immediate	cmdInitializeComponent	failAdmin				admin																				1	1		0	1												1																												gm.cmd		optional	0				0		40	csr	0										
 innate		normal	cmdInnate	cmdInnateFail			1			0			0	0	0	0	0	0	0			0	0	0			0				0	1												1				0	0	0	0	0									0	0	0	0										optional		2			0				1										
 insertItemIntoShipComponentSlot		normal			insertItemIntoShipComponentSlot																										0	1												1																														required		1				16			0										
