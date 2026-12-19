@@ -1033,6 +1033,20 @@ public class base_player extends script.base_script
     }
     public int OnIncapacitated(obj_id self, obj_id killer) throws InterruptedException
     {
+        obj_id attackingShip = null;
+        if (atmospheric_flight.isAtmosphericShip(killer) && space_utils.isPlayerControlledShip(killer))
+        {
+            attackingShip = killer;
+            killer = atmospheric_flight.getGuildPvpParticipant(attackingShip);
+            if (!isIdValid(killer))
+            {
+                killer = getPilotId(attackingShip);
+                if (!isIdValid(killer))
+                {
+                    killer = self;
+                }
+            }
+        }
         utils.setScriptVar(self, "lastKiller", killer);
         if (hasScript(killer, "ai.smuggler_spawn_enemy"))
         {
@@ -1066,7 +1080,7 @@ public class base_player extends script.base_script
         }
         if (buff.hasBuff(self, "incapWeaken"))
         {
-            pclib.killPlayer(self, killer, true);
+            pclib.killPlayer(self, killer, true, attackingShip);
             return SCRIPT_CONTINUE;
         }
         else 
@@ -4986,7 +5000,8 @@ public class base_player extends script.base_script
         hit_result hit = new hit_result();
         hit.damage = damage;
         hit.success = true;
-        doDamage(shooter, self, hit);
+        // Use the ship as the damage source, even when the gunner is not the owner.
+        doDamage(attackingShip, self, hit);
         startCombat(shooter, self);
         startCombat(self, shooter);
         return SCRIPT_CONTINUE;
@@ -12313,10 +12328,18 @@ public class base_player extends script.base_script
         obj_id killer = params.getObjId("killer");
         boolean playAnim = params.getBoolean("playAnim");
         boolean usePVPRules = params.getBoolean("usePVPRules");
+        obj_id attackingShip = params.getObjId("attackingShip");
+        if (isIdValid(attackingShip) && victim.isAuthoritative() && (!exists(killer) ||
+                !exists(attackingShip) || (numberOfTries >= 5 && !killer.isAuthoritative())))
+        {
+            utils.removeScriptVar(self, "death.beingCoupDeGraced");
+            pclib.coupDeGrace(victim, victim, false, false);
+            return SCRIPT_CONTINUE;
+        }
         if (victim.isAuthoritative() && killer.isAuthoritative())
         {
             utils.removeScriptVar(self, "death.beingCoupDeGraced");
-            pclib.coupDeGrace(victim, killer, playAnim, usePVPRules);
+            pclib.coupDeGrace(victim, killer, playAnim, usePVPRules, attackingShip);
         }
         else 
         {

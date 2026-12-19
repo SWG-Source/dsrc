@@ -1048,6 +1048,10 @@ public class gcw extends script.base_script
     }
     public static boolean releaseGcwPointCredit(obj_id player) throws InterruptedException
     {
+        return releaseGcwPointCredit(player, null);
+    }
+    public static boolean releaseGcwPointCredit(obj_id player, obj_id attackingShip) throws InterruptedException
+    {
         obj_id[] gcwEnemiesList = new obj_id[0];
         if (verifyPvpRegionStatus(player))
         {
@@ -1065,7 +1069,9 @@ public class gcw extends script.base_script
         {
             removeDayOldEntries(player);
             for (obj_id obj_id : gcwEnemiesList) {
-                if (!isIdValid(obj_id) || !exists(obj_id) || !verifyPvpRegionStatus(obj_id)) {
+                if (!isIdValid(obj_id) || !exists(obj_id) ||
+                        (isIdValid(attackingShip) && space_transition.getContainingShip(obj_id) == attackingShip) ||
+                        !verifyPvpRegionStatus(obj_id)) {
                     continue;
                 }
                 if ((float) getLevel(player) / getLevel(obj_id) >= MIN_PVP_LEVEL_RATIO_LIMIT && ((isImperialPlayer && factions.isRebel(obj_id)) || (factions.isImperial(obj_id) && isRebelPlayer))) {
@@ -1113,7 +1119,7 @@ public class gcw extends script.base_script
             double vLev = getLevel(player);
             double kLev = getLevel(killer);
             boolean isOfLevel = (vLev / kLev) >= MIN_PVP_LEVEL_RATIO_LIMIT;
-            if (isOfLevel) {
+            if (isOfLevel && (!isIdValid(attackingShip) || space_transition.getContainingShip(killer) != attackingShip)) {
                 int points = distributeIndividualContribution(player, ((String) o), totalDamage, GCW_POINT_TYPE_GROUND_PVP);
                 if (isIdValid(killer) && exists(killer)) {
                     pvpModifyCurrentPvpKills(killer, 1);

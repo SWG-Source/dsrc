@@ -565,18 +565,26 @@ public class pclib extends script.base_script
     }
     public static void killPlayer(obj_id player, obj_id killer, boolean usePVPRules) throws InterruptedException
     {
+        killPlayer(player, killer, usePVPRules, null);
+    }
+    public static void killPlayer(obj_id player, obj_id killer, boolean usePVPRules, obj_id attackingShip) throws InterruptedException
+    {
         if (!isIdValid(player) || !isIdValid(killer) || (!isPlayer(player)))
         {
             return;
         }
         addAttribModifier(player, HEALTH, -(getAttrib(player, HEALTH) + 50), 0.0f, 0.0f, MOD_POOL);
-        coupDeGrace(player, killer, false, usePVPRules);
+        coupDeGrace(player, killer, false, usePVPRules, attackingShip);
     }
     public static void coupDeGrace(obj_id victim, obj_id killer, boolean playAnim) throws InterruptedException
     {
         coupDeGrace(victim, killer, playAnim, true);
     }
     public static void coupDeGrace(obj_id victim, obj_id killer, boolean playAnim, boolean usePVPRules) throws InterruptedException
+    {
+        coupDeGrace(victim, killer, playAnim, usePVPRules, null);
+    }
+    public static void coupDeGrace(obj_id victim, obj_id killer, boolean playAnim, boolean usePVPRules, obj_id attackingShip) throws InterruptedException
     {
         if (!isIdValid(victim) || !isIdValid(killer))
         {
@@ -595,6 +603,13 @@ public class pclib extends script.base_script
                 utils.removeScriptVar(victim, "death.beingCoupDeGraced");
             }
         }
+        if (isIdValid(attackingShip) && (!exists(attackingShip) || !exists(killer) ||
+                !atmospheric_flight.isAtmosphericShip(attackingShip) || space_transition.getContainingShip(killer) != attackingShip))
+        {
+            // The hit was validated before damage. Finish the death without crediting a departed crew.
+            killer = victim;
+            attackingShip = null;
+        }
         if (!victim.isAuthoritative() || !killer.isAuthoritative())
         {
             requestSameServer(victim, killer);
@@ -605,6 +620,10 @@ public class pclib extends script.base_script
             dict.put("killer", killer);
             dict.put("playAnim", playAnim);
             dict.put("usePVPRules", usePVPRules);
+            if (isIdValid(attackingShip))
+            {
+                dict.put("attackingShip", attackingShip);
+            }
             messageTo(victim, "msgCoupDeGraceAuthoritativeCheck", dict, 2, false);
             return;
         }
@@ -624,7 +643,10 @@ public class pclib extends script.base_script
             setObjVar(victim, VAR_DEATHBLOW_KILLER, killer);
             setObjVar(victim, VAR_DEATHBLOW_STAMP, getGameTime());
         }
-        gcw.releaseGcwPointCredit(victim);
+        // A validated ship hit has already passed the mixed PvP rules. A later
+        // ordinary deathblow has no ship context and keeps the character checks.
+        boolean shipHit = isIdValid(attackingShip);
+        gcw.releaseGcwPointCredit(victim, attackingShip);
         obj_id master;
         obj_id pvpKiller = killer;
         if (!isPlayer(killer))
@@ -649,7 +671,7 @@ public class pclib extends script.base_script
         region r = battlefield.getBattlefield(victim);
         if (r == null)
         {
-            if (usePVPRules)
+            if (usePVPRules && !shipHit)
             {
                 if (!pvpCanAttack(killer, victim) && (killer != victim))
                 {
@@ -695,7 +717,7 @@ public class pclib extends script.base_script
                 return;
             }
         }
-        playerDeath(victim, killer, dueling);
+        playerDeath(victim, killer, dueling, attackingShip);
     }
     public static void playDeathBlowAnimation(obj_id victim, obj_id killer) throws InterruptedException
     {
@@ -753,6 +775,10 @@ public class pclib extends script.base_script
     }
     public static boolean playerDeath(obj_id player, obj_id killer, boolean dueling) throws InterruptedException
     {
+        return playerDeath(player, killer, dueling, null);
+    }
+    public static boolean playerDeath(obj_id player, obj_id killer, boolean dueling, obj_id attackingShip) throws InterruptedException
+    {
         if (!isIdValid(player) || killer == null)
         {
             return false;
@@ -769,6 +795,10 @@ public class pclib extends script.base_script
         else 
         {
             sendSystemMessageProse(player, prose.getPackage(PROSE_VICTIM_DEAD, killer));
+        }
+        if (isIdValid(attackingShip) && atmospheric_flight.isFactionalOpponent(player, attackingShip))
+        {
+            gcw.grantSpacePvpKillCredit(player, space_utils.getAllPlayersInShip(attackingShip));
         }
         float factionMod = 1.0f;
         if (!isPlayer(killer) && isMob(killer) && isIdValid(getMaster(killer)))
