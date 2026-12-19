@@ -1955,6 +1955,7 @@ expertise_of_pistol_crit_2	expertise_of_pistol_crit_1																					expert
 expertise_of_pistol_crit_3	expertise_of_pistol_crit_2									expertise_of_pistol_crit_2															0	
 expertise_of_dm_1	expertise_of_pistol_crit_2									expertise_of_pistol_crit_2											of_pistol_dm				0	
 expertise_of_pistol_bleed	expertise_of_dm_1									expertise_of_dm_1											of_pistol_bleed				0	
+expertise_of_emergency_shield	expertise																				of_emergency_shield				0	
 expertise_of_armor_eng_1	expertise																					expertise_innate_protection_energy=500			0	
 expertise_of_armor_eng_2	expertise_of_armor_eng_1																					expertise_innate_protection_energy=500			0	
 expertise_of_stimulator_1	expertise																				of_stimulator_1				0	

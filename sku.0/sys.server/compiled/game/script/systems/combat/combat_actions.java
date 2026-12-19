@@ -4978,6 +4978,10 @@ public class combat_actions extends script.systems.combat.combat_base {
         return SCRIPT_CONTINUE;
     }
 
+    public int of_emergency_shield(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException {
+        return combatStandardAction("of_emergency_shield", self, self, params) ? SCRIPT_CONTINUE : SCRIPT_OVERRIDE;
+    }
+
     public int of_drillmaster_1(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException {
         if (!combatStandardAction("of_drillmaster_1", self, target, params, "", "")) {
             return SCRIPT_OVERRIDE;
