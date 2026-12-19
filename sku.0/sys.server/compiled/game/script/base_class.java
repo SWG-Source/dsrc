@@ -779,6 +779,10 @@ public class base_class
     public static final int GOT_chronicles_quest_holocron_recipe       = ++private_GOT_counter;
     public static final int GOT_chronicles_relic_fragment              = ++private_GOT_counter;
 
+    public static final int GOT_beastmaster                            = private_GOT_counter = 0x00001200;
+    public static final int GOT_beastmaster_pet                        = ++private_GOT_counter;
+    public static final int GOT_beastmaster_misc                       = ++private_GOT_counter;
+
     //note that 0x80000000 is currently a reserved value and unavailable for use
 
 

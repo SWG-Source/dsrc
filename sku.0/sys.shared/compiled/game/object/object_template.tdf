@@ -1829,6 +1829,9 @@ enum GameObjectType
 	GOT_chronicles_quest_holocron,
 	GOT_chronicles_quest_holocron_recipe,
 	GOT_chronicles_relic_fragment,
+	GOT_beastmaster                      = 0x00001200,
+	GOT_beastmaster_pet,
+	GOT_beastmaster_misc,
 
 	//note that 0x80000000 is currently a reserved value and unavailable for use
 }
