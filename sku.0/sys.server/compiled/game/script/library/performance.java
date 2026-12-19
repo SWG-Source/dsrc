@@ -80,6 +80,7 @@ public class performance extends script.base_script
     public static final String VAR_AVAILABLE_PERFORMANCES = "performance.available_performances";
     public static final String VAR_SELECT_JUGGLE_CHANGE = "performance.change_juggle";
     public static final String VAR_SELECT_DANCE_CHANGE = "performance.change_dance";
+    public static final String VAR_SELECT_DANCE_GROUP = "performance.group_dance";
     public static final String VAR_SELECT_MUSIC_CHANGE = "performance.change_music";
     public static final String VAR_SELECT_MUSIC_BAND = "performance.band_command";
     public static final String VAR_PERFORM_MOOD = "performance.old_mood";
@@ -2923,6 +2924,10 @@ public class performance extends script.base_script
     }
     public static boolean displayAvailableDances(obj_id actor, boolean changeDance) throws InterruptedException
     {
+        return displayAvailableDances(actor, changeDance, false);
+    }
+    public static boolean displayAvailableDances(obj_id actor, boolean changeDance, boolean groupDance) throws InterruptedException
+    {
         if (!isIdValid(actor))
         {
             return false;
@@ -2956,10 +2961,8 @@ public class performance extends script.base_script
                 attachScript(actor, PERFORMANCE_SELECT);
             }
             setObjVar(actor, VAR_AVAILABLE_PERFORMANCES, available_dances);
-            if (changeDance)
-            {
-                setObjVar(actor, VAR_SELECT_DANCE_CHANGE, 1);
-            }
+            setObjVar(actor, VAR_SELECT_DANCE_CHANGE, changeDance);
+            setObjVar(actor, VAR_SELECT_DANCE_GROUP, groupDance);
             return true;
         }
         return false;

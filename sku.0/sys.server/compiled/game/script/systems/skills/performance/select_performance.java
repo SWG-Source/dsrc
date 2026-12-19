@@ -17,6 +17,8 @@ public class select_performance extends script.base_script
     }
     public int OnDetach(obj_id self) throws InterruptedException
     {
+        removeObjVar(self, performance.VAR_SELECT_DANCE_CHANGE);
+        removeObjVar(self, performance.VAR_SELECT_DANCE_GROUP);
         if (hasObjVar(self, performance.VAR_AVAILABLE_PERFORMANCES))
         {
             removeObjVar(self, performance.VAR_AVAILABLE_PERFORMANCES);
@@ -86,6 +88,8 @@ public class select_performance extends script.base_script
     public int msgDanceSelected(obj_id self, dictionary params) throws InterruptedException
     {
         LOG("LOG_CHANNEL", "performCommands::msgDanceSelected");
+        boolean changeDance = getBooleanObjVar(self, performance.VAR_SELECT_DANCE_CHANGE);
+        boolean groupDance = getBooleanObjVar(self, performance.VAR_SELECT_DANCE_GROUP);
         String[] available_dances;
         if (hasObjVar(self, performance.VAR_AVAILABLE_PERFORMANCES))
         {
@@ -115,15 +119,9 @@ public class select_performance extends script.base_script
             return SCRIPT_CONTINUE;
         }
         String selected_dance = available_dances[row_selected];
-        if (hasObjVar(self, performance.VAR_SELECT_DANCE_CHANGE))
-        {
-            removeObjVar(self, performance.VAR_SELECT_DANCE_CHANGE);
-            queueCommand(self, (334376245), null, selected_dance, COMMAND_PRIORITY_DEFAULT);
-        }
-        else 
-        {
-            queueCommand(self, (2065550304), null, selected_dance, COMMAND_PRIORITY_DEFAULT);
-        }
+        String command = changeDance ? "change" : "start";
+        command += groupDance ? "groupdance" : "dance";
+        queueCommand(self, getStringCrc(command), null, selected_dance, COMMAND_PRIORITY_DEFAULT);
         return SCRIPT_CONTINUE;
     }
     public int msgJuggleSelected(obj_id self, dictionary params) throws InterruptedException

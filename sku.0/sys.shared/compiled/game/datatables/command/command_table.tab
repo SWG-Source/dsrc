@@ -565,6 +565,7 @@ cancelCraftingSession		immediate			cancelCraftingSession																				1	1	
 centerStage		normal	cmdCenterStage					centerStage	1	0	1	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0			0	0	0	0	1	0	0	0	0	1	1	1	0	0	0	0	0	0	0	0	0									0		0	0	0	0								player.skill.performcommands		none	0	2		performance	0				1										
 changeBandMusic		normal	cmdChangeBandMusic						1	0	1	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0			0	0	0	0	1	0	0	0	0	1	1	1	0	0	0	0	0	0	0	0	0									0		0	0	0	0		0						player.skill.performcommands		none	0			performance	0				1										
 changeDance		normal	cmdChangeDance						1	0	1	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0			0	0	0	0	1	0	0	0	0	1	1	1	0	0	0	0	0	0	0	0	0									0		0	0	0	0		1						player.skill.performcommands		none	0			performance	0				1										
+changeGroupDance		normal	cmdChangeGroupDance						1	0	1	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0			0	0	0	0	1	0	0	0	0	1	1	1	0	0	0	0	0	0	0	0	0									0		0	0	0	0		1						player.skill.performcommands		none	0			performance	0				1										
 changeMusic		normal	cmdChangeMusic						1	0	1	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0			0	0	0	0	1	0	0	0	0	1	1	1	0	0	0	0	0	0	0	0	0									0		0	0	0	0		0						player.skill.performcommands		none	0			performance	0				1										
 checkForceStatus		immediate	cmdCheckForceStatus																									1	1		0	1																																										optional					1				0										
 cityWaypoints		immediate	cmdCityWaypoint																									1	1		0	1												1																														none		2			0				0
@@ -752,7 +753,7 @@ grantTitle		immediate		failAdmin	grantTitle			admin																				1	1		0	1	
 grantStorytellerZoningRights		normal	cmdGrantStorytellerZoningRights				0		1	1	1	1	1	1	1	1	1	0	0	0	0	0	1	0	0	1	1	1	1	1	0	1	1	1	1	1	1	1	1	0	0	1	1	1	1	1	1	0	0	0											0	0	0	0										required		3			0				0										
 grantZoningRights		normal	cmdGrantZoningRights				0		1	1	1	1	1	1	1	1	1	0	0	0	0	0	1	0	0	1	1	1	1	1	0	1	1	1	1	1	1	1	1	0	0	1	1	1	1	1	1	0	0	0											0	0	0	0										required		3			0				0										
 groupChat		immediate			groupChat																							1	1		0	1												1																														none					0				0										
-groupdance		normal	cmdGroupDance						1	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0			0	0	0	0	1	0	0	0	0	1	1	1	0	0	0	0	0	0	0	0	0									0		0	0	0	0		1						player.skill.performcommands		none	0	3		performance	0				1										
+groupdance		normal	cmdGroupDance						1	0	1	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0			0	0	0	0	1	0	0	0	0	1	1	1	0	0	0	0	0	0	0	0	0									0		0	0	0	0		1						player.skill.performcommands		none	0	3		performance	0				1										
 groupLoot		immediate	cmdGroupLootSet																									1	1		0	1												1																														none					0				0										
 groupPickRandomGroupMember		immediate			groupPickRandomGroupMember																							1	1		0	1												1																														none									0										
 groupSay		immediate			groupChat																							1	1		0	1												1																														none					0				0										
@@ -1022,6 +1023,7 @@ stand		immediate	stand	standFail	setPosture	setPosture	2		1	1	1	1	1	1	1	1	1	1	1	
 startBand		normal	cmdStartBand	failMusic					1	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0			0	0	0	0	1	0	0	0	0	1	1	1	0	0	0	0	0	0	0	0	0									0		0	0	0	0		0						player.skill.performcommands		none	0			performance	0				1										
 startCitySpawner		immediate	startCitySpawner	failAdmin			0	admin																				1	1		0	1												1																														none					0		40	csr	0										
 startDance		normal	cmdStartDance	failDance					1	0	1	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0			0	0	0	0	1	0	0	0	0	1	1	1	0	0	0	0	0	0	0	0	0									0		0	0	0	0		1						player.skill.performcommands		none	0	3		performance	0				1										
+startGroupDance		normal	cmdStartGroupDance	failDance					1	0	1	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0			0	0	0	0	1	0	0	0	0	1	1	1	0	0	0	0	0	0	0	0	0									0		0	0	0	0		1						player.skill.performcommands		none	0	3		performance	0				1										
 startMusic		normal	cmdStartMusic	failMusic					1	0	1	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0			0	0	0	0	1	0	0	0	0	1	1	1	0	0	0	0	0	0	0	0	0									0		0	0	0	0		0						player.skill.performcommands		none	0	3		performance	0				1										
 startSpawner		immediate	startSpawner	failAdmin			0	admin																				1	1		0	1												1																														none					0		40	csr	0										
 startTargetSpawner		immediate	startTargetSpawner	failAdmin			0	admin																				1	1		0	1												1																														optional					0		40	csr	0										
@@ -1031,6 +1033,7 @@ stopBand		normal	cmdStopBand																									1	1		0	1				0								0					
 stopCitySpawner		immediate	stopCitySpawner	failAdmin			0	admin																				1	1		0	1												1																														none					0		40	csr	0										
 stopCraftingSession		immediate			stopCraftingSession																				1	1					0	1	0											1															1															none		1		crafting	0				0										
 stopDance		normal	cmdStopDance																									1	1		0	1				0								1																	0	0	0	0		1						player.skill.performcommands		none	0	3		performance	0				1										
+stopGroupDance		normal	cmdStopGroupDance																									1	1		0	1				0								1																	0	0	0	0		1						player.skill.performcommands		none	0	3		performance	0				1										
 stoplistening		normal	cmdStopListening																									1	1		0	1				0								1																	0	0	0	0								player.skill.performcommands		optional	0			performance	0				1										
 stopMusic		normal	cmdStopMusic																									1	1		0	1				0								1																	0	0	0	0								player.skill.performcommands		none	0	3		performance	0				1										
 stopSpawner		immediate	stopSpawner	failAdmin			0	admin																				1	1		0	1												1																														none					0		40	csr	0										

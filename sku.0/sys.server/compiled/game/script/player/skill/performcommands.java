@@ -77,31 +77,37 @@ public class performcommands extends script.base_script
     }
     public int cmdStartDance(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
     {
+        performance.startDance(self, params, true);
+        return SCRIPT_CONTINUE;
+    }
+    public int cmdStartGroupDance(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
+    {
         obj_id[] members = performance.getDanceMembers(self);
         if (members == null || members.length <= 0 || hasObjVar(self, performance.VAR_PERFORM_NO_GROUP_DANCE))
         {
             performance.startDance(self, params, true);
             return SCRIPT_CONTINUE;
         }
+        if (params == null || params.isEmpty())
+        {
+            performance.displayAvailableDances(self, false, true);
+            return SCRIPT_CONTINUE;
+        }
         for (obj_id member : members) {
             if (!isIdValid(member) || !exists(member) || hasObjVar(member, performance.VAR_PERFORM_NO_GROUP_DANCE)) {
                 continue;
             }
-            if (self == member) {
-                if (params != null && params.length() > 0) {
-                    performance.performanceMessageToSelf(self, self, new string_id("performance", "start_dance"));
-                }
-                performance.startDance(self, params, true);
-            } else {
-                if (params != null && params.length() > 0) {
-                    performance.performanceMessageToSelf(member, self, new string_id("performance", "start_dance"));
-                }
-                performance.startDance(member, params, false);
-            }
+            performance.performanceMessageToSelf(member, self, new string_id("performance", "start_dance"));
+            performance.startDance(member, params, false);
         }
         return SCRIPT_CONTINUE;
     }
     public int cmdStopDance(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
+    {
+        performance.stopDance(self);
+        return SCRIPT_CONTINUE;
+    }
+    public int cmdStopGroupDance(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
     {
         obj_id[] members = performance.getDanceMembers(self);
         if (members == null || members.length <= 0 || hasObjVar(self, performance.VAR_PERFORM_NO_GROUP_DANCE))
@@ -120,27 +126,28 @@ public class performcommands extends script.base_script
     }
     public int cmdChangeDance(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
     {
+        performance.changeDance(self, params, true);
+        return SCRIPT_CONTINUE;
+    }
+    public int cmdChangeGroupDance(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
+    {
         obj_id[] members = performance.getDanceMembers(self);
         if (members == null || members.length <= 0 || hasObjVar(self, performance.VAR_PERFORM_NO_GROUP_DANCE))
         {
             performance.changeDance(self, params, true);
             return SCRIPT_CONTINUE;
         }
+        if (params == null || params.isEmpty())
+        {
+            performance.displayAvailableDances(self, true, true);
+            return SCRIPT_CONTINUE;
+        }
         for (obj_id member : members) {
             if (!isIdValid(member) || !exists(member) || hasObjVar(member, performance.VAR_PERFORM_NO_GROUP_DANCE)) {
                 continue;
             }
-            if (self == member) {
-                if (params != null && params.length() > 0) {
-                    performance.performanceMessageToSelf(self, self, new string_id("performance", "change_dance"));
-                }
-                performance.changeDance(self, params, true);
-            } else {
-                if (params != null && params.length() > 0) {
-                    performance.performanceMessageToSelf(member, self, new string_id("performance", "change_dance"));
-                }
-                performance.changeDance(member, params, false);
-            }
+            performance.performanceMessageToSelf(member, self, new string_id("performance", "change_dance"));
+            performance.changeDance(member, params, false);
         }
         return SCRIPT_CONTINUE;
     }
