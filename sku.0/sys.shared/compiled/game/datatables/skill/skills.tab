@@ -1869,9 +1869,9 @@ expertise_of_group_buff_duration_1	expertise																					expertise_buff_
 expertise_of_group_buff_duration_2	expertise_of_group_buff_duration_1																					expertise_buff_duration_line_of_group_buff=15,expertise_aura_maintain=1,expertise_action_line_of_group_buff=5			0	
 expertise_of_group_buff_duration_3	expertise_of_group_buff_duration_2																					expertise_action_line_of_group_buff=10			0	
 expertise_of_group_buff_duration_4	expertise_of_group_buff_duration_3																					expertise_buff_duration_line_of_group_buff=10			0	
-expertise_of_aggro_channel_1	expertise																				of_aggro_channel	expertise_aggro_channel=10			0	
-expertise_of_aggro_channel_2	expertise_of_aggro_channel_1									expertise_of_aggro_channel_1												expertise_aggro_channel=5			0	
-expertise_of_aggro_channel_3	expertise_of_aggro_channel_2									expertise_of_aggro_channel_2												expertise_aggro_channel=10			0	
+expertise_of_aggro_channel_1	expertise																				of_aggro_channel	expertise_aggro_channel=50			0	
+expertise_of_aggro_channel_2	expertise_of_aggro_channel_1									expertise_of_aggro_channel_1															0	
+expertise_of_aggro_channel_3	expertise_of_aggro_channel_2									expertise_of_aggro_channel_2															0	
 expertise_of_group_buff_act_1	expertise																					expertise_action_line_of_group_buff=5			0	
 expertise_of_group_buff_act_2	expertise_of_group_buff_act_1																					expertise_action_line_of_group_buff=5			0	
 expertise_of_group_buff_act_3	expertise_of_group_buff_act_2																					expertise_action_line_of_group_buff=10			0	
