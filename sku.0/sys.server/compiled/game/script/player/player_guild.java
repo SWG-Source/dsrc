@@ -593,10 +593,8 @@ public class player_guild extends script.base_script
             return SCRIPT_CONTINUE;
         }
         obj_id player = params.getObjId("player");
-        if (!guild.hasWindowPid(player))
-        {
+        if (self != player || !guild.hasWindowPid(self) || guild.getWindowPid(self) != params.getInt("pageId"))
             return SCRIPT_CONTINUE;
-        }
         String target = "";
         int guildId = 0;
         String[] permissions = utils.getStringArrayScriptVar(self, "guild.permissionsParams");
@@ -620,7 +618,16 @@ public class player_guild extends script.base_script
         int row = sui.getListboxSelectedRow(params);
         if (bp == sui.BP_OK)
         {
-            if (row >= 0 && row <= 10 && guildGetLeader(guildId) == player)
+            if (guildId <= 0 || guildId != getGuildId(self) || !isIdValid(memberId) ||
+                    permissions == null || row < 0 || row >= permissions.length)
+                return SCRIPT_CONTINUE;
+            // Only the self menu appends the login control after its permission rows.
+            if (memberId == self && row == permissions.length - 1)
+            {
+                guild.removeWindowPid(self);
+                return cmdGuildNotify(self, null, "", 0);
+            }
+            if (permissions.length >= 11 && row <= 10 && guildGetLeader(guildId) == player)
             {
                 if (row == 0)
                 {
@@ -811,7 +818,14 @@ public class player_guild extends script.base_script
             else 
             {
                 guild.showGuildMembers(self, self, 0, -1, "", "");
+                return SCRIPT_CONTINUE;
             }
+        }
+        if (target == player)
+        {
+            perms = java.util.Arrays.copyOf(perms, perms.length + 1);
+            perms[perms.length - 1] = (guild.hasGuildPermission(guildId, player, guild.GUILD_PERMISSION_ONLINE_STATUS)
+                    ? "+ " : "- ") + localize(new string_id("guild", "permission_online_status"));
         }
         dictionary dict = new dictionary();
         dict.put("player", player);
