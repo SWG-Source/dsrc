@@ -168,7 +168,7 @@ public class boss_nyms_themepark extends script.base_script
             CustomerServiceLog("nyms_themepark", "boss_nyms_themepark.OnEnteredCombat() Mob could not find the wave event player: " + playerEnemy);
             return SCRIPT_CONTINUE;
         }
-        obj_id[] players = getPlayerCreaturesInRange(self, maxDist);
+        obj_id[] players = hasObjVar(self, "arena") ? null : getPlayerCreaturesInRange(self, maxDist);
         if (players != null && players.length > 0)
         {
             for (obj_id player : players) {
@@ -308,7 +308,7 @@ public class boss_nyms_themepark extends script.base_script
     }
     public boolean getRandomCombatTarget(obj_id self, obj_id parent) throws InterruptedException
     {
-        if (!isIdValid(self) || !exists(self))
+        if (!isIdValid(self) || !exists(self) || hasObjVar(self, "arena"))
         {
             CustomerServiceLog("nyms_themepark", "boss_nyms_themepark.getRandomCombatTarget() FAILED to find self.");
             return false;
@@ -389,7 +389,8 @@ public class boss_nyms_themepark extends script.base_script
     }
     public int checkCombatStatus(obj_id self, dictionary params) throws InterruptedException
     {
-        if (!isValidId(self) || !exists(self))
+        // An idle arena opponent waits for the player. The wave controller owns its timeout.
+        if (!isValidId(self) || !exists(self) || hasObjVar(self, "arena"))
         {
             return SCRIPT_CONTINUE;
         }
