@@ -2259,10 +2259,17 @@ public class player_utility extends script.base_script
         }
         location here = getLocation(player);
         obj_id[] potentialSigns = getObjectsInRange(here, 10.0f);
+        if (potentialSigns == null)
+        {
+            setCommandTimerValue(player, TIMER_COOLDOWN, 0.0f);
+            return SCRIPT_CONTINUE;
+        }
+        boolean foundSign = false;
         for (obj_id potentialSign : potentialSigns) {
             if (!hasScript(potentialSign, "systems.sign.sign")) {
                 continue;
             } else {
+                foundSign = true;
                 if (!utils.hasScriptVar(potentialSign, "player_structure.parent")) {
                     sendSystemMessage(player, new string_id(STF_FILE, "unknown_city_packup_error"));
                     CustomerServiceLog("playerStructure", "Player(" + player + ") attempted to use the Remote City Packup Command but the House Sign(" + potentialSign + ") has invalid data.");
@@ -2288,6 +2295,10 @@ public class player_utility extends script.base_script
                     messageTo(potentialSign, "handleRemoteCommandCityHousePackup", dict, 1.0f, false);
                 }
             }
+        }
+        if (!foundSign)
+        {
+            setCommandTimerValue(player, TIMER_COOLDOWN, 0.0f);
         }
         return SCRIPT_CONTINUE;
     }
