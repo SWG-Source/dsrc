@@ -49,17 +49,17 @@ public class player_instance extends script.base_script
     public int OnUnsticking(obj_id self) throws InterruptedException
     {
         obj_id instanceController = instance.getAreaInstanceController(self);
-        if (hasScript(self, "npe.trigger_journal") && hasObjVar(self, "npe"))
+        if ("dungeon1".equals(getLocation(self).area))
         {
-            location myLoc = getLocation(self);
-            if (myLoc.area.equals("dungeon1"))
+            obj_id building = getTopMostContainer(self);
+            if (isIdValid(building) && "object/building/general/npe_space_dungeon.iff".equals(getTemplateName(building)))
             {
-                String room = getCellName(myLoc.cell);
-                if (room.equals("cave_entrance"))
+                obj_id entrance = getCellId(building, "cave_entrance");
+                if (isIdValid(entrance))
                 {
-                    warpPlayer(self, "dungeon1", 0.0f, 0.0f, 0.0f, myLoc.cell, 7.10f, 9.5f, 6.5f);
-                    return SCRIPT_OVERRIDE;
+                    warpPlayer(self, "dungeon1", 0.0f, 0.0f, 0.0f, entrance, 7.10f, 9.5f, 6.5f);
                 }
+                return SCRIPT_OVERRIDE;
             }
         }
         if (isIdValid(instanceController))
