@@ -27,7 +27,7 @@ slots = [
 	optional=false,
 	name = "craft_chemical_ingredients_n" "casing",
 	options = [
-		[ingredientType=IT_resourceClass, ingredients = [[name="craft_chemical_ingredients_n" "casing", ingredient="chemical", count=2]], complexity = 0, skillCommand = "unskilled"]],
+		[ingredientType=IT_templateGeneric, ingredients = [[name="craft_chemical_ingredients_n" "casing", ingredient="object/tangible/bug_jar/craftable_bug_habitat.iff", count=1]], complexity = 0, skillCommand = "unskilled"]],
 	optionalSkillCommand = "",
 	complexity = 0,
 	appearance = "" ],
@@ -35,18 +35,18 @@ slots = [
 	optional=false,
 	name = "craft_chemical_ingredients_n" "organic_element",
 	options = [
-		[ingredientType=IT_resourceClass, ingredients = [[name="craft_chemical_ingredients_n" "organic_element", ingredient="chemical", count=2]], complexity = 0, skillCommand = "unskilled"]],
+		[ingredientType=IT_templateGeneric, ingredients = [[name="craft_chemical_ingredients_n" "organic_element", ingredient="object/tangible/bug_jar/sample_bats.iff", count=1]], complexity = 0, skillCommand = "unskilled"]],
 	optionalSkillCommand = "",
 	complexity = 0,
 	appearance = "" ]]
 skillCommands = ["unskilled"]
 
-manufactureScripts = [ "systems.crafting.item.specific_item.crafting_station_item" ]
+manufactureScripts = [ "systems.crafting.item.specific_item.crafting_firework_item" ]
 
 @class intangible_object_template 0
 
 @class object_template 5
 
-complexity = 2
+complexity = 15
 sharedTemplate = "object/draft_schematic/item/theme_park/shared_item_bat_pheromone.iff"
 volume = 1

@@ -10,4 +10,4 @@ detailedDescription = "obj_d" "gmf_crafted_spider_pheromone_d"
 
 appearanceFilename = "appearance/moon_muck_s02.apt"
 
-gameObjectType = GOT_terminal_misc
+gameObjectType = GOT_misc_item_usable
