@@ -3284,7 +3284,9 @@ public class combat extends script.base_script
         }
         critChance += actionData.increaseCritical;
         critChance += altCritChance;
-        return critChance;
+        // Spot a Sucker reduces the afflicted attacker's chance by a percentage.
+        int criticalDecrease = getEnhancedSkillStatisticModifierUncapped(attacker, "expertise_critical_hit_decrease");
+        return critChance * (1.0f - criticalDecrease / 100.0f);
     }
     public static float getAttackerCritMod(obj_id attacker) throws InterruptedException
     {

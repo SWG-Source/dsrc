@@ -1769,8 +1769,7 @@ expertise_sm_general_switcheroo_2	expertise_sm_general_switcheroo_1													
 expertise_sm_general_switcheroo_3	expertise_sm_general_switcheroo_2																					expertise_glancing_blow_melee_defense=2			0	
 expertise_sm_general_switcheroo_4	expertise_sm_general_switcheroo_3																					expertise_glancing_blow_melee_defense=2			0	
 expertise_sm_general_off_the_cuff_1	expertise																				sm_off_the_cuff				0	
-expertise_sm_general_meager_fortune_1	expertise_sm_general_spot_a_sucker_1									expertise_sm_general_spot_a_sucker_1												expertise_spot_a_sucker_critical_decrease=25			0	
-expertise_sm_general_meager_fortune_2	expertise_sm_general_meager_fortune_1																					expertise_spot_a_sucker_critical_decrease=25			0	
+expertise_sm_general_meager_fortune_1	expertise_sm_general_spot_a_sucker_1									expertise_sm_general_spot_a_sucker_1												expertise_spot_a_sucker_critical_decrease=50			0	
 expertise_sm_general_lined_pockets_1	expertise_sm_general_hidden_padding_2									expertise_sm_general_hidden_padding_2												expertise_overridable_protection_generic=1475			0	
 expertise_sm_general_lined_pockets_2	expertise_sm_general_lined_pockets_1																					expertise_overridable_protection_generic=1475			0	
 expertise_sm_general_precise_bead_1	expertise_sm_general_hair_trigger_4									expertise_sm_general_hair_trigger_4												expertise_undiminished_critical_pistol=5,expertise_range_bonus_pistol=5			0	
@@ -1779,8 +1778,7 @@ expertise_sm_general_head_crack_1	expertise_sm_general_switcheroo_4									expe
 expertise_sm_general_head_crack_2	expertise_sm_general_head_crack_1																					expertise_sm_melee_stun_proc=6			0	
 expertise_sm_general_double_deal_1	expertise_sm_general_off_the_cuff_1									expertise_sm_general_off_the_cuff_1												expertise_double_deal_chance=10			0	
 expertise_sm_general_double_deal_2	expertise_sm_general_double_deal_1																					expertise_double_deal_chance=10			0	
-expertise_sm_general_wretched_fate_1	expertise_sm_general_meager_fortune_2									expertise_sm_general_meager_fortune_2												expertise_spot_a_sucker_glance_chance=25			0	
-expertise_sm_general_wretched_fate_2	expertise_sm_general_wretched_fate_1																					expertise_spot_a_sucker_glance_chance=25			0	
+expertise_sm_general_wretched_fate_1	expertise_sm_general_meager_fortune_1									expertise_sm_general_meager_fortune_1												expertise_spot_a_sucker_glance_chance=50			0	
 expertise_sm_general_hammer_fanning_1	expertise_sm_general_precise_bead_2									expertise_sm_general_precise_bead_2												expertise_sm_ranged_shot_proc=5			0	
 expertise_sm_general_hammer_fanning_2	expertise_sm_general_hammer_fanning_1																					expertise_sm_ranged_shot_proc=5			0	
 expertise_sm_general_hammer_fanning_3	expertise_sm_general_hammer_fanning_2																					expertise_sm_ranged_shot_proc=5			0	
@@ -1790,7 +1788,7 @@ expertise_sm_general_one_two_pummel_2	expertise_sm_general_one_two_pummel_1					
 expertise_sm_general_one_two_pummel_3	expertise_sm_general_one_two_pummel_2																					expertise_sm_melee_proc=4			0	
 expertise_sm_general_one_two_pummel_4	expertise_sm_general_one_two_pummel_3																					expertise_sm_melee_proc=4			0	
 expertise_sm_general_end_of_the_line_1	expertise_sm_general_double_deal_2									expertise_sm_general_double_deal_2											sm_end_of_the_line				0	
-expertise_sm_general_poor_prospect_1	expertise_sm_general_wretched_fate_2									expertise_sm_general_wretched_fate_2												expertise_spot_a_sucker_damage_decrease_chance=20			0	
+expertise_sm_general_poor_prospect_1	expertise_sm_general_wretched_fate_1									expertise_sm_general_wretched_fate_1												expertise_spot_a_sucker_damage_decrease_chance=20			0	
 expertise_sm_general_poor_prospect_2	expertise_sm_general_poor_prospect_1																					expertise_spot_a_sucker_damage_decrease_chance=20			0	
 expertise_sm_general_idiot_proof_plan_1	expertise_sm_general_lined_pockets_2									expertise_sm_general_lined_pockets_2												damage_decrease_percentage=2			0	
 expertise_sm_general_idiot_proof_plan_2	expertise_sm_general_idiot_proof_plan_1																					damage_decrease_percentage=2			0	
