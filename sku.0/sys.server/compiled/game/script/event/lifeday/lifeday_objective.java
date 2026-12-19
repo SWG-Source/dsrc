@@ -137,8 +137,19 @@ public class lifeday_objective extends script.base_script
         }
         return SCRIPT_CONTINUE;
     }
+    private boolean objectiveAvailable(obj_id self) throws InterruptedException
+    {
+        String template = getTemplateName(self);
+        return ((TREE.equals(template) || TREE_DRESSED.equals(template)) && holiday.lifeDayQuestAvailable("dress_trees"))
+                || ((PRESENTS.equals(template) || PRESENTS_STOMPED.equals(template)) && holiday.lifeDayQuestAvailable("stomp_presents"));
+    }
+
     public int OnObjectMenuRequest(obj_id self, obj_id player, menu_info mi) throws InterruptedException
     {
+        if (!objectiveAvailable(self))
+        {
+            return SCRIPT_CONTINUE;
+        }
         String objectTemplate = getTemplateName(self);
         if (!isDead(player) && !isIncapacitated(player))
         {
@@ -157,6 +168,10 @@ public class lifeday_objective extends script.base_script
     }
     public int OnObjectMenuSelect(obj_id self, obj_id player, int item) throws InterruptedException
     {
+        if (!objectiveAvailable(self))
+        {
+            return SCRIPT_CONTINUE;
+        }
         if (item == menu_info_types.ITEM_USE)
         {
             if (!canInteract(player, self))
@@ -555,6 +570,10 @@ public class lifeday_objective extends script.base_script
         }
         forceCloseSUIPage(pid);
         detachScript(player, sui.COUNTDOWNTIMER_PLAYER_SCRIPT);
+        if (!objectiveAvailable(self))
+        {
+            return SCRIPT_CONTINUE;
+        }
         int lifeDayBuff = buff.getBuffOnTargetFromGroup(player, "lifeday_tracker");
         if (lifeDayBuff == 0)
         {
@@ -618,6 +637,10 @@ public class lifeday_objective extends script.base_script
         }
         forceCloseSUIPage(pid);
         detachScript(player, sui.COUNTDOWNTIMER_PLAYER_SCRIPT);
+        if (!objectiveAvailable(self))
+        {
+            return SCRIPT_CONTINUE;
+        }
         int lifeDayBuff = buff.getBuffOnTargetFromGroup(player, "lifeday_tracker");
         if (lifeDayBuff == 0)
         {

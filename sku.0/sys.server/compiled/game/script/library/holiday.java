@@ -2123,4 +2123,59 @@ public class holiday extends script.base_script
         }
         groundquests.grantQuest(player, quest);
     }
+
+    // The existing holiday controller owns activation. lifedayYear selects content.
+    public static String getLifeDayYear()
+    {
+        String enabled = getConfigSetting("GameServer", "lifeday");
+        if (!"true".equals(enabled) && !"1".equals(enabled))
+        {
+            return null;
+        }
+        String year = getConfigSetting("GameServer", "lifedayYear");
+        if (year == null)
+        {
+            return "2011";
+        }
+        year = year.trim();
+        if ("all".equalsIgnoreCase(year))
+        {
+            return "all";
+        }
+        return "2008".equals(year) || "2009".equals(year) || "2010".equals(year) || "2011".equals(year) ? year : null;
+    }
+
+    public static boolean isLifeDayConfigured(int year)
+    {
+        String selection = getLifeDayYear();
+        return year >= 2008 && year <= 2011 && ("all".equals(selection) || String.valueOf(year).equals(selection));
+    }
+
+    private static boolean lifeDayRunning()
+    {
+        String events = getCurrentUniverseWideEvents();
+        return events != null && ("," + events + ",").contains(",lifeday,");
+    }
+
+    public static boolean isLifeDayActive()
+    {
+        return getLifeDayYear() != null && lifeDayRunning();
+    }
+
+    public static boolean isLifeDayYear(int year)
+    {
+        return isLifeDayConfigured(year) && lifeDayRunning();
+    }
+
+    public static boolean lifeDayQuestAvailable(String quest) throws InterruptedException
+    {
+        String year = getLifeDayYear();
+        if (year == null || !lifeDayRunning())
+        {
+            return false;
+        }
+        String table = "datatables/spawning/holiday/lifeday_quests.iff";
+        int row = dataTableSearchColumnForString(quest, 0, table);
+        return row >= 0 && dataTableGetInt(table, row, "available_" + year) == 1;
+    }
 }

@@ -39,7 +39,6 @@ public class holiday_controller extends script.base_script
             return SCRIPT_CONTINUE;
         }
         String halloweenRunning = getConfigSetting("GameServer", "halloween");
-        String lifedayRunning = getConfigSetting("GameServer", "lifeday");
         String lovedayRunning = getConfigSetting("GameServer", "loveday");
         if (halloweenRunning != null && (halloweenRunning.equals("true") || halloweenRunning.equals("1")))
         {
@@ -53,7 +52,7 @@ public class holiday_controller extends script.base_script
             attribs[idx] = "Halloween Event Running = False";
             idx++;
         }
-        if (lifedayRunning != null && (lifedayRunning.equals("true") || lifedayRunning.equals("1")))
+        if (holiday.getLifeDayYear() != null)
         {
             names[idx] = "holiday_event";
             attribs[idx] = "Life Day Event Running = True";
@@ -99,7 +98,7 @@ public class holiday_controller extends script.base_script
         String universeWideEvents = getCurrentUniverseWideEvents();
         int halloween = universeWideEvents.indexOf("halloween");
         String halloweenRunning = getConfigSetting("GameServer", "halloween");
-        int lifeday = universeWideEvents.indexOf("lifeday");
+        int lifeday = ("," + universeWideEvents + ",").indexOf(",lifeday,");
         String lifedayRunning = getConfigSetting("GameServer", "lifeday");
         int loveday = universeWideEvents.indexOf("loveday");
         String lovedayRunning = getConfigSetting("GameServer", "loveday");
@@ -120,13 +119,26 @@ public class holiday_controller extends script.base_script
                 stopHolidayEventForReals(speaker, "halloween");
                 return SCRIPT_OVERRIDE;
             case "lifedayStart":
-                startHolidayEvent(speaker, "lifeday", lifedayRunning, lifeday);
+                if (holiday.getLifeDayYear() != null)
+                {
+                    startHolidayEvent(speaker, "lifeday", lifedayRunning, lifeday);
+                }
                 return SCRIPT_OVERRIDE;
             case "lifedayStop":
-                stopHolidayEvent(speaker, "lifeday", lifedayRunning, lifeday);
+                if (holiday.getLifeDayYear() == null && lifeday > -1)
+                {
+                    stopUniverseWideEvent("lifeday");
+                }
+                else if (lifedayRunning != null)
+                {
+                    stopHolidayEvent(speaker, "lifeday", lifedayRunning, lifeday);
+                }
                 return SCRIPT_OVERRIDE;
             case "lifedayStartForReals":
-                startHolidayEventForReals(speaker, "lifeday", lifedayRunning);
+                if (holiday.getLifeDayYear() != null)
+                {
+                    startHolidayEventForReals(speaker, "lifeday", lifedayRunning);
+                }
                 return SCRIPT_OVERRIDE;
             case "lifedayStopForReals":
                 stopHolidayEventForReals(speaker, "lifeday");
@@ -251,10 +263,10 @@ public class holiday_controller extends script.base_script
     {
         CustomerServiceLog("holidayEvent", "holiday_controller.lifedayServerStart Life Day event handler called.");
         String lifedayString = getCurrentUniverseWideEvents();
-        int lifeday = lifedayString.indexOf("lifeday");
+        int lifeday = ("," + lifedayString + ",").indexOf(",lifeday,");
         String lifedayRunning = getConfigSetting("GameServer", "lifeday");
         CustomerServiceLog("holidayEvent", "holiday_controller.lifedayServerStart lifedayString: " + lifedayString + " lifeday: " + lifeday + " lifedayRunning: " + lifedayRunning);
-        if (lifedayRunning == null)
+        if (holiday.getLifeDayYear() == null)
         {
             CustomerServiceLog("holidayEvent", "holiday_controller.lifedayServerStart event is either not running or not in the server configs.");
             if (lifeday > -1)

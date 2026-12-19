@@ -20,6 +20,7 @@ public class vendor extends script.base_script
     public static final String VENDOR_TOKEN_TYPE = "item.token.type";
     static final String MOON_FESTIVAL_YEAR = "item.vendor.halloweenYear";
     static final String EMPIRE_DAY_YEAR = "item.vendor.empiredayYear";
+    static final String LIFE_DAY_YEAR = "item.vendor.lifedayYear";
     public static final int IMPERIAL = 10;
     public static final int REBEL = 11;
     public int OnInitialize(obj_id self) throws InterruptedException
@@ -43,6 +44,10 @@ public class vendor extends script.base_script
         {
             return EMPIRE_DAY_YEAR;
         }
+        if ("life_day_faction_vendor".equals(table) || "life_day_faction_vendor_rebel".equals(table) || "lifeday_stuff".equals(table))
+        {
+            return LIFE_DAY_YEAR;
+        }
         return "halloween_vendor".equals(table) ? MOON_FESTIVAL_YEAR : null;
     }
 
@@ -51,6 +56,10 @@ public class vendor extends script.base_script
         if (EMPIRE_DAY_YEAR.equals(key))
         {
             return holiday.isEmpireDayActive() ? holiday.getEmpireDayYear() : null;
+        }
+        if (LIFE_DAY_YEAR.equals(key))
+        {
+            return holiday.isLifeDayActive() ? holiday.getLifeDayYear() : null;
         }
         return holiday.isMoonFestivalActive() ? holiday.getMoonFestivalYear() : null;
     }

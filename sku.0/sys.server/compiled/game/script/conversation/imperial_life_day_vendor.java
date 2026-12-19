@@ -907,6 +907,10 @@ public class imperial_life_day_vendor extends script.base_script
     }
     public int OnStartNpcConversation(obj_id self, obj_id player) throws InterruptedException
     {
+        if (!holiday.isLifeDayActive())
+        {
+            return SCRIPT_OVERRIDE;
+        }
         obj_id npc = self;
         if (ai_lib.isInCombat(npc) || ai_lib.isInCombat(player))
         {
@@ -917,6 +921,11 @@ public class imperial_life_day_vendor extends script.base_script
             doAnimationAction(npc, "rub_chin_thoughtful");
             string_id message = new string_id(c_stringFile, "s_50");
             chat.chat(npc, player, message);
+            return SCRIPT_CONTINUE;
+        }
+        if (!holiday.lifeDayQuestAvailable("stomp_presents"))
+        {
+            imperial_life_day_vendor_action_showTokenVendorUI(player, npc);
             return SCRIPT_CONTINUE;
         }
         if (imperial_life_day_vendor_condition_alreadyWorking_2(player, npc))
@@ -1219,6 +1228,12 @@ public class imperial_life_day_vendor extends script.base_script
             return SCRIPT_CONTINUE;
         }
         obj_id npc = self;
+        if (!holiday.lifeDayQuestAvailable("stomp_presents"))
+        {
+            utils.removeScriptVar(player, "conversation.imperial_life_day_vendor.branchId");
+            npcEndConversation(player);
+            return SCRIPT_CONTINUE;
+        }
         int branchId = utils.getIntScriptVar(player, "conversation.imperial_life_day_vendor.branchId");
         if (branchId == 2 && imperial_life_day_vendor_handleBranch2(player, npc, response) == SCRIPT_CONTINUE)
         {

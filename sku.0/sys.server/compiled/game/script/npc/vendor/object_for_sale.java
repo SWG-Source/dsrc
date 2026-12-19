@@ -26,6 +26,22 @@ public class object_for_sale extends script.base_script
         if (item == menu_info_types.ITEM_PUBLIC_CONTAINER_USE1)
         {
             String token = hasObjVar(self, VENDOR_TOKEN_TYPE) ? getStringObjVar(self, VENDOR_TOKEN_TYPE) : null;
+            // Check pre-replay credit previews as well as the newly stamped rows.
+            boolean lifeDayStock = hasObjVar(self, vendor.LIFE_DAY_YEAR);
+            if (!lifeDayStock && token == null)
+            {
+                String name = getStaticItemName(self);
+                lifeDayStock = "item_event_firework_show_04_02".equals(name)
+                        || "item_event_air_cake_01_03".equals(name) || "item_event_energy_drink_01_03".equals(name);
+            }
+            if ((lifeDayStock || "item_event_lifeday_imperial_token".equals(token)
+                    || "item_event_lifeday_rebel_token".equals(token))
+                    && (!holiday.isLifeDayActive() || !hasObjVar(self, vendor.LIFE_DAY_YEAR)
+                        || !holiday.getLifeDayYear().equals(getStringObjVar(self, vendor.LIFE_DAY_YEAR))))
+            {
+                sendSystemMessage(player, new string_id("set_bonus", "vendor_cant_purchase"));
+                return SCRIPT_OVERRIDE;
+            }
             if (("item_empire_day_imperial_token".equals(token) || "item_empire_day_rebel_token".equals(token))
                     && (!holiday.isEmpireDayActive() || !hasObjVar(self, vendor.EMPIRE_DAY_YEAR)
                         || !holiday.getEmpireDayYear().equals(getStringObjVar(self, vendor.EMPIRE_DAY_YEAR))))

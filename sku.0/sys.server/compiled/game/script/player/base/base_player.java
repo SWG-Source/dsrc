@@ -10897,6 +10897,18 @@ public class base_player extends script.base_script
     }
     public int OnQuestReceivedReward(obj_id self, int questCrc, String exclusiveItemChoice) throws InterruptedException
     {
+        if (questCrc == groundquests.getQuestIdFromString("lifeday_stap_1"))
+        {
+            if (!holiday.lifeDayQuestAvailable("lifeday_stap_1"))
+            {
+                return SCRIPT_OVERRIDE;
+            }
+            // Saun Dann offered the decorative food choices from 2009 onward.
+            if ("2008".equals(holiday.getLifeDayYear()))
+            {
+                exclusiveItemChoice = "";
+            }
+        }
         int questLevel = groundquests.getQuestIntDataEntry(questCrc, groundquests.dataTableColumnLevel);
         int questTier = groundquests.getQuestIntDataEntry(questCrc, groundquests.dataTableColumnTier);
         String experienceType = groundquests.getQuestStringDataEntry(questCrc, groundquests.dataTableColumnQuestRewardExperienceType);

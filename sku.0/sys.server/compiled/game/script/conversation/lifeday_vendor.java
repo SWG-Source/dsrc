@@ -4,6 +4,7 @@ import script.*;
 import script.library.ai_lib;
 import script.library.chat;
 import script.library.groundquests;
+import script.library.holiday;
 import script.library.utils;
 
 public class lifeday_vendor extends script.base_script
@@ -527,10 +528,19 @@ public class lifeday_vendor extends script.base_script
     }
     public int OnStartNpcConversation(obj_id self, obj_id player) throws InterruptedException
     {
+        if (!holiday.isLifeDayActive())
+        {
+            return SCRIPT_OVERRIDE;
+        }
         obj_id npc = self;
         if (ai_lib.isInCombat(npc) || ai_lib.isInCombat(player))
         {
             return SCRIPT_OVERRIDE;
+        }
+        if (!holiday.lifeDayQuestAvailable("lifeday_stap_1"))
+        {
+            lifeday_vendor_action_showTokenVendorUI(player, npc);
+            return SCRIPT_CONTINUE;
         }
         if (lifeday_vendor_condition_questReturned(player, npc))
         {
@@ -689,6 +699,12 @@ public class lifeday_vendor extends script.base_script
             return SCRIPT_CONTINUE;
         }
         obj_id npc = self;
+        if (!holiday.lifeDayQuestAvailable("lifeday_stap_1"))
+        {
+            utils.removeScriptVar(player, "conversation.lifeday_vendor.branchId");
+            npcEndConversation(player);
+            return SCRIPT_CONTINUE;
+        }
         int branchId = utils.getIntScriptVar(player, "conversation.lifeday_vendor.branchId");
         if (branchId == 1 && lifeday_vendor_handleBranch1(player, npc, response) == SCRIPT_CONTINUE)
         {
