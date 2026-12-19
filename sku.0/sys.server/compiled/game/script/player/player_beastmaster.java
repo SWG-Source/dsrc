@@ -667,16 +667,13 @@ public class player_beastmaster extends script.base_script
         {
             return;
         }
-        float revivePercent = 10;
-        float maxHealthFloat = getMaxAttrib(beast, HEALTH);
-        revivePercent += getEnhancedSkillStatisticModifierUncapped(self, "expertise_bm_pet_recovery");
-        maxHealthFloat = maxHealthFloat * (revivePercent / 100);
-        int maxHealth = (int)maxHealthFloat;
+        int revivePercent = 10 + getEnhancedSkillStatisticModifierUncapped(self, "expertise_bm_pet_recovery");
+        int reviveHealth = Math.max(1, (int) ((long) getMaxAttrib(beast, HEALTH) * revivePercent / 100));
         beast_lib.checkForFavoriteLocation(bcd);
         utils.setScriptVar(self, "beast.no_store_message", 1);
         beast_lib.storeBeast(bcd);
         beast_lib.setBCDBeastIsDead(bcd, false);
-        beast_lib.setBCDBeastHealth(bcd, (int)(maxHealth * (float)(revivePercent / 100)));
+        beast_lib.setBCDBeastHealth(bcd, reviveHealth);
         beast_lib.createBeastFromBCD(self, bcd);
         return;
     }
