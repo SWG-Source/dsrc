@@ -561,3 +561,4 @@ resistance_incapacitation	ALL	attributes	1	8050			modifier for incapacitation
 bm_incubator_dps_armor	ALL	beastmaster	1	8060			Ability Acquisition Bonus
 bm_mutation_chance_increase	ALL	beastmaster	1	8070			Ability Acquisition Bonus
 incubation_time_reduction	ALL	beastmaster	1	8080			Ability Acquisition Bonus
+expertise_cooldown_line_sh	bounty_hunter_1a	bounty_hunter	1	8190			Cooldown reduction for BH heal

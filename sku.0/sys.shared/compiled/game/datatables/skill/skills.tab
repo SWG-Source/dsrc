@@ -1629,6 +1629,8 @@ expertise_bh_armor_eng_4	expertise_bh_armor_eng_3																					expertise_
 expertise_bh_armor_rgb_1	expertise																					expertise_armorset_ranged_dodge_2=1			0	
 expertise_bh_armor_rgb_2	expertise_bh_armor_rgb_1																					expertise_armorset_ranged_dodge_2=1			0	
 expertise_bh_armor_rgb_3	expertise_bh_armor_rgb_2																					expertise_armorset_ranged_dodge_2=1			0	
+expertise_bh_survival_instinct_1	expertise																					expertise_cooldown_line_sh=20			0	
+expertise_bh_survival_instinct_2	expertise_bh_survival_instinct_1																					expertise_cooldown_line_sh=20			0	
 expertise_bh_armor_duelist_1	expertise																				bh_armor_duelist_1				0	
 expertise_fs_general_crippling_accuracy_1	expertise																								0	
 expertise_fs_general_crippling_accuracy_2	expertise_fs_general_crippling_accuracy_1																								0	

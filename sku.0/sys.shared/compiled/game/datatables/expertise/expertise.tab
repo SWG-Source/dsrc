@@ -100,9 +100,11 @@ expertise_bh_armor_eng_1	1	3	7	1			bounty_hunter
 expertise_bh_armor_eng_2	1	3	7	2			bounty_hunter
 expertise_bh_armor_eng_3	1	3	7	3			bounty_hunter
 expertise_bh_armor_eng_4	1	3	7	4			bounty_hunter
-expertise_bh_armor_rgb_1	1	4	7	1			bounty_hunter
-expertise_bh_armor_rgb_2	1	4	7	2			bounty_hunter
-expertise_bh_armor_rgb_3	1	4	7	3			bounty_hunter
+expertise_bh_armor_rgb_1	1	4	6	1			bounty_hunter
+expertise_bh_armor_rgb_2	1	4	6	2			bounty_hunter
+expertise_bh_armor_rgb_3	1	4	6	3			bounty_hunter
+expertise_bh_survival_instinct_1	1	4	7	1			bounty_hunter
+expertise_bh_survival_instinct_2	1	4	7	2			bounty_hunter
 expertise_bh_armor_duelist_1	1	5	7	1			bounty_hunter
 expertise_fs_general_enhanced_strength_1	4	1	3	1			force_sensitive
 expertise_fs_general_enhanced_strength_2	4	1	3	2			force_sensitive

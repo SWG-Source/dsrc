@@ -596,6 +596,16 @@ public class combat_actions extends script.systems.combat.combat_base {
         return SCRIPT_CONTINUE;
     }
 
+    private void reduceBountyHunterCooldown(obj_id self, String commandName, String skillMod) throws InterruptedException {
+        int reduction = getEnhancedSkillStatisticModifierUncapped(self, skillMod);
+        if (reduction > 0) {
+            float baseCooldown = getBaseCooldownTime(commandName);
+            if (baseCooldown > 0) {
+                setCommandTimerValue(self, TIMER_COOLDOWN, Math.max(0.0f, baseCooldown - reduction / 10.0f));
+            }
+        }
+    }
+
     public int bh_sh_0(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException {
         if (!healing.isDamaged(self)) {
             sendSystemMessage(self, new string_id("healing", "no_damage_to_heal_self"));
@@ -604,6 +614,7 @@ public class combat_actions extends script.systems.combat.combat_base {
         if (!combatStandardAction("bh_sh_0", self, target, params, "", "")) {
             return SCRIPT_OVERRIDE;
         }
+        reduceBountyHunterCooldown(self, "bh_sh_0", "expertise_cooldown_line_sh");
         return SCRIPT_CONTINUE;
     }
 
@@ -615,6 +626,7 @@ public class combat_actions extends script.systems.combat.combat_base {
         if (!combatStandardAction("bh_sh_1", self, target, params, "", "")) {
             return SCRIPT_OVERRIDE;
         }
+        reduceBountyHunterCooldown(self, "bh_sh_1", "expertise_cooldown_line_sh");
         return SCRIPT_CONTINUE;
     }
 
@@ -626,6 +638,7 @@ public class combat_actions extends script.systems.combat.combat_base {
         if (!combatStandardAction("bh_sh_2", self, target, params, "", "")) {
             return SCRIPT_OVERRIDE;
         }
+        reduceBountyHunterCooldown(self, "bh_sh_2", "expertise_cooldown_line_sh");
         return SCRIPT_CONTINUE;
     }
 
@@ -637,6 +650,7 @@ public class combat_actions extends script.systems.combat.combat_base {
         if (!combatStandardAction("bh_sh_3", self, target, params, "", "")) {
             return SCRIPT_OVERRIDE;
         }
+        reduceBountyHunterCooldown(self, "bh_sh_3", "expertise_cooldown_line_sh");
         return SCRIPT_CONTINUE;
     }
 
