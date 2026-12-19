@@ -47,7 +47,7 @@ public class imperial_empire_day_mara_jade extends script.base_script
     public boolean imperial_empire_day_mara_jade_condition_isChampion(obj_id player, obj_id npc) throws InterruptedException
     {
         faceTo(npc, player);
-        return hasCompletedCollectionSlot(player, holiday.REMEMBRANCE_DAY_CHAMPION_BADGE);
+        return holiday.hasEmpireDayChampion(player, holiday.IMPERIAL_PLAYER);
     }
     public boolean imperial_empire_day_mara_jade_condition_completed7thQuest(obj_id player, obj_id npc) throws InterruptedException
     {
@@ -112,10 +112,7 @@ public class imperial_empire_day_mara_jade extends script.base_script
     }
     public void imperial_empire_day_mara_jade_action_grantMissionTwo(obj_id player, obj_id npc) throws InterruptedException
     {
-        if (getCollectionSlotValue(player, holiday.IMPERIAL_RESCUE_START_SLOT) <= 0)
-        {
-            modifyCollectionSlotValue(player, holiday.IMPERIAL_RESCUE_START_SLOT, 1);
-        }
+        holiday.startEmpireDayActivity(player, holiday.IMPERIAL_RESCUE_START_SLOT);
         holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_IMP_COMBAT_02, false);
     }
     public void imperial_empire_day_mara_jade_action_revokeMission2Regrant(obj_id player, obj_id npc) throws InterruptedException

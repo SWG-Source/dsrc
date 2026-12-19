@@ -4462,7 +4462,7 @@ public class buff_handler extends script.base_script
         {
             buff.removeBuff(self, holiday.BUFF_IMPERIAL_RECRUITMENT_COUNTER);
         }
-        modifyCollectionSlotValue(self, holiday.IMPERIAL_RECRUITING_COUNTER_SLOT, 1);
+        holiday.advanceEmpireDayActivity(self, holiday.IMPERIAL_RECRUITING_COUNTER_SLOT);
         play2dNonLoopingSound(self, groundquests.MUSIC_QUEST_COMPLETED);
         setObjVar(self, holiday.EMPIRE_DAY_RECRUITMENT_LOCKED_OUT, true);
         holiday.setEventLockOutTimeStamp(self, holiday.EMPIRE_DAY_RECRUITMENT_TIMESTAMP);
@@ -4492,7 +4492,7 @@ public class buff_handler extends script.base_script
         {
             buff.removeBuff(self, holiday.BUFF_REBEL_RESISTANCE_COUNTER);
         }
-        modifyCollectionSlotValue(self, holiday.REBEL_RESISTANCE_COUNTER_SLOT, 1);
+        holiday.advanceEmpireDayActivity(self, holiday.REBEL_RESISTANCE_COUNTER_SLOT);
         play2dNonLoopingSound(self, groundquests.MUSIC_QUEST_COMPLETED);
         setObjVar(self, holiday.EMPIRE_DAY_RESISTANCE_LOCKED_OUT, true);
         holiday.setEventLockOutTimeStamp(self, holiday.EMPIRE_DAY_RESISTANCE_TIMESTAMP);
@@ -4522,7 +4522,7 @@ public class buff_handler extends script.base_script
         {
             buff.removeBuff(self, holiday.BUFF_IMPERIAL_ANTIPROPAGANDA_COUNTER);
         }
-        modifyCollectionSlotValue(self, holiday.IMPERIAL_ANTIPROP_COUNTER_SLOT, 1);
+        holiday.advanceEmpireDayActivity(self, holiday.IMPERIAL_ANTIPROP_COUNTER_SLOT);
         play2dNonLoopingSound(self, groundquests.MUSIC_QUEST_COMPLETED);
         setObjVar(self, holiday.EMPIRE_DAY_PROPAGANDA_LOCKED_OUT, true);
         holiday.setEventLockOutTimeStamp(self, holiday.EMPIRE_DAY_PROPAGANDA_TIMESTAMP);
@@ -4552,7 +4552,7 @@ public class buff_handler extends script.base_script
         {
             buff.removeBuff(self, holiday.BUFF_REBEL_PLAYER_VANDAL_COUNTER);
         }
-        modifyCollectionSlotValue(self, holiday.REBEL_VANDAL_COUNTER_SLOT, 1);
+        holiday.advanceEmpireDayActivity(self, holiday.REBEL_VANDAL_COUNTER_SLOT);
         play2dNonLoopingSound(self, groundquests.MUSIC_QUEST_COMPLETED);
         setObjVar(self, holiday.EMPIRE_DAY_VANDAL_LOCKED_OUT, true);
         holiday.setEventLockOutTimeStamp(self, holiday.EMPIRE_DAY_VANDAL_TIMESTAMP);

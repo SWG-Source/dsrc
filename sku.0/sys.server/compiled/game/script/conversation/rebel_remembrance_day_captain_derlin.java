@@ -31,7 +31,7 @@ public class rebel_remembrance_day_captain_derlin extends script.base_script
     public boolean rebel_remembrance_day_captain_derlin_condition_hasResistanceCollectionPrerequisite(obj_id player, obj_id npc) throws InterruptedException
     {
         faceTo(npc, player);
-        return hasCompletedCollectionSlotPrereq(player, holiday.REBEL_RESISTANCE_COUNTER_SLOT);
+        return holiday.hasEmpireDayPrerequisite(player, holiday.REBEL_RESISTANCE_COUNTER_SLOT);
     }
     public boolean rebel_remembrance_day_captain_derlin_condition_alreadyDoingVandal(obj_id player, obj_id npc) throws InterruptedException
     {
@@ -46,12 +46,12 @@ public class rebel_remembrance_day_captain_derlin extends script.base_script
     public boolean rebel_remembrance_day_captain_derlin_condition_hasVandalCollectionPrerequisite(obj_id player, obj_id npc) throws InterruptedException
     {
         faceTo(npc, player);
-        return hasCompletedCollectionSlotPrereq(player, holiday.REBEL_VANDAL_COUNTER_SLOT);
+        return holiday.hasEmpireDayPrerequisite(player, holiday.REBEL_VANDAL_COUNTER_SLOT);
     }
     public boolean rebel_remembrance_day_captain_derlin_condition_hasRemembranceDayBadge(obj_id player, obj_id npc) throws InterruptedException
     {
         faceTo(npc, player);
-        return hasCompletedCollectionSlot(player, holiday.REMEMBRANCE_DAY_CHAMPION_BADGE);
+        return holiday.hasEmpireDayChampion(player, holiday.REBEL_PLAYER);
     }
     public boolean rebel_remembrance_day_captain_derlin_condition_isQualifiedResistanceSpecialForces(obj_id player, obj_id npc) throws InterruptedException
     {
@@ -86,12 +86,12 @@ public class rebel_remembrance_day_captain_derlin extends script.base_script
     public boolean rebel_remembrance_day_captain_derlin_condition_hasCompletedResistanceCollection(obj_id player, obj_id npc) throws InterruptedException
     {
         faceTo(npc, player);
-        return hasCompletedCollection(player, holiday.REBEL_RESISTANCE_COLLECTION);
+        return holiday.completedEmpireDayActivity(player, holiday.REBEL_RESISTANCE_COLLECTION);
     }
     public boolean rebel_remembrance_day_captain_derlin_condition_hasCompletedVandalCollection(obj_id player, obj_id npc) throws InterruptedException
     {
         faceTo(npc, player);
-        return hasCompletedCollection(player, holiday.REBEL_VANDAL_COLLECTION);
+        return holiday.completedEmpireDayActivity(player, holiday.REBEL_VANDAL_COLLECTION);
     }
     public boolean rebel_remembrance_day_captain_derlin_condition_isLockedOutOfEvents(obj_id player, obj_id npc) throws InterruptedException
     {
@@ -181,12 +181,12 @@ public class rebel_remembrance_day_captain_derlin extends script.base_script
     public boolean rebel_remembrance_day_captain_derlin_condition_isNeutralImperial(obj_id player, obj_id npc) throws InterruptedException
     {
         faceTo(npc, player);
-        return ((getCollectionSlotValue(player, holiday.IMPERIAL_RECRUITING_COUNTER_SLOT) > 0) && !hasCompletedCollection(player, holiday.IMPERIAL_RECRUITING_COLLECTION) || (getCollectionSlotValue(player, holiday.IMPERIAL_ANTIPROP_COUNTER_SLOT) > 0) && !hasCompletedCollection(player, holiday.IMPERIAL_ANTIPROP_COLLECTION));
+        return (holiday.hasEmpireDayProgress(player, holiday.IMPERIAL_RECRUITING_COUNTER_SLOT, holiday.IMPERIAL_RECRUITING_COLLECTION) || holiday.hasEmpireDayProgress(player, holiday.IMPERIAL_ANTIPROP_COUNTER_SLOT, holiday.IMPERIAL_ANTIPROP_COLLECTION));
     }
     public boolean rebel_remembrance_day_captain_derlin_condition_isNewNeutralPlayer(obj_id player, obj_id npc) throws InterruptedException
     {
         faceTo(npc, player);
-        return ((getCollectionSlotValue(player, holiday.REBEL_RESISTANCE_START_SLOT) <= 0) && (getCollectionSlotValue(player, holiday.REBEL_VANDAL_START_SLOT) <= 0));
+        return (!holiday.hasEmpireDayProgress(player, holiday.REBEL_RESISTANCE_START_SLOT, null) && !holiday.hasEmpireDayProgress(player, holiday.REBEL_VANDAL_START_SLOT, null));
     }
     public boolean rebel_remembrance_day_captain_derlin_condition_isNeutralImperialButRebel(obj_id player, obj_id npc) throws InterruptedException
     {
@@ -199,14 +199,14 @@ public class rebel_remembrance_day_captain_derlin extends script.base_script
     }
     public boolean rebel_remembrance_day_captain_derlin_condition_isNeutralAlignedIncompleteCollections(obj_id player, obj_id npc) throws InterruptedException
     {
-        return ((getCollectionSlotValue(player, holiday.REBEL_VANDAL_START_SLOT) > 0) && !hasCompletedCollection(player, holiday.REBEL_VANDAL_COLLECTION) || (getCollectionSlotValue(player, holiday.REBEL_RESISTANCE_START_SLOT) > 0) && !hasCompletedCollection(player, holiday.REBEL_RESISTANCE_COLLECTION));
+        return (holiday.hasEmpireDayProgress(player, holiday.REBEL_VANDAL_START_SLOT, holiday.REBEL_VANDAL_COLLECTION) || holiday.hasEmpireDayProgress(player, holiday.REBEL_RESISTANCE_START_SLOT, holiday.REBEL_RESISTANCE_COLLECTION));
     }
     public boolean rebel_remembrance_day_captain_derlin_condition_hasBothImpAndRebKioskCollections(obj_id player, obj_id npc) throws InterruptedException
     {
         faceTo(npc, player);
-        if ((getCollectionSlotValue(player, holiday.IMPERIAL_RECRUITING_COUNTER_SLOT) > 0) && !hasCompletedCollection(player, holiday.IMPERIAL_RECRUITING_COLLECTION) || (getCollectionSlotValue(player, holiday.IMPERIAL_ANTIPROP_COUNTER_SLOT) > 0) && !hasCompletedCollection(player, holiday.IMPERIAL_ANTIPROP_COLLECTION))
+        if (holiday.hasEmpireDayProgress(player, holiday.IMPERIAL_RECRUITING_COUNTER_SLOT, holiday.IMPERIAL_RECRUITING_COLLECTION) || holiday.hasEmpireDayProgress(player, holiday.IMPERIAL_ANTIPROP_COUNTER_SLOT, holiday.IMPERIAL_ANTIPROP_COLLECTION))
         {
-            if ((getCollectionSlotValue(player, holiday.REBEL_RESISTANCE_COUNTER_SLOT) > 0) && !hasCompletedCollection(player, holiday.REBEL_RESISTANCE_COLLECTION) || (getCollectionSlotValue(player, holiday.REBEL_VANDAL_COUNTER_SLOT) > 0) && !hasCompletedCollection(player, holiday.REBEL_VANDAL_COLLECTION))
+            if (holiday.hasEmpireDayProgress(player, holiday.REBEL_RESISTANCE_COUNTER_SLOT, holiday.REBEL_RESISTANCE_COLLECTION) || holiday.hasEmpireDayProgress(player, holiday.REBEL_VANDAL_COUNTER_SLOT, holiday.REBEL_VANDAL_COLLECTION))
             {
                 return true;
             }
@@ -219,26 +219,15 @@ public class rebel_remembrance_day_captain_derlin extends script.base_script
     }
     public void rebel_remembrance_day_captain_derlin_action_setSFResistanceEventOnPlayer(obj_id player, obj_id npc) throws InterruptedException
     {
-        if (getCollectionSlotValue(player, holiday.REBEL_RESISTANCE_START_SLOT) <= 0)
-        {
-            rebel_remembrance_day_captain_derlin_action_setResistanceCollectionStarterSlot(player, npc);
-        }
+        rebel_remembrance_day_captain_derlin_action_setResistanceCollectionStarterSlot(player, npc);
         buff.applyBuff(player, holiday.BUFF_REB_EMPIREDAY_RESISTANCE_SF);
     }
     public void rebel_remembrance_day_captain_derlin_action_resetBothCollections(obj_id player, obj_id npc) throws InterruptedException
     {
         if (rebel_remembrance_day_captain_derlin_condition_hasCompletedResistanceCollection(player, npc) && rebel_remembrance_day_captain_derlin_condition_hasCompletedVandalCollection(player, npc))
         {
-            String[] resistanceSlotsInCollection = getAllCollectionSlotsInCollection(holiday.REBEL_RESISTANCE_COLLECTION);
-            for (String s1 : resistanceSlotsInCollection) {
-                long collectionSlotValue = getCollectionSlotValue(player, s1) * -1;
-                modifyCollectionSlotValue(player, s1, collectionSlotValue);
-            }
-            String[] slotsInCollection = getAllCollectionSlotsInCollection(holiday.REBEL_VANDAL_COLLECTION);
-            for (String s : slotsInCollection) {
-                long collectionSlotValue = getCollectionSlotValue(player, s) * -1;
-                modifyCollectionSlotValue(player, s, collectionSlotValue);
-            }
+            holiday.resetCompletedEmpireDayActivity(player, holiday.REBEL_RESISTANCE_COLLECTION);
+            holiday.resetCompletedEmpireDayActivity(player, holiday.REBEL_VANDAL_COLLECTION);
             rebel_remembrance_day_captain_derlin_action_setResistanceCollectionStarterSlot(player, npc);
             rebel_remembrance_day_captain_derlin_action_setVandalCollectionStarterSlot(player, npc);
         }
@@ -266,10 +255,7 @@ public class rebel_remembrance_day_captain_derlin extends script.base_script
     }
     public void rebel_remembrance_day_captain_derlin_action_setSFVandalEventOnPlayer(obj_id player, obj_id npc) throws InterruptedException
     {
-        if (getCollectionSlotValue(player, holiday.REBEL_VANDAL_START_SLOT) <= 0)
-        {
-            rebel_remembrance_day_captain_derlin_action_setVandalCollectionStarterSlot(player, npc);
-        }
+        rebel_remembrance_day_captain_derlin_action_setVandalCollectionStarterSlot(player, npc);
         buff.applyBuff(player, holiday.BUFF_REB_EMPIREDAY_VANDAL_SF);
     }
     public void rebel_remembrance_day_captain_derlin_action_giveWedgeAntillesWaypoint(obj_id player, obj_id npc) throws InterruptedException
@@ -320,26 +306,20 @@ public class rebel_remembrance_day_captain_derlin extends script.base_script
     }
     public void rebel_remembrance_day_captain_derlin_action_setResistanceCollectionStarterSlot(obj_id player, obj_id npc) throws InterruptedException
     {
-        modifyCollectionSlotValue(player, holiday.REBEL_RESISTANCE_START_SLOT, 1);
+        holiday.startEmpireDayActivity(player, holiday.REBEL_RESISTANCE_START_SLOT);
     }
     public void rebel_remembrance_day_captain_derlin_action_setVandalCollectionStarterSlot(obj_id player, obj_id npc) throws InterruptedException
     {
-        modifyCollectionSlotValue(player, holiday.REBEL_VANDAL_START_SLOT, 1);
+        holiday.startEmpireDayActivity(player, holiday.REBEL_VANDAL_START_SLOT);
     }
     public void rebel_remembrance_day_captain_derlin_action_setCombatantResistanceEventOnPlayer(obj_id player, obj_id npc) throws InterruptedException
     {
-        if (getCollectionSlotValue(player, holiday.REBEL_RESISTANCE_START_SLOT) <= 0)
-        {
-            rebel_remembrance_day_captain_derlin_action_setResistanceCollectionStarterSlot(player, npc);
-        }
+        rebel_remembrance_day_captain_derlin_action_setResistanceCollectionStarterSlot(player, npc);
         buff.applyBuff(player, holiday.BUFF_REB_EMPIREDAY_RESISTANCE_COMBATANT);
     }
     public void rebel_remembrance_day_captain_derlin_action_setCombatantVandalEventOnPlayer(obj_id player, obj_id npc) throws InterruptedException
     {
-        if (getCollectionSlotValue(player, holiday.REBEL_VANDAL_START_SLOT) <= 0)
-        {
-            rebel_remembrance_day_captain_derlin_action_setVandalCollectionStarterSlot(player, npc);
-        }
+        rebel_remembrance_day_captain_derlin_action_setVandalCollectionStarterSlot(player, npc);
         buff.applyBuff(player, holiday.BUFF_REB_EMPIREDAY_VANDAL_COMBATANT);
     }
     public void rebel_remembrance_day_captain_derlin_action_makeNeutralRebel(obj_id player, obj_id npc) throws InterruptedException
@@ -359,7 +339,7 @@ public class rebel_remembrance_day_captain_derlin extends script.base_script
     public void rebel_remembrance_day_captain_derlin_action_removeImpCollections(obj_id player, obj_id npc) throws InterruptedException
     {
         String playerName = getPlayerFullName(player);
-        if (!collection.removeCollectionForRealsies(player, holiday.IMPERIAL_RECRUITING_COLLECTION))
+        if (!holiday.removeUnfinishedEmpireDayActivity(player, holiday.IMPERIAL_RECRUITING_COLLECTION))
         {
             CustomerServiceLog("holidayEvent", "derlin_conversation.removeImpCollections: ERROR. Player: (" + player + ") " + playerName + " was UNABLE to remove their Imperial collection " + holiday.IMPERIAL_RECRUITING_COLLECTION + " and fix themselves to continue doing Kiosk events.");
         }
@@ -367,7 +347,7 @@ public class rebel_remembrance_day_captain_derlin extends script.base_script
         {
             CustomerServiceLog("holidayEvent", "derlin_conversation.removeImpCollections: Player: (" + player + ") " + playerName + " was able to remove their Imperial collection " + holiday.IMPERIAL_RECRUITING_COLLECTION + " and fix themselves to continue doing Kiosk events.");
         }
-        if (!collection.removeCollectionForRealsies(player, holiday.IMPERIAL_ANTIPROP_COLLECTION))
+        if (!holiday.removeUnfinishedEmpireDayActivity(player, holiday.IMPERIAL_ANTIPROP_COLLECTION))
         {
             CustomerServiceLog("holidayEvent", "derlin_conversation.removeImpCollections: ERROR. Player: (" + player + ") " + playerName + " was UNABLE to remove their Imperial collection " + holiday.IMPERIAL_ANTIPROP_COLLECTION + " and fix themselves to continue doing Kiosk events.");
         }

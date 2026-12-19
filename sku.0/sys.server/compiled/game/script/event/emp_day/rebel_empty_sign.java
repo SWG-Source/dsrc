@@ -30,7 +30,7 @@ public class rebel_empty_sign extends script.base_script
         {
             return SCRIPT_CONTINUE;
         }
-        if (!hasCompletedCollectionSlotPrereq(player, holiday.REBEL_RESISTANCE_COUNTER_SLOT))
+        if (!holiday.hasEmpireDayPrerequisite(player, holiday.REBEL_RESISTANCE_COUNTER_SLOT))
         {
             return SCRIPT_CONTINUE;
         }
@@ -60,7 +60,7 @@ public class rebel_empty_sign extends script.base_script
         {
             return SCRIPT_CONTINUE;
         }
-        if (!hasCompletedCollectionSlotPrereq(player, holiday.REBEL_RESISTANCE_COUNTER_SLOT))
+        if (!holiday.hasEmpireDayPrerequisite(player, holiday.REBEL_RESISTANCE_COUNTER_SLOT))
         {
             return SCRIPT_CONTINUE;
         }

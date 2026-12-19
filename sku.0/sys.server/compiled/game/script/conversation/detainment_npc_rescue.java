@@ -70,18 +70,12 @@ public class detainment_npc_rescue extends script.base_script
         if (disguise.startsWith("reb_"))
         {
             LOG("empire_day_trigger", "CONVERSATION: imp disguise found, reb collection");
-            if (hasCompletedCollectionSlotPrereq(player, holiday.IMPERIAL_RESCUE_COUNTER_SLOT))
-            {
-                modifyCollectionSlotValue(player, holiday.IMPERIAL_RESCUE_COUNTER_SLOT, 1);
-            }
+            holiday.advanceEmpireDayActivity(player, holiday.IMPERIAL_RESCUE_COUNTER_SLOT);
         }
         else 
         {
             LOG("empire_day_trigger", "CONVERSATION: imp disguise found, reb collection");
-            if (hasCompletedCollectionSlotPrereq(player, holiday.REBEL_RESCUE_COUNTER_SLOT))
-            {
-                modifyCollectionSlotValue(player, holiday.REBEL_RESCUE_COUNTER_SLOT, 1);
-            }
+            holiday.advanceEmpireDayActivity(player, holiday.REBEL_RESCUE_COUNTER_SLOT);
         }
         groundquests.sendSignal(player, "hasReceivedDisguise");
         location mobLoc = getLocation(npc);

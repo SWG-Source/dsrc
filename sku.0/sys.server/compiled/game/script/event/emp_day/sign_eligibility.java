@@ -25,6 +25,6 @@ public final class sign_eligibility extends script.base_script
         // only their unfinished activity. The sign also checks its buff and prerequisites.
         String otherSide = side == holiday.IMPERIAL_PLAYER ? holiday.PLANET_VAR_PLAYER_FACTION_REB : holiday.PLANET_VAR_PLAYER_FACTION_IMP;
         return !hasObjVar(player, holiday.PLAYER_EMPIRE_DAY_NEUTRAL + otherSide)
-                && getCollectionSlotValue(player, starter) > 0 && !hasCompletedCollection(player, collection);
+                && holiday.hasEmpireDayProgress(player, starter, collection);
     }
 }

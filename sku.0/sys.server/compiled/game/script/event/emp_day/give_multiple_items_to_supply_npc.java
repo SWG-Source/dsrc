@@ -228,17 +228,17 @@ public class give_multiple_items_to_supply_npc extends script.base_script
         if (faction == holiday.IMPERIAL_PLAYER)
         {
             blog("give_multiple_items_to_supply_npc.incrementCollection IMPERIAL.");
-            if (getCollectionSlotValue(player, holiday.IMPERIAL_ENGINEERING_START_SLOT) <= 0)
+            if (!holiday.hasEmpireDayProgress(player, holiday.IMPERIAL_ENGINEERING_START_SLOT, null))
             {
                 blog("give_multiple_items_to_supply_npc.incrementCollection IMPERIAL start slot not found.");
                 return false;
             }
-            if (!modifyCollectionSlotValue(player, holiday.IMPERIAL_ENGINEERING_COUNTER_SLOT, 1))
+            if (!holiday.advanceEmpireDayActivity(player, holiday.IMPERIAL_ENGINEERING_COUNTER_SLOT))
             {
                 blog("give_multiple_items_to_supply_npc.incrementCollection COULDNT MODIFY COLLECTION.");
                 return false;
             }
-            if (hasCompletedCollection(player, holiday.IMPERIAL_ENGINEERING_COLLECTION))
+            if (holiday.completedEmpireDayActivity(player, holiday.IMPERIAL_ENGINEERING_COLLECTION))
             {
                 faceTo(npc, player);
                 doAnimationAction(npc, "celebrate");
@@ -246,15 +246,15 @@ public class give_multiple_items_to_supply_npc extends script.base_script
         }
         else 
         {
-            if (getCollectionSlotValue(player, holiday.REBEL_ENGINEERING_START_SLOT) <= 0)
+            if (!holiday.hasEmpireDayProgress(player, holiday.REBEL_ENGINEERING_START_SLOT, null))
             {
                 return false;
             }
-            if (!modifyCollectionSlotValue(player, holiday.REBEL_ENGINEERING_COUNTER_SLOT, 1))
+            if (!holiday.advanceEmpireDayActivity(player, holiday.REBEL_ENGINEERING_COUNTER_SLOT))
             {
                 return false;
             }
-            if (hasCompletedCollection(player, holiday.REBEL_ENGINEERING_COLLECTION))
+            if (holiday.completedEmpireDayActivity(player, holiday.REBEL_ENGINEERING_COLLECTION))
             {
                 faceTo(npc, player);
                 doAnimationAction(npc, "celebrate");

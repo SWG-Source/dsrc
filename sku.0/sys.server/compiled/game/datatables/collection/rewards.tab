@@ -376,6 +376,26 @@ remembrance_day_vandal_event	0.1		remembrance_day_vandal_badge_2009		col_reward_
 remembrance_day_engineering_quest	0.1		remembrance_day_engineering_badge_2009		col_reward_rebel_gcw_500_01_01,item_empire_day_rebel_token												Badge, Title, Remembrance Day Token, GCW Points & XP
 remembrance_day_performance_quest	0.1		remembrance_day_performance_badge_2009		col_reward_rebel_gcw_500_01_01,item_empire_day_rebel_token												Badge, Remembrance Day Token, GCW Points & XP
 remembrance_day_rescue_quest	0.1		remembrance_day_rescue_badge_2009		col_reward_rebel_gcw_500_01_01,item_empire_day_rebel_token												Badge, Remembrance Day Token, GCW Points & XP
+empire_day_recruiting_event_2010	0.1		empire_day_recruiter_badge_2010		col_reward_imperial_gcw_500_01_01,item_empire_day_imperial_token												Badge, Empire Day Token, GCW Points & XP
+empire_day_anti_propaganda_event_2010	0.1		empire_day_anti_propaganda_badge_2010		col_reward_imperial_gcw_500_01_01,item_empire_day_imperial_token												Badge, Title, Empire Day Token, GCW Points & XP
+empire_day_engineering_quest_2010	0.1		empire_day_engineering_badge_2010		col_reward_imperial_gcw_500_01_01,item_empire_day_imperial_token												Badge, GCW Points & XP
+empire_day_performance_quest_2010	0.1		empire_day_performance_badge_2010		col_reward_imperial_gcw_500_01_01,item_empire_day_imperial_token												Badge, Empire Day Token, GCW Points & XP
+empire_day_rescue_quest_2010	0.1		empire_day_rescue_badge_2010		col_reward_imperial_gcw_500_01_01,item_empire_day_imperial_token												Badge, Empire Day Token, GCW Points & XP
+remembrance_day_resistance_event_2010	0.1		remembrance_day_resistance_badge_2010		col_reward_rebel_gcw_500_01_01,item_empire_day_rebel_token												Badge, Remembrance Day Token, GCW Points & XP
+remembrance_day_vandal_event_2010	0.1		remembrance_day_vandal_badge_2010		col_reward_rebel_gcw_500_01_01,item_empire_day_rebel_token												Badge, Title, Remembrance Day Token, GCW Points & XP
+remembrance_day_engineering_quest_2010	0.1		remembrance_day_engineering_badge_2010		col_reward_rebel_gcw_500_01_01,item_empire_day_rebel_token												Badge, Title, Remembrance Day Token, GCW Points & XP
+remembrance_day_performance_quest_2010	0.1		remembrance_day_performance_badge_2010		col_reward_rebel_gcw_500_01_01,item_empire_day_rebel_token												Badge, Remembrance Day Token, GCW Points & XP
+remembrance_day_rescue_quest_2010	0.1		remembrance_day_rescue_badge_2010		col_reward_rebel_gcw_500_01_01,item_empire_day_rebel_token												Badge, Remembrance Day Token, GCW Points & XP
+empire_day_recruiting_event_2011	0.1		empire_day_recruiter_badge_2011		col_reward_imperial_gcw_500_01_01,item_empire_day_imperial_token												Badge, Empire Day Token, GCW Points & XP
+empire_day_anti_propaganda_event_2011	0.1		empire_day_anti_propaganda_badge_2011		col_reward_imperial_gcw_500_01_01,item_empire_day_imperial_token												Badge, Title, Empire Day Token, GCW Points & XP
+empire_day_engineering_quest_2011	0.1		empire_day_engineering_badge_2011		col_reward_imperial_gcw_500_01_01,item_empire_day_imperial_token												Badge, GCW Points & XP
+empire_day_performance_quest_2011	0.1		empire_day_performance_badge_2011		col_reward_imperial_gcw_500_01_01,item_empire_day_imperial_token												Badge, Empire Day Token, GCW Points & XP
+empire_day_rescue_quest_2011	0.1		empire_day_rescue_badge_2011		col_reward_imperial_gcw_500_01_01,item_empire_day_imperial_token												Badge, Empire Day Token, GCW Points & XP
+remembrance_day_resistance_event_2011	0.1		remembrance_day_resistance_badge_2011		col_reward_rebel_gcw_500_01_01,item_empire_day_rebel_token												Badge, Remembrance Day Token, GCW Points & XP
+remembrance_day_vandal_event_2011	0.1		remembrance_day_vandal_badge_2011		col_reward_rebel_gcw_500_01_01,item_empire_day_rebel_token												Badge, Title, Remembrance Day Token, GCW Points & XP
+remembrance_day_engineering_quest_2011	0.1		remembrance_day_engineering_badge_2011		col_reward_rebel_gcw_500_01_01,item_empire_day_rebel_token												Badge, Title, Remembrance Day Token, GCW Points & XP
+remembrance_day_performance_quest_2011	0.1		remembrance_day_performance_badge_2011		col_reward_rebel_gcw_500_01_01,item_empire_day_rebel_token												Badge, Remembrance Day Token, GCW Points & XP
+remembrance_day_rescue_quest_2011	0.1		remembrance_day_rescue_badge_2011		col_reward_rebel_gcw_500_01_01,item_empire_day_rebel_token												Badge, Remembrance Day Token, GCW Points & XP
 mail_opt_in_2					item_mail_opt_in_2_reward												An Architects Rendition of a Nabooian City Hall
 buddy_02_01_01			buddy_02_02_01														
 buddy_02_02_02			buddy_02_03_01														

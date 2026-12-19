@@ -139,6 +139,11 @@ public class collection extends script.base_script
             }
             CustomerServiceLog("CollectionComplete: ", "Player " + getFirstName(player) + "(" + player + ") has completed " + collectionName + " and was granted Slot" + slotName + ".");
         }
+        if ((collectionName.startsWith("empire_day_") || collectionName.startsWith("remembrance_day_"))
+                && collectionName.equals(utils.getStringScriptVar(player, holiday.EMPIRE_DAY_BADGE_ONLY)))
+        {
+            return true;
+        }
         int xpAmount = 0;
         boolean spaceType = false;
         int isSpaceXP = dataTableGetInt(collection.COLLECTION_REWARD_TABLE, collectionName, "is_space_xp");

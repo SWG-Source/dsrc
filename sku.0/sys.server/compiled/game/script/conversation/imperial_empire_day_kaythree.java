@@ -60,12 +60,12 @@ public class imperial_empire_day_kaythree extends script.base_script
     public boolean imperial_empire_day_kaythree_condition_hasRecoveryCollectionPrerequisite(obj_id player, obj_id npc) throws InterruptedException
     {
         faceTo(npc, player);
-        return hasCompletedCollectionSlotPrereq(player, holiday.IMPERIAL_ANTIPROP_COUNTER_SLOT);
+        return holiday.hasEmpireDayPrerequisite(player, holiday.IMPERIAL_ANTIPROP_COUNTER_SLOT);
     }
     public boolean imperial_empire_day_kaythree_condition_isChampion(obj_id player, obj_id npc) throws InterruptedException
     {
         faceTo(npc, player);
-        return hasCompletedCollectionSlot(player, holiday.EMPIRE_DAY_CHAMPION_BADGE);
+        return holiday.hasEmpireDayChampion(player, holiday.IMPERIAL_PLAYER);
     }
     public boolean imperial_empire_day_kaythree_condition_hasCompletedEntertainerTwoNotThree(obj_id player, obj_id npc) throws InterruptedException
     {
@@ -118,7 +118,7 @@ public class imperial_empire_day_kaythree extends script.base_script
     {
         if (imperial_empire_day_kaythree_condition_isNeutralPlayer(player, npc))
         {
-            return (((getCollectionSlotValue(player, holiday.REBEL_ENGINEERING_START_SLOT) > 0) && !hasCompletedCollection(player, holiday.REBEL_ENGINEERING_COLLECTION)) || ((getCollectionSlotValue(player, holiday.REBEL_ENTERTAINER_START_SLOT) > 0) && !hasCompletedCollection(player, holiday.REBEL_ENTERTAINER_COLLECTION)));
+            return (holiday.hasEmpireDayProgress(player, holiday.REBEL_ENGINEERING_START_SLOT, holiday.REBEL_ENGINEERING_COLLECTION) || holiday.hasEmpireDayProgress(player, holiday.REBEL_ENTERTAINER_START_SLOT, holiday.REBEL_ENTERTAINER_COLLECTION));
         }
         return false;
     }
@@ -203,10 +203,7 @@ public class imperial_empire_day_kaythree extends script.base_script
     public void imperial_empire_day_kaythree_action_grantDomesticsMissionOne(obj_id player, obj_id npc) throws InterruptedException
     {
         holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_01_DOMESTICS, false);
-        if (getCollectionSlotValue(player, holiday.IMPERIAL_ENGINEERING_START_SLOT) <= 0)
-        {
-            imperial_empire_day_kaythree_action_grantEngineeringCollectionStart(player, npc);
-        }
+        imperial_empire_day_kaythree_action_grantEngineeringCollectionStart(player, npc);
     }
     public void imperial_empire_day_kaythree_action_grantDomesticsMissionTwo(obj_id player, obj_id npc) throws InterruptedException
     {
@@ -242,7 +239,7 @@ public class imperial_empire_day_kaythree extends script.base_script
     public void imperial_empire_day_kaythree_action_grantEntertainerOne(obj_id player, obj_id npc) throws InterruptedException
     {
         holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_IMP_ENTERTAINER_01, false);
-        modifyCollectionSlotValue(player, holiday.IMPERIAL_ENTERTAINER_START_SLOT, 1);
+        holiday.startEmpireDayActivity(player, holiday.IMPERIAL_ENTERTAINER_START_SLOT);
     }
     public void imperial_empire_day_kaythree_action_grantEntertainerTwo(obj_id player, obj_id npc) throws InterruptedException
     {
@@ -270,25 +267,16 @@ public class imperial_empire_day_kaythree extends script.base_script
     public void imperial_empire_day_kaythree_action_entertainerSendSignalIncrementCollection(obj_id player, obj_id npc) throws InterruptedException
     {
         groundquests.sendSignal(player, "creditReceived");
-        if (hasCompletedCollectionSlotPrereq(player, holiday.IMPERIAL_ENTERTAINER_COUNTER_SLOT))
-        {
-            modifyCollectionSlotValue(player, holiday.IMPERIAL_ENTERTAINER_COUNTER_SLOT, 1);
-        }
+        holiday.advanceEmpireDayActivity(player, holiday.IMPERIAL_ENTERTAINER_COUNTER_SLOT);
     }
     public void imperial_empire_day_kaythree_action_grantEngineeringCollectionStart(obj_id player, obj_id npc) throws InterruptedException
     {
-        if (getCollectionSlotValue(player, holiday.IMPERIAL_ENGINEERING_START_SLOT) <= 0)
-        {
-            modifyCollectionSlotValue(player, holiday.IMPERIAL_ENGINEERING_START_SLOT, 1);
-        }
+        holiday.startEmpireDayActivity(player, holiday.IMPERIAL_ENGINEERING_START_SLOT);
     }
     public void imperial_empire_day_kaythree_action_grantEngineeringMissionOne(obj_id player, obj_id npc) throws InterruptedException
     {
         holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_01_ENG, false);
-        if (getCollectionSlotValue(player, holiday.IMPERIAL_ENGINEERING_START_SLOT) <= 0)
-        {
-            imperial_empire_day_kaythree_action_grantEngineeringCollectionStart(player, npc);
-        }
+        imperial_empire_day_kaythree_action_grantEngineeringCollectionStart(player, npc);
     }
     public void imperial_empire_day_kaythree_action_grantEngineeringMissionTwo(obj_id player, obj_id npc) throws InterruptedException
     {
@@ -313,10 +301,7 @@ public class imperial_empire_day_kaythree extends script.base_script
     public void imperial_empire_day_kaythree_action_grantMunitionsMissionOne(obj_id player, obj_id npc) throws InterruptedException
     {
         holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_01_MUNITIONS, false);
-        if (getCollectionSlotValue(player, holiday.IMPERIAL_ENGINEERING_START_SLOT) <= 0)
-        {
-            imperial_empire_day_kaythree_action_grantEngineeringCollectionStart(player, npc);
-        }
+        imperial_empire_day_kaythree_action_grantEngineeringCollectionStart(player, npc);
     }
     public void imperial_empire_day_kaythree_action_grantMunitionsMissionTwo(obj_id player, obj_id npc) throws InterruptedException
     {
@@ -341,10 +326,7 @@ public class imperial_empire_day_kaythree extends script.base_script
     public void imperial_empire_day_kaythree_action_grantStructuresMissionOne(obj_id player, obj_id npc) throws InterruptedException
     {
         holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_01_STRUC, false);
-        if (getCollectionSlotValue(player, holiday.IMPERIAL_ENGINEERING_START_SLOT) <= 0)
-        {
-            imperial_empire_day_kaythree_action_grantEngineeringCollectionStart(player, npc);
-        }
+        imperial_empire_day_kaythree_action_grantEngineeringCollectionStart(player, npc);
     }
     public void imperial_empire_day_kaythree_action_grantStructuresMissionTwo(obj_id player, obj_id npc) throws InterruptedException
     {

@@ -24,6 +24,17 @@ public class player_collection extends script.base_script
     public static final string_id SID_INTERRUPTED_DAMAGED = new string_id("quest/groundquests", "countdown_interrupted_damaged");
     public static final string_id SID_INVIS_COLLECTION_FAIL = new string_id("collection", "invis_collection_failed");
     public static final int GCW_INSURGENT_LOCKOUT = 3600;
+    public int creditEmpireDayActivity(obj_id self, dictionary params) throws InterruptedException
+    {
+        String counter = params.getString("counter");
+        if (self.isAuthoritative() && counter != null && counter.endsWith("_counter")
+                && (counter.startsWith("empire_day_") || counter.startsWith("remembrance_day_")))
+        {
+            holiday.advanceEmpireDayActivity(self, counter);
+        }
+        return SCRIPT_CONTINUE;
+    }
+
     public int OnCollectionSlotModified(obj_id self, String bookName, String pageName, String collectionName, String slotName, boolean isCounterTypeSlot, int previousValue, int currentValue, int maxSlotValue, boolean slotCompleted) throws InterruptedException
     {
         if (bookName.equals(badge.BADGE_BOOK))

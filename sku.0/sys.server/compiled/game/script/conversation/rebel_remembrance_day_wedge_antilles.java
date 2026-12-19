@@ -54,7 +54,7 @@ public class rebel_remembrance_day_wedge_antilles extends script.base_script
     public boolean rebel_remembrance_day_wedge_antilles_condition_isChampion(obj_id player, obj_id npc) throws InterruptedException
     {
         faceTo(npc, player);
-        return hasCompletedCollectionSlot(player, holiday.REMEMBRANCE_DAY_CHAMPION_BADGE);
+        return holiday.hasEmpireDayChampion(player, holiday.REBEL_PLAYER);
     }
     public boolean rebel_remembrance_day_wedge_antilles_condition_completed7thQuest(obj_id player, obj_id npc) throws InterruptedException
     {
@@ -124,10 +124,7 @@ public class rebel_remembrance_day_wedge_antilles extends script.base_script
     }
     public void rebel_remembrance_day_wedge_antilles_action_grantMissionTwo(obj_id player, obj_id npc) throws InterruptedException
     {
-        if (getCollectionSlotValue(player, holiday.REBEL_RESCUE_START_SLOT) <= 0)
-        {
-            modifyCollectionSlotValue(player, holiday.REBEL_RESCUE_START_SLOT, 1);
-        }
+        holiday.startEmpireDayActivity(player, holiday.REBEL_RESCUE_START_SLOT);
         holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_REB_COMBAT_02, false);
     }
     public void rebel_remembrance_day_wedge_antilles_action_revokeMission2Regrant(obj_id player, obj_id npc) throws InterruptedException

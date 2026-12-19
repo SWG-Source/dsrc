@@ -31,7 +31,7 @@ public class rebel_resistance_sign extends script.base_script
         {
             return SCRIPT_CONTINUE;
         }
-        if (!hasCompletedCollectionSlotPrereq(player, holiday.IMPERIAL_ANTIPROP_COUNTER_SLOT))
+        if (!holiday.hasEmpireDayPrerequisite(player, holiday.IMPERIAL_ANTIPROP_COUNTER_SLOT))
         {
             return SCRIPT_CONTINUE;
         }
@@ -61,7 +61,7 @@ public class rebel_resistance_sign extends script.base_script
         {
             return SCRIPT_CONTINUE;
         }
-        if (!hasCompletedCollectionSlotPrereq(player, holiday.IMPERIAL_ANTIPROP_COUNTER_SLOT))
+        if (!holiday.hasEmpireDayPrerequisite(player, holiday.IMPERIAL_ANTIPROP_COUNTER_SLOT))
         {
             sendSystemMessage(player, SID_COLLECTION_NOT_FLAGGED);
             return SCRIPT_CONTINUE;

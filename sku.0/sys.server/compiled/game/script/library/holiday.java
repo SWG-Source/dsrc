@@ -618,6 +618,176 @@ public class holiday extends script.base_script
             return "You are NOT eligible for the Champion of Remembrance Day badge from Princess Leia.";
         }
     }
+    // The 2009 activity keys are unsuffixed. Champion badges use a year in every edition.
+    private static String empireDayActivity(String key, int year)
+    {
+        return year == 2009 ? key : key + "_" + year;
+    }
+
+    private static String empireDayChampion(int faction, int year)
+    {
+        return (faction == IMPERIAL_PLAYER ? "empire_day_champion_badge_" : "remembrance_day_champion_badge_") + year;
+    }
+
+    public static boolean hasEmpireDayChampion(obj_id player, int faction) throws InterruptedException
+    {
+        for (int year = 2009; year <= 2011; year++)
+        {
+            if (isEmpireDayYear(year) && hasCompletedCollectionSlot(player, empireDayChampion(faction, year)))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static String nextEmpireDayChampion(obj_id player, int faction) throws InterruptedException
+    {
+        for (int year = 2009; year <= 2011; year++)
+        {
+            if (isEmpireDayYear(year) && !hasCompletedCollectionSlot(player, empireDayChampion(IMPERIAL_PLAYER, year))
+                    && !hasCompletedCollectionSlot(player, empireDayChampion(REBEL_PLAYER, year)))
+            {
+                return empireDayChampion(faction, year);
+            }
+        }
+        return null;
+    }
+
+    public static void startEmpireDayActivity(obj_id player, String starter) throws InterruptedException
+    {
+        for (int year = 2009; year <= 2011; year++)
+        {
+            if (isEmpireDayYear(year) && !hasCompletedCollectionSlot(player, empireDayActivity(starter, year)))
+            {
+                modifyCollectionSlotValue(player, empireDayActivity(starter, year), 1);
+            }
+        }
+    }
+
+    public static boolean hasEmpireDayPrerequisite(obj_id player, String counter) throws InterruptedException
+    {
+        for (int year = 2009; year <= 2011; year++)
+        {
+            if (isEmpireDayYear(year) && hasCompletedCollectionSlotPrereq(player, empireDayActivity(counter, year)))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean hasEmpireDayProgress(obj_id player, String slot, String unfinishedCollection) throws InterruptedException
+    {
+        for (int year = 2009; year <= 2011; year++)
+        {
+            if (isEmpireDayYear(year) && getCollectionSlotValue(player, empireDayActivity(slot, year)) > 0
+                    && (unfinishedCollection == null || !hasCompletedCollection(player, empireDayActivity(unfinishedCollection, year))))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean completedEmpireDayActivity(obj_id player, String activity) throws InterruptedException
+    {
+        boolean active = false;
+        for (int year = 2009; year <= 2011; year++)
+        {
+            if (isEmpireDayYear(year))
+            {
+                active = true;
+                if (!hasCompletedCollection(player, empireDayActivity(activity, year)))
+                {
+                    return false;
+                }
+            }
+        }
+        return active;
+    }
+
+    static final String EMPIRE_DAY_BADGE_ONLY = "empireDay.badgeOnly";
+
+    public static boolean advanceEmpireDayActivity(obj_id player, String counter) throws InterruptedException
+    {
+        // Forward one activity, not separate slot changes, when the player
+        // belongs to another game server. Its collection callbacks run there.
+        if (!player.isAuthoritative())
+        {
+            dictionary params = new dictionary();
+            params.put("counter", counter);
+            return messageTo(player, "creditEmpireDayActivity", params, 0.0f, false);
+        }
+        boolean advanced = false;
+        boolean rewarded = false;
+        for (int year = 2009; year <= 2011; year++)
+        {
+            String slot = empireDayActivity(counter, year);
+            if (!isEmpireDayYear(year) || !hasCompletedCollectionSlotPrereq(player, slot) || hasCompletedCollectionSlot(player, slot))
+            {
+                continue;
+            }
+            // OnCollectionSlotModified runs inside modifyCollectionSlotValue. If one
+            // action finishes several editions, only the first pays items and XP.
+            boolean badgeOnly = rewarded;
+            if (badgeOnly)
+            {
+                String[] info = getCollectionSlotInfo(slot);
+                if (info == null || info.length != COLLECTION_INFO_ARRAY_SIZE)
+                {
+                    continue;
+                }
+                utils.setScriptVar(player, EMPIRE_DAY_BADGE_ONLY, info[COLLECTION_INFO_INDEX_COLLECTION]);
+            }
+            try
+            {
+                if (modifyCollectionSlotValue(player, slot, 1))
+                {
+                    advanced = true;
+                    rewarded |= hasCompletedCollectionSlot(player, slot);
+                }
+            }
+            finally
+            {
+                if (badgeOnly)
+                {
+                    utils.removeScriptVar(player, EMPIRE_DAY_BADGE_ONLY);
+                }
+            }
+        }
+        return advanced;
+    }
+
+    public static void resetCompletedEmpireDayActivity(obj_id player, String activity) throws InterruptedException
+    {
+        for (int year = 2009; year <= 2011; year++)
+        {
+            String key = empireDayActivity(activity, year);
+            if (isEmpireDayYear(year) && hasCompletedCollection(player, key))
+            {
+                for (String slot : getAllCollectionSlotsInCollection(key))
+                {
+                    modifyCollectionSlotValue(player, slot, -getCollectionSlotValue(player, slot));
+                }
+            }
+        }
+    }
+
+    public static boolean removeUnfinishedEmpireDayActivity(obj_id player, String activity) throws InterruptedException
+    {
+        boolean success = true;
+        for (int year = 2009; year <= 2011; year++)
+        {
+            String key = empireDayActivity(activity, year);
+            if (isEmpireDayYear(year) && !hasCompletedCollection(player, key))
+            {
+                success &= collection.removeCollectionForRealsies(player, key);
+            }
+        }
+        return success;
+    }
+
     public static boolean isEmpireDayPlayerEligible(obj_id player, int faction) throws InterruptedException
     {
         if (!isValidId(player) || !exists(player))
@@ -637,7 +807,7 @@ public class holiday extends script.base_script
         {
             return false;
         }
-        if (isPlayerConnected(player) && !isAwayFromKeyBoard(player) && !hasCompletedCollectionSlot(player, holiday.EMPIRE_DAY_CHAMPION_BADGE) && !hasCompletedCollectionSlot(player, holiday.REMEMBRANCE_DAY_CHAMPION_BADGE) && !isGod(player) && !isDead(player) && !ai_lib.isInCombat(player) && !isIncapacitated(player) && !utils.isFreeTrial(player) && isInWorldCell(player))
+        if (isPlayerConnected(player) && !isAwayFromKeyBoard(player) && nextEmpireDayChampion(player, faction) != null && !isGod(player) && !isDead(player) && !ai_lib.isInCombat(player) && !isIncapacitated(player) && !utils.isFreeTrial(player) && isInWorldCell(player))
         {
             return true;
         }
@@ -906,6 +1076,11 @@ public class holiday extends script.base_script
             CustomerServiceLog("holidayEvent", "imperial_npc.grantEmperorDayBadge: The list of winners was not found. Vader cannot give the player his badge.");
             return false;
         }
+        String champion = nextEmpireDayChampion(player, faction);
+        if (champion == null)
+        {
+            return false;
+        }
         boolean foundPlayerObjVar = false;
         for (int i = 0; i < listOfWinners.length; i++)
         {
@@ -926,24 +1101,19 @@ public class holiday extends script.base_script
         doAnimationAction(celeb, "nod_head_once");
         doAnimationAction(player, "bow2");
         utils.removeScriptVar(player, "emperorsDayBadge");
+        if (!badge.grantBadge(player, champion))
+        {
+            CustomerServiceLog("holidayEvent", "holiday.grantEmperorDayBadge: Failed to grant " + champion + " to " + player);
+            return false;
+        }
         if (faction == IMPERIAL_PLAYER)
         {
-            if (!badge.grantBadge(player, holiday.EMPIRE_DAY_CHAMPION_BADGE))
-            {
-                CustomerServiceLog("holidayEvent", "imperial_npc.grantEmperorDayBadge: Could not modify badge slot: " + holiday.EMPIRE_DAY_CHAMPION_BADGE + " for Player: " + player + ". Player cannot receive rewards from Vader!");
-                return false;
-            }
             factions.addFactionStanding(player, factions.FACTION_IMPERIAL, 250);
             prose_package pp2 = prose.getPackage(DARTH_BADGE_1);
             prose.setTT(pp2, player);
             chat.chat(celeb, player, pp2);
             CustomerServiceLog("holidayEvent", "imperial_npc.grantEmperorDayBadge: Player: " + player + " has received their badge.");
             return true;
-        }
-        if (!badge.grantBadge(player, holiday.REMEMBRANCE_DAY_CHAMPION_BADGE))
-        {
-            CustomerServiceLog("holidayEvent", "imperial_npc.grantEmperorDayBadge: Could not modify badge slot: " + holiday.EMPIRE_DAY_CHAMPION_BADGE + " for Player: " + player + ". Player cannot receive rewards from Vader!");
-            return false;
         }
         factions.addFactionStanding(player, factions.FACTION_REBEL, 250);
         prose_package pp2 = prose.getPackage(LEIA_BADGE_1);
@@ -1061,7 +1231,7 @@ public class holiday extends script.base_script
         {
             return false;
         }
-        if (!hasCompletedCollectionSlotPrereq(player, collectionSlot))
+        if (!hasEmpireDayPrerequisite(player, collectionSlot))
         {
             return false;
         }

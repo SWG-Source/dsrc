@@ -31,7 +31,7 @@ public class imperial_empire_day_major_tantor extends script.base_script
     public boolean imperial_empire_day_major_tantor_condition_hasRecruitmentCollectionPrerequisite(obj_id player, obj_id npc) throws InterruptedException
     {
         faceTo(npc, player);
-        return hasCompletedCollectionSlotPrereq(player, holiday.IMPERIAL_RECRUITING_COUNTER_SLOT);
+        return holiday.hasEmpireDayPrerequisite(player, holiday.IMPERIAL_RECRUITING_COUNTER_SLOT);
     }
     public boolean imperial_empire_day_major_tantor_condition_alreadyDoingPropaganda(obj_id player, obj_id npc) throws InterruptedException
     {
@@ -46,12 +46,12 @@ public class imperial_empire_day_major_tantor extends script.base_script
     public boolean imperial_empire_day_major_tantor_condition_hasPropagandaCollectionPrerequisite(obj_id player, obj_id npc) throws InterruptedException
     {
         faceTo(npc, player);
-        return hasCompletedCollectionSlotPrereq(player, holiday.IMPERIAL_ANTIPROP_COUNTER_SLOT);
+        return holiday.hasEmpireDayPrerequisite(player, holiday.IMPERIAL_ANTIPROP_COUNTER_SLOT);
     }
     public boolean imperial_empire_day_major_tantor_condition_hasEmpireDayBadge(obj_id player, obj_id npc) throws InterruptedException
     {
         faceTo(npc, player);
-        return hasCompletedCollectionSlot(player, holiday.EMPIRE_DAY_CHAMPION_BADGE);
+        return holiday.hasEmpireDayChampion(player, holiday.IMPERIAL_PLAYER);
     }
     public boolean imperial_empire_day_major_tantor_condition_isQualifiedRecruitmentSpecialForces(obj_id player, obj_id npc) throws InterruptedException
     {
@@ -86,12 +86,12 @@ public class imperial_empire_day_major_tantor extends script.base_script
     public boolean imperial_empire_day_major_tantor_condition_hasCompletedRecruitmentCollection(obj_id player, obj_id npc) throws InterruptedException
     {
         faceTo(npc, player);
-        return hasCompletedCollection(player, holiday.IMPERIAL_RECRUITING_COLLECTION);
+        return holiday.completedEmpireDayActivity(player, holiday.IMPERIAL_RECRUITING_COLLECTION);
     }
     public boolean imperial_empire_day_major_tantor_condition_hasCompletedPropagandaCollection(obj_id player, obj_id npc) throws InterruptedException
     {
         faceTo(npc, player);
-        return hasCompletedCollection(player, holiday.IMPERIAL_ANTIPROP_COLLECTION);
+        return holiday.completedEmpireDayActivity(player, holiday.IMPERIAL_ANTIPROP_COLLECTION);
     }
     public boolean imperial_empire_day_major_tantor_condition_isLockedOutOfEvents(obj_id player, obj_id npc) throws InterruptedException
     {
@@ -198,12 +198,12 @@ public class imperial_empire_day_major_tantor extends script.base_script
     public boolean imperial_empire_day_major_tantor_condition_isNeutralRebel(obj_id player, obj_id npc) throws InterruptedException
     {
         faceTo(npc, player);
-        return ((getCollectionSlotValue(player, holiday.REBEL_RESISTANCE_COUNTER_SLOT) > 0) && !hasCompletedCollection(player, holiday.REBEL_RESISTANCE_COLLECTION) || (getCollectionSlotValue(player, holiday.REBEL_VANDAL_COUNTER_SLOT) > 0) && !hasCompletedCollection(player, holiday.REBEL_VANDAL_COLLECTION));
+        return (holiday.hasEmpireDayProgress(player, holiday.REBEL_RESISTANCE_COUNTER_SLOT, holiday.REBEL_RESISTANCE_COLLECTION) || holiday.hasEmpireDayProgress(player, holiday.REBEL_VANDAL_COUNTER_SLOT, holiday.REBEL_VANDAL_COLLECTION));
     }
     public boolean imperial_empire_day_major_tantor_condition_isNewNeutralPlayer(obj_id player, obj_id npc) throws InterruptedException
     {
         faceTo(npc, player);
-        return ((getCollectionSlotValue(player, holiday.IMPERIAL_ANTIPROP_START_SLOT) <= 0) && (getCollectionSlotValue(player, holiday.IMPERIAL_RECRUITING_START_SLOT) <= 0));
+        return (!holiday.hasEmpireDayProgress(player, holiday.IMPERIAL_ANTIPROP_START_SLOT, null) && !holiday.hasEmpireDayProgress(player, holiday.IMPERIAL_RECRUITING_START_SLOT, null));
     }
     public boolean imperial_empire_day_major_tantor_condition_isNeutralRebelButImperial(obj_id player, obj_id npc) throws InterruptedException
     {
@@ -212,18 +212,18 @@ public class imperial_empire_day_major_tantor extends script.base_script
     }
     public boolean imperial_empire_day_major_tantor_condition_isNeutralAlignedIncompletedCollections(obj_id player, obj_id npc) throws InterruptedException
     {
-        return ((getCollectionSlotValue(player, holiday.IMPERIAL_ANTIPROP_START_SLOT) > 0) && !hasCompletedCollection(player, holiday.IMPERIAL_ANTIPROP_COLLECTION) || (getCollectionSlotValue(player, holiday.IMPERIAL_RECRUITING_START_SLOT) > 0) && !hasCompletedCollection(player, holiday.IMPERIAL_RECRUITING_COLLECTION));
+        return (holiday.hasEmpireDayProgress(player, holiday.IMPERIAL_ANTIPROP_START_SLOT, holiday.IMPERIAL_ANTIPROP_COLLECTION) || holiday.hasEmpireDayProgress(player, holiday.IMPERIAL_RECRUITING_START_SLOT, holiday.IMPERIAL_RECRUITING_COLLECTION));
     }
     public boolean imperial_empire_day_major_tantor_condition_isNeutralAligned(obj_id player, obj_id npc) throws InterruptedException
     {
-        return ((getCollectionSlotValue(player, holiday.IMPERIAL_ANTIPROP_START_SLOT) > 0) || (getCollectionSlotValue(player, holiday.IMPERIAL_RECRUITING_START_SLOT) > 0));
+        return (holiday.hasEmpireDayProgress(player, holiday.IMPERIAL_ANTIPROP_START_SLOT, null) || holiday.hasEmpireDayProgress(player, holiday.IMPERIAL_RECRUITING_START_SLOT, null));
     }
     public boolean imperial_empire_day_major_tantor_condition_hasBothRebAndImpKioskCollections(obj_id player, obj_id npc) throws InterruptedException
     {
         faceTo(npc, player);
-        if ((getCollectionSlotValue(player, holiday.IMPERIAL_RECRUITING_COUNTER_SLOT) > 0) && !hasCompletedCollection(player, holiday.IMPERIAL_RECRUITING_COLLECTION) || (getCollectionSlotValue(player, holiday.IMPERIAL_ANTIPROP_COUNTER_SLOT) > 0) && !hasCompletedCollection(player, holiday.IMPERIAL_ANTIPROP_COLLECTION))
+        if (holiday.hasEmpireDayProgress(player, holiday.IMPERIAL_RECRUITING_COUNTER_SLOT, holiday.IMPERIAL_RECRUITING_COLLECTION) || holiday.hasEmpireDayProgress(player, holiday.IMPERIAL_ANTIPROP_COUNTER_SLOT, holiday.IMPERIAL_ANTIPROP_COLLECTION))
         {
-            if ((getCollectionSlotValue(player, holiday.REBEL_RESISTANCE_COUNTER_SLOT) > 0) && !hasCompletedCollection(player, holiday.REBEL_RESISTANCE_COLLECTION) || (getCollectionSlotValue(player, holiday.REBEL_VANDAL_COUNTER_SLOT) > 0) && !hasCompletedCollection(player, holiday.REBEL_VANDAL_COLLECTION))
+            if (holiday.hasEmpireDayProgress(player, holiday.REBEL_RESISTANCE_COUNTER_SLOT, holiday.REBEL_RESISTANCE_COLLECTION) || holiday.hasEmpireDayProgress(player, holiday.REBEL_VANDAL_COUNTER_SLOT, holiday.REBEL_VANDAL_COLLECTION))
             {
                 return true;
             }
@@ -232,26 +232,15 @@ public class imperial_empire_day_major_tantor extends script.base_script
     }
     public void imperial_empire_day_major_tantor_action_setSFRecruitmentEventOnPlayer(obj_id player, obj_id npc) throws InterruptedException
     {
-        if (getCollectionSlotValue(player, holiday.IMPERIAL_RECRUITING_START_SLOT) <= 0)
-        {
-            imperial_empire_day_major_tantor_action_setRecruitmentCollectionStarterSlot(player, npc);
-        }
+        imperial_empire_day_major_tantor_action_setRecruitmentCollectionStarterSlot(player, npc);
         buff.applyBuff(player, holiday.BUFF_IMP_EMPIREDAY_RECRUITMENT_SF);
     }
     public void imperial_empire_day_major_tantor_action_resetPropagandaAndRecruitmentCollections(obj_id player, obj_id npc) throws InterruptedException
     {
         if (imperial_empire_day_major_tantor_condition_hasCompletedPropagandaCollection(player, npc) && imperial_empire_day_major_tantor_condition_hasCompletedRecruitmentCollection(player, npc))
         {
-            String[] recruitingSlotsInCollection = getAllCollectionSlotsInCollection(holiday.IMPERIAL_RECRUITING_COLLECTION);
-            for (String s1 : recruitingSlotsInCollection) {
-                long collectionSlotValue = getCollectionSlotValue(player, s1) * -1;
-                modifyCollectionSlotValue(player, s1, collectionSlotValue);
-            }
-            String[] slotsInCollection = getAllCollectionSlotsInCollection(holiday.IMPERIAL_ANTIPROP_COLLECTION);
-            for (String s : slotsInCollection) {
-                long collectionSlotValue = getCollectionSlotValue(player, s) * -1;
-                modifyCollectionSlotValue(player, s, collectionSlotValue);
-            }
+            holiday.resetCompletedEmpireDayActivity(player, holiday.IMPERIAL_RECRUITING_COLLECTION);
+            holiday.resetCompletedEmpireDayActivity(player, holiday.IMPERIAL_ANTIPROP_COLLECTION);
             imperial_empire_day_major_tantor_action_setPropagandaCollectionStarterSlot(player, npc);
             imperial_empire_day_major_tantor_action_setRecruitmentCollectionStarterSlot(player, npc);
         }
@@ -262,10 +251,7 @@ public class imperial_empire_day_major_tantor extends script.base_script
     }
     public void imperial_empire_day_major_tantor_action_setSFPropagandaEventOnPlayer(obj_id player, obj_id npc) throws InterruptedException
     {
-        if (getCollectionSlotValue(player, holiday.IMPERIAL_ANTIPROP_START_SLOT) <= 0)
-        {
-            imperial_empire_day_major_tantor_action_setPropagandaCollectionStarterSlot(player, npc);
-        }
+        imperial_empire_day_major_tantor_action_setPropagandaCollectionStarterSlot(player, npc);
         buff.applyBuff(player, holiday.BUFF_IMP_EMPIREDAY_ANTIPROP_SF);
     }
     public void imperial_empire_day_major_tantor_action_giveMaraKaythreeWaypoint(obj_id player, obj_id npc) throws InterruptedException
@@ -309,26 +295,20 @@ public class imperial_empire_day_major_tantor extends script.base_script
     }
     public void imperial_empire_day_major_tantor_action_setRecruitmentCollectionStarterSlot(obj_id player, obj_id npc) throws InterruptedException
     {
-        modifyCollectionSlotValue(player, holiday.IMPERIAL_RECRUITING_START_SLOT, 1);
+        holiday.startEmpireDayActivity(player, holiday.IMPERIAL_RECRUITING_START_SLOT);
     }
     public void imperial_empire_day_major_tantor_action_setPropagandaCollectionStarterSlot(obj_id player, obj_id npc) throws InterruptedException
     {
-        modifyCollectionSlotValue(player, holiday.IMPERIAL_ANTIPROP_START_SLOT, 1);
+        holiday.startEmpireDayActivity(player, holiday.IMPERIAL_ANTIPROP_START_SLOT);
     }
     public void imperial_empire_day_major_tantor_action_setCombatantRecruitmentEventOnPlayer(obj_id player, obj_id npc) throws InterruptedException
     {
-        if (getCollectionSlotValue(player, holiday.IMPERIAL_RECRUITING_START_SLOT) <= 0)
-        {
-            imperial_empire_day_major_tantor_action_setRecruitmentCollectionStarterSlot(player, npc);
-        }
+        imperial_empire_day_major_tantor_action_setRecruitmentCollectionStarterSlot(player, npc);
         buff.applyBuff(player, holiday.BUFF_IMP_EMPIREDAY_RECRUITMENT_COMBATANT);
     }
     public void imperial_empire_day_major_tantor_action_setCombatantPropagandaEventOnPlayer(obj_id player, obj_id npc) throws InterruptedException
     {
-        if (getCollectionSlotValue(player, holiday.IMPERIAL_ANTIPROP_START_SLOT) <= 0)
-        {
-            imperial_empire_day_major_tantor_action_setPropagandaCollectionStarterSlot(player, npc);
-        }
+        imperial_empire_day_major_tantor_action_setPropagandaCollectionStarterSlot(player, npc);
         buff.applyBuff(player, holiday.BUFF_IMP_EMPIREDAY_ANTIPROP_COMBATANT);
     }
     public void imperial_empire_day_major_tantor_action_setPropagandaTimeStampOnPlayer(obj_id player, obj_id npc) throws InterruptedException
@@ -391,7 +371,7 @@ public class imperial_empire_day_major_tantor extends script.base_script
     public void imperial_empire_day_major_tantor_action_removeRebCollections(obj_id player, obj_id npc) throws InterruptedException
     {
         String playerName = getPlayerFullName(player);
-        if (!collection.removeCollectionForRealsies(player, holiday.REBEL_RESISTANCE_COLLECTION))
+        if (!holiday.removeUnfinishedEmpireDayActivity(player, holiday.REBEL_RESISTANCE_COLLECTION))
         {
             CustomerServiceLog("holidayEvent", "derlin_conversation.removeImpCollections: ERROR. Player: (" + player + ") " + playerName + " was UNABLE to remove their Imperial collection " + holiday.REBEL_RESISTANCE_COLLECTION + " and fix themselves to continue doing Kiosk events.");
         }
@@ -399,7 +379,7 @@ public class imperial_empire_day_major_tantor extends script.base_script
         {
             CustomerServiceLog("holidayEvent", "derlin_conversation.removeImpCollections: Player: (" + player + ") " + playerName + " was able to remove their Imperial collection " + holiday.REBEL_RESISTANCE_COLLECTION + " and fix themselves to continue doing Kiosk events.");
         }
-        if (!collection.removeCollectionForRealsies(player, holiday.REBEL_VANDAL_COLLECTION))
+        if (!holiday.removeUnfinishedEmpireDayActivity(player, holiday.REBEL_VANDAL_COLLECTION))
         {
             CustomerServiceLog("holidayEvent", "derlin_conversation.removeImpCollections: ERROR. Player: (" + player + ") " + playerName + " was UNABLE to remove their Imperial collection " + holiday.REBEL_VANDAL_COLLECTION + " and fix themselves to continue doing Kiosk events.");
         }
