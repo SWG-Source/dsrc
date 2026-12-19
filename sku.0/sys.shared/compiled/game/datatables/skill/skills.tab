@@ -2348,10 +2348,10 @@ expertise_en_dramatic_flair_2	expertise_en_dramatic_flair_1																					
 expertise_en_dramatic_flair_3	expertise_en_dramatic_flair_2																					constitution_modified=15,strength_modified=15,stamina_modified=15				
 expertise_en_dramatic_flair_4	expertise_en_dramatic_flair_3																					constitution_modified=15,strength_modified=15,stamina_modified=15				
 expertise_en_strike_1	expertise																				en_strike_0					
-expertise_en_conditioned_vessel_1	expertise																					expertise_damage_weapon_6=5				
-expertise_en_conditioned_vessel_2	expertise_en_conditioned_vessel_1																					expertise_damage_weapon_6=5				
-expertise_en_conditioned_vessel_3	expertise_en_conditioned_vessel_2																					expertise_damage_weapon_6=5				
-expertise_en_conditioned_vessel_4	expertise_en_conditioned_vessel_3																					expertise_damage_weapon_6=5				
+expertise_en_conditioned_vessel_1	expertise																					expertise_damage_melee=5				
+expertise_en_conditioned_vessel_2	expertise_en_conditioned_vessel_1																					expertise_damage_melee=5				
+expertise_en_conditioned_vessel_3	expertise_en_conditioned_vessel_2																					expertise_damage_melee=5				
+expertise_en_conditioned_vessel_4	expertise_en_conditioned_vessel_3																					expertise_damage_melee=5				
 expertise_en_thought_as_action_1	expertise																					expertise_innate_protection_kinetic=300				
 expertise_en_thought_as_action_2	expertise_en_thought_as_action_1																					expertise_innate_protection_kinetic=300				
 expertise_en_thought_as_action_3	expertise_en_thought_as_action_2																					expertise_innate_protection_kinetic=300				
@@ -2362,10 +2362,10 @@ expertise_en_folded_inward_3	expertise_en_folded_inward_2																					ex
 expertise_en_folded_inward_4	expertise_en_folded_inward_3																					expertise_innate_protection_energy=300				
 expertise_en_thrill_1	expertise																				en_thrill					
 expertise_en_project_will_1	expertise_en_strike_1									expertise_en_strike_1											en_project_will_0					
-expertise_en_rising_spirit_1	expertise_en_conditioned_vessel_1									expertise_en_conditioned_vessel_4												expertise_undiminished_critical_unarmed=2				
-expertise_en_rising_spirit_2	expertise_en_rising_spirit_1																					expertise_undiminished_critical_unarmed=2				
-expertise_en_rising_spirit_3	expertise_en_rising_spirit_2																					expertise_undiminished_critical_unarmed=2				
-expertise_en_rising_spirit_4	expertise_en_rising_spirit_3																					expertise_undiminished_critical_unarmed=2				
+expertise_en_rising_spirit_1	expertise_en_conditioned_vessel_1									expertise_en_conditioned_vessel_4												expertise_undiminished_critical_melee=2				
+expertise_en_rising_spirit_2	expertise_en_rising_spirit_1																					expertise_undiminished_critical_melee=2				
+expertise_en_rising_spirit_3	expertise_en_rising_spirit_2																					expertise_undiminished_critical_melee=2				
+expertise_en_rising_spirit_4	expertise_en_rising_spirit_3																					expertise_undiminished_critical_melee=2				
 expertise_en_emotional_prescience_1	expertise																					expertise_glancing_blow_all=4				
 expertise_en_emotional_prescience_2	expertise_en_emotional_prescience_1																					expertise_glancing_blow_all=4				
 expertise_en_emotional_prescience_3	expertise_en_emotional_prescience_2																					expertise_glancing_blow_all=4				
