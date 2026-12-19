@@ -101,9 +101,11 @@ public class lifeday_tree extends script.base_script
             }
             if (item == action(year, true) && !hasObjVar(player, receipt(year)))
             {
-                if (!isGod(player) && getCurrentBirthDate() - getPlayerBirthDate(player) < 5)
+                if (year == 2010 ? !holiday.isLifeDayEligible2010(player)
+                        : !isGod(player) && getCurrentBirthDate() - getPlayerBirthDate(player) < 5)
                 {
-                    sendSystemMessage(player, NOT_OLD_ENOUGH);
+                    sendSystemMessage(player, year == 2010 && holiday.isLifeDayTrialAccount(player)
+                            ? new string_id("player_structure", "no_free_trial") : NOT_OLD_ENOUGH);
                     return SCRIPT_CONTINUE;
                 }
                 grantGift(player, year);

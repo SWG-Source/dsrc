@@ -2178,4 +2178,26 @@ public class holiday extends script.base_script
         int row = dataTableSearchColumnForString(quest, 0, table);
         return row >= 0 && dataTableGetInt(table, row, "available_" + year) == 1;
     }
+
+    // The stock GameServer's Client::isFreeTrialAccount() always returns false.
+    // Match the LoginServer and ConnectionServer checks for unconverted trials.
+    private static final int LIFE_DAY_FREE_TRIAL_2 = 0x20; // ClientSubscriptionFeature::FreeTrial2
+
+    public static boolean isLifeDayTrialAccount(obj_id player)
+    {
+        int subscription = getSubscriptionFeatureBits(player);
+        boolean trial = (subscription & (features.SUBSCRIPTION_FREE_TRIAL | LIFE_DAY_FREE_TRIAL_2)) != 0
+                && (subscription & features.SUBSCRIPTION_BASE) == 0;
+        return trial || isFreeTrialAccount(player);
+    }
+
+    public static boolean isLifeDayEligible2010(obj_id player) throws InterruptedException
+    {
+        if (!isIdValid(player) || !isPlayerConnected(player))
+        {
+            return false;
+        }
+        int born = getPlayerBirthDate(player);
+        return born > 0 && getCurrentBirthDate() - born >= 10 && !isLifeDayTrialAccount(player);
+    }
 }
