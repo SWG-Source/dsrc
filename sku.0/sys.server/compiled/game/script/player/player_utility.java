@@ -123,7 +123,12 @@ public class player_utility extends script.base_script
     }
     public int cmdGuildWaypoint(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
     {
-        waypoint_registry.open(self, params);
+        waypoint_registry.open(self, false, params);
+        return SCRIPT_CONTINUE;
+    }
+    public int cmdCityWaypoint(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
+    {
+        waypoint_registry.open(self, true, params);
         return SCRIPT_CONTINUE;
     }
     public int receiveWaypointRegistry(obj_id self, dictionary params) throws InterruptedException

@@ -18,44 +18,62 @@ public class waypoint_registry extends script.base_script
     private static final String REMOVE = "remove";
     private static final String COPY = "copy";
 
-    private static int registryId(obj_id player) throws InterruptedException
+    private static int registryId(obj_id player, boolean cityList) throws InterruptedException
     {
+        if (cityList)
+        {
+            int id = getCitizenOfCityId(player);
+            if (id > 0)
+                return id;
+            // The mayor is not necessarily in the ordinary citizen roster.
+            int[] cities = getAllCityIds();
+            if (cities == null)
+                return 0;
+            for (int candidate : cities)
+                if (cityGetLeader(candidate) == player)
+                    return candidate;
+            return 0;
+        }
         return getGuildId(player);
     }
 
-    private static obj_id master()
+    private static obj_id master(boolean cityList)
     {
-        return getMasterGuildObject();
+        return cityList ? getMasterCityObject() : getMasterGuildObject();
     }
 
-    private static boolean member(obj_id player, int id) throws InterruptedException
+    private static boolean member(obj_id player, int id, boolean cityList) throws InterruptedException
     {
         if (!isIdValid(player) || id <= 0)
             return false;
+        if (cityList)
+            return cityExists(id) && (city.isTheCityMayor(player, id) || city.isCitizenOfCity(player, id));
         return guildExists(id) && guildGetCountMembersOnly(id) >= 10 &&
                 (guildGetLeader(id) == player || (guildGetMemberPermissions(id, player) & guild.GUILD_PERMISSION_MEMBER) != 0);
     }
 
-    private static boolean admin(obj_id player, int id) throws InterruptedException
+    private static boolean admin(obj_id player, int id, boolean cityList) throws InterruptedException
     {
-        return waypoint_registry_rules.canAdministerGuild(id, player);
+        return cityList ? waypoint_registry_rules.canAdministerCity(id, player)
+                        : waypoint_registry_rules.canAdministerGuild(id, player);
     }
 
     // The radial action supplies just the waypoint ID. Resolve all data from the
     // caller's personal datapad, never from a global waypoint lookup alone.
-    public static void open(obj_id player, String params) throws InterruptedException
+    public static void open(obj_id player, boolean cityList, String params) throws InterruptedException
     {
-        int id = registryId(player);
-        if (!member(player, id))
+        int id = registryId(player, cityList);
+        if (!member(player, id, cityList))
         {
-            sendSystemMessageTestingOnly(player, "Guild waypoints require a guild with at least 10 members.");
+            sendSystemMessageTestingOnly(player, cityList ? "You must belong to a player city." :
+                    "Guild waypoints require a guild with at least 10 members.");
             return;
         }
         String requested = params == null ? "" : params.trim();
         dictionary request = new dictionary();
         if (!requested.isEmpty())
         {
-            if (!admin(player, id))
+            if (!admin(player, id, cityList))
                 return;
             obj_id[] own = getWaypointsInDatapad(player);
             if (own == null)
@@ -79,16 +97,16 @@ public class waypoint_registry extends script.base_script
         request.put("actor", player);
         request.put("registry", id);
         request.put("action", requested.isEmpty() ? LIST : ADD);
-        messageTo(master(), "requestWaypointRegistry", request, 0, false);
+        messageTo(master(cityList), "requestWaypointRegistry", request, 0, false);
     }
 
     // Only the authoritative master writes the list. Keep creation order and
     // stable row IDs so a stale page cannot operate on a replacement entry.
-    public static void handle(obj_id self, dictionary request) throws InterruptedException
+    public static void handle(obj_id self, boolean cityList, dictionary request) throws InterruptedException
     {
         int id = request.getInt("registry");
         obj_id actor = request.getObjId("actor");
-        if (!self.isAuthoritative() || self != master() || !member(actor, id))
+        if (!self.isAuthoritative() || self != master(cityList) || !member(actor, id, cityList))
             return;
         String root = ROOT + "." + id + ".";
         int[] order = getIntArrayObjVar(self, root + "order");
@@ -97,6 +115,7 @@ public class waypoint_registry extends script.base_script
         String action = request.getString("action");
         dictionary reply = new dictionary();
         reply.put("registry", id);
+        reply.put("cityList", cityList);
         reply.put("action", action);
         if (LIST.equals(action))
         {
@@ -118,7 +137,7 @@ public class waypoint_registry extends script.base_script
         }
         else if (ADD.equals(action))
         {
-            if (!admin(actor, id))
+            if (!admin(actor, id, cityList))
                 return;
             if (order.length >= CAPACITY)
             {
@@ -156,7 +175,7 @@ public class waypoint_registry extends script.base_script
             if (name == null)
                 return;
             reply.put("name", name);
-            if (REMOVE.equals(action) && admin(actor, id))
+            if (REMOVE.equals(action) && admin(actor, id, cityList))
             {
                 int[] next = Arrays.copyOf(order, order.length - 1);
                 System.arraycopy(order, index + 1, next, index, next.length - index);
@@ -182,14 +201,15 @@ public class waypoint_registry extends script.base_script
     public static void receive(obj_id player, dictionary reply) throws InterruptedException
     {
         int id = reply.getInt("registry");
-        if (!member(player, id) || registryId(player) != id)
+        boolean cityList = reply.getBoolean("cityList");
+        if (!member(player, id, cityList) || registryId(player, cityList) != id)
             return;
         String action = reply.getString("action");
-        String kind = "guild";
-        String group = guildGetName(id);
+        String kind = cityList ? "city" : "guild";
+        String group = cityList ? cityGetName(id) : guildGetName(id);
         if (LIST.equals(action))
         {
-            String title = "Guild Waypoints";
+            String title = cityList ? "City Waypoints" : "Guild Waypoints";
             int[] order = reply.getIntArray("order");
             if (order == null || order.length == 0)
             {
@@ -201,10 +221,11 @@ public class waypoint_registry extends script.base_script
             if (page < 0)
                 return;
             setSUIProperty(page, sui.LISTBOX_BTN_OK, sui.PROP_TEXT, "Download");
-            if (admin(player, id))
+            if (admin(player, id, cityList))
                 sui.listboxUseOtherButton(page, "Remove");
             dictionary state = new dictionary();
             state.put("registry", id);
+            state.put("cityList", cityList);
             state.put("order", order);
             utils.setScriptVar(player, PAGES + "." + page, state);
             showSUIPage(page);
@@ -230,8 +251,8 @@ public class waypoint_registry extends script.base_script
         }
         else
             confirmation = (ADD.equals(action) ? "create_" : "destroy_") + kind + "_waypoint_confirmation";
-        string_id sid = new string_id("guild", confirmation);
-        sendSystemMessageProse(player, prose.getPackage(sid, group, name, guildGetAbbrev(id)));
+        string_id sid = new string_id(cityList ? "city/city" : "guild", confirmation);
+        sendSystemMessageProse(player, prose.getPackage(sid, group, name, cityList ? "" : guildGetAbbrev(id)));
     }
 
     public static void select(obj_id player, dictionary params) throws InterruptedException
@@ -246,22 +267,23 @@ public class waypoint_registry extends script.base_script
         int row = sui.getListboxSelectedRow(params);
         if (order == null || row < 0 || row >= order.length)
             return;
+        boolean cityList = state.getBoolean("cityList");
         int id = state.getInt("registry");
-        if (!member(player, id) || registryId(player) != id)
+        if (!member(player, id, cityList) || registryId(player, cityList) != id)
             return;
-        if (button == sui.BP_REVERT && !admin(player, id))
+        if (button == sui.BP_REVERT && !admin(player, id, cityList))
             return;
         dictionary request = new dictionary();
         request.put("actor", player);
         request.put("registry", id);
         request.put("action", button == sui.BP_REVERT ? REMOVE : COPY);
         request.put("serial", order[row]);
-        messageTo(master(), "requestWaypointRegistry", request, 0, false);
+        messageTo(master(cityList), "requestWaypointRegistry", request, 0, false);
     }
 
-    public static void prune(obj_id self) throws InterruptedException
+    public static void prune(obj_id self, boolean cityList) throws InterruptedException
     {
-        if (!self.isAuthoritative() || self != master())
+        if (!self.isAuthoritative() || self != master(cityList))
             return;
         obj_var_list registries = getObjVarList(self, ROOT);
         if (registries == null)
@@ -270,7 +292,7 @@ public class waypoint_registry extends script.base_script
         {
             String key = registries.getObjVar(i).getName();
             int id = utils.stringToInt(key);
-            if (!(guildExists(id)))
+            if (!(cityList ? cityExists(id) : guildExists(id)))
                 removeObjVar(self, ROOT + "." + key);
         }
     }

@@ -31,8 +31,19 @@ public class master_city_object extends script.base_script
     public static final string_id PUBLIC_ELECTION_SUBJECT = new string_id("city/city", "public_election_subject");
     public static final string_id PUBLIC_ELECTION_BODY = new string_id("city/city", "public_election_body");
     public static final string_id SID_CITY_UPDATE_ETA = new string_id("city/city", "city_update_eta");
+    public int pruneWaypointRegistries(obj_id self, dictionary params) throws InterruptedException
+    {
+        waypoint_registry.prune(self, true);
+        return SCRIPT_CONTINUE;
+    }
+    public int requestWaypointRegistry(obj_id self, dictionary params) throws InterruptedException
+    {
+        waypoint_registry.handle(self, true, params);
+        return SCRIPT_CONTINUE;
+    }
     public int OnInitialize(obj_id self) throws InterruptedException
     {
+        messageTo(self, "pruneWaypointRegistries", null, 0, false);
         messageTo(self, "onCityUpdatePulse", null, CITY_PROCESS_INTERVAL, false);
         return SCRIPT_CONTINUE;
     }
@@ -40,6 +51,7 @@ public class master_city_object extends script.base_script
     {
         CustomerServiceLog("player_city", "--- City Update ---");
         updateCities(self, false);
+        waypoint_registry.prune(self, true);
         messageTo(self, "onCityUpdatePulse", null, CITY_PROCESS_INTERVAL, false);
         return SCRIPT_CONTINUE;
     }

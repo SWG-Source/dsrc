@@ -26,12 +26,12 @@ public class master_guild_object extends script.base_script
     public static final String VAR_NAMECHANGE_CHANGERS = VAR_NAMECHANGE + ".changers";
     public int pruneWaypointRegistries(obj_id self, dictionary params) throws InterruptedException
     {
-        waypoint_registry.prune(self);
+        waypoint_registry.prune(self, false);
         return SCRIPT_CONTINUE;
     }
     public int requestWaypointRegistry(obj_id self, dictionary params) throws InterruptedException
     {
-        waypoint_registry.handle(self, params);
+        waypoint_registry.handle(self, false, params);
         return SCRIPT_CONTINUE;
     }
     public int OnInitialize(obj_id self) throws InterruptedException
@@ -58,7 +58,7 @@ public class master_guild_object extends script.base_script
     {
         updateGuilds(self, false);
         updateGuildNameChanges(self, false);
-        waypoint_registry.prune(self);
+        waypoint_registry.prune(self, false);
         messageTo(self, "onGuildUpdatePulse", null, getGuildProcessInterval(), false);
         return SCRIPT_CONTINUE;
     }
