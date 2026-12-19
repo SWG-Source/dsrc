@@ -235,7 +235,7 @@ class_entertainer_phase4_02	class_entertainer_phase4	oneByFour	0	0	0	0	100	0		cl
 class_entertainer_phase4_03	class_entertainer_phase4_02	oneByFour	0	1	0	0	100	0		class_entertainer_phase4_02		entertainer	1772600	2664480							startDance+exotic,startMusic+jazz	body=2	craftDancePropJ,craftInstrumentGroupF		1	0
 class_entertainer_phase4_04	class_entertainer_phase4_03	oneByFour	0	1	0	0	100	0		class_entertainer_phase4_03		entertainer	2049600	3074500							prop_ribbon_spark,floorLights,startDance+exotic2,startDance+jazzy,startMusic+carnival	markings=2			1	0
 class_entertainer_phase4_05	class_entertainer_phase4_04	oneByFour	0	1	0	0	100	0		class_entertainer_phase4_04		entertainer	2365000	3540940							nalargon,startDance+exotic3,startDance+jazzy2,startMusic+virtuoso	markings=2,instrument_customization=55	craftInstrumentGroupFF		1	0
-class_entertainer_phase4_master	class_entertainer_phase4	oneByFour	0	1	0	0	100	0		class_entertainer_phase4_05		entertainer	2723800	3540940							xantha,prop_double_ribbon_spark,featuredSolo,startDance+exotic4,place_cantina,place_theater,valahorn	body=2,face=2,private_place_cantina=100,private_place_theater=100,cybernetic_psychosis_resistance=2	craftDancePropK,craftInstrumentGroupG		1	0
+class_entertainer_phase4_master	class_entertainer_phase4	oneByFour	0	1	0	0	100	0		class_entertainer_phase4_05		entertainer	2723800	3540940							xantha,prop_double_ribbon_spark,featuredSolo,startDance+exotic4,place_cantina,place_theater,valahorn	body=2,face=2,private_place_cantina=100,private_place_theater=100,cybernetic_psychosis_resistance=2,hair=1	craftDancePropK,craftInstrumentGroupG		1	0
 class_domestics_phase1	class	oneByFour	0	0	1	0	0	0						0											1	0
 class_domestics_phase1_novice	class_domestics_phase1	oneByFour	0	1	0	0	100	0				crafting	100	4810							access_fee	armor_customization=20,slope_move=25,surveying=20,general_assembly=20,general_experimentation=20,clothing_customization=20,cybernetic_psychosis_resistance=2	craftArtisanNewbieGroupA,craftArtisanNewbieGroupB,craftArtisanSurveyGroupA		1	0
 class_domestics_phase1_02	class_domestics_phase1	oneByFour	0	1	0	0	100	0		class_domestics_phase1_novice		crafting	3700	16120							premium_auctions	surveying=20,general_assembly=10,general_experimentation=10,clothing_customization=20,expertise_reverse_engineering_bonus=2	craftArtisanDomesticGroupA,craftArtisanToolGroupA		1	0
@@ -2322,7 +2322,7 @@ expertise_en_intense_performer_1	expertise																					expertise_en_insp
 expertise_en_intense_performer_2	expertise_en_intense_performer_1																					expertise_en_inspire_pulse_duration_increase=1				
 expertise_en_intense_performer_3	expertise_en_intense_performer_2																					expertise_en_inspire_pulse_duration_increase=1				
 expertise_en_intense_performer_4	expertise_en_intense_performer_3																					expertise_en_inspire_pulse_duration_increase=1				
-expertise_en_affability_1	expertise																					expertise_en_performance_increase=5				
+expertise_en_affability_1	expertise_en_improv_1									expertise_en_improv_1												expertise_en_performance_increase=5				
 expertise_en_affability_2	expertise_en_affability_1																					expertise_en_performance_increase=5				
 expertise_en_affability_3	expertise_en_affability_2																					expertise_en_performance_increase=5				
 expertise_en_affability_4	expertise_en_affability_3																					expertise_en_performance_increase=5				
@@ -2340,9 +2340,9 @@ expertise_en_inspired_warfare_1	expertise_en_inspired_reactions_4									expert
 expertise_en_inspired_warfare_2	expertise_en_inspired_warfare_1																					expertise_en_combat_buff_increase=1				
 expertise_en_inspired_warfare_3	expertise_en_inspired_warfare_2																					expertise_en_combat_buff_increase=1				
 expertise_en_inspired_warfare_4	expertise_en_inspired_warfare_3																					expertise_en_combat_buff_increase=1				
-expertise_en_improv_1	expertise_en_affability_4									expertise_en_affability_4												expertise_en_improv=1				
-expertise_en_holographic_mastery_1	expertise_en_holography_1									expertise_en_holography_1												expertise_en_holographic_additional_backup=1				
-expertise_en_holographic_mastery_2	expertise_en_holographic_mastery_1																					expertise_en_holographic_additional_backup=1				
+expertise_en_improv_1	expertise																					expertise_en_improv=1				
+expertise_en_holographic_mastery_1	expertise																					expertise_en_holographic_additional_backup=1				
+expertise_en_holographic_mastery_2	expertise																					expertise_en_holographic_additional_backup=1				
 expertise_en_dramatic_flair_1	expertise																					constitution_modified=15,strength_modified=15,stamina_modified=15				
 expertise_en_dramatic_flair_2	expertise_en_dramatic_flair_1																					constitution_modified=15,strength_modified=15,stamina_modified=15				
 expertise_en_dramatic_flair_3	expertise_en_dramatic_flair_2																					constitution_modified=15,strength_modified=15,stamina_modified=15				
