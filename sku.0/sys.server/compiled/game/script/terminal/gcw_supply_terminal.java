@@ -89,6 +89,11 @@ public class gcw_supply_terminal extends script.base_script
         {
             groundquests.sendSignal(player, "sliceTerminal");
             utils.setScriptVar(player, "gcw.maxTier", tier);
+            if (tier == 6 || tier == 8 || tier == 9 || tier == 10)
+            {
+                int standing = tier == 6 ? 5 : (tier - 6) * 5;
+                factions.addFactionStanding(player, "underworld", standing);
+            }
             if (tier == 4 || tier == 6 || tier == 8 || tier == 9 || tier == 10)
             {
                 obj_id pInv = utils.getInventoryContainer(player);
@@ -269,7 +274,10 @@ public class gcw_supply_terminal extends script.base_script
         else 
         {
             utils.setScriptVar(player, "gcw.tier", 0);
-            applyFatigue(player);
+            if (tier >= 3)
+            {
+                applyFatigue(player);
+            }
         }
         if (tier >= 9)
         {
