@@ -1,5 +1,6 @@
 package script.conversation;
 
+import script.library.holiday;
 import script.library.ai_lib;
 import script.library.chat;
 import script.library.groundquests;
@@ -42,7 +43,7 @@ public class loveday_disillusion_mr_love extends script.base_script
     }
     public boolean loveday_disillusion_mr_love_condition_questComplete(obj_id player, obj_id npc) throws InterruptedException
     {
-        return hasCompletedCollectionSlot(player, "loveday_2010_disillusion_quest");
+        return holiday.hasLoveDayActivity(player, "disillusion_quest");
     }
     public void loveday_disillusion_mr_love_action_petLoverSignal(obj_id player, obj_id npc) throws InterruptedException
     {

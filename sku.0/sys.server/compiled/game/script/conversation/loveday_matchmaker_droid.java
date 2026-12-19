@@ -70,10 +70,7 @@ public class loveday_matchmaker_droid extends script.base_script
             destroyObject(romanceSeekerCompanionControlDevice);
         }
         groundquests.sendSignal(player, "loveday_playing_cupid_02");
-        if (!hasCompletedCollectionSlot(player, "loveday_2010_playing_cupid"))
-        {
-            modifyCollectionSlotValue(player, "loveday_2010_playing_cupid", 1);
-        }
+        holiday.recordLoveDayActivity(player, "playing_cupid");
         if (companionType != null && companionType.length() > 0)
         {
             holiday.checkForAndGrantLovedayMatchmakingSlot(player, companionType);
@@ -263,6 +260,10 @@ public class loveday_matchmaker_droid extends script.base_script
     }
     public int OnStartNpcConversation(obj_id self, obj_id player) throws InterruptedException
     {
+        if (!holiday.loveDayQuestAvailable("loveday_playing_cupid"))
+        {
+            return SCRIPT_OVERRIDE;
+        }
         obj_id npc = self;
         if (ai_lib.isInCombat(npc) || ai_lib.isInCombat(player))
         {
@@ -355,6 +356,10 @@ public class loveday_matchmaker_droid extends script.base_script
     }
     public int OnNpcConversationResponse(obj_id self, String conversationId, obj_id player, string_id response) throws InterruptedException
     {
+        if (!holiday.loveDayQuestAvailable("loveday_playing_cupid"))
+        {
+            return SCRIPT_OVERRIDE;
+        }
         if (!conversationId.equals("loveday_matchmaker_droid"))
         {
             return SCRIPT_CONTINUE;

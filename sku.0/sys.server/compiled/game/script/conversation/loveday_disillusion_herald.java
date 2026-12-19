@@ -1,5 +1,6 @@
 package script.conversation;
 
+import script.library.holiday;
 import script.library.ai_lib;
 import script.library.chat;
 import script.library.groundquests;
@@ -22,7 +23,7 @@ public class loveday_disillusion_herald extends script.base_script
     }
     public boolean loveday_disillusion_herald_condition_questComplete(obj_id player, obj_id npc) throws InterruptedException
     {
-        return hasCompletedCollectionSlot(player, "loveday_2010_disillusion_quest");
+        return holiday.hasLoveDayActivity(player, "disillusion_quest");
     }
     public boolean loveday_disillusion_herald_condition_quest_love_note_Active(obj_id player, obj_id npc) throws InterruptedException
     {
@@ -160,6 +161,10 @@ public class loveday_disillusion_herald extends script.base_script
     }
     public int OnStartNpcConversation(obj_id self, obj_id player) throws InterruptedException
     {
+        if (!holiday.loveDayQuestAvailable("loveday_disillusion_pet_lover_v2"))
+        {
+            return SCRIPT_OVERRIDE;
+        }
         obj_id npc = self;
         if (ai_lib.isInCombat(npc) || ai_lib.isInCombat(player))
         {
@@ -234,6 +239,10 @@ public class loveday_disillusion_herald extends script.base_script
     }
     public int OnNpcConversationResponse(obj_id self, String conversationId, obj_id player, string_id response) throws InterruptedException
     {
+        if (!holiday.loveDayQuestAvailable("loveday_disillusion_pet_lover_v2"))
+        {
+            return SCRIPT_OVERRIDE;
+        }
         if (!conversationId.equals("loveday_disillusion_herald"))
         {
             return SCRIPT_CONTINUE;

@@ -1,5 +1,6 @@
 package script.conversation;
 
+import script.library.holiday;
 import script.library.ai_lib;
 import script.library.chat;
 import script.library.groundquests;
@@ -75,10 +76,7 @@ public class loveday_ewok_cardless_child extends script.base_script
             return false;
         }
         groundquests.sendSignal(player, "loveday_ewok_bundle_of_cards_complete");
-        if (!hasCompletedCollectionSlot(player, "loveday_2010_card_gathering"))
-        {
-            modifyCollectionSlotValue(player, "loveday_2010_card_gathering", 1);
-        }
+        holiday.recordLoveDayActivity(player, "card_gathering");
         int now = getCalendarTime();
         int secondsUntil = secondsUntilNextDailyTime(4, 0, 0);
         int then = now + secondsUntil;
@@ -172,6 +170,10 @@ public class loveday_ewok_cardless_child extends script.base_script
     }
     public int OnStartNpcConversation(obj_id self, obj_id player) throws InterruptedException
     {
+        if (!holiday.loveDayQuestAvailable("loveday_ewok_bundle_of_cards"))
+        {
+            return SCRIPT_OVERRIDE;
+        }
         obj_id npc = self;
         if (ai_lib.isInCombat(npc) || ai_lib.isInCombat(player))
         {
@@ -266,6 +268,10 @@ public class loveday_ewok_cardless_child extends script.base_script
     }
     public int OnNpcConversationResponse(obj_id self, String conversationId, obj_id player, string_id response) throws InterruptedException
     {
+        if (!holiday.loveDayQuestAvailable("loveday_ewok_bundle_of_cards"))
+        {
+            return SCRIPT_OVERRIDE;
+        }
         if (!conversationId.equals("loveday_ewok_cardless_child"))
         {
             return SCRIPT_CONTINUE;

@@ -259,16 +259,12 @@ public class holiday extends script.base_script
         "loveday_romance_seeker_familiar_female_03",
         "loveday_romance_seeker_familiar_female_04"
     };
-    public static final String[] MATCHMAKING_COMPANIONS_SLOTS = 
+    // Rows follow the male 01..04 and female 01..04 companion templates above.
+    private static final String[][] MATCHMAKING_NAMES =
     {
-        "loveday_2010_matched_jeffrey",
-        "loveday_2010_matched_matthew",
-        "loveday_2010_matched_gerald",
-        "loveday_2010_matched_daniel",
-        "loveday_2010_matched_caroline",
-        "loveday_2010_matched_francine",
-        "loveday_2010_matched_julia",
-        "loveday_2010_matched_ellen"
+        { "bob", "jim", "gary", "harvey", "jane", "betty", "margaret", "karen" },
+        { "jeffrey", "matthew", "gerald", "daniel", "caroline", "francine", "julia", "ellen" },
+        { "logan", "michael", "james", "steven", "amy", "cristina", "cera", "edie" }
     };
     public static final String[] ALL_IMPERIAL_CRATE_TEMPLATES = 
     {
@@ -499,10 +495,12 @@ public class holiday extends script.base_script
         int index = utils.getElementPositionInArray(MATCHMAKING_COMPANIONS, companionType);
         if (index > -1)
         {
-            String companionSlotName = MATCHMAKING_COMPANIONS_SLOTS[index];
-            if (!hasCompletedCollectionSlot(player, companionSlotName))
+            for (int year = 2009; year <= 2011; ++year)
             {
-                modifyCollectionSlotValue(player, companionSlotName, 1);
+                if (isLoveDayYear(year))
+                {
+                    recordLoveDaySlot(player, "loveday_" + year + "_matched_" + MATCHMAKING_NAMES[year - 2009][index]);
+                }
             }
         }
         return;
@@ -2199,5 +2197,88 @@ public class holiday extends script.base_script
         }
         int born = getPlayerBirthDate(player);
         return born > 0 && getCurrentBirthDate() - born >= 10 && !isLifeDayTrialAccount(player);
+    }
+
+    // The year is independent of the live switch for previously awarded post-event gifts.
+    private static String loveDaySelection()
+    {
+        String year = getConfigSetting("GameServer", "lovedayYear");
+        if (year == null)
+        {
+            return "2011";
+        }
+        year = year.trim();
+        if ("all".equalsIgnoreCase(year))
+        {
+            return "all";
+        }
+        return "2009".equals(year) || "2010".equals(year) || "2011".equals(year) ? year : null;
+    }
+
+    public static boolean isLoveDaySelected(int year)
+    {
+        String selection = loveDaySelection();
+        return year >= 2009 && year <= 2011 && ("all".equals(selection) || String.valueOf(year).equals(selection));
+    }
+
+    public static String getLoveDayYear()
+    {
+        String enabled = getConfigSetting("GameServer", "loveday");
+        return "true".equals(enabled) || "1".equals(enabled) ? loveDaySelection() : null;
+    }
+
+    public static boolean isLoveDayActive()
+    {
+        String events = getCurrentUniverseWideEvents();
+        return getLoveDayYear() != null && events != null && ("," + events + ",").contains(",loveday,");
+    }
+
+    public static boolean isLoveDayYear(int year)
+    {
+        return isLoveDayActive() && isLoveDaySelected(year);
+    }
+
+    private static final String LOVE_DAY_QUESTS = "datatables/spawning/holiday/loveday_quests.iff";
+
+    public static boolean loveDayQuestAvailable(String quest) throws InterruptedException
+    {
+        if (!isLoveDayActive())
+        {
+            return false;
+        }
+        int row = dataTableSearchColumnForString(quest, 0, LOVE_DAY_QUESTS);
+        return row >= 0 && dataTableGetInt(LOVE_DAY_QUESTS, row, "available_" + getLoveDayYear()) == 1;
+    }
+
+    // A shared activity counts once for each selected year. Its quest payout is issued only once.
+    public static boolean hasLoveDayActivity(obj_id player, String activity) throws InterruptedException
+    {
+        for (int year = 2009; year <= 2011; ++year)
+        {
+            if (isLoveDayYear(year) && !hasCompletedCollectionSlot(player, "loveday_" + year + "_" + activity))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public static void recordLoveDayActivity(obj_id player, String activity) throws InterruptedException
+    {
+        for (int year = 2009; year <= 2011; ++year)
+        {
+            if (isLoveDayYear(year))
+            {
+                recordLoveDaySlot(player, "loveday_" + year + "_" + activity);
+            }
+        }
+    }
+
+    private static void recordLoveDaySlot(obj_id player, String slot) throws InterruptedException
+    {
+        if (!hasCompletedCollectionSlot(player, slot))
+        {
+            modifyCollectionSlotValue(player, slot, 1);
+        }
     }
 }

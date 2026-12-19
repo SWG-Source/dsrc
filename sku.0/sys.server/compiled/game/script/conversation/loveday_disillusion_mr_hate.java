@@ -1,5 +1,6 @@
 package script.conversation;
 
+import script.library.holiday;
 import script.library.ai_lib;
 import script.library.chat;
 import script.library.groundquests;
@@ -22,7 +23,7 @@ public class loveday_disillusion_mr_hate extends script.base_script
     }
     public boolean loveday_disillusion_mr_hate_condition_taskComplete(obj_id player, obj_id npc) throws InterruptedException
     {
-        return groundquests.isTaskActive(player, "loveday_disillusion_mr_hate_v2", "loveday_disillusion_mr_hate_complete") || groundquests.isTaskActive(player, "loveday_disillusion_mr_hate_v2_noloot", "loveday_disillusion_mr_hate_complete") || hasCompletedCollectionSlot(player, "loveday_2010_disillusion_quest");
+        return groundquests.isTaskActive(player, "loveday_disillusion_mr_hate_v2", "loveday_disillusion_mr_hate_complete") || groundquests.isTaskActive(player, "loveday_disillusion_mr_hate_v2_noloot", "loveday_disillusion_mr_hate_complete") || holiday.hasLoveDayActivity(player, "disillusion_quest");
     }
     public void loveday_disillusion_mr_hate_action_taskSignal(obj_id player, obj_id npc) throws InterruptedException
     {

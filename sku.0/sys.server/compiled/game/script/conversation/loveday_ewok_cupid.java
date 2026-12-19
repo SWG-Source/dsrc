@@ -1,6 +1,7 @@
 package script.conversation;
 
 import script.*;
+import script.library.holiday;
 import script.library.ai_lib;
 import script.library.badge;
 import script.library.chat;
@@ -16,9 +17,34 @@ public class loveday_ewok_cupid extends script.base_script
     {
         return true;
     }
+    private static final String[] CUPID_BADGES = { "loveday_cupid_badge_09", "loveday_cupid_badge_10", "loveday_cupid_badge_11" };
+
+    private boolean hasSelectedBadges(obj_id player) throws InterruptedException
+    {
+        for (int i = 0; i < CUPID_BADGES.length; ++i)
+        {
+            if (holiday.isLoveDayYear(2009 + i) && !badge.hasBadge(player, CUPID_BADGES[i]))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private void grantSelectedBadges(obj_id player) throws InterruptedException
+    {
+        for (int i = 0; i < CUPID_BADGES.length; ++i)
+        {
+            if (holiday.isLoveDayYear(2009 + i) && !badge.hasBadge(player, CUPID_BADGES[i]))
+            {
+                badge.grantBadge(player, CUPID_BADGES[i]);
+            }
+        }
+    }
+
     public boolean loveday_ewok_cupid_condition_alreadyHasBadge(obj_id player, obj_id npc) throws InterruptedException
     {
-        return badge.hasBadge(player, "loveday_cupid_badge_10");
+        return hasSelectedBadges(player);
     }
     public boolean loveday_ewok_cupid_condition_hasCardBundle(obj_id player, obj_id npc) throws InterruptedException
     {
@@ -44,7 +70,7 @@ public class loveday_ewok_cupid extends script.base_script
     }
     public boolean loveday_ewok_cupid_condition_preparingToLeave_hasBadge(obj_id player, obj_id npc) throws InterruptedException
     {
-        return hasObjVar(npc, "preparingForDespawn") && badge.hasBadge(player, "loveday_cupid_badge_10");
+        return hasObjVar(npc, "preparingForDespawn") && hasSelectedBadges(player);
     }
     public void loveday_ewok_cupid_action_hearts_grantCupidBadge(obj_id player, obj_id npc) throws InterruptedException
     {
@@ -56,11 +82,8 @@ public class loveday_ewok_cupid extends script.base_script
             {
                 destroyObject(lovedayChakHearts);
             }
-            badge.grantBadge(player, "loveday_cupid_badge_10");
-            if (!hasCompletedCollectionSlot(player, "loveday_2010_found_kyoopid"))
-            {
-                modifyCollectionSlotValue(player, "loveday_2010_found_kyoopid", 1);
-            }
+            grantSelectedBadges(player);
+            holiday.recordLoveDayActivity(player, "found_kyoopid");
         }
         return;
     }
@@ -70,20 +93,14 @@ public class loveday_ewok_cupid extends script.base_script
         if (isIdValid(lovedayCardBundle))
         {
             destroyObject(lovedayCardBundle);
-            badge.grantBadge(player, "loveday_cupid_badge_10");
-            if (!hasCompletedCollectionSlot(player, "loveday_2010_found_kyoopid"))
-            {
-                modifyCollectionSlotValue(player, "loveday_2010_found_kyoopid", 1);
-            }
+            grantSelectedBadges(player);
+            holiday.recordLoveDayActivity(player, "found_kyoopid");
         }
         return;
     }
     public void loveday_ewok_cupid_action_grant_collectionSlot(obj_id player, obj_id npc) throws InterruptedException
     {
-        if (!hasCompletedCollectionSlot(player, "loveday_2010_found_kyoopid"))
-        {
-            modifyCollectionSlotValue(player, "loveday_2010_found_kyoopid", 1);
-        }
+        holiday.recordLoveDayActivity(player, "found_kyoopid");
         return;
     }
     public int loveday_ewok_cupid_handleBranch4(obj_id player, obj_id npc, string_id response) throws InterruptedException
@@ -277,6 +294,10 @@ public class loveday_ewok_cupid extends script.base_script
     }
     public int OnStartNpcConversation(obj_id self, obj_id player) throws InterruptedException
     {
+        if (!holiday.loveDayQuestAvailable("loveday_ewok_cupid"))
+        {
+            return SCRIPT_OVERRIDE;
+        }
         obj_id npc = self;
         if (ai_lib.isInCombat(npc) || ai_lib.isInCombat(player))
         {
@@ -347,6 +368,10 @@ public class loveday_ewok_cupid extends script.base_script
     }
     public int OnNpcConversationResponse(obj_id self, String conversationId, obj_id player, string_id response) throws InterruptedException
     {
+        if (!holiday.loveDayQuestAvailable("loveday_ewok_cupid"))
+        {
+            return SCRIPT_OVERRIDE;
+        }
         if (!conversationId.equals("loveday_ewok_cupid"))
         {
             return SCRIPT_CONTINUE;

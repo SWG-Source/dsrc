@@ -1,6 +1,7 @@
 package script.conversation;
 
 import script.*;
+import script.library.holiday;
 import script.library.ai_lib;
 import script.library.chat;
 import script.library.groundquests;
@@ -24,13 +25,21 @@ public class loveday_disillusion_blaire extends script.base_script
     {
         return groundquests.isTaskActive(player, "loveday_disillusion_pet_lover_v2", "loveday_disillusion_pet_lover_01");
     }
+    // Old handoffs remain marked complete after the finale. Only resume a new run after its own handoff.
+    private static final String REPLAY_HANDOFF = "loveday.disillusion.handoff";
+
+    private static boolean canResumeHandoff(obj_id player) throws InterruptedException
+    {
+        return !groundquests.hasCompletedQuest(player, "loveday_disillusion_mr_hate_v2") || hasObjVar(player, REPLAY_HANDOFF);
+    }
+
     public boolean loveday_disillusion_blaire_condition_petLoverReturn(obj_id player, obj_id npc) throws InterruptedException
     {
         if (groundquests.isTaskActive(player, "loveday_disillusion_pet_lover_v2", "loveday_disillusion_pet_lover_complete"))
         {
             return true;
         }
-        if (groundquests.hasCompletedQuest(player, "loveday_disillusion_pet_lover_v2"))
+        if (groundquests.hasCompletedQuest(player, "loveday_disillusion_pet_lover_v2") && canResumeHandoff(player))
         {
             if (!groundquests.isQuestActive(player, "loveday_disillusion_love_note_v2"))
             {
@@ -49,7 +58,7 @@ public class loveday_disillusion_blaire extends script.base_script
         {
             return true;
         }
-        if (groundquests.hasCompletedQuest(player, "loveday_disillusion_love_note_v2"))
+        if (groundquests.hasCompletedQuest(player, "loveday_disillusion_love_note_v2") && canResumeHandoff(player))
         {
             if (!groundquests.isQuestActive(player, "loveday_disillusion_mr_hate_v2") && !groundquests.isQuestActive(player, "loveday_disillusion_mr_hate_v2_noloot"))
             {
@@ -72,7 +81,7 @@ public class loveday_disillusion_blaire extends script.base_script
     }
     public boolean loveday_disillusion_blaire_condition_questComplete(obj_id player, obj_id npc) throws InterruptedException
     {
-        return hasCompletedCollectionSlot(player, "loveday_2010_disillusion_quest");
+        return holiday.hasLoveDayActivity(player, "disillusion_quest");
     }
     public boolean loveday_disillusion_blaire_condition_undisillusioned(obj_id player, obj_id npc) throws InterruptedException
     {
@@ -80,6 +89,10 @@ public class loveday_disillusion_blaire extends script.base_script
     }
     public void loveday_disillusion_blaire_action_grantLoveNote(obj_id player, obj_id npc) throws InterruptedException
     {
+        if (!holiday.loveDayQuestAvailable("loveday_disillusion_love_note_v2"))
+        {
+            return;
+        }
         if (groundquests.isQuestActive(player, "loveday_disillusion_love_note_v2"))
         {
             groundquests.clearQuest(player, "loveday_disillusion_love_note_v2");
@@ -88,17 +101,21 @@ public class loveday_disillusion_blaire extends script.base_script
     }
     public void loveday_disillusion_blaire_action_grantMrHate(obj_id player, obj_id npc) throws InterruptedException
     {
-        if (groundquests.hasCompletedQuest(player, "loveday_disillusion_mr_hate_v2"))
+        boolean receivedDeed = groundquests.hasCompletedQuest(player, "loveday_disillusion_mr_hate_v2");
+        String quest = receivedDeed ? "loveday_disillusion_mr_hate_v2_noloot" : "loveday_disillusion_mr_hate_v2";
+        if (!holiday.loveDayQuestAvailable(quest) || holiday.hasLoveDayActivity(player, "disillusion_quest"))
         {
-            groundquests.requestGrantQuest(player, "loveday_disillusion_mr_hate_v2_noloot");
+            return;
         }
-        else 
+        if (receivedDeed && groundquests.hasCompletedQuest(player, quest))
         {
-            groundquests.requestGrantQuest(player, "loveday_disillusion_mr_hate_v2");
+            groundquests.clearQuest(player, quest);
         }
+        groundquests.requestGrantQuest(player, quest);
     }
     public void loveday_disillusion_blaire_action_signalPetLover(obj_id player, obj_id npc) throws InterruptedException
     {
+        setObjVar(player, REPLAY_HANDOFF, 1);
         groundquests.sendSignal(player, "loveday_disillusion_pet_lover_complete");
     }
     public void loveday_disillusion_blaire_action_signalStart(obj_id player, obj_id npc) throws InterruptedException
@@ -107,15 +124,14 @@ public class loveday_disillusion_blaire extends script.base_script
     }
     public void loveday_disillusion_blaire_action_signalLoveNote(obj_id player, obj_id npc) throws InterruptedException
     {
+        setObjVar(player, REPLAY_HANDOFF, 1);
         groundquests.sendSignal(player, "loveday_disillusion_love_note_complete");
     }
     public void loveday_disillusion_blaire_action_signalMrHate(obj_id player, obj_id npc) throws InterruptedException
     {
+        removeObjVar(player, REPLAY_HANDOFF);
         groundquests.sendSignal(player, "loveday_disillusion_mr_hate_complete");
-        if (!hasCompletedCollectionSlot(player, "loveday_2010_disillusion_quest"))
-        {
-            modifyCollectionSlotValue(player, "loveday_2010_disillusion_quest", 1);
-        }
+        holiday.recordLoveDayActivity(player, "disillusion_quest");
         location here = getLocation(npc);
         setObjectAppearance(npc, "object/mobile/shared_loveday_ewok_cupid.iff");
         setName(npc, "Benjamin (a Festival of Love Sage)");
@@ -124,10 +140,7 @@ public class loveday_disillusion_blaire extends script.base_script
     }
     public void loveday_disillusion_blaire_action_grantCollectionSlot(obj_id player, obj_id npc) throws InterruptedException
     {
-        if (!hasCompletedCollectionSlot(player, "loveday_2010_disillusion_quest"))
-        {
-            modifyCollectionSlotValue(player, "loveday_2010_disillusion_quest", 1);
-        }
+        holiday.recordLoveDayActivity(player, "disillusion_quest");
         return;
     }
     public int loveday_disillusion_blaire_handleBranch3(obj_id player, obj_id npc, string_id response) throws InterruptedException
@@ -349,6 +362,10 @@ public class loveday_disillusion_blaire extends script.base_script
     }
     public int OnStartNpcConversation(obj_id self, obj_id player) throws InterruptedException
     {
+        if (!holiday.isLoveDayActive())
+        {
+            return SCRIPT_OVERRIDE;
+        }
         obj_id npc = self;
         if (ai_lib.isInCombat(npc) || ai_lib.isInCombat(player))
         {
@@ -514,6 +531,10 @@ public class loveday_disillusion_blaire extends script.base_script
     }
     public int OnNpcConversationResponse(obj_id self, String conversationId, obj_id player, string_id response) throws InterruptedException
     {
+        if (!holiday.isLoveDayActive())
+        {
+            return SCRIPT_OVERRIDE;
+        }
         if (!conversationId.equals("loveday_disillusion_blaire"))
         {
             return SCRIPT_CONTINUE;

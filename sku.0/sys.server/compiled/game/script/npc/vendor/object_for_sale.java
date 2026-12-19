@@ -26,6 +26,13 @@ public class object_for_sale extends script.base_script
         if (item == menu_info_types.ITEM_PUBLIC_CONTAINER_USE1)
         {
             String token = hasObjVar(self, VENDOR_TOKEN_TYPE) ? getStringObjVar(self, VENDOR_TOKEN_TYPE) : null;
+            if ("item_event_loveday_chak_heart".equals(token)
+                    && (!holiday.isLoveDayActive() || !hasObjVar(self, vendor.LOVE_DAY_YEAR)
+                        || !holiday.getLoveDayYear().equals(getStringObjVar(self, vendor.LOVE_DAY_YEAR))))
+            {
+                sendSystemMessage(player, new string_id("set_bonus", "vendor_cant_purchase"));
+                return SCRIPT_OVERRIDE;
+            }
             // Check pre-replay credit previews as well as the newly stamped rows.
             boolean lifeDayStock = hasObjVar(self, vendor.LIFE_DAY_YEAR);
             if (!lifeDayStock && token == null)
