@@ -1907,8 +1907,6 @@ ship_component	ammo	int
 	refire_rate	float
 	reverseEngineeringLevel	int
 	serial_number	string
-	shield_max_back_hp	float
-	shield_max_front_hp	float
 	shield_recharge	float
 	ship_component.ship_component_armor	float
 	ship_component.ship_component_booster_acceleration	float
@@ -1928,8 +1926,8 @@ ship_component	ammo	int
 	ship_component.ship_component_hitpoints	float
 	ship_component.ship_component_mass	float
 	ship_component.ship_component_reactor_generation_rate	float
-	ship_component.ship_component_shield_hitpoints_back	float
-	ship_component.ship_component_shield_hitpoints_front	float
+	ship_component.ship_component_shield_hitpoints_back shield_max_back_hp	float
+	ship_component.ship_component_shield_hitpoints_front shield_max_front_hp	float
 	ship_component.ship_component_shield_recharge_rate	float
 	ship_component.ship_component_weapon_ammo	int
 	ship_component.ship_component_weapon_damage	float
