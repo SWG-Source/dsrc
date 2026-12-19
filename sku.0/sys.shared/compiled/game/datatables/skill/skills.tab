@@ -1751,14 +1751,18 @@ expertise_fs_path_improved_force_drain_2	expertise_fs_path_improved_force_drain_
 expertise_fs_path_improved_force_drain_3	expertise_fs_path_improved_force_drain_2																					expertise_fs_imp_drain=34			0	
 expertise_fs_path_strangulation_1	expertise_fs_path_improved_force_choke_2									expertise_fs_path_improved_force_choke_2												expertise_fs_imp_choke=10			0	
 expertise_fs_path_strangulation_2	expertise_fs_path_strangulation_1																					expertise_fs_imp_choke=10			0	
-expertise_sm_general_enhanced_precision_1	expertise																					precision_modified=25			0	
-expertise_sm_general_enhanced_precision_2	expertise_sm_general_enhanced_precision_1																					precision_modified=25			0	
+expertise_sm_general_enhanced_precision_1	expertise																					agility_modified=25			0	
+expertise_sm_general_enhanced_precision_2	expertise_sm_general_enhanced_precision_1																					agility_modified=25			0	
+expertise_sm_general_enhanced_precision_3	expertise_sm_general_enhanced_precision_2																					agility_modified=25			0	
+expertise_sm_general_enhanced_precision_4	expertise_sm_general_enhanced_precision_3																					agility_modified=25			0	
 expertise_sm_general_hidden_padding_1	expertise																					expertise_overridable_protection_generic=1475			0	
 expertise_sm_general_hidden_padding_2	expertise_sm_general_hidden_padding_1																					expertise_overridable_protection_generic=1475			0	
 expertise_sm_general_gun_oil_1	expertise																					expertise_action_weapon_2=5			0	
 expertise_sm_general_elbow_grease_1	expertise																					expertise_action_weapon_melee=5			0	
-expertise_sm_general_enhanced_luck_1	expertise																					luck_modified=25			0	
-expertise_sm_general_enhanced_luck_2	expertise_sm_general_enhanced_luck_1																					luck_modified=25			0	
+expertise_sm_general_enhanced_luck_1	expertise																					strength_modified=25			0	
+expertise_sm_general_enhanced_luck_2	expertise_sm_general_enhanced_luck_1																					strength_modified=25			0	
+expertise_sm_general_enhanced_luck_3	expertise_sm_general_enhanced_luck_2																					strength_modified=25			0	
+expertise_sm_general_enhanced_luck_4	expertise_sm_general_enhanced_luck_3																					strength_modified=25			0	
 expertise_sm_general_spot_a_sucker_1	expertise																				sm_spot_a_sucker_1				0	
 expertise_sm_general_hair_trigger_1	expertise_sm_general_gun_oil_1									expertise_sm_general_gun_oil_1												expertise_action_line_sm_dm=4			0	
 expertise_sm_general_hair_trigger_2	expertise_sm_general_hair_trigger_1																					expertise_action_line_sm_dm=4			0	
@@ -1812,8 +1816,12 @@ expertise_sm_path_eat_dirt_1	expertise_sm_path_skullduggery_1									expertise_
 expertise_sm_path_eat_dirt_2	expertise_sm_path_eat_dirt_1																					expertise_miss_by_luck=6			0	
 expertise_sm_path_easy_money_1	expertise																					luck_modified=25			0	
 expertise_sm_path_easy_money_2	expertise_sm_path_easy_money_1																					luck_modified=25			0	
+expertise_sm_path_easy_money_3	expertise_sm_path_easy_money_2																					luck_modified=25			0	
+expertise_sm_path_easy_money_4	expertise_sm_path_easy_money_3																					luck_modified=25			0	
 expertise_sm_path_ploy_1	expertise																					precision_modified=25			0	
 expertise_sm_path_ploy_2	expertise_sm_path_ploy_1																					precision_modified=25			0	
+expertise_sm_path_ploy_3	expertise_sm_path_ploy_2																					precision_modified=25			0	
+expertise_sm_path_ploy_4	expertise_sm_path_ploy_3																					precision_modified=25			0	
 expertise_sm_path_healthy_profits_1	expertise																				sm_summon_medic				0	
 expertise_sm_path_sleight_of_hand_1	expertise_sm_path_impossible_odds_1									expertise_sm_path_impossible_odds_1												expertise_hit_by_luck=8			0	
 expertise_sm_path_sleight_of_hand_2	expertise_sm_path_sleight_of_hand_1																					expertise_hit_by_luck=8			0	
