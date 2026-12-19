@@ -14,3 +14,5 @@ detailedDescription = "static_item_d" "item_vehicle_lava_res_kit"
 appearanceFilename = "appearance/frn_all_lava_rock.apt"
 
 portalLayoutFilename = ""
+clientDataFile = "clientdata/item/client_lava_rock_glow.cdf"
+gameObjectType = GOT_tool

@@ -633,6 +633,10 @@ public class vehicle_control_device extends script.base_script
         }
         sendDirtyObjectMenuNotification(petControlDevice);
         callable.setCallableCD(pet, petControlDevice);
+        if (hasObjVar(petControlDevice, vehicle.VAR_LAVA_RESISTANCE))
+        {
+            setObjVar(pet, vehicle.VAR_LAVA_RESISTANCE, 1);
+        }
         setObjVar(pet, "vehicularTestBed", 1);
         setObjVar(pet, "ai.pet.masterName", getEncodedName(player));
         setAttributeAttained(pet, attrib.VEHICLE);
