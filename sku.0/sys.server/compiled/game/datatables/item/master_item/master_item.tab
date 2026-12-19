@@ -8698,3 +8698,4 @@ item_special_sign_wod_sm_banner_consumable_01	object/tangible/item/skillmod/skil
 item_special_sign_wod_sm_banner_consumable_02	object/tangible/item/skillmod/skillmod_wod_sm_banner_s02_sign.iff									systems.sign.special_sign	2
 item_special_sign_wod_sm_banner_consumable_03	object/tangible/item/skillmod/skillmod_wod_sm_banner_s03_sign.iff									systems.sign.special_sign	2
 item_ground_air_launcher	object/tangible/item/ground_air_rocket.iff	item
+item_storyteller_persist_wand	object/tangible/storyteller/story_event_wand.iff	item								systems.storyteller.story_event_wand

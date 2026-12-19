@@ -14,5 +14,5 @@ objectName = "static_item_n" "item_storyteller_persist_wand"
 detailedDescription = "static_item_d" "item_storyteller_persist_wand"
 appearanceFilename = "appearance/eqp_gcw_stimpack_s02.apt"
 
-//gameObjectType = GOT_misc_wand
+gameObjectType = GOT_misc_item_usable
 
