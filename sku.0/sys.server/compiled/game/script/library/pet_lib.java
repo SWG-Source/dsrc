@@ -4862,6 +4862,11 @@ public class pet_lib extends script.base_script
         setObjVar(device, "creature_attribs." + bio_engineer.ATTRIB_DICT_RANGED_WEAPON, getStringObjVar(deed, "creature_attribs." + bio_engineer.ATTRIB_DICT_RANGED_WEAPON));
         setObjVar(device, "postCuPCD", 2);
     }
+    public static boolean isOfficerReinforcement(obj_id device) throws InterruptedException
+    {
+        String name = getStringObjVar(device, "pet.creatureName");
+        return name != null && name.matches("officer_reinforcement_[1-5]");
+    }
     public static boolean canRecallOfficerPet(obj_id petControlDevice, obj_id master) throws InterruptedException
     {
         // Older devices have no record of the original side.
@@ -5003,6 +5008,14 @@ public class pet_lib extends script.base_script
         {
             sendSystemMessage(master, pet_lib.SID_PRIVATE_HOUSE);
             return;
+        }
+        if (isOfficerReinforcement(petControlDevice))
+        {
+            setObjVar(pet, "pet.petRestriction", 1);
+            if (hasObjVar(petControlDevice, "pet.isDead"))
+            {
+                removeObjVar(petControlDevice, "pet.isDead");
+            }
         }
         setObjVar(pet, "ai.pet", true);
         callable.setCallableCD(pet, petControlDevice);

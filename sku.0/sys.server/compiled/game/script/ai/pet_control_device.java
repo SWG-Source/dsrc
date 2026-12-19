@@ -1843,6 +1843,11 @@ public class pet_control_device extends script.base_script
                 removeObjVar(petControlDevice, "pet.isDead");
                 return false;
             }
+            // Do not consume the death flag until the eligible recall actually creates the trooper.
+            if (petType == pet_lib.PET_TYPE_NPC && pet_lib.isOfficerReinforcement(petControlDevice))
+            {
+                return false;
+            }
             sendSystemMessage(player, new string_id("pet/pet_menu", "dead_pet"));
             return true;
         }
