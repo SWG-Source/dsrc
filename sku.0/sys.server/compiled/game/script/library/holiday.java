@@ -891,7 +891,7 @@ public class holiday extends script.base_script
         }
         return _winningPlayers;
     }
-    private static final int[] EMPIRE_DAY_GIFT_YEARS = {2009, 2010};
+    private static final int[] EMPIRE_DAY_GIFT_YEARS = {2009, 2010, 2011};
 
     private static String empireDayClaim(int year)
     {
@@ -909,6 +909,9 @@ public class holiday extends script.base_script
             case 2010:
                 return new String[] {rebel ? "item_empire_day_7yr_painting_rebel" : "item_empire_day_7yr_painting_imperial",
                         "item_tcg_loot_reward_series7_embroidered_sash"};
+            case 2011:
+                return new String[] {rebel ? "item_empire_day_2011_painting_rebel" : "item_empire_day_2011_painting_imperial",
+                        "item_empire_day_2011_station_model", "item_st_persist_ed_2011"};
             default:
                 return null;
         }

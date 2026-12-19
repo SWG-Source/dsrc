@@ -4914,4 +4914,5 @@ item_special_sign_wod_sm_banner_consumable_03	special_sign_wod_sm_banner_03=1		s
 item_ground_air_launcher
 item_schematic_spider_pheromone			string:loot_schematic.schematic=object/draft_schematic/item/theme_park/item_spider_pheromone.iff,int:loot_schematic.uses=1
 item_schematic_bat_pheromone			string:loot_schematic.schematic=object/draft_schematic/item/theme_park/item_bat_pheromone.iff,int:loot_schematic.uses=1
+item_st_persist_ed_2011
 item_storyteller_persist_wand

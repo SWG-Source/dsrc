@@ -28,7 +28,10 @@ public class story_event_wand extends script.base_script
         {
             return SCRIPT_CONTINUE;
         }
-        if (!holiday.isMoonFestivalActive(2010) && !holiday.isMoonFestivalActive(2011))
+        boolean empireDay = "item_st_persist_ed_2011".equals(getStaticItemName(self));
+        boolean active = empireDay ? holiday.isEmpireDayYear(2011)
+                : holiday.isMoonFestivalActive(2010) || holiday.isMoonFestivalActive(2011);
+        if (!active)
         {
             sendSystemMessage(player, new string_id("storyteller", "event_only"));
             return SCRIPT_CONTINUE;
@@ -54,7 +57,8 @@ public class story_event_wand extends script.base_script
             sendSystemMessage(player, new string_id("storyteller", "is_already_persisted"));
             return SCRIPT_CONTINUE;
         }
-        if (!setObjVar(target, prop_controller.DECORATION_EVENT, prop_controller.MOON_FESTIVAL))
+        String event = empireDay ? prop_controller.EMPIRE_DAY : prop_controller.MOON_FESTIVAL;
+        if (!setObjVar(target, prop_controller.DECORATION_EVENT, event))
         {
             return SCRIPT_CONTINUE;
         }
@@ -62,6 +66,10 @@ public class story_event_wand extends script.base_script
         {
             removeObjVar(target, prop_controller.DECORATION_EVENT);
             return SCRIPT_CONTINUE;
+        }
+        if (empireDay)
+        {
+            messageTo(target, "checkEmpireDayDecoration", null, 600, false);
         }
         sendSystemMessage(player, new string_id("storyteller", "prop_made_persistant"));
         return SCRIPT_CONTINUE;

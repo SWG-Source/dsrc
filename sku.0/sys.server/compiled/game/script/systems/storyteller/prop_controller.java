@@ -10,6 +10,28 @@ public class prop_controller extends script.base_script
 {
     static final String DECORATION_EVENT = "storytellerDecorationEvent";
     static final String MOON_FESTIVAL = "halloween";
+    static final String EMPIRE_DAY = "empireday_ceremony";
+
+    private boolean isEmpireDayDecoration(obj_id prop) throws InterruptedException
+    {
+        return hasObjVar(prop, DECORATION_EVENT) && EMPIRE_DAY.equals(getStringObjVar(prop, DECORATION_EVENT));
+    }
+
+    public int checkEmpireDayDecoration(obj_id self, dictionary params) throws InterruptedException
+    {
+        if (isEmpireDayDecoration(self))
+        {
+            if (holiday.isEmpireDayYear(2011))
+            {
+                messageTo(self, "checkEmpireDayDecoration", null, 600, false);
+            }
+            else
+            {
+                trial.cleanupObject(self);
+            }
+        }
+        return SCRIPT_CONTINUE;
+    }
 
     private boolean isMoonFestivalDecoration(obj_id prop) throws InterruptedException
     {
@@ -42,6 +64,13 @@ public class prop_controller extends script.base_script
     }
     public int handleStorytellerPropInitialize(obj_id self, dictionary params) throws InterruptedException
     {
+        if (isEmpireDayDecoration(self) && !utils.hasScriptVar(self, "storytellerOnAttachFired"))
+        {
+            // Wait for holiday_controller's attach/start callback after a restart.
+            float delay = holiday.isEmpireDayConfigured(2011) ? holiday.EMPIRE_DAY_EVENT_START_DELAY + 100 : 1;
+            messageTo(self, "checkEmpireDayDecoration", null, delay, false);
+            return SCRIPT_CONTINUE;
+        }
         if (!hasObjVar(self, "eventTeamCleaupOverride") && !utils.hasScriptVar(self, "storytellerOnAttachFired"))
         {
             if (hasObjVar(self, "storytellerCreationTime"))
@@ -94,6 +123,11 @@ public class prop_controller extends script.base_script
     }
     public int prepCleanupProp(obj_id self, dictionary params) throws InterruptedException
     {
+        if (isEmpireDayDecoration(self))
+        {
+            // The event timer owns expiration even if the ordinary lifetime is longer.
+            return SCRIPT_CONTINUE;
+        }
         // Only defer ordinary expiration. Explicit removal and destruction still clean up immediately.
         if (isMoonFestivalDecoration(self) && (holiday.isMoonFestivalActive(2010) || holiday.isMoonFestivalActive(2011)))
         {
@@ -147,7 +181,7 @@ public class prop_controller extends script.base_script
         obj_id myStorytellerId = getObjIdObjVar(self, "storytellerid");
         if ((myStorytellerId == player || myStorytellerId == utils.getObjIdScriptVar(player, "storytellerAssistant") || isGod(player)))
         {
-            if (hasObjVar(self, "storytellerCreationTime") && !isMoonFestivalDecoration(self))
+            if (hasObjVar(self, "storytellerCreationTime") && !isMoonFestivalDecoration(self) && !isEmpireDayDecoration(self))
             {
                 int storytellerCreationTime = getIntObjVar(self, "storytellerCreationTime");
                 int timeRemaining = storytellerCreationTime + getStandardCleanupTime(self) - getGameTime();
