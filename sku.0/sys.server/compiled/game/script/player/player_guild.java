@@ -1069,15 +1069,63 @@ public class player_guild extends script.base_script
         }
         else if (sui.getIntButtonPressed(params) == sui.BP_REVERT)
         {
-            guild.showGuildMembers(self, self, 0, -1, "", "");
+            String[] ranks = utils.getStringArrayScriptVar(self, "guild.allRanks");
+            int row = sui.getTableLogicalIndex(params);
+            if (currentGuildPage(self, params, guildId) && sui.getTableSelectedRow(params) >= 0 &&
+                    ranks != null && row >= 0 && row < ranks.length)
+                guild.showRankMembers(self, guildId, ranks[row]);
         }
-        else 
+        else
         {
             utils.removeScriptVar(self, "guildMemberName");
             utils.removeScriptVar(self, "guildId");
             utils.removeScriptVar(self, "guild.allRanks");
             guild.removeWindowPid(player);
         }
+        return SCRIPT_CONTINUE;
+    }
+    private boolean currentGuildPage(obj_id self, dictionary params, int guildId) throws InterruptedException
+    {
+        return self == params.getObjId("player") && guild.hasWindowPid(self) &&
+                guild.getWindowPid(self) == params.getInt("pageId") && guildId > 0 && getGuildId(self) == guildId;
+    }
+    public int onRemoveOwnRank(obj_id self, dictionary params) throws InterruptedException
+    {
+        int id = utils.getIntScriptVar(self, "guildId");
+        if (!currentGuildPage(self, params, id))
+            return SCRIPT_CONTINUE;
+        guild.removeWindowPid(self);
+        String[] ranks = utils.getStringArrayScriptVar(self, "guild.ownRanks");
+        utils.removeScriptVar(self, "guild.ownRanks");
+        int row = sui.getListboxSelectedRow(params);
+        if (sui.getIntButtonPressed(params) == sui.BP_OK && ranks != null && row >= 0 && row < ranks.length &&
+                guildHasMemberRank(id, self, ranks[row]))
+            guildRemoveMemberRank(id, self, ranks[row]);
+        return SCRIPT_CONTINUE;
+    }
+    public int onRankMembersResponse(obj_id self, dictionary params) throws InterruptedException
+    {
+        int id = utils.getIntScriptVar(self, "guildId");
+        if (!currentGuildPage(self, params, id))
+            return SCRIPT_CONTINUE;
+        guild.removeWindowPid(self);
+        String rank = utils.getStringScriptVar(self, "guild.editRank");
+        utils.removeScriptVar(self, "guild.editRank");
+        boolean[] held = utils.getBooleanArrayScriptVar(self, "guild.editHeld");
+        utils.removeScriptVar(self, "guild.editHeld");
+        obj_id[] members = utils.getObjIdArrayScriptVar(self, "guild.memberIds");
+        int row = sui.getTableLogicalIndex(params);
+        if (sui.getIntButtonPressed(params) != sui.BP_OK || sui.getTableSelectedRow(params) < 0 ||
+                rank == null || members == null || row < 0 || row >= members.length ||
+                !guild.hasGuildPermission(id, self, guild.GUILD_PERMISSION_RANK) ||
+                (guildGetMemberPermissions(id, members[row]) & guild.GUILD_PERMISSION_MEMBER) == 0)
+            return SCRIPT_CONTINUE;
+        if (held == null || row >= held.length || held[row] != guildHasMemberRank(id, members[row], rank))
+            return SCRIPT_CONTINUE;
+        if (held[row])
+            guildRemoveMemberRank(id, members[row], rank);
+        else
+            guildAddMemberRank(id, members[row], rank);
         return SCRIPT_CONTINUE;
     }
     public int onGuildRankListResponse(obj_id self, dictionary params) throws InterruptedException
@@ -1106,7 +1154,11 @@ public class player_guild extends script.base_script
                 {
                     guild.selectRank(self, player, name, guildId);
                 }
-                else 
+                else if (members[row] == self && currentGuildPage(self, params, guildId) && sui.getTableSelectedRow(params) >= 0)
+                {
+                    guild.showOwnRanks(self, guildId);
+                }
+                else
                 {
                     guild.showRankList(self, player);
                 }

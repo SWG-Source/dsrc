@@ -2356,8 +2356,52 @@ public class guild extends script.base_script
             guildTitle = guildName + " [" + guildAbbreviation + "] Rank Summary";
         }
         utils.setScriptVar(player, "guildId", guildId);
-        int pid = sui.tableRowMajor(player, player, sui.OK_CANCEL, guildTitle, "onGuildRankSummaryResponse", STR_GUILD_RANK_SUMMARY_PROMPT, table_titles, table_types, rankData);
+        boolean edit = hasGuildPermission(guildId, player, GUILD_PERMISSION_RANK);
+        int pid = sui.tableRowMajor(player, player, edit ? sui.OK_CANCEL_ADD_REMOVE_MEMBERS : sui.OK_CANCEL,
+                guildTitle, "onGuildRankSummaryResponse", edit ? "@guild:guild_rank_summary_prompt_with_add_remove" :
+                STR_GUILD_RANK_SUMMARY_PROMPT, table_titles, table_types, rankData);
         guild.setWindowPid(player, pid);
+    }
+    public static void showRankMembers(obj_id player, int guildId, String rank) throws InterruptedException
+    {
+        if (getGuildId(player) != guildId || !hasGuildPermission(guildId, player, GUILD_PERMISSION_RANK))
+            return;
+        obj_id[] members = getMemberIds(guildId, false, true);
+        if (members == null || members.length == 0)
+            return;
+        String[][] rows = new String[members.length][2];
+        boolean[] held = new boolean[members.length];
+        for (int i = 0; i < members.length; i++)
+        {
+            rows[i][0] = guildGetMemberName(guildId, members[i]);
+            held[i] = guildHasMemberRank(guildId, members[i], rank);
+            rows[i][1] = held[i] ? "Remove" : "Add";
+        }
+        int pid = sui.tableRowMajor(player, player, sui.OK_CANCEL, localize(new string_id("guild_rank_title", rank)),
+                "onRankMembersResponse", "Select a member to add or remove.", new String[]{"Name", "Action"},
+                new String[]{"text", "text"}, rows);
+        utils.setScriptVar(player, "guild.editRank", rank);
+        utils.setScriptVar(player, "guild.editHeld", held);
+        utils.setScriptVar(player, "guild.memberIds", members);
+        setWindowPid(player, pid);
+    }
+    public static void showOwnRanks(obj_id player, int guildId) throws InterruptedException
+    {
+        if (getGuildId(player) != guildId)
+            return;
+        String[] ranks = guildGetMemberRank(guildId, player);
+        if (ranks == null || ranks.length == 0)
+        {
+            showRankList(player, player);
+            return;
+        }
+        String[] titles = new String[ranks.length];
+        for (int i = 0; i < ranks.length; i++)
+            titles[i] = localize(new string_id("guild_rank_title", ranks[i]));
+        utils.setScriptVar(player, "guild.ownRanks", ranks);
+        int pid = sui.listbox(player, player, "Select a rank to remove from yourself.", sui.OK_CANCEL,
+                STR_GUILD_MEMBER_RANK_TITLE, titles, "onRemoveOwnRank", true, false);
+        setWindowPid(player, pid);
     }
     public static void showRankList(obj_id self, obj_id player) throws InterruptedException
     {

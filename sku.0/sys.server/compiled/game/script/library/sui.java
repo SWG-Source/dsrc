@@ -143,6 +143,7 @@ public class sui extends script.base_script
     public static final int BET_MAX_BET_ONE_SPIN = 15;
     public static final int REFRESH_LEAVE_GAME = 16;
     public static final int REMOVE_CANCEL = 17;
+    public static final int OK_CANCEL_ADD_REMOVE_MEMBERS = 18;
     public static final int MSG_NORMAL = 0;
     public static final int MSG_CRITICAL = 1;
     public static final int MSG_EXCLAMATION = 2;
@@ -1961,6 +1962,11 @@ public class sui extends script.base_script
             case REFRESH_LEAVE_GAME:
                 setSUIProperty(pid, TABLE_BTN_CANCEL, PROP_TEXT, "@leave_game");
                 setSUIProperty(pid, TABLE_BTN_OK, PROP_TEXT, "@refresh");
+                break;
+            case OK_CANCEL_ADD_REMOVE_MEMBERS:
+                TableUseOtherButton(pid, "Add/Remove Members");
+                setSUIProperty(pid, TABLE_BTN_CANCEL, PROP_TEXT, "@cancel");
+                setSUIProperty(pid, TABLE_BTN_OK, PROP_TEXT, "@ok");
                 break;
             case REMOVE_CANCEL:
                 setSUIProperty(pid, TABLE_BTN_CANCEL, PROP_TEXT, "@cancel");
