@@ -73,6 +73,133 @@ public class atmospheric_flight extends script.base_script
         return "true".equalsIgnoreCase(getConfigSetting(CONFIG_SECTION, CONFIG_POB_ENABLED));
     }
 
+    // Ship eligibility is evaluated separately from the identity of the gunner doing damage.
+    public static obj_id getPvpOwner(obj_id ship) throws InterruptedException
+    {
+        obj_id owner = getOwner(ship);
+        return isIdValid(owner) && exists(owner) && isPlayer(owner) && space_transition.getContainingShip(owner) == ship ? owner : null;
+    }
+
+    public static obj_id getGuildPvpParticipant(obj_id ship) throws InterruptedException
+    {
+        if (space_utils.isShipWithInterior(ship))
+        {
+            return getPvpOwner(ship);
+        }
+        obj_id pilot = getPilotId(ship);
+        return isIdValid(pilot) && exists(pilot) && isPlayer(pilot) ? pilot : null;
+    }
+
+    public static boolean isGroundShipDuel(obj_id player, obj_id ship) throws InterruptedException
+    {
+        obj_id owner = getPvpOwner(ship);
+        return pvpIsDueling(player, ship) || (isIdValid(owner) && pvpIsDueling(player, owner));
+    }
+
+    public static boolean isBountyOpponent(obj_id a, obj_id b) throws InterruptedException
+    {
+        return isIdValid(a) && isIdValid(b) && a != b &&
+            ((isBeingHuntedByBountyHunter(b, a) && isIdValid(bounty_hunter.getBountyMission(a, b))) ||
+             (isBeingHuntedByBountyHunter(a, b) && isIdValid(bounty_hunter.getBountyMission(b, a))));
+    }
+
+    public static boolean isFactionalOpponent(obj_id player, obj_id ship) throws InterruptedException
+    {
+        if (!hasObjVar(ship, "spaceFaction.overt") || !hasObjVar(ship, "spaceFaction.FactionOverride") || pvpGetType(ship) != PVPTYPE_DECLARED)
+        {
+            return false;
+        }
+        int ground = pvpGetAlignedFaction(player);
+        if (ground == 0 && pvpNeutralIsMercenaryDeclared(player))
+        {
+            ground = pvpNeutralGetMercenaryFaction(player);
+        }
+        else if (pvpGetType(player) != PVPTYPE_DECLARED)
+        {
+            return false;
+        }
+        int air = getIntObjVar(ship, "spaceFaction.FactionOverride");
+        return (ground == FACTION_REBEL_HASH && air == FACTION_IMPERIAL_HASH) ||
+               (ground == FACTION_IMPERIAL_HASH && air == FACTION_REBEL_HASH);
+    }
+
+    // SWG-291 publishes character state shared with PvpRuleSetShip. Never substitute
+    // the ground permission list or accept stale state from a previous guild.
+    private static boolean hasSpaceGuildState(obj_id player, int guildId, String readyAt) throws InterruptedException
+    {
+        return guildId != 0 && getIntObjVar(player, "guild.space.id") == guildId &&
+            hasObjVar(player, readyAt) && getIntObjVar(player, readyAt) <= getCalendarTime();
+    }
+
+    public static boolean isGuildWarOpponent(obj_id a, obj_id b) throws InterruptedException
+    {
+        if (!isIdValid(a) || !isIdValid(b))
+        {
+            return false;
+        }
+        int first = getGuildId(a);
+        int second = getGuildId(b);
+        return first != second && hasSpaceGuildState(a, first, "guild.space.warReadyAt") &&
+            hasSpaceGuildState(b, second, "guild.space.warReadyAt") &&
+            getIntObjVar(a, "guild.space.warEnabled") == 1 && getIntObjVar(b, "guild.space.warEnabled") == 1 &&
+            guild.hasDeclaredWarAgainst(first, second) && guild.hasDeclaredWarAgainst(second, first);
+    }
+
+    // Membership bits run A through D. Pair bits run AB, AC, AD, BC, BD, CD.
+    public static int getGuildSquads(obj_id player) throws InterruptedException
+    {
+        return isIdValid(player) && hasSpaceGuildState(player, getGuildId(player), "guild.space.squadReadyAt")
+            ? getIntObjVar(player, "guild.space.squads") & 15 : 0;
+    }
+
+    public static int getGuildSquadMatchups(obj_id a, obj_id b) throws InterruptedException
+    {
+        if (!isIdValid(a) || !isIdValid(b) || a == b || getGuildId(a) != getGuildId(b))
+        {
+            return 0;
+        }
+        int first = getGuildSquads(a);
+        int second = getGuildSquads(b);
+        if (first == 0 || second == 0)
+        {
+            return 0;
+        }
+        int enabled = getIntObjVar(a, "guild.space.pairs") & getIntObjVar(b, "guild.space.pairs");
+        int matches = 0;
+        int pair = 1;
+        for (int left = 1; left < 8; left <<= 1)
+        {
+            for (int right = left << 1; right <= 8; right <<= 1, pair <<= 1)
+            {
+                if (((first & left) != 0 && (second & right) != 0) || ((first & right) != 0 && (second & left) != 0))
+                {
+                    matches |= enabled & pair;
+                }
+            }
+        }
+        return matches;
+    }
+
+    private static boolean isGroundShipOpponent(obj_id player, obj_id ship) throws InterruptedException
+    {
+        // Preserve PvpInternal's global veto even when a character-to-character
+        // check cannot represent the ship's relationship.
+        String disabled = getConfigSetting(CONFIG_SECTION, "pvpDisableCombat");
+        if ("true".equalsIgnoreCase(disabled) || "1".equals(disabled) ||
+            !isPlayer(player) || isIdValid(space_transition.getContainingShip(player)) || hasObjVar(ship, "intInvincible"))
+        {
+            return false;
+        }
+        obj_id participant = getGuildPvpParticipant(ship);
+        if (!isIdValid(participant) || player == participant || group.inSameGroup(player, participant))
+        {
+            return false;
+        }
+        return isGroundShipDuel(player, ship) || isFactionalOpponent(player, ship) ||
+            isBountyOpponent(player, getPvpOwner(ship)) || isGuildWarOpponent(player, participant) ||
+            getGuildSquadMatchups(player, participant) != 0;
+    }
+
     public static boolean isEligibleGroundMissileTarget(obj_id player, obj_id ship) throws InterruptedException
     {
         return getGroundMissileTargetFailure(player, ship, true) == null;
@@ -94,40 +221,9 @@ public class atmospheric_flight extends script.base_script
             return "You cannot attack an atmospheric ship from inside a battlefield.";
         }
 
-        obj_id pilot = getPilotId(ship);
-        if (!isIdValid(pilot) || !exists(pilot))
+        if (!isGroundShipOpponent(player, ship))
         {
-            return "That atmospheric ship does not have a valid pilot.";
-        }
-        if (group.inSameGroup(player, pilot))
-        {
-            return "You cannot attack a ship piloted by a member of your group.";
-        }
-        if (pvpGetType(player) != PVPTYPE_DECLARED)
-        {
-            return "You must be Special Forces to attack an atmospheric ship.";
-        }
-        if (pvpGetType(pilot) != PVPTYPE_DECLARED)
-        {
-            return "The ship's pilot is not Special Forces.";
-        }
-
-        int playerFaction = pvpGetAlignedFaction(player);
-        int pilotFaction = pvpGetAlignedFaction(pilot);
-        boolean opposingFactions =
-            (playerFaction == FACTION_REBEL_HASH && pilotFaction == FACTION_IMPERIAL_HASH) ||
-            (playerFaction == FACTION_IMPERIAL_HASH && pilotFaction == FACTION_REBEL_HASH);
-        if (!opposingFactions)
-        {
-            return "Only opposing Rebel and Imperial Special Forces players may attack each other.";
-        }
-        if (!hasObjVar(ship, "spaceFaction.overt") || !hasObjVar(ship, "spaceFaction.FactionOverride") || pvpGetType(ship) != PVPTYPE_DECLARED)
-        {
-            return "The atmospheric ship is not registered as Special Forces.";
-        }
-        if (getIntObjVar(ship, "spaceFaction.FactionOverride") != pilotFaction)
-        {
-            return "The atmospheric ship's registered faction does not match its pilot.";
+            return "That atmospheric ship is not a valid PvP opponent.";
         }
         if (getDistance(player, ship) > GROUND_TO_AIR_RANGE)
         {
