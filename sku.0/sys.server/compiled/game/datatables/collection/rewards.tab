@@ -280,7 +280,7 @@ kill_space_imperial_icon_collection			bdg_kill_space_imperial_icon		item_gunship
 kill_space_blacksun_icon_collection			bdg_kill_space_blacksun_icon		item_gunship_neutral_schematic												Player Title, Badge, Gunship Schematic
 kill_space_void_icon_collection			bdg_kill_space_void_icon		item_gunship_cargo_hold_01												Player Title, Badge, Gunship Cargo Hold Schematic
 kill_space_droid_icon_collection			bdg_kill_space_droid_icon		item_droid_collection_reward_goggles												Player Title, Badge, Targeting Reticule Goggles
-kill_space_pirate_icon_collection					item_pob_furniture_couch_schematic_01,item_pob_furniture_chair_schematic_01												Player Title, Chair and Lounge Schematic
+kill_space_pirate_icon_collection			bdg_kill_space_pirate_icon		item_pob_furniture_couch_schematic_01,item_pob_furniture_chair_schematic_01												Player Title, Chair and Lounge Schematic
 col_dust_durni_01	0.2				col_reward_feather_duster_02_01,col_reward_feather_duster_02_02,col_reward_feather_duster_02_03,col_reward_feather_duster_02_04,col_reward_feather_duster_02_05		1										A Feather Duster and a medium amount of XP
 col_resource_harvest_hide	0.1		col_resource_hide_complete		col_reward_resource_harvest_02_01												A faux item and a small amount of XP
 col_resource_harvest_meat	0.1		col_resource_meat_complete		col_reward_resource_harvest_meat_02_01												A meat rack and a small amount of XP
