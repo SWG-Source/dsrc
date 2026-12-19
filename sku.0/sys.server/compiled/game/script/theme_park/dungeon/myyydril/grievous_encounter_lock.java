@@ -15,7 +15,7 @@ public class grievous_encounter_lock extends script.base_script
     {
     }
     public static final String start_cell = "hall55";
-    public static final String entry_cell = "hall56";
+    public static final String entry_cell = "hall57";
     public static final String exit_cell = "hall59";
     public static final String[] encounter_cells = 
     {
@@ -155,9 +155,9 @@ public class grievous_encounter_lock extends script.base_script
     }
     public void moveSinglePlayerIntoEncounter(obj_id player, obj_id dungeon, int sessionId) throws InterruptedException
     {
-        int x = -280;
-        int y = -108;
-        int z = -18;
+        int x = -295;
+        float y = -109.7459f;
+        int z = 133;
         attachScript(player, "theme_park.dungeon.myyydril.grievous_player");
         utils.setScriptVar(dungeon, encounter_session_current, sessionId);
         utils.setScriptVar(player, encounter_session_current, sessionId);
