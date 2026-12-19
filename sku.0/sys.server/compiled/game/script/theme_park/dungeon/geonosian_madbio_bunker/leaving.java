@@ -56,59 +56,21 @@ public class leaving extends script.base_script
     }
     public void reLockDoor(obj_id self, obj_id player) throws InterruptedException
     {
-        String name = getFirstName(player);
         obj_id cave = getTopMostContainer(getSelf());
-        obj_id trans2 = getCellId(cave, "transition2");
-        obj_id lab1 = getCellId(cave, "lab1");
-        obj_id office = getCellId(cave, "office");
-        obj_id oper1 = getCellId(cave, "operatingroom1");
-        obj_id oper2 = getCellId(cave, "operatingroom2");
-        obj_id cage = getCellId(cave, "grandcageroom");
-        obj_id endcave = getCellId(cave, "largeendcave");
-        obj_id hall = getCellId(cave, "hall3");
-        dictionary doorStuff = new dictionary();
-        doorStuff.put("player", player);
-        if (permissionsIsAllowed(trans2, player) == true)
+        // Match the cells with door_lock in geonosian_bunker_spawner.tab.
+        String[] rooms = {"transition2", "lab1", "office", "operatingroom1",
+                "operatingroom2", "grandcageroom", "largeendcave", "assistant_armory"};
+        for (String name : rooms)
         {
-            doorStuff.put("room", trans2);
-            messageTo(trans2, "removeFromList", doorStuff, 3, false);
+            obj_id room = getCellId(cave, name);
+            if (isIdValid(room) && permissionsIsAllowed(room, player))
+            {
+                dictionary params = new dictionary();
+                params.put("player", player);
+                params.put("room", room);
+                messageTo(room, "removeFromList", params, 3, false);
+            }
         }
-        if (permissionsIsAllowed(lab1, player) == true)
-        {
-            doorStuff.put("room", lab1);
-            messageTo(lab1, "removeFromList", doorStuff, 3, false);
-        }
-        if (permissionsIsAllowed(office, player) == true)
-        {
-            doorStuff.put("room", office);
-            messageTo(office, "removeFromList", doorStuff, 3, false);
-        }
-        if (permissionsIsAllowed(oper1, player) == true)
-        {
-            doorStuff.put("room", oper1);
-            messageTo(oper1, "removeFromList", doorStuff, 3, false);
-        }
-        if (permissionsIsAllowed(oper2, player) == true)
-        {
-            doorStuff.put("room", oper2);
-            messageTo(oper2, "removeFromList", doorStuff, 3, false);
-        }
-        if (permissionsIsAllowed(cage, player) == true)
-        {
-            doorStuff.put("room", cage);
-            messageTo(cage, "removeFromList", doorStuff, 3, false);
-        }
-        if (permissionsIsAllowed(endcave, player) == true)
-        {
-            doorStuff.put("room", endcave);
-            messageTo(endcave, "removeFromList", doorStuff, 3, false);
-        }
-        if (permissionsIsAllowed(hall, player) == true)
-        {
-            doorStuff.put("room", hall);
-            messageTo(hall, "removeFromList", doorStuff, 3, false);
-        }
-        return;
     }
     public void clearPlayer(obj_id player) throws InterruptedException
     {
