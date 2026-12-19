@@ -271,7 +271,7 @@ public class combat_actions extends script.systems.combat.combat_base {
         }
         float detectSkill = getEnhancedSkillStatisticModifier(self, "detect_hidden");
         float distance = stealth.BASE_DETECT_CAMOUFLAGE_DISTANCE + (detectSkill / 20);
-        float detectChance = 50.0f;
+        float detectChance = 50.0f + getEnhancedSkillStatisticModifierUncapped(self, "expertise_bh_detect_camo_chance");
         stealth.detectCamouflage(self, true, true, distance, detectChance);
         return SCRIPT_CONTINUE;
     }
@@ -338,10 +338,18 @@ public class combat_actions extends script.systems.combat.combat_base {
         return SCRIPT_CONTINUE;
     }
 
+    private void tryEnduringAssault(obj_id self) throws InterruptedException {
+        int chance = getEnhancedSkillStatisticModifierUncapped(self, "expertise_assult_action_buff");
+        if (chance > 0 && rand(1, 100) <= chance) {
+            buff.applyBuff(self, self, "bh_assault_action_buff");
+        }
+    }
+
     public int bh_dm_1(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException {
         if (!combatStandardAction("bh_dm_1", self, target, params, "", "")) {
             return SCRIPT_OVERRIDE;
         }
+        tryEnduringAssault(self);
         float baseCooldownTime = getBaseCooldownTime("bh_dm_1");
         if (baseCooldownTime < 0) {
             return SCRIPT_OVERRIDE;
@@ -355,6 +363,7 @@ public class combat_actions extends script.systems.combat.combat_base {
         if (!combatStandardAction("bh_dm_2", self, target, params, "", "")) {
             return SCRIPT_OVERRIDE;
         }
+        tryEnduringAssault(self);
         float baseCooldownTime = getBaseCooldownTime("bh_dm_2");
         if (baseCooldownTime < 0) {
             return SCRIPT_OVERRIDE;
@@ -368,6 +377,7 @@ public class combat_actions extends script.systems.combat.combat_base {
         if (!combatStandardAction("bh_dm_3", self, target, params, "", "")) {
             return SCRIPT_OVERRIDE;
         }
+        tryEnduringAssault(self);
         float baseCooldownTime = getBaseCooldownTime("bh_dm_3");
         if (baseCooldownTime < 0) {
             return SCRIPT_OVERRIDE;
@@ -381,6 +391,7 @@ public class combat_actions extends script.systems.combat.combat_base {
         if (!combatStandardAction("bh_dm_4", self, target, params, "", "")) {
             return SCRIPT_OVERRIDE;
         }
+        tryEnduringAssault(self);
         float baseCooldownTime = getBaseCooldownTime("bh_dm_4");
         if (baseCooldownTime < 0) {
             return SCRIPT_OVERRIDE;
@@ -394,6 +405,7 @@ public class combat_actions extends script.systems.combat.combat_base {
         if (!combatStandardAction("bh_dm_5", self, target, params, "", "")) {
             return SCRIPT_OVERRIDE;
         }
+        tryEnduringAssault(self);
         float baseCooldownTime = getBaseCooldownTime("bh_dm_5");
         if (baseCooldownTime < 0) {
             return SCRIPT_OVERRIDE;
@@ -407,6 +419,7 @@ public class combat_actions extends script.systems.combat.combat_base {
         if (!combatStandardAction("bh_dm_6", self, target, params, "", "")) {
             return SCRIPT_OVERRIDE;
         }
+        tryEnduringAssault(self);
         float baseCooldownTime = getBaseCooldownTime("bh_dm_6");
         if (baseCooldownTime < 0) {
             return SCRIPT_OVERRIDE;
@@ -420,6 +433,7 @@ public class combat_actions extends script.systems.combat.combat_base {
         if (!combatStandardAction("bh_dm_7", self, target, params, "", "")) {
             return SCRIPT_OVERRIDE;
         }
+        tryEnduringAssault(self);
         float baseCooldownTime = getBaseCooldownTime("bh_dm_7");
         if (baseCooldownTime < 0) {
             return SCRIPT_OVERRIDE;
@@ -433,6 +447,7 @@ public class combat_actions extends script.systems.combat.combat_base {
         if (!combatStandardAction("bh_dm_8", self, target, params, "", "")) {
             return SCRIPT_OVERRIDE;
         }
+        tryEnduringAssault(self);
         float baseCooldownTime = getBaseCooldownTime("bh_dm_8");
         if (baseCooldownTime < 0) {
             return SCRIPT_OVERRIDE;

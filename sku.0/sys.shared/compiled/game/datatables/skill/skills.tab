@@ -1540,10 +1540,10 @@ expertise_bh_ass_dam_2	expertise_bh_ass_dam_1																					expertise_dama
 expertise_bh_ass_dam_3	expertise_bh_ass_dam_2																					expertise_damage_line_dm=5			0	
 expertise_bh_ass_cool_1	expertise																					expertise_cooldown_line_dm=5			0	
 expertise_bh_ass_cool_2	expertise_bh_ass_cool_1																					expertise_cooldown_line_dm=5			0	
-expertise_bh_innate_1	expertise_bh_ass_cool_2									expertise_bh_ass_cool_2												expertise_freeshot_dm=20			0	
+expertise_bh_innate_1	expertise_bh_ass_cool_2									expertise_bh_ass_cool_2												expertise_assult_action_buff=40			0	
 expertise_bh_return_fire_1	expertise																				bh_return_fire_command_1				0	
 expertise_bh_taunt_1	expertise																				bh_taunt_1				0	
-expertise_bh_fumble_1	expertise_bh_taunt_1									expertise_bh_taunt_1											bh_fumble_1				0	
+expertise_bh_fumble_1	expertise																				bh_fumble_1				0	
 expertise_bh_stun_1	expertise																				bh_stun_1				0	
 expertise_bh_prescience	expertise_bh_fumble_1									expertise_bh_fumble_1											bh_prescience				0	
 expertise_bh_absorbtion_1	expertise																					expertise_innate_protection_all=125			0	
@@ -1565,10 +1565,9 @@ expertise_bh_amb_cool_1	expertise																					expertise_cooldown_line_dm
 expertise_bh_amb_cool_2	expertise_bh_amb_cool_1																					expertise_cooldown_line_dm_crit=10			0	
 expertise_bh_surprise_1	expertise_bh_amb_cool_2									expertise_bh_amb_cool_2											bh_dm_crit_3				0	
 expertise_bh_amb_dam_cool	expertise_bh_surprise_1									expertise_bh_surprise_1												expertise_dm_crit_advanced=1,expertise_critical_line_dm_crit=10			0	
-expertise_bh_man_crit_1	expertise																					expertise_critical_niche_pvp=1,expertise_critical_niche_npc=1			0	
-expertise_bh_man_crit_2	expertise_bh_man_crit_1																					expertise_critical_niche_pvp=1,expertise_critical_niche_npc=1			0	
-expertise_bh_man_crit_3	expertise_bh_man_crit_2																					expertise_critical_niche_pvp=1,expertise_critical_niche_npc=1			0	
-expertise_bh_man_crit_4	expertise_bh_man_crit_3																					expertise_critical_niche_pvp=2,expertise_critical_niche_npc=2			0	
+expertise_bh_man_crit_1	expertise																					expertise_strikethrough_chance=2,expertise_bh_detect_camo_chance=10			0	
+expertise_bh_man_crit_2	expertise_bh_man_crit_1																					expertise_strikethrough_chance=2,expertise_bh_detect_camo_chance=10			0	
+expertise_bh_man_crit_3	expertise_bh_man_crit_2																					expertise_strikethrough_chance=2,expertise_bh_detect_camo_chance=10			0	
 expertise_bh_trap_dam_1	expertise																					expertise_damage_line_dm_cc=5,expertise_action_line_dm_cc=5			0	
 expertise_bh_trap_dam_2	expertise_bh_trap_dam_1																					expertise_damage_line_dm_cc=5,expertise_action_line_dm_cc=5			0	
 expertise_bh_trap_dam_3	expertise_bh_trap_dam_2																					expertise_damage_line_dm_cc=5,expertise_action_line_dm_cc=5			0	
