@@ -7,9 +7,9 @@
 @class object_template 10
 
 
-objectName = "static_item_n" "st_pr_eqp_kiosk_rebel"
+objectName = "static_item_n" "st_pr_eqp_kiosk_imperial"
 
-detailedDescription = "static_item_d" "st_pr_eqp_kiosk_rebel"
+detailedDescription = "static_item_d" "st_pr_eqp_kiosk_imperial"
 
-appearanceFilename = "appearance/frn_all_gcw_kiosk_reb.apt"
+appearanceFilename = "appearance/frn_all_gcw_kiosk_imp.apt"
 

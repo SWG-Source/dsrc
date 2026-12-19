@@ -9,9 +9,9 @@
 
 objectName = "item_n" "pr_yoda_fountain"
 
-detailedDescription = "item_d" "pr_yoda_fountain"
+detailedDescription = "item_n" "pr_yoda_fountain"
 
 appearanceFilename = "appearance/mun_yoda_fountain.apt"
 
-//clientDataFile = "clientdata/"
+clientDataFile = "clientdata/storyteller/yoda_fountain.cdf"
 

@@ -9,7 +9,7 @@
 
 objectName = "item_n" "pr_emperor_statue"
 
-detailedDescription = "static_item_d" "st_pr_eqp_emperor_statue"
+detailedDescription = "item_n" "pr_emperor_statue"
 
 appearanceFilename = "appearance/palpatine_statue.apt"
 
