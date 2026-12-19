@@ -8727,3 +8727,5 @@ item_schematic_kashyyyk_treehouse	object/tangible/loot/loot_schematic/kashyyyk_t
 item_schematic_vehicle_lava_res_kit	object/tangible/loot/loot_schematic/vehicle_lava_res_kit_schematic.iff	item
 item_vehicle_lava_res_kit	object/tangible/veteran_reward/vehicle_lava_res_kit.iff	item
 item_schematic_yt1300_house	object/tangible/loot/loot_schematic/yt1300_house_schematic.iff	item
+item_fan_faire_11_gathering_painting	object/tangible/furniture/all/frn_all_fan_faire_11_painting_01.iff	item
+item_fan_faire_11_gcw_painting	object/tangible/furniture/all/frn_all_fan_faire_11_painting_02.iff	item
