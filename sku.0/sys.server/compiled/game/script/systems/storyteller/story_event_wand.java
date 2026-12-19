@@ -22,18 +22,60 @@ public class story_event_wand extends script.base_script
         return SCRIPT_CONTINUE;
     }
 
+    private String availableTreeSlot(obj_id player) throws InterruptedException
+    {
+        // In all-years mode use the first available year, retaining each character's other claim.
+        String slot = null;
+        for (int year : prop_controller.LIFE_DAY_YEARS)
+        {
+            if (holiday.isLifeDayYear(year))
+            {
+                slot = prop_controller.LIFE_DAY_TREE_SLOT + year;
+                long value = getCollectionSlotValue(player, slot);
+                if (value < 0)
+                {
+                    return null;
+                }
+                if (value == 0)
+                {
+                    return slot;
+                }
+            }
+        }
+        if (slot != null)
+        {
+            sendSystemMessage(player, new string_id("storyteller", slot));
+        }
+        return null;
+    }
+
     public int OnObjectMenuSelect(obj_id self, obj_id player, int item) throws InterruptedException
     {
         if (item != menu_info_types.ITEM_USE || !canUse(self, player))
         {
             return SCRIPT_CONTINUE;
         }
-        boolean empireDay = "item_st_persist_ed_2011".equals(getStaticItemName(self));
-        boolean active = empireDay ? holiday.isEmpireDayYear(2011)
-                : holiday.isMoonFestivalActive(2010) || holiday.isMoonFestivalActive(2011);
+        String device = getStaticItemName(self);
+        boolean lifeDay = "item_st_persist_lifeday_2010".equals(device);
+        boolean empireDay = "item_st_persist_ed_2011".equals(device);
+        boolean active;
+        if (lifeDay)
+        {
+            active = holiday.isLifeDayYear(2010) || holiday.isLifeDayYear(2011);
+        }
+        else
+        {
+            active = empireDay ? holiday.isEmpireDayYear(2011)
+                    : holiday.isMoonFestivalActive(2010) || holiday.isMoonFestivalActive(2011);
+        }
         if (!active)
         {
             sendSystemMessage(player, new string_id("storyteller", "event_only"));
+            return SCRIPT_CONTINUE;
+        }
+        if (lifeDay && !holiday.isLifeDayEligible2010(player))
+        {
+            sendSystemMessage(player, new string_id("spam", "not_old_persist"));
             return SCRIPT_CONTINUE;
         }
         obj_id target = getIntendedTarget(player);
@@ -58,12 +100,38 @@ public class story_event_wand extends script.base_script
             return SCRIPT_CONTINUE;
         }
         String event = empireDay ? prop_controller.EMPIRE_DAY : prop_controller.MOON_FESTIVAL;
+        String treeSlot = null;
+        if (lifeDay)
+        {
+            event = prop_controller.LIFE_DAY;
+            String template = getTemplateName(target);
+            if ("object/tangible/holiday/life_day/storyteller_lifeday_tree.iff".equals(template)
+                    || "object/tangible/storyteller/event_props/pr_lifeday_tree.iff".equals(template))
+            {
+                treeSlot = availableTreeSlot(player);
+                if (treeSlot == null)
+                {
+                    return SCRIPT_CONTINUE;
+                }
+                // Store the slot as the mark so the tree only outlives its timer in its own year.
+                event = treeSlot;
+            }
+        }
         if (!setObjVar(target, prop_controller.DECORATION_EVENT, event))
         {
             return SCRIPT_CONTINUE;
         }
+        if (treeSlot != null && !modifyCollectionSlotValue(player, treeSlot, 1))
+        {
+            removeObjVar(target, prop_controller.DECORATION_EVENT);
+            return SCRIPT_CONTINUE;
+        }
         if (!isObjectPersisted(target) && !persistObject(target))
         {
+            if (treeSlot != null)
+            {
+                modifyCollectionSlotValue(player, treeSlot, -1);
+            }
             removeObjVar(target, prop_controller.DECORATION_EVENT);
             return SCRIPT_CONTINUE;
         }

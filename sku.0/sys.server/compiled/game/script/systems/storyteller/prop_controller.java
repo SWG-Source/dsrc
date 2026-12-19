@@ -12,6 +12,28 @@ public class prop_controller extends script.base_script
     static final String MOON_FESTIVAL = "halloween";
     static final String EMPIRE_DAY = "empireday_ceremony";
 
+    static final String LIFE_DAY = "lifeday";
+    static final String LIFE_DAY_TREE_SLOT = "col_lifeday_tree_tracking_";
+    static final int[] LIFE_DAY_YEARS = {2010, 2011};
+
+    private boolean keepLifeDayDecoration(obj_id prop, boolean initializing) throws InterruptedException
+    {
+        if (!hasObjVar(prop, DECORATION_EVENT))
+        {
+            return false;
+        }
+        String mark = getStringObjVar(prop, DECORATION_EVENT);
+        for (int year : LIFE_DAY_YEARS)
+        {
+            if ((LIFE_DAY.equals(mark) || (LIFE_DAY_TREE_SLOT + year).equals(mark))
+                    && (initializing ? holiday.isLifeDayConfigured(year) : holiday.isLifeDayYear(year)))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private boolean isEmpireDayDecoration(obj_id prop) throws InterruptedException
     {
         return hasObjVar(prop, DECORATION_EVENT) && EMPIRE_DAY.equals(getStringObjVar(prop, DECORATION_EVENT));
@@ -82,6 +104,11 @@ public class prop_controller extends script.base_script
                 {
                     remaining = Math.max(remaining, 720);
                 }
+                else if (keepLifeDayDecoration(self, true))
+                {
+                    // Life Day starts at 610s on initialization or 730s on attach.
+                    remaining = Math.max(remaining, 730);
+                }
                 messageTo(self, "prepCleanupProp", null, Math.max(1, remaining), false);
             }
             else 
@@ -129,7 +156,8 @@ public class prop_controller extends script.base_script
             return SCRIPT_CONTINUE;
         }
         // Only defer ordinary expiration. Explicit removal and destruction still clean up immediately.
-        if (isMoonFestivalDecoration(self) && (holiday.isMoonFestivalActive(2010) || holiday.isMoonFestivalActive(2011)))
+        if (keepLifeDayDecoration(self, false)
+                || (isMoonFestivalDecoration(self) && (holiday.isMoonFestivalActive(2010) || holiday.isMoonFestivalActive(2011))))
         {
             messageTo(self, "prepCleanupProp", null, 600, false);
             return SCRIPT_CONTINUE;
@@ -181,7 +209,8 @@ public class prop_controller extends script.base_script
         obj_id myStorytellerId = getObjIdObjVar(self, "storytellerid");
         if ((myStorytellerId == player || myStorytellerId == utils.getObjIdScriptVar(player, "storytellerAssistant") || isGod(player)))
         {
-            if (hasObjVar(self, "storytellerCreationTime") && !isMoonFestivalDecoration(self) && !isEmpireDayDecoration(self))
+            if (hasObjVar(self, "storytellerCreationTime") && !isMoonFestivalDecoration(self)
+                    && !isEmpireDayDecoration(self) && !keepLifeDayDecoration(self, false))
             {
                 int storytellerCreationTime = getIntObjVar(self, "storytellerCreationTime");
                 int timeRemaining = storytellerCreationTime + getStandardCleanupTime(self) - getGameTime();
