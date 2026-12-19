@@ -8746,3 +8746,9 @@ item_collection_seven_years_07	object/tangible/collection/seven_years_07.iff	ite
 item_theed_arch_01	object/tangible/furniture/all/frn_all_theed_arch_s01.iff	item
 item_theed_arch_02	object/tangible/furniture/all/frn_all_theed_arch_s02.iff	item
 item_corellian_corvette	object/tangible/furniture/decorative/yr_2_cor_vette.iff	item
+item_deco_holo_cube_inert	object/tangible/furniture/all/frn_all_holocron_cube.iff	item						4
+item_deco_holo_dode_inert	object/tangible/furniture/all/frn_all_holocron_dode.iff	item						4
+item_deco_holo_triangle_inert	object/tangible/furniture/all/frn_all_holocron_triangle.iff	item						4
+item_deco_holo_cube_color	object/tangible/furniture/all/frn_all_holocron_color_cube.iff	item						4
+item_deco_holo_dode_color	object/tangible/furniture/all/frn_all_holocron_color_dode.iff	item						4
+item_deco_holo_triangle_color	object/tangible/furniture/all/frn_all_holocron_color_triangle.iff	item						4
