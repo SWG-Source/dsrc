@@ -153,12 +153,10 @@ public class generic_raid extends script.base_script
             announceStatusToPlayers(self, startMessage);
             city_raid.announceStart(self, DATATABLE, invasionTable);
         }
-        int numberDead = 0;
         currentWave++;
         setObjVar(self, "auto_invasion.current_wave", currentWave);
         setObjVar(self, "auto_invasion.spawn_number", 1);
         setObjVar(self, "auto_invasion.done_spawning", 0);
-        setObjVar(self, "auto_invasion.number_dead", numberDead);
         messageTo(self, "startSpawning", null, 1, false);
         return SCRIPT_CONTINUE;
     }
@@ -174,7 +172,6 @@ public class generic_raid extends script.base_script
         {
             return SCRIPT_CONTINUE;
         }
-        int currentWave = getIntObjVar(self, "auto_invasion.current_wave");
         int spawnNum = getIntObjVar(self, "auto_invasion.spawn_number");
         int spawnDelay = dataTableGetInt(invasionTable, 0, "SPAWNDELAY");
         int maxWaveTimeMinutes = dataTableGetInt(invasionTable, 0, "MAXWAVETIME");
@@ -207,7 +204,7 @@ public class generic_raid extends script.base_script
         {
             setObjVar(spawn, "auto_invasion.dest_offset", destOff);
             setObjVar(spawn, "auto_invasion.target", dest);
-            setObjVar(spawn, "event.gcwraids.myId", spawnNum);
+            setObjVar(spawn, "auto_invasion.my_number", spawnNum);
             setObjVar(spawn, "auto_invasion.mom", self);
             attachScript(spawn, script);
             setObjVar(self, "auto_invasion.spawn" + spawnNum, spawn);
@@ -216,8 +213,7 @@ public class generic_raid extends script.base_script
         setObjVar(self, "auto_invasion.spawn_number", spawnNum);
         if (spawnNum > 19)
         {
-            params.put("currentWave", currentWave);
-            messageTo(self, "waveTimeLimitCheck", params, maxWaveTime, false);
+            city_raid.armWaveTimeout(self, spawn, maxWaveTime);
             setObjVar(self, "auto_invasion.done_spawning", 1);
             return SCRIPT_CONTINUE;
         }
@@ -226,55 +222,11 @@ public class generic_raid extends script.base_script
     }
     public int invaderDied(obj_id self, dictionary params) throws InterruptedException
     {
-        int myNumber = params.getInt("myNumber");
-        removeObjVar(self, "auto_invasion.spawn" + myNumber);
-        int spawnNum = getIntObjVar(self, "auto_invasion.spawn_number");
-        int numberDead = 0;
-        int doneSpawning = getIntObjVar(self, "auto_invasion.done_spawning");
-        String invasionTable = getStringObjVar(self, "auto_invasion.invasion_table");
-        int timeBetweenWaves = dataTableGetInt(invasionTable, 0, "TIMEBETWEENWAVES");
-        if (doneSpawning == 1)
-        {
-            for (int i = 1; i <= spawnNum; i++)
-            {
-                obj_id possibleInvader = getObjIdObjVar(self, "auto_invasion.spawn" + i);
-                if (!isIdValid(possibleInvader))
-                {
-                    numberDead++;
-                    setObjVar(self, "auto_invasion.number_dead", numberDead);
-                }
-            }
-        }
-        if (doneSpawning == 1 && numberDead >= spawnNum)
-        {
-            messageTo(self, "launchWave", null, timeBetweenWaves * 60, false);
-        }
-        return SCRIPT_CONTINUE;
+        return city_raid.invaderGone(self, params) ? launchWave(self, params) : SCRIPT_CONTINUE;
     }
     public int waveTimeLimitCheck(obj_id self, dictionary params) throws InterruptedException
     {
-        int lastWave = params.getInt("currentWave");
-        int currentWave = getIntObjVar(self, "auto_invasion.current_wave");
-        int spawnNum = getIntObjVar(self, "auto_invasion.spawn_number");
-        int invasionActive = getIntObjVar(self, "auto_invasion.invasion_active");
-        if (lastWave == currentWave)
-        {
-            obj_id spawn;
-            for (int i = 1; i <= spawnNum; i++)
-            {
-                spawn = getObjIdObjVar(self, "auto_invasion.spawn" + i);
-                if (isIdValid(spawn))
-                {
-                    messageTo(spawn, "goDie", null, 1, false);
-                }
-                removeObjVar(self, "auto_invasion.spawn" + i);
-            }
-            if (invasionActive == 1)
-            {
-                messageTo(self, "launchWave", null, 1, false);
-            }
-        }
-        return SCRIPT_CONTINUE;
+        return city_raid.expireWave(self, params) ? launchWave(self, params) : SCRIPT_CONTINUE;
     }
     public int endInvasion(obj_id self, dictionary params) throws InterruptedException
     {

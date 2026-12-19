@@ -34,15 +34,17 @@ public class invader extends script.base_script
         }
         return SCRIPT_CONTINUE;
     }
-    public int OnIncapacitated(obj_id self, obj_id killer) throws InterruptedException
+    // A kill can leave a lootable corpse. Release the controller slot only when it is gone.
+    public int OnDestroy(obj_id self) throws InterruptedException
     {
-        int myNumber = getIntObjVar(self, "auto_invasion.my_number");
-        dictionary params = new dictionary();
-        params.put("myNumber", myNumber);
-        params.put("deadGuy", self);
         obj_id mom = getObjIdObjVar(self, "auto_invasion.mom");
-        removeObjVar(mom, "auto_invasion.spawn" + myNumber);
-        messageTo(mom, "invaderDied", params, 1, false);
+        if (isIdValid(mom))
+        {
+            dictionary params = new dictionary();
+            params.put("myNumber", getIntObjVar(self, "auto_invasion.my_number"));
+            params.put("deadGuy", self.getValue());
+            messageTo(mom, "invaderDied", params, 1, false);
+        }
         return SCRIPT_CONTINUE;
     }
 }
