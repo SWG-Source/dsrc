@@ -8712,3 +8712,7 @@ item_frn_all_painting_efol_11_s02	object/tangible/loot/misc/frn_all_painting_efo
 item_frn_all_painting_efol_11_s03	object/tangible/loot/misc/frn_all_painting_efol_11_s03.iff	item
 item_frn_all_painting_efol_11_s04	object/tangible/loot/misc/frn_all_painting_efol_11_s04.iff	item
 item_frn_all_painting_efol_11_s05	object/tangible/loot/misc/frn_all_painting_efol_11_s05.iff	item
+item_publish_gift_esb_week_1	object/tangible/item/esb_publish_gift_crate.iff	item								item.event.esb_week
+item_publish_gift_esb_week_2	object/tangible/item/esb_publish_gift_crate.iff	item								item.event.esb_week
+item_publish_gift_esb_week_3	object/tangible/item/esb_publish_gift_crate.iff	item								item.event.esb_week
+item_publish_gift_esb_week_4	object/tangible/item/esb_publish_gift_crate.iff	item								item.event.esb_week
