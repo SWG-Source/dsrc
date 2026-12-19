@@ -27,10 +27,6 @@ public class combat_weapon extends script.base_script
         {
             return SCRIPT_CONTINUE;
         }
-        if (static_item.isDynamicItem(self))
-        {
-            return SCRIPT_CONTINUE;
-        }
         if (weapons.isCoredWeapon(self))
         {
             return SCRIPT_CONTINUE;
@@ -67,10 +63,6 @@ public class combat_weapon extends script.base_script
                 return SCRIPT_CONTINUE;
             }
             if (static_item.isStaticItem(self) && !hasObjVar(self, "wp.canBeDisMantled"))
-            {
-                return SCRIPT_CONTINUE;
-            }
-            if (static_item.isDynamicItem(self))
             {
                 return SCRIPT_CONTINUE;
             }
