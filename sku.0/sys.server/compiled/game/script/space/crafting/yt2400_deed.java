@@ -17,6 +17,12 @@ public class yt2400_deed extends script.base_script
     public static final String STF = "space/space_item";
     public int OnInitialize(obj_id self) throws InterruptedException
     {
+        // Saved re-deeds retain their original scripts. The reward deed shares this handler.
+        if ("object/tangible/ship/crafted/chassis/yt2400_deed.iff".equals(getTemplateName(self))
+                && hasObjVar(self, "noTrade") && !hasScript(self, "item.special.no_trade_removable"))
+        {
+            attachScript(self, "item.special.no_trade_removable");
+        }
         return SCRIPT_CONTINUE;
     }
     public int OnGetAttributes(obj_id self, obj_id player, String[] names, String[] attribs) throws InterruptedException
