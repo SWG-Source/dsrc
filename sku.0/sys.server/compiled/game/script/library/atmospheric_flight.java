@@ -204,10 +204,19 @@ public class atmospheric_flight extends script.base_script
     public static void onGroundMissileKill(obj_id attacker, obj_id ship) throws InterruptedException
     {
         bounty_hunter.resolveSpaceKill(attacker, getPvpOwner(ship), isGroundShipDuel(attacker, ship));
+        recordMixedGuildKill(attacker, getGuildPvpParticipant(ship));
         obj_id defender = getPilotId(ship);
         if (isIdValid(defender) && attacker != defender && isFactionalOpponent(attacker, ship))
         {
             gcw.grantSpacePvpKillCredit(defender, new obj_id[]{attacker});
+        }
+    }
+
+    public static void recordMixedGuildKill(obj_id killer, obj_id victim) throws InterruptedException
+    {
+        if (isGuildWarOpponent(killer, victim))
+        {
+            guildUpdateGuildWarKillTracking(killer, victim);
         }
     }
 

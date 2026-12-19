@@ -832,7 +832,11 @@ public class pclib extends script.base_script
                 }
                 pvp.incrementPlayerDeathBounty(killer, player);
             }
-            if (isPlayer(player))
+            if (isIdValid(attackingShip))
+            {
+                atmospheric_flight.recordMixedGuildKill(atmospheric_flight.getGuildPvpParticipant(attackingShip), player);
+            }
+            else if (isPlayer(player))
             {
                 guildUpdateGuildWarKillTracking(killer, player);
             }
