@@ -460,9 +460,14 @@ public class performcommands extends script.base_script
         }
         if (!inspiringSelf)
         {
+            if (!script.systems.buff_builder.buff_builder_response.inBuilderRange(self, inspireTarget))
+            {
+                sendSystemMessage(self, utils.SID_OUT_OF_RANGE);
+                return SCRIPT_CONTINUE;
+            }
             if (hasScript(self, performance.DANCE_HEARTBEAT_SCRIPT))
             {
-                obj_id watched = getPerformanceWatchTarget(target);
+                obj_id watched = getPerformanceWatchTarget(inspireTarget);
                 if (watched != self)
                 {
                     sendSystemMessage(self, new string_id("performance", "insp_buff_must_watch"));
@@ -471,7 +476,7 @@ public class performcommands extends script.base_script
             }
             else if (hasScript(self, performance.MUSIC_HEARTBEAT_SCRIPT))
             {
-                obj_id listened = getPerformanceListenTarget(target);
+                obj_id listened = getPerformanceListenTarget(inspireTarget);
                 if (listened != self)
                 {
                     sendSystemMessage(self, new string_id("performance", "insp_buff_must_listen"));

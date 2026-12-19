@@ -2291,6 +2291,23 @@ public class performance extends script.base_script
         }
         return maxDuration;
     }
+    private static float inspirationGroupBonus(obj_id actor, obj_id[] band) throws InterruptedException
+    {
+        if (!isIdValid(getGroupObject(actor)) || band == null)
+        {
+            return 0;
+        }
+        int activePlayers = 0;
+        for (obj_id member : band)
+        {
+            if (isPlayer(member) && getPerformanceType(member) != 0 &&
+                    (hasScript(member, DANCE_HEARTBEAT_SCRIPT) || hasScript(member, MUSIC_HEARTBEAT_SCRIPT)))
+            {
+                ++activePlayers;
+            }
+        }
+        return activePlayers * 60.0f;
+    }
     public static boolean inspire(obj_id actor, String perf_type) throws InterruptedException
     {
         if (!isIdValid(actor))
@@ -2324,6 +2341,14 @@ public class performance extends script.base_script
             return false;
         }
         float maxDuration = inspireGetMaxDuration(actor);
+        obj_id[] band = getBandMembers(actor);
+        float tickSeconds = INSPIRATION_BUFF_SEGMENT + inspirationGroupBonus(actor, band)
+                + getEnhancedSkillStatisticModifierUncapped(actor, "expertise_en_inspire_pulse_duration_increase") * 60;
+        int city_id = city.checkCity(actor, false);
+        if (city_id > 0 && city.cityHasSpec(city_id, city.SF_SPEC_ENTERTAINER))
+        {
+            tickSeconds += 180;
+        }
         int audienceMod = 0;
         for (obj_id obj_id1 : audience) {
             if (obj_id1 == actor) {
@@ -2342,48 +2367,46 @@ public class performance extends script.base_script
             if (inspirationScriptVarVal == maxDuration) {
                 continue;
             }
-            int inspireBuffCrc = buff.getBuffOnTargetFromGroup(obj_id1, "inspiration");
-            float expertisePerTickBonusTime = getEnhancedSkillStatisticModifierUncapped(actor, "expertise_en_inspire_pulse_duration_increase") * 60;
-            float perTickMinutesAdded = expertisePerTickBonusTime + INSPIRATION_BUFF_SEGMENT;
-            int city_id = city.checkCity(actor, false);
-            if (city_id > 0 && (city.cityHasSpec(city_id, city.SF_SPEC_ENTERTAINER))) {
-                perTickMinutesAdded += 180;
-            }
-            inspirationScriptVarVal += perTickMinutesAdded;
-            if (inspirationScriptVarVal > maxDuration) {
-                inspirationScriptVarVal = maxDuration;
-                if (!utils.hasScriptVar(obj_id1, "performance.inspireMaxReached")) {
-                    showFlyTextPrivate(obj_id1, obj_id1, new string_id("performance", "buff_maxtime"), 0.66f, colors.LIGHTPINK.getR(), colors.LIGHTPINK.getG(), colors.LIGHTPINK.getB(), true);
-                    showFlyTextPrivate(obj_id1, actor, new string_id("performance", "buff_maxtime"), 0.66f, colors.LIGHTPINK.getR(), colors.LIGHTPINK.getG(), colors.LIGHTPINK.getB(), true);
+            inspirationScriptVarVal = Math.min(maxDuration, inspirationScriptVarVal + tickSeconds);
+            boolean atMax = inspirationScriptVarVal >= maxDuration;
+            if (!atMax || !utils.hasScriptVar(obj_id1, "performance.inspireMaxReached")) {
+                String duration = getFormattedInspirationDuration(inspirationScriptVarVal);
+                prose_package observer = new prose_package();
+                prose.setStringId(observer, new string_id("spam", atMax ? "buff_maxtime" : "buff_duration_tick_observer"));
+                prose.setTO(observer, duration);
+                showFlyTextPrivate(obj_id1, obj_id1, observer, 0.66f, colors.LIGHTPINK.getR(), colors.LIGHTPINK.getG(), colors.LIGHTPINK.getB(), true);
+                prose_package entertainer = new prose_package();
+                prose.setStringId(entertainer, new string_id("spam", atMax ? "buff_maxtime_entertainer" : "buff_duration_tick_not_hardcoded"));
+                prose.setTT(entertainer, obj_id1);
+                prose.setTO(entertainer, duration);
+                showFlyTextPrivate(obj_id1, actor, entertainer, 0.66f, colors.LIGHTPINK.getR(), colors.LIGHTPINK.getG(), colors.LIGHTPINK.getB(), true);
+                if (atMax) {
                     utils.setScriptVar(obj_id1, "performance.inspireMaxReached", 1);
                 }
-            } else {
-                prose_package pp = new prose_package();
-                pp = prose.setStringId(pp, new string_id("spam", "buff_duration_tick_not_hardcoded"));
-                pp = prose.setTO(pp, getFormattedInspirationDuration(inspirationScriptVarVal));
-                pp.target.set(obj_id1);
-                showFlyTextPrivate(obj_id1, obj_id1, pp, 0.66f, colors.LIGHTPINK.getR(), colors.LIGHTPINK.getG(), colors.LIGHTPINK.getB(), true);
-                showFlyTextPrivate(obj_id1, actor, pp, 0.66f, colors.LIGHTPINK.getR(), colors.LIGHTPINK.getG(), colors.LIGHTPINK.getB(), true);
             }
             utils.setScriptVar(obj_id1, VAR_PERFORM_INSPIRATION, inspirationScriptVarVal);
             audienceMod++;
         }
         int experience = (PERFORM_XP_INSPIRATION * audienceMod);
-        obj_id[] band = getBandMembers(actor);
+        if (band == null) {
+            return true;
+        }
         for (obj_id obj_id : band) {
             xp.grantSocialStyleXp(obj_id, xp.ENTERTAINER, experience);
         }
         return true;
     }
     private static String getFormattedInspirationDuration(float time) {
-        String formattedTime = "";
-        time /= 60;
-        if (time >= 60) {
-            int hours = (int)time / 60;
-            formattedTime = hours + " hour" + (hours > 1 ? "s" : "");
+        int totalSeconds = (int) time;
+        int hours = totalSeconds / 3600;
+        int minutes = totalSeconds / 60 % 60;
+        int seconds = totalSeconds % 60;
+        String formattedTime = hours > 0 ? hours + (hours == 1 ? " hour" : " hours") : "";
+        if (minutes > 0) {
+            formattedTime += (formattedTime.isEmpty() ? "" : ", ") + minutes + (minutes == 1 ? " minute" : " minutes");
         }
-        if (time % 60 != 0) {
-            formattedTime += (!formattedTime.isEmpty() ? ", " : "") + ((int)(time % 60)) + " minutes";
+        if (seconds > 0 || formattedTime.isEmpty()) {
+            formattedTime += (formattedTime.isEmpty() ? "" : ", ") + seconds + (seconds == 1 ? " second" : " seconds");
         }
         return formattedTime;
     }

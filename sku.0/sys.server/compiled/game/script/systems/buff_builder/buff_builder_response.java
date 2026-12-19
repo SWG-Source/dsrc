@@ -39,20 +39,28 @@ public class buff_builder_response extends script.base_script
         }
         return SCRIPT_CONTINUE;
     }
+    public static boolean inBuilderRange(obj_id bufferId, obj_id recipientId) throws InterruptedException
+    {
+        if (bufferId == recipientId)
+        {
+            return true;
+        }
+        script.location origin = getLocation(bufferId);
+        float distance = origin == null ? -1.0f : origin.distance(getLocation(recipientId));
+        return distance >= 0 && distance <= BUFF_BUILDER_RANGE;
+    }
     public int OnBuffBuilderValidate(obj_id self, obj_id bufferId, obj_id recipientId, int startingTime, int bufferRequiredCredits, int recipientPaidCredits, boolean accepted, String[] buffComponentKeys, int[] buffComponentValues) throws InterruptedException
     {
-        if (!accepted)
+        // A rejected validation cancels the native session and releases both players' scripts.
+        boolean valid = accepted && inBuilderRange(bufferId, recipientId);
+        if (!buffBuilderValidated(bufferId, recipientId, startingTime, bufferRequiredCredits, recipientPaidCredits, valid, buffComponentKeys, buffComponentValues))
         {
+            if (isIdValid(recipientId) && hasScript(recipientId, SCRIPT_BUFF_BUILDER_CANCEL))
+            {
+                detachScript(recipientId, SCRIPT_BUFF_BUILDER_CANCEL);
+            }
             detachScript(self, SCRIPT_BUFF_BUILDER_RESPONSE);
-            return SCRIPT_CONTINUE;
         }
-        float distance = (getLocation(self)).distance(getLocation(recipientId));
-        if (distance > BUFF_BUILDER_RANGE)
-        {
-            detachScript(self, SCRIPT_BUFF_BUILDER_RESPONSE);
-            return SCRIPT_CONTINUE;
-        }
-        buffBuilderValidated(bufferId, recipientId, startingTime, bufferRequiredCredits, recipientPaidCredits, accepted, buffComponentKeys, buffComponentValues);
         return SCRIPT_CONTINUE;
     }
     public int OnBuffBuilderCompleted(obj_id self, obj_id bufferId, obj_id recipientId, int startingTime, int bufferRequiredCredits, int recipientPaidCredits, boolean accepted, String[] buffComponentKeys, int[] buffComponentValues) throws InterruptedException
