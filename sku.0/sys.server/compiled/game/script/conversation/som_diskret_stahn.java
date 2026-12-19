@@ -567,7 +567,7 @@ public class som_diskret_stahn extends script.base_script
     {
         if (response.equals("s_45"))
         {
-            if (som_diskret_stahn_condition_isEntertainer(player, npc))
+            if (som_diskret_stahn_condition_isEntertainer(player, npc) && getLevel(player) >= 46)
             {
                 som_diskret_stahn_action_grantSong(player, npc);
                 string_id message = new string_id(c_stringFile, "s_48");

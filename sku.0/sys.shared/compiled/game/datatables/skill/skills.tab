@@ -217,7 +217,7 @@ class_entertainer_phase1_05	class_entertainer_phase1_04	oneByFour	0	1	0	0	100	0	
 class_entertainer_phase1_master	class_entertainer_phase1	oneByFour	0	1	0	0	100	0		class_entertainer_phase1_05		entertainer	81000	151060							prop_sparkler,distract,startDance+footloose2	hair=1,body=1,face=1,slope_move=25,instrument_customization=20,cybernetic_psychosis_resistance=2			1	0
 class_entertainer_phase2	class	oneByFour	0	0	1	0	0	0						0											1	0
 class_entertainer_phase2_novice	class_entertainer_phase2	oneByFour	0	1	0	0	100	0		class_entertainer_phase1_master		entertainer	116200	205140							startDance+formal,startMusic+starwars3,wear_all_armor	hair=1	craftDancePropD,craftInstrumentGroupC		1	0
-class_entertainer_phase2_02	class_entertainer_phase2	oneByFour	0	1	0	0	100	0		class_entertainer_phase2_novice		entertainer	157800	267540							prop_glowstick,traz,firejet,startDance+formal2	face=1			1	0
+class_entertainer_phase2_02	class_entertainer_phase2	oneByFour	0	1	0	0	100	0		class_entertainer_phase2_novice		entertainer	157800	267540							prop_glowstick,traz,firejet,startDance+formal2,en_holographic_image	face=1			1	0
 class_entertainer_phase2_03	class_entertainer_phase2_02	oneByFour	0	0	0	0	100	0		class_entertainer_phase2_02		entertainer	205800	339690							startDance+poplock,startMusic+ceremonial	body=1,instrument_customization=20	craftDancePropE		1	0
 class_entertainer_phase2_04	class_entertainer_phase2_03	oneByFour	0	1	0	0	100	0		class_entertainer_phase2_03		entertainer	261300	423410							prop_torch,colorSwirl,startDance+poplock2,startMusic+boogie	markings=1			1	0
 class_entertainer_phase2_05	class_entertainer_phase2_04	oneByFour	0	1	0	0	100	0		class_entertainer_phase2_04		entertainer	325700	519610							mandoviol,startDance+popular,startMusic+starwars4	hair=2	craftDancePropF,craftInstrumentGroupD		1	0
@@ -2335,7 +2335,7 @@ expertise_en_lasting_impression_1	expertise_en_intense_performer_4									exper
 expertise_en_lasting_impression_2	expertise_en_lasting_impression_1																					expertise_en_inspire_buff_duration_increase=30				
 expertise_en_lasting_impression_3	expertise_en_lasting_impression_2																					expertise_en_inspire_buff_duration_increase=30				
 expertise_en_lasting_impression_4	expertise_en_lasting_impression_3																					expertise_en_inspire_buff_duration_increase=30				
-expertise_en_holography_1	expertise																				en_holographic_image					
+expertise_en_holography_1	expertise																									
 expertise_en_inspired_warfare_1	expertise_en_inspired_reactions_4									expertise_en_inspired_reactions_4												expertise_en_combat_buff_increase=1				
 expertise_en_inspired_warfare_2	expertise_en_inspired_warfare_1																					expertise_en_combat_buff_increase=1				
 expertise_en_inspired_warfare_3	expertise_en_inspired_warfare_2																					expertise_en_combat_buff_increase=1				
