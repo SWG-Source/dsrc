@@ -8540,6 +8540,10 @@ public class combat_actions extends script.systems.combat.combat_base {
         return SCRIPT_CONTINUE;
     }
 
+    public int en_action_regen(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException {
+        return combatStandardAction("en_action_regen", self, self, params) ? SCRIPT_CONTINUE : SCRIPT_OVERRIDE;
+    }
+
     public int en_holographic_image(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException {
         if (combat.isInCombat(self)) {
             sendSystemMessage(self, new string_id("spam", "cant_do_holo_combat"));
