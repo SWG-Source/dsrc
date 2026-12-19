@@ -1906,10 +1906,10 @@ expertise_of_sure_act_1	expertise																					expertise_action_line_of_s
 expertise_of_sure_act_2	expertise_of_sure_act_1																					expertise_action_line_of_sure=5			0	
 expertise_of_sure_act_3	expertise_of_sure_act_2																					expertise_action_line_of_sure=5			0	
 expertise_of_sure_act_4	expertise_of_sure_act_3																					expertise_action_line_of_sure=10			0	
-expertise_of_sure_dam_1	expertise																					expertise_damage_line_of_sure=2			0	
-expertise_of_sure_dam_2	expertise_of_sure_dam_1																					expertise_damage_line_of_sure=2			0	
-expertise_of_sure_dam_3	expertise_of_sure_dam_2																					expertise_damage_line_of_sure=3			0	
-expertise_of_sure_dam_4	expertise_of_sure_dam_3																					expertise_damage_line_of_sure=3			0	
+expertise_of_sure_dam_1	expertise																					expertise_damage_line_of_sure=5			0	
+expertise_of_sure_dam_2	expertise_of_sure_dam_1																					expertise_damage_line_of_sure=5			0	
+expertise_of_sure_dam_3	expertise_of_sure_dam_2																					expertise_damage_line_of_sure=5			0	
+expertise_of_sure_dam_4	expertise_of_sure_dam_3																								0	
 expertise_of_paint_act_1	expertise																					expertise_action_line_of_paint=5			0	
 expertise_of_paint_act_2	expertise_of_paint_act_1									expertise_of_paint_act_1												expertise_action_line_of_paint=5			0	
 expertise_of_paint_act_3	expertise_of_paint_act_2									expertise_of_paint_act_2												expertise_action_line_of_paint=10			0	
