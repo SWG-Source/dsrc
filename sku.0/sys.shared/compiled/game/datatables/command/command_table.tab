@@ -1001,10 +1001,10 @@ setWaypointName		immediate			setWaypointName																							1	1		0	1					
 showCouncilRank		immediate	cmdShowCouncilRank																									1	1		0	1																																										none									0										
 showCtsHistory		immediate			showCtsHistory																							1	1		0	1												1																														none		2			0				0										
 showHousePackUpData		immediate	cmdShowHousePackUpData																									1	1		0	1												1																														none		2			0				0										
-showDanceVisuals		immediate			showDanceVisuals				1	0	1	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0			0	0	0	1	1	0	0	0	0	1	1	1	0	0	0	0	0	0	0	0	0									0							1								none	0				0				0										
+showDanceVisuals		immediate			showDanceVisuals				1	0	1	1	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0			0	0	0	1	1	0	0	0	0	1	1	1	0	0	0	0	0	0	0	0	0									0							1								none	0				0				0										
 showFactionInformation		immediate	cmdShowFactionInformation	failAdmin				admin																				1	1		0	1																																								gm.cmd		optional	0				0		40	csr	0										
 showLockout		normal	cmdShowLockout																									1			0																																											none					0				0										
-showMusicianVisuals		immediate			showMusicianVisuals				1	0	1	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0			0	0	0	0	1	0	0	0	0	1	1	1	0	0	0	0	0	0	0	0	0									0															none	0				0				0										
+showMusicianVisuals		immediate			showMusicianVisuals				1	0	1	1	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0			0	0	0	0	1	0	0	0	0	1	1	1	0	0	0	0	0	0	0	0	0									0															none	0				0				0										
 showSpawnRegion		immediate	showSpawnRegion					admin	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	0	1	1	1	1		1	1	1	1	1	1	1	1	1	1	1	1	1	1																															40	csr	0										
 sitServer		immediate	sit		sitServer		2															0	0	0	0	0	0				0	1	0		0		0	1	0	0	0	0	0	0	0	0	0	0	0	0									0		0	0	0	0										none					0				0										
 jumpServer		immediate			jumpServer				1	0	1	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0			0	0	0	0	0	0	0	0	0	1	1	1	0	0	0	0	0	0	0	0	0																								none	0				0				0										
@@ -1021,8 +1021,8 @@ spotlight		normal	cmdSpotLight					spotlight	1	0	1	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0
 stand		immediate	stand	standFail	setPosture	setPosture	2		1	1	1	1	1	1	1	1	1	1	1	0	0	1	1	1	0	0	1			1	0	1	1	1	1		1	1	1	1	1	1	1	0	1	1	1	1	0	1									0		0	0	0	0										optional		3		posture	0				1										
 startBand		normal	cmdStartBand	failMusic					1	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0			0	0	0	0	1	0	0	0	0	1	1	1	0	0	0	0	0	0	0	0	0									0		0	0	0	0		0						player.skill.performcommands		none	0			performance	0				1										
 startCitySpawner		immediate	startCitySpawner	failAdmin			0	admin																				1	1		0	1												1																														none					0		40	csr	0										
-startDance		normal	cmdStartDance	failDance					1	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0			0	0	0	0	1	0	0	0	0	1	1	1	0	0	0	0	0	0	0	0	0									0		0	0	0	0		1						player.skill.performcommands		none	0	3		performance	0				1										
-startMusic		normal	cmdStartMusic	failMusic					1	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0			0	0	0	0	1	0	0	0	0	1	1	1	0	0	0	0	0	0	0	0	0									0		0	0	0	0		0						player.skill.performcommands		none	0	3		performance	0				1										
+startDance		normal	cmdStartDance	failDance					1	0	1	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0			0	0	0	0	1	0	0	0	0	1	1	1	0	0	0	0	0	0	0	0	0									0		0	0	0	0		1						player.skill.performcommands		none	0	3		performance	0				1										
+startMusic		normal	cmdStartMusic	failMusic					1	0	1	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0			0	0	0	0	1	0	0	0	0	1	1	1	0	0	0	0	0	0	0	0	0									0		0	0	0	0		0						player.skill.performcommands		none	0	3		performance	0				1										
 startSpawner		immediate	startSpawner	failAdmin			0	admin																				1	1		0	1												1																														none					0		40	csr	0										
 startTargetSpawner		immediate	startTargetSpawner	failAdmin			0	admin																				1	1		0	1												1																														optional					0		40	csr	0										
 startTraceLogging		immediate	startTraceLogging				0	admin																				1	1		0	1												1																														none					0		40	csr	0										
