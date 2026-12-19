@@ -10,13 +10,13 @@ wod_outcast_4	An Outcast Witch	world	1482	131.74382	3515	conversation.wod_outcas
 wod_outcast_5	An Outcast Witch	world	1125	135.00845	-1022	conversation.wod_outcast5	25.226618			int:ai.defaultCalmBehavior=1					
 wod_outcast_6	An Outcast Witch	world	-856	146.71008	2788	conversation.wod_outcast6	-111.063484			int:ai.defaultCalmBehavior=1					
 wod_outcast_7	An Outcast Witch	world	-7121	363.662	2933	conversation.wod_outcast7	-124.85187			int:ai.defaultCalmBehavior=1					
-wod_gatekeeper_saik	Gate Keeper Saik	r3	1.3931111	0.75988567	-0.7967164	theme_park.dungeon.generic_death	-11.953381			int:ai.defaultCalmBehavior=1					
+wod_gatekeeper_saik	Gatekeeper Saik	r3	1.3931111	0.75988567	-0.7967164	theme_park.dungeon.generic_death	-11.953381			int:ai.defaultCalmBehavior=1					
 wod_sage_num	Sage N'um	r5	13.300475	0.75988203	-34.42941	theme_park.dungeon.generic_death	-15.611806			int:ai.defaultCalmBehavior=1					
-wod_satra_herbalist	Herbalist Satra	r6	-11.426882	0.75988185	-12.260396	theme_park.dungeon.generic_death	-157.06076			int:ai.defaultCalmBehavior=1					
-wod_rancor_fath	Fath H'ray	r12	-14.2598915	7.219	-36.101273	theme_park.dungeon.generic_death	-5.1062503			int:ai.defaultCalmBehavior=1					
-wod_tamer_diax	Rancor Tamer Diax	r12	-14.684471	7.218993	-11.780023	theme_park.dungeon.generic_death	179.55952			int:ai.defaultCalmBehavior=1					
+wod_satra_herbalist	Satra (Nightsister Herbalist)	r6	-11.426882	0.75988185	-12.260396	theme_park.dungeon.generic_death	-157.06076			int:ai.defaultCalmBehavior=1					
+wod_rancor_fath	Fath H'ray (Mistress of the Rancor)	r12	-14.2598915	7.219	-36.101273	theme_park.dungeon.generic_death	-5.1062503			int:ai.defaultCalmBehavior=1					
+wod_tamer_diax	Diax (Rancor Tamer)	r12	-14.684471	7.218993	-11.780023	theme_park.dungeon.generic_death	179.55952			int:ai.defaultCalmBehavior=1					
 wod_spellweaver_leandra	Spell Weaver Leandra	r10	6.648637	7.2188106	-33.49846	theme_park.dungeon.generic_death	32.69432			int:ai.defaultCalmBehavior=1					
-wod_culinarian_kais	Culinarian Kais	r10	13.2389	7.2188096	-15.182886	theme_park.dungeon.generic_death	-173.10051			int:ai.defaultCalmBehavior=1					
+wod_culinarian_kais	Kais (Nightsister Culinarian)	r10	13.2389	7.2188096	-15.182886	theme_park.dungeon.generic_death	-173.10051			int:ai.defaultCalmBehavior=1					
 wod_ghost_witch	Ghost Witch	world	-6896.125	462.14615	-4853.2983	theme_park.dungeon.generic_death	112.27094			int:ai.defaultCalmBehavior=1					
 object/static/structure/dathomir/nsister_tent_house_style_01.iff		world	-3572.0	88.32273	-6017.0		-78.82929
 object/tangible/content/wod_first_sister_altar.iff		world	-4841.0	135.60965	-2938.0	theme_park.wod.first_sister_altar	68.02103			string:quest_to_have=wod_sister1,string:task_to_have=useAltar,string:signal_to_send=usedAltar,int:locX=-4782,int:locY=128,int:locZ=-2951,string:toSpawn=wod_first_sister_aggro
