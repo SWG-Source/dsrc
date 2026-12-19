@@ -315,12 +315,29 @@ public class legacy_darklighter_guard extends script.base_script
         System.arraycopy(responses, 0, objects, 0, responses.length);
         return npcStartConversation(player, npc, convoName, greetingId, greetingProse, objects);
     }
+    private boolean needsFactionAgent(obj_id player) throws InterruptedException
+    {
+        // Both Valarian endings grant the Cache automatically. A missing journal entry needs a regrant.
+        return !groundquests.isQuestActiveOrComplete(player, "legacy_button_darklighter")
+                && !groundquests.isQuestActiveOrComplete(player, "legacy_button_reb_darklighter")
+                && (groundquests.hasCompletedQuest(player, "legacy_button_valarian")
+                    || groundquests.hasCompletedQuest(player, "legacy_button_valarian_v2")
+                    || groundquests.hasCompletedQuest(player, "legacy_button_reb_valarian")
+                    || groundquests.hasCompletedQuest(player, "legacy_button_reb_valarian_v2"));
+    }
     public int OnStartNpcConversation(obj_id self, obj_id player) throws InterruptedException
     {
         obj_id npc = self;
         if (ai_lib.isInCombat(npc) || ai_lib.isInCombat(player))
         {
             return SCRIPT_OVERRIDE;
+        }
+        if (needsFactionAgent(player))
+        {
+            legacy_darklighter_guard_action_facePlayer(player, npc);
+            utils.removeScriptVar(player, "conversation.legacy_darklighter_guard.branchId");
+            chat.chat(npc, player, new string_id(c_stringFile, "s_20"));
+            return SCRIPT_CONTINUE;
         }
         if (legacy_darklighter_guard_condition__defaultCondition(player, npc))
         {

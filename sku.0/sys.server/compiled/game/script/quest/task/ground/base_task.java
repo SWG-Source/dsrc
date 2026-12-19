@@ -65,6 +65,13 @@ public class base_task extends script.base.remote_object_requester
         if (questIsTaskActive(questCrc, taskId, self))
         {
             final String baseObjVar = groundquests.getBaseObjVar(self, taskType, questGetQuestName(questCrc), taskId);
+            // Old Cache saves can still deliver a persistent timer after the time limit was removed.
+            if ((questCrc == questGetQuestId("quest/legacy_button_darklighter") || questCrc == questGetQuestId("quest/legacy_button_reb_darklighter"))
+                    && groundquests.getTaskIntDataEntry(questCrc, taskId, dataTableColumnTimerAmount) == 0)
+            {
+                removeObjVar(self, baseObjVar + dot + groundquests.timeObjVar);
+                return SCRIPT_CONTINUE;
+            }
             final float playerPlayedTimeWhenTimerEnds = getFloatObjVar(self, baseObjVar + dot + groundquests.timeObjVar);
             if (params.containsKey("endTime"))
             {
