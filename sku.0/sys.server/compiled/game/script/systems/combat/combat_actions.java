@@ -3681,6 +3681,9 @@ public class combat_actions extends script.systems.combat.combat_base {
     }
 
     public int of_del_ae_dm_1(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException {
+        if (isIdValid(getLocation(self).cell)) {
+            return of_alt_ae_dm_1(self, target, params, defaultTime);
+        }
         if (getTopMostContainer(self) != self) {
             sendSystemMessage(self, new string_id("spam", "cant_do_indoors"));
             return SCRIPT_OVERRIDE;
@@ -3694,7 +3697,20 @@ public class combat_actions extends script.systems.combat.combat_base {
         return SCRIPT_CONTINUE;
     }
 
+    public int of_alt_ae_dm_1(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException {
+        if (!combatStandardAction("of_alt_ae_dm_1", self, target, params, "", "")) {
+            return SCRIPT_OVERRIDE;
+        }
+        if (successfulFastAttack(self, "of_aoe")) {
+            setCommandTimerValue(self, TIMER_COOLDOWN, 0.0f);
+        }
+        return SCRIPT_CONTINUE;
+    }
+
     public int of_del_ae_dm_2(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException {
+        if (isIdValid(getLocation(self).cell)) {
+            return of_alt_ae_dm_2(self, target, params, defaultTime);
+        }
         if (getTopMostContainer(self) != self) {
             sendSystemMessage(self, new string_id("spam", "cant_do_indoors"));
             return SCRIPT_OVERRIDE;
@@ -3709,7 +3725,20 @@ public class combat_actions extends script.systems.combat.combat_base {
         return SCRIPT_CONTINUE;
     }
 
+    public int of_alt_ae_dm_2(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException {
+        if (!combatStandardAction("of_alt_ae_dm_2", self, target, params, "", "")) {
+            return SCRIPT_OVERRIDE;
+        }
+        if (successfulFastAttack(self, "of_aoe")) {
+            setCommandTimerValue(self, TIMER_COOLDOWN, 0.0f);
+        }
+        return SCRIPT_CONTINUE;
+    }
+
     public int of_del_ae_dm_3(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException {
+        if (isIdValid(getLocation(self).cell)) {
+            return of_alt_ae_dm_3(self, target, params, defaultTime);
+        }
         if (getTopMostContainer(self) != self) {
             sendSystemMessage(self, new string_id("spam", "cant_do_indoors"));
             return SCRIPT_OVERRIDE;
@@ -3718,6 +3747,17 @@ public class combat_actions extends script.systems.combat.combat_base {
             return SCRIPT_OVERRIDE;
         }
         playClientEffectLoc(self, "clienteffect/combat_pt_orbitalstrike.cef", getLocation(target), 0);
+        if (successfulFastAttack(self, "of_aoe")) {
+            setCommandTimerValue(self, TIMER_COOLDOWN, 0.0f);
+        }
+        doInspiredAction(self);
+        return SCRIPT_CONTINUE;
+    }
+
+    public int of_alt_ae_dm_3(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException {
+        if (!combatStandardAction("of_alt_ae_dm_3", self, target, params, "", "")) {
+            return SCRIPT_OVERRIDE;
+        }
         if (successfulFastAttack(self, "of_aoe")) {
             setCommandTimerValue(self, TIMER_COOLDOWN, 0.0f);
         }
