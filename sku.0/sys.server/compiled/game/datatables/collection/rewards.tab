@@ -233,8 +233,8 @@ col_kasha_shards_01	0.2		col_kasha_shards_01_reward														A medium amount
 col_eralam_shards_01	0.2		col_eralam_shards_01_reward														A medium amount of XP and a reconstructed Eralam Shard
 col_luxum_shards_01	0.2		col_luxum_shards_01_reward														A medium amount of XP and a reconstructed Luxum Shard
 col_shattered_shards_02	0.3			quest/reconstructed_crystals_reward													A large amount of XP and a quest to pick up a combat related item.
-trader_dwartii_statue_counter				quest/dwartii_statue_crafting_counter_reward_quest													A Dwartii Statue Schematic of your choice.
-trader_beetle_specimen_counter					item_framed_beetle_specimen_schematic_01												Your own Framed Beetle Schematic.
+trader_dwartii_statue_counter			bdg_ground_dwartii_statue_crafting	quest/dwartii_statue_crafting_counter_reward_quest													A Dwartii Statue Schematic of your choice.
+trader_beetle_specimen_counter			bdg_ground_beetle_specimen_crafting		item_framed_beetle_specimen_schematic_01												Your own Framed Beetle Schematic.
 trader_space_booster_mk1_counter			bdg_space_booster_crafting_1		item_crafting_collection_reward_booster_01_mk1_schematic												3 Use Booster Schematic.
 trader_space_booster_mk2_counter			bdg_space_booster_crafting_2		item_crafting_collection_reward_booster_01_mk2_schematic												3 Use Booster Schematic.
 trader_space_booster_mk3_counter			bdg_space_booster_crafting_3		item_crafting_collection_reward_booster_01_mk3_schematic												3 Use Booster Schematic.
