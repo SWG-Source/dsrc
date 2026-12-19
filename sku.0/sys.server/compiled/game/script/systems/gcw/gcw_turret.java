@@ -10,8 +10,115 @@ public class gcw_turret extends script.base_script
     }
     public static final string_id SID_MNU_REPAIR = new string_id("sui", "mnu_repair");
     public static final string_id SID_MNU_DEFEND = new string_id("sui", "mnu_defend");
+    // GU21.3/21.4 city defenses only. Thresholds and weights are project tuning.
+    private static final float SCAN_SECONDS = 4.0f;
+    private static final float CLOSE_RANGE = 65.0f;
+    private static final float SLOW_SPEED = 5.0f;
+    private static final float RUN_SPEED = 7.3f;
+    private static final String PENDING = "invasionTurret.scanPending";
+    private static final String COOLDOWNS = "invasionTurret.cooldowns";
+
+    private static void scheduleScan(obj_id self) throws InterruptedException
+    {
+        if (atmospheric_flight.isEnabled() && !utils.hasScriptVar(self, PENDING) &&
+            messageTo(self, "scanForInvasionShips", null, SCAN_SECONDS, false))
+        {
+            utils.setScriptVar(self, PENDING, true);
+        }
+    }
+
+    private static boolean shouldFire(float distance, float speed, float radius) throws InterruptedException
+    {
+        if (speed < SLOW_SPEED || distance <= CLOSE_RANGE)
+        {
+            return true;
+        }
+        float size = radius / (radius + CLOSE_RANGE);
+        float motion = RUN_SPEED / (RUN_SPEED + speed);
+        float proximity = 1.0f - distance / atmospheric_flight.GROUND_TO_AIR_RANGE;
+        return rand() < (size + motion + proximity) / 3.0f;
+    }
+
+    public int scanForInvasionShips(obj_id self, dictionary params) throws InterruptedException
+    {
+        utils.removeScriptVar(self, PENDING);
+        if (!self.isAuthoritative() || !invasion_turret_combat.active(self))
+        {
+            return SCRIPT_CONTINUE;
+        }
+        scheduleScan(self);
+        obj_id[] ships = getAllObjectsWithObjVar(getLocation(self), atmospheric_flight.GROUND_TO_AIR_RANGE, atmospheric_flight.OBJVAR_ACTIVE);
+        dictionary previous = utils.getDictionaryScriptVar(self, COOLDOWNS);
+        dictionary next = new dictionary();
+        long now = System.currentTimeMillis();
+        // Retain unexpired timers even when a ship briefly leaves range.
+        if (previous != null)
+        {
+            for (Object key : previous.keySet())
+            {
+                if (previous.getLong(key) > now)
+                {
+                    next.put(key, previous.getLong(key));
+                }
+            }
+        }
+        if (ships != null)
+        {
+            for (obj_id ship : ships)
+            {
+                if (!isIdValid(ship) || next.containsKey(ship))
+                {
+                    continue;
+                }
+                float distance = invasion_turret_combat.targetRange(self, ship);
+                if (distance < 0)
+                {
+                    continue;
+                }
+                float speed = Math.abs(getShipCurrentSpeed(ship));
+                if (!shouldFire(distance, speed, getObjectCollisionRadius(ship)))
+                {
+                    continue;
+                }
+                boolean gunship = invasion_turret_combat.gunship(ship);
+                dictionary shot = invasion_missile.roll(gunship);
+                if (shot == null)
+                {
+                    continue;
+                }
+                shot.put("turret", self);
+                shot.put("pilot", getPilotId(ship));
+                if (messageTo(ship, "receiveInvasionMissile", shot, 0.0f, false))
+                {
+                    float refire = shot.getFloat("refire");
+                    if (!gunship && speed > RUN_SPEED)
+                    {
+                        refire *= 2.0f;
+                    }
+                    next.put(ship, now + Math.round(refire * 1000));
+                }
+            }
+        }
+        if (next.isEmpty())
+        {
+            utils.removeScriptVar(self, COOLDOWNS);
+        }
+        else
+        {
+            utils.setScriptVar(self, COOLDOWNS, next);
+        }
+        return SCRIPT_CONTINUE;
+    }
+
+    public int OnInitialize(obj_id self) throws InterruptedException
+    {
+        scheduleScan(self);
+        return SCRIPT_CONTINUE;
+    }
+
     public int OnAttach(obj_id self) throws InterruptedException
     {
+        scheduleScan(self);
         setObjVar(self, gcw.GCW_TOOL_TEMPLATE_OBJVAR, "object/tangible/gcw/crafting_quest/gcw_turret_tool.iff");
         setObjVar(self, "questCallBack", 1);
         dictionary params = new dictionary();
