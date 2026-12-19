@@ -3645,6 +3645,7 @@ public class combat_actions extends script.systems.combat.combat_base {
         }
         float cooldownTimeMod = getEnhancedSkillStatisticModifierUncapped(self, "expertise_cooldown_line_of_paint");
         setCommandTimerValue(self, TIMER_COOLDOWN, baseCooldownTime - (cooldownTimeMod / 10));
+        doInspiredAction(self);
         return SCRIPT_CONTINUE;
     }
 
@@ -3762,6 +3763,7 @@ public class combat_actions extends script.systems.combat.combat_base {
         if (successfulFastAttack(self, "of_aoe")) {
             setCommandTimerValue(self, TIMER_COOLDOWN, 0.0f);
         }
+        doInspiredAction(self);
         return SCRIPT_CONTINUE;
     }
 
@@ -8858,6 +8860,7 @@ public class combat_actions extends script.systems.combat.combat_base {
             setCommandTimerValue(self, TIMER_COOLDOWN, 0.0f);
             return SCRIPT_OVERRIDE;
         }
+        doInspiredAction(self);
         return SCRIPT_CONTINUE;
     }
 
@@ -8933,6 +8936,7 @@ public class combat_actions extends script.systems.combat.combat_base {
         }
         int toHeal = dataTableGetInt(COMBAT_TABLE, "bm_mend_pet_3", "addedDamage");
         healing.doBeastHeal(self, target, toHeal);
+        doInspiredAction(self);
         return SCRIPT_CONTINUE;
     }
 
@@ -8966,6 +8970,7 @@ public class combat_actions extends script.systems.combat.combat_base {
         float baseCooldownTime = getBaseCooldownTime("bm_revive_pet_1");
         float cooldownTimeMod = getEnhancedSkillStatisticModifierUncapped(self, "expertise_bm_pet_revive_time");
         setCommandTimerValue(self, TIMER_COOLDOWN, (baseCooldownTime - cooldownTimeMod) * percentRangeMod);
+        doInspiredAction(self);
         return SCRIPT_CONTINUE;
     }
 
