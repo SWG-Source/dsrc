@@ -2281,4 +2281,19 @@ public class holiday extends script.base_script
             modifyCollectionSlotValue(player, slot, 1);
         }
     }
+
+    // Negative blocks an unavailable annual quest. Zero keeps the original rewards, including legacy quests.
+    public static int getLoveDayHearts(String quest) throws InterruptedException
+    {
+        int row = dataTableSearchColumnForString(quest, 0, LOVE_DAY_QUESTS);
+        if (row < 0)
+        {
+            return 0;
+        }
+        if (!isLoveDayActive() || dataTableGetInt(LOVE_DAY_QUESTS, row, "available_" + getLoveDayYear()) != 1)
+        {
+            return -1;
+        }
+        return isLoveDaySelected(2011) ? dataTableGetInt(LOVE_DAY_QUESTS, row, "hearts_2011") : 0;
+    }
 }

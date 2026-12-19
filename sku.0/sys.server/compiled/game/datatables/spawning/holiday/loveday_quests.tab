@@ -1,11 +1,11 @@
-quest	available_2009	available_2010	available_2011	available_all
-s	i[0]	i[0]	i[0]	i[0]
-loveday_disillusion_pet_lover_v2	1	1	1	1
-loveday_disillusion_love_note_v2	1	1	1	1
-loveday_disillusion_mr_hate_v2	1	1	1	1
-loveday_disillusion_mr_hate_v2_noloot	1	1	1	1
-loveday_ewok_bundle_of_cards	1	1	1	1
-loveday_playing_cupid	1	1	1	1
-loveday_ewok_cupid	1	1	1	1
-loveday_flowers_2009	1	0	0	1
-loveday_flowers_2010	0	1	0	1
+quest	available_2009	available_2010	available_2011	available_all	hearts_2011
+s	i[0]	i[0]	i[0]	i[0]	i[0]
+loveday_disillusion_pet_lover_v2	1	1	1	1	2
+loveday_disillusion_love_note_v2	1	1	1	1	2
+loveday_disillusion_mr_hate_v2	1	1	1	1	8
+loveday_disillusion_mr_hate_v2_noloot	1	1	1	1	14
+loveday_ewok_bundle_of_cards	1	1	1	1	4
+loveday_playing_cupid	1	1	1	1	6
+loveday_ewok_cupid	1	1	1	1	0
+loveday_flowers_2009	1	0	0	1	0
+loveday_flowers_2010	0	1	0	1	0

@@ -10943,6 +10943,21 @@ public class base_player extends script.base_script
         inclusiveLootCounts[1] = groundquests.getQuestIntDataEntry(questCrc, groundquests.dataTableColumnQuestRewardLootCount2);
         inclusiveLootNames[2] = groundquests.getQuestStringDataEntry(questCrc, groundquests.dataTableColumnQuestRewardLootName3);
         inclusiveLootCounts[2] = groundquests.getQuestIntDataEntry(questCrc, groundquests.dataTableColumnQuestRewardLootCount3);
+        String rewardQuest = questGetQuestName(questCrc);
+        if (rewardQuest != null && rewardQuest.startsWith("quest/loveday_"))
+        {
+            String quest = rewardQuest.substring("quest/".length());
+            int hearts = holiday.getLoveDayHearts(quest);
+            if (hearts < 0)
+            {
+                return SCRIPT_OVERRIDE;
+            }
+            if (hearts > 0)
+            {
+                inclusiveLootNames[0] = "item_event_loveday_chak_heart";
+                inclusiveLootCounts[0] = hearts;
+            }
+        }
         String[] exclusiveLootNames = new String[10];
         int[] exclusiveLootCounts = new int[10];
         exclusiveLootNames[0] = groundquests.getQuestStringDataEntry(questCrc, groundquests.dataTableColumnQuestRewardExclusiveLootName);
