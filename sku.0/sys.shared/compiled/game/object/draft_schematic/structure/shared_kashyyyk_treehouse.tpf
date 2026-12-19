@@ -3,8 +3,8 @@
 
 attributes = [
 	[name = "crafting" "complexity", experiment = "" "", value = 40..40],
-	[name = "crafting" "xp", experiment = "" "", value = 8000..8000],
-	[name = "crafting" "hitPoints", experiment = "crafting" "expDurability", value = 35000..75000]]
+	[name = "crafting" "xp", experiment = "" "", value = 10000..10000],
+	[name = "crafting" "hitPoints", experiment = "crafting" "expDurability", value = 21000..39000]]
 
 slots = [
 	[name = "craft_structure_ingredients_n" "frame_and_walls", hardpoint = ""],
