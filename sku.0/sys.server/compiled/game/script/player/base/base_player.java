@@ -1707,11 +1707,37 @@ public class base_player extends script.base_script
             outparams.put("player", self);
             messageTo(cityHall, "msgCheckMyCityMotd", outparams, 0, false);
         }
-        if(groundquests.hasCompletedQuest(self, "u16_nym_themepark_miner_dna_collection") && utils.playerHasStaticItemInBankOrInventory(self, "item_nym_themepark_dna_extractor")) {
-            obj_id dna_extractor = utils.getStaticItemInBankOrInventory(self, "item_nym_themepark_dna_extractor");
-            if(isValidId(dna_extractor)) utils.destroyObject(dna_extractor);
+        if (groundquests.hasCompletedQuest(self, NYM_DNA_QUEST))
+        {
+            removeCompletedNymExtractors(self);
         }
         return SCRIPT_CONTINUE;
+    }
+    private static final String NYM_DNA_QUEST = "u16_nym_themepark_miner_dna_collection";
+    private void removeCompletedNymExtractors(obj_id player) throws InterruptedException
+    {
+        if (!hasCompletedCollection(player, "nyms_miner_dna"))
+        {
+            return;
+        }
+        obj_id[] items = utils.getAllItemsInBankAndInventory(player);
+        if (items == null)
+        {
+            return;
+        }
+        for (obj_id item : items)
+        {
+            if (!isIdValid(item) || !"item_nym_themepark_dna_extractor".equals(getStaticItemName(item)))
+            {
+                continue;
+            }
+            // Scripted destruction also runs OnDestroy, which vetoes ordinary player deletion.
+            if (hasScript(item, "item.special.nodestroy"))
+            {
+                detachScript(item, "item.special.nodestroy");
+            }
+            destroyObject(item);
+        }
     }
     public int disconnectPlayerCtsCompletedOrInProgress(obj_id self, dictionary params) throws InterruptedException
     {
@@ -10989,6 +11015,10 @@ public class base_player extends script.base_script
     }
     public int OnQuestCompleted(obj_id self, int questCrc) throws InterruptedException
     {
+        if (questCrc == groundquests.getQuestIdFromString(NYM_DNA_QUEST))
+        {
+            removeCompletedNymExtractors(self);
+        }
         String conditionalQuestToGrant = groundquests.getQuestStringDataEntry(questCrc, groundquests.dataTableColumnConditionQuestGrantQuest);
         String listOfQuestsThatMustBeCompleted = groundquests.getQuestStringDataEntry(questCrc, groundquests.dataTableColumnConditionQuestGrantListOfCompletedQuests);
         if (conditionalQuestToGrant != null && conditionalQuestToGrant.length() > 0 && listOfQuestsThatMustBeCompleted != null && listOfQuestsThatMustBeCompleted.length() > 0)
