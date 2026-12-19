@@ -96,43 +96,39 @@ public class halloween_vendor extends script.base_script
         }
         return false;
     }
-    public boolean halloween_vendor_condition_noBadge(obj_id player, obj_id npc) throws InterruptedException
+    private static final int BADGE_PRICE = 900;
+    private static final String BADGE_COIN = "item_event_halloween_coin";
+    private static final String BRANCH_ID = "conversation.halloween_vendor.branchId";
+
+    private String festivalBadge(int year)
     {
-        if (!hasCompletedCollectionSlot(player, "halloween_badge_11"))
-        {
-            return true;
-        }
-        else 
-        {
-            return false;
-        }
+        return "halloween_badge_" + (year < 2010 ? "0" : "") + (year - 2000);
     }
-    public boolean halloween_vendor_condition_canBuyBadge(obj_id player, obj_id npc) throws InterruptedException
+
+    private boolean canOfferBadge(obj_id player, int year) throws InterruptedException
     {
-        obj_id[] coins = utils.getAllStaticItemsInPlayerInventory(player, "item_event_halloween_coin");
-        if (coins != null && coins.length > 0)
-        {
-            int numberOfCoins = utils.countOfStackedItemsInArray(coins);
-            if (numberOfCoins != 0)
-            {
-                if (numberOfCoins >= 900 && !hasCompletedCollectionSlot(player, "halloween_badge_11"))
-                {
-                    return true;
-                }
-                else 
-                {
-                    return false;
-                }
-            }
-            else 
-            {
-                return false;
-            }
-        }
-        else 
-        {
-            return false;
-        }
+        return year >= 2008 && year <= 2011 && holiday.isMoonFestivalActive(year)
+                && !hasCompletedCollectionSlot(player, festivalBadge(year));
+    }
+
+    private boolean hasBadgePrice(obj_id[] coins) throws InterruptedException
+    {
+        return coins != null && utils.countOfStackedItemsInArray(coins) >= BADGE_PRICE;
+    }
+
+    private int offerBadge(obj_id player, obj_id npc, int year) throws InterruptedException
+    {
+        doAnimationAction(npc, "nod_head_once");
+        string_id message = new string_id(c_stringFile, year == 2011 ? "s_53" : "s_53_" + year);
+        string_id cancel = new string_id(c_stringFile, "s_55");
+        boolean enough = hasBadgePrice(utils.getAllStaticItemsInPlayerInventory(player, BADGE_COIN));
+        string_id[] responses = enough ? new string_id[] { new string_id(c_stringFile, "s_54"), cancel }
+                                       : new string_id[] { cancel };
+        // Store the displayed year as the confirmation branch, even when several years are enabled.
+        utils.setScriptVar(player, BRANCH_ID, year);
+        npcSpeak(player, message);
+        npcSetConversationResponses(player, responses);
+        return SCRIPT_CONTINUE;
     }
     public boolean halloween_vendor_condition_playerStealthed(obj_id player, obj_id npc) throws InterruptedException
     {
@@ -296,38 +292,23 @@ public class halloween_vendor extends script.base_script
             modifyCollectionSlotValue(player, "received_halloween_reward", -1);
         }
     }
-    public void halloween_vendor_action_badgePurchased(obj_id player, obj_id npc) throws InterruptedException
+    private boolean purchaseBadge(obj_id player, int year) throws InterruptedException
     {
-        obj_id inventory = utils.getInventoryContainer(player);
-        obj_id[] inventoryContents = getInventoryAndEquipment(player);
-        int tokenCostForReals = 900;
-        for (obj_id inventoryContent : inventoryContents) {
-            String itemName = getStaticItemName(inventoryContent);
-            if (itemName != null && !itemName.equals("")) {
-                String halloweenCoins = "item_event_halloween_coin";
-                if (itemName.equals(halloweenCoins) && tokenCostForReals > 0) {
-                    if (getCount(inventoryContent) > 1) {
-                        int numInStack = getCount(inventoryContent);
-                        for (int m = 0; m < numInStack - 1; m++) {
-                            if (tokenCostForReals > 0) {
-                                tokenCostForReals--;
-                                setCount(inventoryContent, getCount(inventoryContent) - 1);
-                                if (tokenCostForReals <= 0) {
-                                    badge.grantBadge(player, "halloween_badge_11");
-                                }
-                            }
-                        }
-                    }
-                    if (getCount(inventoryContent) <= 1 && tokenCostForReals > 0) {
-                        destroyObject(inventoryContent);
-                        tokenCostForReals--;
-                        if (tokenCostForReals <= 0) {
-                            badge.grantBadge(player, "halloween_badge_11");
-                        }
-                    }
-                }
-            }
+        if (!canOfferBadge(player, year))
+        {
+            return false;
         }
+        obj_id[] coins = utils.getAllStaticItemsInPlayerInventory(player, BADGE_COIN);
+        if (!hasBadgePrice(coins))
+        {
+            return false;
+        }
+        if (!badge.grantBadge(player, festivalBadge(year)))
+        {
+            return false;
+        }
+        static_item.decrementUnstackedStaticItemAmount(coins, BADGE_PRICE);
+        return true;
     }
     public void halloween_vendor_action_removeDailyLimit(obj_id player, obj_id npc) throws InterruptedException
     {
@@ -429,51 +410,18 @@ public class halloween_vendor extends script.base_script
                 return SCRIPT_CONTINUE;
             }
         }
-        if (response.equals("s_52"))
+        if (response.equals("s_52") || "collection_n".equals(response.getTable()))
         {
-            if (halloween_vendor_condition__defaultCondition(player, npc))
+            for (int year = 2008; year <= 2011; ++year)
             {
-                doAnimationAction(npc, "nod_head_once");
-                string_id message = new string_id(c_stringFile, "s_53");
-                int numberOfResponses = 0;
-                boolean hasResponse = false;
-                boolean hasResponse0 = false;
-                if (halloween_vendor_condition_canBuyBadge(player, npc))
+                if ((response.equals("s_52") || response.equals(festivalBadge(year))) && canOfferBadge(player, year))
                 {
-                    ++numberOfResponses;
-                    hasResponse = true;
-                    hasResponse0 = true;
+                    return offerBadge(player, npc, year);
                 }
-                boolean hasResponse1 = false;
-                if (halloween_vendor_condition__defaultCondition(player, npc))
-                {
-                    ++numberOfResponses;
-                    hasResponse = true;
-                    hasResponse1 = true;
-                }
-                if (hasResponse)
-                {
-                    int responseIndex = 0;
-                    string_id responses[] = new string_id[numberOfResponses];
-                    if (hasResponse0)
-                    {
-                        responses[responseIndex++] = new string_id(c_stringFile, "s_54");
-                    }
-                    if (hasResponse1)
-                    {
-                        responses[responseIndex++] = new string_id(c_stringFile, "s_55");
-                    }
-                    utils.setScriptVar(player, "conversation.halloween_vendor.branchId", 8);
-                    npcSpeak(player, message);
-                    npcSetConversationResponses(player, responses);
-                }
-                else 
-                {
-                    utils.removeScriptVar(player, "conversation.halloween_vendor.branchId");
-                    npcEndConversationWithMessage(player, message);
-                }
-                return SCRIPT_CONTINUE;
             }
+            utils.removeScriptVar(player, BRANCH_ID);
+            npcEndConversation(player);
+            return SCRIPT_CONTINUE;
         }
         if (response.equals("s_43"))
         {
@@ -572,40 +520,21 @@ public class halloween_vendor extends script.base_script
         }
         return SCRIPT_DEFAULT;
     }
-    public int halloween_vendor_handleBranch8(obj_id player, obj_id npc, string_id response) throws InterruptedException
+    private int confirmBadge(obj_id player, obj_id npc, int year, string_id response) throws InterruptedException
     {
-        if (response.equals("s_54"))
+        utils.removeScriptVar(player, BRANCH_ID);
+        boolean purchased = response.equals("s_54") && purchaseBadge(player, year);
+        if (purchased)
         {
             doAnimationAction(player, "thumbs_up");
-            if (halloween_vendor_condition__defaultCondition(player, npc))
-            {
-                doAnimationAction(npc, "thumb_up");
-                halloween_vendor_action_badgePurchased(player, npc);
-                string_id message = new string_id(c_stringFile, "s_56");
-                utils.removeScriptVar(player, "conversation.halloween_vendor.branchId");
-                prose_package pp = new prose_package();
-                pp.stringId = message;
-                pp.actor.set(player);
-                pp.target.set(npc);
-                npcEndConversationWithMessage(player, pp);
-                return SCRIPT_CONTINUE;
-            }
+            doAnimationAction(npc, "thumb_up");
         }
-        if (response.equals("s_55"))
-        {
-            if (halloween_vendor_condition__defaultCondition(player, npc))
-            {
-                string_id message = new string_id(c_stringFile, "s_57");
-                utils.removeScriptVar(player, "conversation.halloween_vendor.branchId");
-                prose_package pp = new prose_package();
-                pp.stringId = message;
-                pp.actor.set(player);
-                pp.target.set(npc);
-                npcEndConversationWithMessage(player, pp);
-                return SCRIPT_CONTINUE;
-            }
-        }
-        return SCRIPT_DEFAULT;
+        prose_package pp = new prose_package();
+        pp.stringId = new string_id(c_stringFile, purchased ? "s_56" : "s_57");
+        pp.actor.set(player);
+        pp.target.set(npc);
+        npcEndConversationWithMessage(player, pp);
+        return SCRIPT_CONTINUE;
     }
     public int halloween_vendor_handleBranch11(obj_id player, obj_id npc, string_id response) throws InterruptedException
     {
@@ -809,13 +738,16 @@ public class halloween_vendor extends script.base_script
                 hasResponse = true;
                 hasResponse2 = true;
             }
-            boolean hasResponse3 = false;
-            if (halloween_vendor_condition_noBadge(player, npc))
+            java.util.List<string_id> badges = new java.util.ArrayList<>();
+            for (int year = 2008; year <= 2011; ++year)
             {
-                ++numberOfResponses;
-                hasResponse = true;
-                hasResponse3 = true;
+                if (canOfferBadge(player, year))
+                {
+                    badges.add(new string_id("collection_n", festivalBadge(year)));
+                }
             }
+            numberOfResponses += badges.size();
+            hasResponse |= !badges.isEmpty();
             boolean hasResponse4 = false;
             if (halloween_vendor_condition_doesntHaveThree(player, npc))
             {
@@ -874,9 +806,16 @@ public class halloween_vendor extends script.base_script
                 {
                     responses[responseIndex++] = new string_id(c_stringFile, "s_63");
                 }
-                if (hasResponse3)
+                if (badges.size() == 1)
                 {
                     responses[responseIndex++] = new string_id(c_stringFile, "s_52");
+                }
+                else
+                {
+                    for (string_id choice : badges)
+                    {
+                        responses[responseIndex++] = choice;
+                    }
                 }
                 if (hasResponse4)
                 {
@@ -932,9 +871,9 @@ public class halloween_vendor extends script.base_script
         {
             return SCRIPT_CONTINUE;
         }
-        if (branchId == 8 && halloween_vendor_handleBranch8(player, npc, response) == SCRIPT_CONTINUE)
+        if (branchId >= 2008 && branchId <= 2011)
         {
-            return SCRIPT_CONTINUE;
+            return confirmBadge(player, npc, branchId, response);
         }
         if (branchId == 11 && halloween_vendor_handleBranch11(player, npc, response) == SCRIPT_CONTINUE)
         {
