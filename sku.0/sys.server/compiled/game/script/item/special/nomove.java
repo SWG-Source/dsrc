@@ -35,6 +35,13 @@ public class nomove extends script.item.special.nomove_base
     }
     public int OnInitialize(obj_id self) throws InterruptedException
     {
+        // GU19.7: retire this script on existing stacks without resetting their count.
+        if ("item_costume_kit_holiday".equals(getStaticItemName(self)))
+        {
+            removeObjVar(self, "notrade");
+            detachScript(self, "item.special.nomove");
+            return SCRIPT_CONTINUE;
+        }
         if (jedi.isLightsaber(self))
         {
             lightsaberLogging(self);

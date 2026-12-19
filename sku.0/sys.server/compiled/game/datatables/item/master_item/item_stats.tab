@@ -4035,7 +4035,7 @@ item_event_loveday_card_06
 item_event_loveday_card_07											
 item_event_loveday_card_stack											
 item_costume_kit											
-item_costume_kit_holiday			int:item.lifespan=1209600								
+item_costume_kit_holiday
 item_event_loveday_ewok_cupid_costume					costume_loveday_ewok_cupid						
 item_event_loveday_wings											
 item_costume_jawa					costume_jawa						

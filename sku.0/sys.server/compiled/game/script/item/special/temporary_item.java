@@ -35,6 +35,14 @@ public class temporary_item extends script.base_script
     }
     public int OnInitialize(obj_id self) throws InterruptedException
     {
+        // GU19.7: retire this script on existing stacks without resetting their count.
+        if ("item_costume_kit_holiday".equals(getStaticItemName(self)))
+        {
+            removeObjVar(self, "item.lifespan");
+            removeObjVar(self, "item.temporary.time_stamp");
+            detachScript(self, "item.special.temporary_item");
+            return SCRIPT_CONTINUE;
+        }
         obj_id npcOwner = utils.getContainingNpcCreature(self);
         if (hasScript(npcOwner, "npc.vendor.vendor"))
         {
