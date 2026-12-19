@@ -2343,6 +2343,7 @@ expertise_en_inspired_warfare_4	expertise_en_inspired_warfare_3																	
 expertise_en_improv_1	expertise																					expertise_en_improv=1				
 expertise_en_holographic_mastery_1	expertise																					expertise_en_holographic_additional_backup=1				
 expertise_en_holographic_mastery_2	expertise																					expertise_en_holographic_additional_backup=1				
+expertise_en_holographic_duration_1	expertise_en_holographic_mastery_2									expertise_en_holographic_mastery_2												expertise_en_holographic_duration=1				
 expertise_en_dramatic_flair_1	expertise																					constitution_modified=15,strength_modified=15,stamina_modified=15				
 expertise_en_dramatic_flair_2	expertise_en_dramatic_flair_1																					constitution_modified=15,strength_modified=15,stamina_modified=15				
 expertise_en_dramatic_flair_3	expertise_en_dramatic_flair_2																					constitution_modified=15,strength_modified=15,stamina_modified=15				

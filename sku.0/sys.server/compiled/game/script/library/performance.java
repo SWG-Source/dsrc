@@ -3479,7 +3479,8 @@ public class performance extends script.base_script
             utils.setScriptVar(actor, "holoId" + holoPets, hologram);
             dictionary msgTimer = new dictionary();
             msgTimer.put("holoMessageTime", intTime);
-            messageTo(actor, "handleHoloTimeout", msgTimer, 3600, false);
+            int duration = getSkillStatisticModifier(actor, "expertise_en_holographic_duration") > 0 ? 7200 : 3600;
+            messageTo(actor, "handleHoloTimeout", msgTimer, duration, false);
             setMaster(hologram, actor);
             setScale(hologram, getScale(actor));
             setYaw(hologram, getYaw(actor));
