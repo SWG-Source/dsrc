@@ -720,7 +720,7 @@ public class groundquests extends script.base_script
         center.x += relativeOffsetX;
         center.z += relativeOffsetZ;
         // A zero-radius encounter specifies a single point, even when its offset is nonzero.
-        final int attempts = minimumDistance == 0 && maximumDistance == 0 ? 1 : 100;
+        int attempts = minimumDistance == 0 && maximumDistance == 0 ? 1 : 100;
         location newLocation = null;
         String rejection = null;
         for (int i = 0; i < attempts; i++)
@@ -730,6 +730,18 @@ public class groundquests extends script.base_script
             if (rejection == null)
             {
                 break;
+            }
+        }
+        // The fixed Kachirho ambush can intersect the landing pad. Try the nearest
+        // clear bearing at the authored distance before falling back to the player.
+        if (attempts == 1 && "starport".equals(rejection) && (relativeOffsetX != 0 || relativeOffsetZ != 0))
+        {
+            for (int i = 1; i < 24 && rejection != null; i++)
+            {
+                int turn = ((i + 1) / 2) * (i % 2 == 1 ? 15 : -15);
+                newLocation = utils.rotatePointXZ(playerLocation, center, 90 + turn);
+                rejection = questSpawnRejection(player, playerLocation, newLocation, onAFloor, inACell);
+                attempts++;
             }
         }
         if (rejection != null)
@@ -767,13 +779,34 @@ public class groundquests extends script.base_script
             {
                 return "object-query";
             }
+            boolean landingPad = false;
             for (obj_id o : objects)
             {
                 String template = getTemplateName(o);
                 if (template != null && template.contains("building"))
                 {
+                    if (isDistantKashyyykTree(o, template, newLocation))
+                    {
+                        continue;
+                    }
+                    if ("kashyyyk_main".equals(newLocation.area) && template.equals("object/building/kashyyyk/mun_kachirho_starport.iff"))
+                    {
+                        // mun_all_landing_pad_s01's exterior floor ends at local Z=10.47 m.
+                        // Only exempt the open side beyond that edge plus 2 m clearance.
+                        transform pad = getTransform_o2w(o);
+                        if (pad != null && pad.rotateTranslate_p2l(new vector(newLocation.x, newLocation.y, newLocation.z)).z > 12.5f)
+                        {
+                            continue;
+                        }
+                        landingPad = true;
+                        continue;
+                    }
                     return "building";
                 }
+            }
+            if (landingPad)
+            {
+                return "starport";
             }
         }
         if (onAFloor && !isRelativePointOnSameFloorAsObject(player, newLocation.x - playerLocation.x, newLocation.z - playerLocation.z))
@@ -785,6 +818,20 @@ public class groundquests extends script.base_script
             return "interior";
         }
         return null;
+    }
+    private static boolean isDistantKashyyykTree(obj_id object, String template, location point) throws InterruptedException
+    {
+        // These three decorative trees have 162-315 m bounding spheres. Keep a
+        // conservative 64 m exclusion around their origins and fail closed.
+        if (!"kashyyyk_main".equals(point.area)
+                || !(template.equals("object/building/kashyyyk/decd_wroshyr_tree_tall08.iff")
+                || template.equals("object/building/kashyyyk/decd_wroshyr_tree_tall09.iff")
+                || template.equals("object/building/kashyyyk/mun_kash_tree_lg_s01.iff")))
+        {
+            return false;
+        }
+        location tree = getLocation(object);
+        return tree != null && point.area.equals(tree.area) && Math.hypot(tree.x - point.x, tree.z - point.z) > 64;
     }
     public static location getRandom2DLocationInRing(location startLocation, float minimumRadius, float maximumRadius) throws InterruptedException
     {
