@@ -5,3 +5,4 @@
 @class object_template 3
 
 sharedTemplate = "object/tangible/furniture/decorative/shared_decorative_whip_belt.iff"
+scripts = +["item.special.no_trade_removable"]
