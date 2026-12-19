@@ -683,7 +683,7 @@ public class corpse extends script.base_script
     }
     public static boolean harvestCreatureCorpse(obj_id player, obj_id corpse, String restype) throws InterruptedException
     {
-        if (isIdValid(corpse) && hasObjVar(corpse, atmospheric_target_practice.SHIP_KILL))
+        if (isIdValid(corpse) && (hasObjVar(corpse, atmospheric_target_practice.SHIP_KILL) || hasObjVar(corpse, atmospheric_npc_targets.NO_LOOT)))
         {
             return false;
         }
@@ -1011,7 +1011,7 @@ public class corpse extends script.base_script
     }
     public static boolean hasLootPermissions(obj_id corpse, obj_id player) throws InterruptedException
     {
-        if (isIdValid(corpse) && hasObjVar(corpse, atmospheric_target_practice.SHIP_KILL))
+        if (isIdValid(corpse) && (hasObjVar(corpse, atmospheric_target_practice.SHIP_KILL) || hasObjVar(corpse, atmospheric_npc_targets.NO_LOOT)))
         {
             return false;
         }

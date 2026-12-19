@@ -39,6 +39,9 @@ public class gcw extends script.base_script
     public static final int FACTION_REBEL = 1;
     public static final int FACTION_IMPERIAL = 2;
     public static final String LIST_CREDIT_FOR_KILLS = "gcw_tracking.credit_for_kills";
+    public static final String RESTUSS_SHIP_SHOOTER = "gcw_tracking.restussShipShooter";
+    // Preserve the attacker-damage fields. The optional suffix expires with the combat list.
+    public static final String RESTUSS_SHIP_HIT = "-restussShip";
     public static final String LIST_DAILY_KILL_VALUES = "gcw_tracking.daily_kill_credit";
     public static final int NORMAL_GCW_VALUE = 5;
     public static final int ELITE_GCW_VALUE = 10;
@@ -999,6 +1002,14 @@ public class gcw extends script.base_script
     {
         return ("" + attacker + "-" + damage);
     }
+    private static boolean isRestussShipContributor(String entry) throws InterruptedException
+    {
+        if (!entry.endsWith(RESTUSS_SHIP_HIT))
+            return false;
+        String[] fields = split(entry, '-');
+        return fields.length == 3 && utils.stringToInt(fields[1]) > 0;
+    }
+
     public static boolean releaseGcwPointCredit(obj_id player) throws InterruptedException
     {
         obj_id[] gcwEnemiesList = new obj_id[0];
@@ -1017,12 +1028,14 @@ public class gcw extends script.base_script
         if (gcwEnemiesList != null && gcwEnemiesList.length > 0)
         {
             removeDayOldEntries(player);
+            Vector<obj_id> credited = new Vector<>();
             for (obj_id obj_id : gcwEnemiesList) {
                 if (!isIdValid(obj_id) || !exists(obj_id) || !verifyPvpRegionStatus(obj_id)) {
                     continue;
                 }
                 if ((float) getLevel(player) / getLevel(obj_id) >= MIN_PVP_LEVEL_RATIO_LIMIT && ((isImperialPlayer && factions.isRebel(obj_id)) || (factions.isImperial(obj_id) && isRebelPlayer))) {
-                    int points = distributeIndividualContribution(player, obj_id, 0, GCW_POINT_TYPE_GROUND_PVP);
+                    credited.add(obj_id);
+                    distributeIndividualContribution(player, obj_id, 0, GCW_POINT_TYPE_GROUND_PVP);
                     pvpModifyCurrentPvpKills(obj_id, 1);
                     incrementKillMeter(obj_id, 1);
                 }
@@ -1041,6 +1054,17 @@ public class gcw extends script.base_script
                 double vLev = getLevel(player);
                 double kLev = getLevel(killer);
                 boolean isOfLevel = (vLev / kLev) >= MIN_PVP_LEVEL_RATIO_LIMIT;
+                // Occupants may be outside the 80 m ground sweep or absent from its world query.
+                // Only an actual ship hit qualifies. Keep the usual rank, faction and daily limits.
+                if (isOfLevel && isRestussShipContributor((String)o) && !credited.contains(killer) &&
+                    isIdValid(killer) && exists(killer) && isPlayer(killer) &&
+                    ((isImperialPlayer && factions.isRebel(killer)) || (isRebelPlayer && factions.isImperial(killer))))
+                {
+                    credited.add(killer);
+                    distributeIndividualContribution(player, killer, 0, GCW_POINT_TYPE_GROUND_PVP);
+                    pvpModifyCurrentPvpKills(killer, 1);
+                    incrementKillMeter(killer, 1);
+                }
                 if (isOfLevel && killer != landedDeathBlow) {
                     pvp.bfCreditForAssist(killer);
                     gcwInvasionCreditForAssist(killer);
@@ -1257,8 +1281,18 @@ public class gcw extends script.base_script
     }
     public static void grantModifiedGcwPoints(obj_id victim, obj_id attacker, boolean pvpKill, int point_type, String information) throws InterruptedException
     {
+        boolean patrol = point_type == GCW_POINT_TYPE_GROUND_PVE && isIdValid(victim) &&
+            hasScript(victim, "systems.gcw.gcw_atmospheric_target");
+        if (patrol && !pvpKill && !atmospheric_base_turret.claimRestussCredit(victim, attacker))
+            return;
         int pointValue = getNpcKillCredit(victim, attacker);
+        boolean trace = patrol && "true".equalsIgnoreCase(getConfigSetting("GameServer", "atmosphericBaseTurretReturnFireDiagnostics"));
+        int before = trace ? pvpGetCurrentGcwPoints(attacker) : 0;
         grantModifiedGcwPoints(victim, attacker, pointValue, pvpKill, point_type, information);
+        if (trace)
+            System.out.println("GCW_PATROL_AWARD target=" + victim + " recipient=" + attacker +
+                " declared=" + (pvpGetType(attacker) == PVPTYPE_DECLARED) + " base=" + pointValue +
+                " delta=" + (pvpGetCurrentGcwPoints(attacker) - before));
     }
     public static void grantModifiedGcwPoints(obj_id victim, obj_id attacker, int pointValue, boolean pvpKill, int point_type, String information) throws InterruptedException
     {
@@ -1280,19 +1314,21 @@ public class gcw extends script.base_script
         {
             pointValue *= multiplier;
         }
+        boolean airborne = (pointType == GCW_POINT_TYPE_GROUND_PVE || pointType == GCW_POINT_TYPE_GROUND_PVP) &&
+            atmospheric_flight.isAirborneOccupant(attacker);
+        int before = airborne ? pvpGetCurrentGcwPoints(attacker) : 0;
         pvpModifyCurrentGcwPoints(attacker, pointValue);
-        prose_package pp = new prose_package();
-        pp.target.set(getName(victim));
-        pp.digitInteger = pointValue;
-        if (pvpKill)
+        // Include any native region bonus in the pilot's notification only.
+        int earned = airborne ? pvpGetCurrentGcwPoints(attacker) - before : pointValue;
+        if (earned > 0)
         {
-            pp.stringId = SID_PVP_KILL_POINT_GRANT;
+            prose_package pp = new prose_package();
+            pp.target.set(getName(victim));
+            pp.digitInteger = earned;
+            pp.stringId = pvpKill ? SID_PVP_KILL_POINT_GRANT : SID_GENERIC_POINT_GRANT;
             sendSystemMessageProse(attacker, pp);
-        }
-        else
-        {
-            pp.stringId = SID_GENERIC_POINT_GRANT;
-            sendSystemMessageProse(attacker, pp);
+            if (airborne)
+                combat.sendCombatSpamMessageProse(attacker, pp);
         }
         doGcwPointCsLogging(attacker, pointValue, pointType, information);
         gcwInvasionCreditForGCW(attacker, pointValue);
@@ -2640,6 +2676,17 @@ public class gcw extends script.base_script
         }
         gcwSetCredits(who, 0, 0, 0, 0, 0, 1);
     }
+    public static final String QA_INVASION_CUTOFF = "gcw.qaCutoff";
+    public static final String QA_PHASE_END = "gcw.qaPhaseEnd";
+
+    public static String formatQaRemaining(int seconds)
+    {
+        int remaining = Math.max(0, seconds);
+        int minutes = remaining / 60;
+        int tail = remaining % 60;
+        return (minutes < 10 ? "0" : "") + minutes + "m:" + (tail < 10 ? "0" : "") + tail + "s";
+    }
+
     public static String getFormattedInvasionTime(obj_id self, int phase) throws InterruptedException
     {
         obj_id planet = getPlanetByName("tatooine");
@@ -2652,6 +2699,10 @@ public class gcw extends script.base_script
         if (cityName == null || cityName.length() <= 0)
         {
             return "";
+        }
+        if (utils.hasScriptVar(self, "gcw.qaStarted") && (phase == GCW_CITY_PHASE_CONSTRUCTION || phase == GCW_CITY_PHASE_COMBAT))
+        {
+            return formatQaRemaining(utils.getIntScriptVar(self, QA_PHASE_END) - currentTime);
         }
         int lastPulse = utils.getIntScriptVar(planet, "gcw.calendar_time." + cityName);
         int nextPulseMultiplier = utils.getIntScriptVar(planet, "gcw.calendar_time_next." + cityName);

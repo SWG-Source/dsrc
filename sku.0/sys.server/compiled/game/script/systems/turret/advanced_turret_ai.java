@@ -111,7 +111,8 @@ public class advanced_turret_ai extends script.systems.combat.combat_base
         if (params != null && isIdValid(self) && exists(self))
         {
             obj_id target = params.getObjId("target");
-            if (!combatStandardAction("turretShot", self, target, advanced_turret.getTurretWeapon(self), "", null, true))
+            if (!advanced_turret.isValidTarget(self, target) ||
+                !combatStandardAction("turretShot", self, target, advanced_turret.getTurretWeapon(self), "", null, true))
             {
                 advanced_turret.removeTarget(self, target);
             }

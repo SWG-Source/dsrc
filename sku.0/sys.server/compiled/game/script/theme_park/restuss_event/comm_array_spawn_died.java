@@ -23,44 +23,16 @@ public class comm_array_spawn_died extends script.base_script
         {
             return SCRIPT_CONTINUE;
         }
-        String myFac = getStringObjVar(self, "faction");
-        String momFac = getStringObjVar(mom, "faction");
-        if (myFac.equals("Rebel") && momFac.equals("Rebel"))
-        {
-            
-        }
-        
-        {
-            String datatable = getStringObjVar(mom, "spawn_table_rebel");
-            int spawnNum = getIntObjVar(self, "spawn_number");
-            int respawnTime = dataTableGetInt(datatable, spawnNum, "respawn_time");
-            if (respawnTime == 0)
-            {
-                respawnTime = 30;
-            }
-            dictionary info = new dictionary();
-            info.put("spawnNumber", spawnNum);
-            info.put("spawnMob", self);
-            messageTo(mom, "tellingMomIDied", info, respawnTime, false);
-        }
-        if (myFac.equals("Imperial") && momFac.equals("Imperial"))
-        {
-            
-        }
-        
-        {
-            String datatable = getStringObjVar(mom, "spawn_table_imperial");
-            int spawnNum = getIntObjVar(self, "spawn_number");
-            int respawnTime = dataTableGetInt(datatable, spawnNum, "respawn_time");
-            if (respawnTime == 0)
-            {
-                respawnTime = 30;
-            }
-            dictionary info = new dictionary();
-            info.put("spawnNumber", spawnNum);
-            info.put("spawnMob", self);
-            messageTo(mom, "tellingMomIDied", info, respawnTime, false);
-        }
+        int spawnNum = getIntObjVar(self, "spawn_number");
+        if (getObjIdObjVar(mom, "spawned" + spawnNum) != self)
+            return SCRIPT_CONTINUE;
+        boolean rebel = "Rebel".equals(getStringObjVar(mom, "faction"));
+        String datatable = getStringObjVar(mom, rebel ? "spawn_table_rebel" : "spawn_table_imperial");
+        int respawnTime = dataTableGetInt(datatable, spawnNum, "respawn_time");
+        dictionary info = new dictionary();
+        info.put("spawnNumber", spawnNum);
+        info.put("spawnMob", self);
+        messageTo(mom, "tellingMomIDied", info, respawnTime > 0 ? respawnTime : 30, false);
         return SCRIPT_CONTINUE;
     }
 }

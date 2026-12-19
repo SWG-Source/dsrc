@@ -276,6 +276,10 @@ public class advanced_turret extends script.base_script
             doLogging("isValidTarget", "I or " + target + " is not valid or does not exist: " + isIdValid(turret) + "/" + isIdValid(target) + "/" + exists(turret) + "/" + exists(target));
             return false;
         }
+        if (atmospheric_flight.isAirborneOccupant(target))
+        {
+            return false;
+        }
         if (vehicle.isVehicle(target))
         {
             doLogging("isValidTarget", "Target " + getName(target) + " is a vehicle");
@@ -499,7 +503,7 @@ public class advanced_turret extends script.base_script
         obj_id target = getCurrentTarget(turret);
         if (!isValidTarget(turret, target) || isIncapacitated(target) || isDead(target) || !canSee(turret, target))
         {
-            if (isIncapacitated(target) && !isDead(target))
+            if (isIncapacitated(target) && !isDead(target) && !atmospheric_flight.isAirborneOccupant(target))
             {
                 pclib.coupDeGrace(target, turret, false);
             }

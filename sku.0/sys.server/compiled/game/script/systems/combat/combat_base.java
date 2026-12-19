@@ -854,6 +854,8 @@ public class combat_base extends script.base_script
         }
         if (validTargetType == -1 && attackType == combat.SINGLE_TARGET)
         {
+            if (isOffensive && self != target && atmospheric_flight.isAirborneOccupant(target))
+                return new obj_id[0];
             defenders = new obj_id[1];
             defenders[0] = target;
             return defenders;
@@ -2656,7 +2658,7 @@ public class combat_base extends script.base_script
             return _validDefenders;
         }
         combat.combatLog(attacker, target, "validateDefenders", "Attempting to put target at start of list");
-        if (isIdValid(target) && (!isOffensiveAction || attacker != target))
+        if (isIdValid(target) && (!isOffensiveAction || (attacker != target && !atmospheric_flight.isAirborneOccupant(target))))
         {
             if (!factions.ignorePlayer(attacker, target))
             {
@@ -2697,6 +2699,8 @@ public class combat_base extends script.base_script
             attackerSocialGroup = ai_lib.getSocialGroup(attacker);
         }
         for (obj_id defender : defenders) {
+            if (isOffensiveAction && attacker != defender && atmospheric_flight.isAirborneOccupant(defender))
+                continue;
             if (isInvulnerable(defender)) {
                 combat.combatLog(attacker, defender, "validateDefenders", "Invalid Target - Defender is invulnerable");
                 continue;

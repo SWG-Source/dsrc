@@ -2,6 +2,7 @@ package script.theme_park.restuss_event;
 
 import script.*;
 import script.library.ai_lib;
+import script.library.atmospheric_base_turret;
 import script.library.create;
 import script.library.groundquests;
 import script.library.utils;
@@ -196,6 +197,7 @@ public class comm_array extends script.base_script
         attachScript(spawnedCreature, "theme_park.restuss_event.comm_array_spawn_died");
         if (ai_lib.isNpc(spawnedCreature))
         {
+            atmospheric_base_turret.registerRestussSoldier(spawnedCreature);
             ai_lib.setDefaultCalmBehavior(spawnedCreature, ai_lib.BEHAVIOR_SENTINEL);
             aiEquipPrimaryWeapon(spawnedCreature);
         }
@@ -384,6 +386,8 @@ public class comm_array extends script.base_script
     }
     public int beginSpawnImperial(obj_id self, dictionary params) throws InterruptedException
     {
+        if (!FAC_IMPERIAL.equals(getStringObjVar(self, OBJ_FACTION)))
+            return SCRIPT_CONTINUE;
         String datatable = getStringObjVar(self, "spawn_table_imperial");
         if (datatable == null || datatable.equals(""))
         {
@@ -411,6 +415,8 @@ public class comm_array extends script.base_script
     }
     public int beginSpawnRebel(obj_id self, dictionary params) throws InterruptedException
     {
+        if (!FAC_REBEL.equals(getStringObjVar(self, OBJ_FACTION)))
+            return SCRIPT_CONTINUE;
         String datatable = getStringObjVar(self, "spawn_table_rebel");
         if (datatable == null || datatable.equals(""))
         {

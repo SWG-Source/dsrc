@@ -10,6 +10,10 @@ public class pvp_battlefield extends script.base_script
     public pvp_battlefield()
     {
     }
+    private static final String QA_OWNER = "massassiQa.owner";
+    private static final String QA_REQUEST = "massassiQa.request";
+    private static final String QA_CONFIRMED = "massassiQa.confirmed";
+    private static final String QA_EXIT = "massassiQa.exit";
     public static final float CYCLE_HEARTBEAT = 30.0f;
     public static final String PVP_AREA_RECORD = "gcw_pvp_region.activity_list";
     public static final String CYCLE_STATUS = "gcw_pvp_region.isActive";
@@ -50,6 +54,8 @@ public class pvp_battlefield extends script.base_script
         {
             return;
         }
+        if (utils.hasScriptVar(controller, QA_OWNER))
+            return;
         String battlefieldName = getStringObjVar(controller, "battlefieldName");
         if (battlefieldName == null || battlefieldName.length() < 1)
         {
@@ -141,6 +147,9 @@ public class pvp_battlefield extends script.base_script
     }
     public int checkBattlefieldState(obj_id self, dictionary params) throws InterruptedException
     {
+        // The solo session has its own expiry. Never run normal scores or victory processing.
+        if (utils.hasScriptVar(self, QA_OWNER))
+            return SCRIPT_CONTINUE;
         int bfState = utils.getIntScriptVar(self, "battlefield.state");
         int stateTime = utils.getIntScriptVar(self, "battlefield.stateTime");
         int bfType = utils.getIntScriptVar(self, "battlefieldType");
@@ -223,11 +232,7 @@ public class pvp_battlefield extends script.base_script
             extra = " Rebels Accepted: " + bfActiveGetRebelCount(self) + " Imperials Accepted: " + bfActiveGetImperialCount(self);
             break;
             case pvp.PVP_STATE_INVITE_OVER:
-            int minimumTeamSize = BATTLEFIELD_MINIMUM_TEAM_SIZE;
-            if (getConfigSetting("GameServer", "BfMinimumTeamSize") != null && (getConfigSetting("GameServer", "BfMinimumTeamSize")).length() > 0)
-            {
-                minimumTeamSize = utils.stringToInt(getConfigSetting("GameServer", "BfMinimumTeamSize"));
-            }
+            int minimumTeamSize = minimumBattlefieldTeamSize();
             extra = "checkBattlefieldState Invitations over.  minimumTeamSize: " + minimumTeamSize;
             if (bfActiveGetRebelCount(self) < minimumTeamSize || bfActiveGetImperialCount(self) < minimumTeamSize)
             {
@@ -970,11 +975,7 @@ public class pvp_battlefield extends script.base_script
         }
         int rebelPlayersSize = bfQueueGetSize(controller, BATTLEFIELD_REBEL_INDIVIDUAL_QUEUE);
         int imperialPlayersSize = bfQueueGetSize(controller, BATTLEFIELD_IMPERIAL_INDIVIDUAL_QUEUE);
-        int minimumTeamSize = BATTLEFIELD_MINIMUM_TEAM_SIZE;
-        if (getConfigSetting("GameServer", "BfMinimumTeamSize") != null && (getConfigSetting("GameServer", "BfMinimumTeamSize")).length() > 0)
-        {
-            minimumTeamSize = utils.stringToInt(getConfigSetting("GameServer", "BfMinimumTeamSize"));
-        }
+        int minimumTeamSize = minimumBattlefieldTeamSize();
         if (rebelPlayersSize < minimumTeamSize || imperialPlayersSize < minimumTeamSize)
         {
             return false;
@@ -1708,6 +1709,132 @@ public class pvp_battlefield extends script.base_script
         bfQueueRemovePlayer(self, player, faction);
         return SCRIPT_CONTINUE;
     }
+    private int minimumBattlefieldTeamSize() throws InterruptedException
+    {
+        String setting = getConfigSetting("GameServer", "BfMinimumTeamSize");
+        return setting == null || setting.isEmpty() ? BATTLEFIELD_MINIMUM_TEAM_SIZE : utils.stringToInt(setting);
+    }
+
+    private String startMassassiQa(obj_id self, dictionary params) throws InterruptedException
+    {
+        // Require the normal controller to finish terminal initialization and go idle.
+        if (utils.hasScriptVar(self, QA_OWNER) || !utils.hasScriptVar(self, "battlefield.hibernateTime") ||
+            utils.getIntScriptVar(self, "battlefield.state") != pvp.PVP_STATE_BUILD_QUEUE ||
+            utils.getIntScriptVar(self, "battlefieldType") != pvp.BATTLEFIELD_TYPE_REINFORCEMENTS ||
+            bfActiveGetPlayerCount(self) != 0 || bfActiveGetRebelCount(self) != 0 || bfActiveGetImperialCount(self) != 0 ||
+            bfQueueGetSize(self, BATTLEFIELD_REBEL_INDIVIDUAL_QUEUE) != 0 || bfQueueGetSize(self, BATTLEFIELD_IMPERIAL_INDIVIDUAL_QUEUE) != 0 ||
+            bfQueueGetSize(self, BATTLEFIELD_REBEL_GROUP_QUEUE) != 0 || bfQueueGetSize(self, BATTLEFIELD_IMPERIAL_GROUP_QUEUE) != 0)
+            return "Massassi Isle must be idle with empty queues. Refresh status.";
+
+        obj_id player = params.getObjId("player");
+        int faction = params.getInt("faction");
+        boolean rebel = faction == factions.FACTION_FLAG_REBEL;
+        location spawn = utils.getLocationScriptVar(self, rebel ? "battlefieldRebelSpawn" : "battlefieldImperialSpawn");
+        location exit = utils.getLocationScriptVar(self, rebel ? "rebelKickOutLocation" : "imperialKickOutLocation");
+        if (!isIdValid(player) || (!rebel && faction != factions.FACTION_FLAG_IMPERIAL) || spawn == null || exit == null ||
+            getCalendarTime() > params.getInt("deadline"))
+            return "Cannot start Massassi Isle. Check faction and spawn locations.";
+
+        // Reserve the slot until the Frog rechecks the player on their authoritative server.
+        dictionary timer = new dictionary();
+        timer.put("request", params.getInt("request"));
+        timer.put("player", player);
+        if (!messageTo(self, "expireMassassiQa", timer, 15.0f, false))
+            return "Unable to schedule Massassi Isle cleanup.";
+        timer.put("end", 1);
+        if (!messageTo(self, "expireMassassiQa", timer, pvp.BATTLEFIELD_DURATION, false))
+            return "Unable to schedule Massassi Isle cleanup.";
+
+        utils.setScriptVar(self, QA_OWNER, player);
+        utils.setScriptVar(self, QA_REQUEST, params.getInt("request"));
+        utils.setScriptVar(self, QA_EXIT, exit);
+        utils.removeScriptVar(self, "battlefield.hibernateTime");
+        utils.setScriptVar(self, "battlefield.state", pvp.PVP_STATE_BATTLE_ENGAGED);
+        utils.setScriptVar(self, "battlefield.battleTime", getGameTime());
+        bfActiveAddPlayer(self, player, params.getString("name"), faction);
+        params.put("controller", self);
+        params.put("spawn", spawn);
+        return "Massassi Isle solo QA started for 15 minutes. Use the GCW Frog to end early.";
+    }
+
+    private boolean currentMassassiQa(obj_id self, dictionary params) throws InterruptedException
+    {
+        return utils.hasScriptVar(self, QA_OWNER) && utils.getObjIdScriptVar(self, QA_OWNER) == params.getObjId("player") &&
+            utils.getIntScriptVar(self, QA_REQUEST) == params.getInt("request");
+    }
+
+    public int confirmMassassiQa(obj_id self, dictionary params) throws InterruptedException
+    {
+        if (currentMassassiQa(self, params))
+        {
+            utils.setScriptVar(self, QA_CONFIRMED, true);
+            System.out.println("GCW_MASSASSI_QA confirmed controller=" + self + " player=" + params.getObjId("player") +
+                " session=" + params.getInt("request"));
+        }
+        return SCRIPT_CONTINUE;
+    }
+
+    public int expireMassassiQa(obj_id self, dictionary params) throws InterruptedException
+    {
+        if (currentMassassiQa(self, params) && (params.containsKey("end") || !utils.hasScriptVar(self, QA_CONFIRMED)))
+            finishMassassiQa(self);
+        return SCRIPT_CONTINUE;
+    }
+
+    private void finishMassassiQa(obj_id self) throws InterruptedException
+    {
+        dictionary end = new dictionary();
+        end.put("controller", self);
+        end.put("request", utils.getIntScriptVar(self, QA_REQUEST));
+        end.put("warpLocation", utils.getLocationScriptVar(self, QA_EXIT));
+        end.put("battlefieldName", "massassi_isle");
+        messageTo(utils.getObjIdScriptVar(self, QA_OWNER), "endMassassiQa", end, 0, false);
+        System.out.println("GCW_MASSASSI_QA cleanup controller=" + self + " player=" + utils.getObjIdScriptVar(self, QA_OWNER) +
+            " session=" + end.getInt("request") + " confirmed=" + utils.hasScriptVar(self, QA_CONFIRMED));
+        utils.removeScriptVarTree(self, "massassiQa");
+        clearBattlefieldActivePlayers(self);
+        utils.removeScriptVar(self, "battlefield.battleTime");
+        // INITIALIZE resets terminals and scores without discarding new queue entries.
+        utils.setScriptVar(self, "battlefield.state", pvp.PVP_STATE_INITIALIZE);
+        battlefieldUnhibernate(self);
+    }
+
+    public int getMassassiQaStatus(obj_id self, dictionary params) throws InterruptedException
+    {
+        obj_id frog = params.getObjId("frog");
+        if (!isIdValid(frog) || !"massassi_isle".equals(getStringObjVar(self, "battlefieldName")))
+            return SCRIPT_CONTINUE;
+
+        int state = utils.getIntScriptVar(self, "battlefield.state");
+        String phase = state >= 0 && state < BATTLEFIELD_STATUS.length ? BATTLEFIELD_STATUS[state] : "Unknown";
+        String status = "Massassi Isle - " + phase + " (controller " + self + "). Minimum per side " + minimumBattlefieldTeamSize() +
+            ". Rebel / Imperial counts - active " + bfActiveGetRebelCount(self) + " / " + bfActiveGetImperialCount(self) +
+            ", queued solo " + bfQueueGetSize(self, BATTLEFIELD_REBEL_INDIVIDUAL_QUEUE) + " / " + bfQueueGetSize(self, BATTLEFIELD_IMPERIAL_INDIVIDUAL_QUEUE) +
+            ", queued groups " + bfQueueGetSize(self, BATTLEFIELD_REBEL_GROUP_QUEUE) + " / " + bfQueueGetSize(self, BATTLEFIELD_IMPERIAL_GROUP_QUEUE) + ".";
+        int action = params.getInt("action");
+        if (action == 1)
+            status = startMassassiQa(self, params);
+        else if (action == 2)
+        {
+            if (!utils.hasScriptVar(self, QA_OWNER) || utils.getObjIdScriptVar(self, QA_OWNER) != params.getObjId("player") ||
+                getCalendarTime() > params.getInt("deadline"))
+                status = "You have no active Massassi Isle QA session to end.";
+            else
+            {
+                finishMassassiQa(self);
+                status = "Massassi Isle solo QA ended.";
+            }
+        }
+        else if (utils.hasScriptVar(self, QA_OWNER))
+            status += " Solo QA remaining " + gcw.formatQaRemaining(pvp.BATTLEFIELD_DURATION -
+                (getGameTime() - utils.getIntScriptVar(self, "battlefield.battleTime")));
+        System.out.println("GCW_MASSASSI_QA controller=" + self + " action=" + action + " player=" + params.getObjId("player") +
+            " request=" + params.getInt("request") + " result=" + status);
+        params.put("status", status);
+        messageTo(frog, "showBattlefieldQaStatus", params, 0.0f, false);
+        return SCRIPT_CONTINUE;
+    }
+
     public int getBattlefieldStatus(obj_id self, dictionary params) throws InterruptedException
     {
         obj_id player = params.getObjId("player");

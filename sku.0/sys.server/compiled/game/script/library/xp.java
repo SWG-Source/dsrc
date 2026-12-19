@@ -1121,6 +1121,12 @@ public class xp extends script.base_script
                         }
                         ret = utils.addElement(ret, killerVar);
                     }
+                    else if (atmospheric_npc_targets.lootContributor(target, killer))
+                    {
+                        // Retain the damage winner for ship loot beyond ground XP range.
+                        // Do not extend weapon XP or grant a second roll.
+                        ret = utils.addElement(ret, killerVar);
+                    }
                 }
                 utils.removeScriptVar(killer, "combat.xp.groupBonus");
             }

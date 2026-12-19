@@ -1126,9 +1126,89 @@ public class combat_ship_player extends script.base_script
         zoneToCommand(self);
         return SCRIPT_CONTINUE;
     }
+    public int OnPvpFactionChanged(obj_id self, int oldFaction, int newFaction) throws InterruptedException
+    {
+        obj_id ship = space_transition.getContainingShip(self);
+        if (isIdValid(ship) && getPilotId(ship) == self && hasObjVar(ship, "spaceFaction.FactionOverride") &&
+            space_transition.conflictsWithGroundFaction(self, getIntObjVar(ship, "spaceFaction.FactionOverride")))
+            space_transition.updatePVPStatus(ship);
+        return SCRIPT_CONTINUE;
+    }
+
+    public int cmdSpacePvpNeutral(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
+    {
+        obj_id ship = space_transition.getContainingShip(self);
+        if (!isIdValid(ship) || !exists(ship) || getPilotId(ship) != self || !space_utils.isPlayerControlledShip(ship))
+        {
+            sendSystemMessage(self, "You must be piloting a ship to clear ship PvP.", null);
+            return SCRIPT_CONTINUE;
+        }
+        if (hasObjVar(ship, "intBattlefieldTeam") || space_transition.isSpaceBattlefieldZone() ||
+            "space_heavy1".equals(getCurrentSceneName()))
+        {
+            sendSystemMessage(self, "Ship PvP is controlled by this zone.", null);
+            return SCRIPT_CONTINUE;
+        }
+        if (blockRestussRegistration(self, ship))
+            return SCRIPT_CONTINUE;
+        boolean wasDeclared = pvpGetType(ship) == PVPTYPE_DECLARED;
+        space_transition.clearOvertStatus(ship);
+        space_transition.updateShipFaction(ship, self);
+        if (!wasDeclared)
+            space_transition.reportShipStandDown(ship, self);
+        CustomerServiceLog("space_commands", "Pilot " + self + " cleared ship PvP on " + ship);
+        return SCRIPT_CONTINUE;
+    }
+
+    private dictionary registrationRequest(obj_id ship) throws InterruptedException
+    {
+        dictionary request = new dictionary();
+        request.put("ship", ship);
+        request.put("generation", space_transition.registrationGeneration(ship));
+        return request;
+    }
+
+    private boolean validRegistration(obj_id player, obj_id ship, dictionary request, int faction) throws InterruptedException
+    {
+        if (!isIdValid(ship) || !exists(ship) || getPilotId(ship) != player ||
+            request == null || request.getObjId("ship") != ship)
+            return false;
+        int generation = space_transition.registrationGeneration(ship);
+        if (request.getInt("generation") != generation)
+            return false;
+        if (space_transition.conflictsWithGroundFaction(player, faction))
+        {
+            space_transition.cancelShipRegistration(ship);
+            sendSystemMessageTestingOnly(player, "Registration cancelled. Your ground faction opposes this allegiance.");
+            return false;
+        }
+        return !blockRestussRegistration(player, ship);
+    }
+
+    private boolean blockRestussRegistration(obj_id player, obj_id ship) throws InterruptedException
+    {
+        if (isSpaceScene() || !atmospheric_flight.isRestussAirspace(getWorldLocation(ship)))
+            return false;
+        space_transition.cancelShipRegistration(ship);
+        sendSystemMessage(player, "Leave Restuss airspace before changing ship PvP status.", null);
+        return true;
+    }
+
+    private void scheduleShipDeclaration(obj_id pilot, obj_id ship, dictionary request, int faction) throws InterruptedException
+    {
+        request.put("pilot", pilot);
+        request.put("faction", faction);
+        if (messageTo(ship, "finishShipDeclaration", request, 15, false))
+            sendSystemMessage(pilot, "You can accelerate. Special Forces registration completes in 15 seconds.", null);
+        else
+            space_transition.cancelShipRegistration(ship);
+    }
+
     public int spacePvpRebel(obj_id self, dictionary params) throws InterruptedException
     {
         obj_id ship = space_transition.getContainingShip(self);
+        if (!validRegistration(self, ship, params, atmospheric_flight.FACTION_REBEL_HASH))
+            return SCRIPT_CONTINUE;
         if (hasObjVar(ship, "spaceFaction.FactionOverride") && hasObjVar(ship, "spaceFaction.overt"))
         {
             int faction = getIntObjVar(ship, "spaceFaction.FactionOverride");
@@ -1166,7 +1246,7 @@ public class combat_ship_player extends script.base_script
             pvpPrepareToBeDeclared(ship);
             sendSystemMessage(self, "Registering the ship's allegiance as Special Forces with the Rebel Navy.", null);
             sendSystemMessage(self, "The process requires that your ship be at a standstill.", null);
-            messageTo(self, "spacePvpRebel", null, 5, false);
+            messageTo(self, "spacePvpRebel", params, 5, false);
             return SCRIPT_CONTINUE;
         }
         if (!utils.hasScriptVar(ship, "space.goOvertCounter"))
@@ -1190,7 +1270,7 @@ public class combat_ship_player extends script.base_script
             }
             counter = counter + 1;
             utils.setScriptVar(ship, "space.goOvertCounter", counter);
-            messageTo(self, "spacePvpRebel", null, 5, false);
+            messageTo(self, "spacePvpRebel", params, 5, false);
             return SCRIPT_CONTINUE;
         }
         int startTime = utils.getIntScriptVar(ship, "space.goOvertStartTime");
@@ -1203,18 +1283,14 @@ public class combat_ship_player extends script.base_script
             sendSystemMessage(self, "Your ship is already being registered as Special Forces with the Empire.", null);
             return SCRIPT_CONTINUE;
         }
-        sendSystemMessage(self, "Your allegiance with the Rebel Navy has been registered. You can now accelerate freely. Your Special Forces status will start in 15 seconds.", null);
-        setObjVar(ship, "spaceFaction.FactionOverride", (370444368));
-        setObjVar(ship, "spaceFaction.overt", 1);
-        messageTo(ship, "checkSpacePVPStatus", null, 15, false);
-        utils.removeScriptVar(ship, "space.goOvertStartTimer");
-        utils.removeScriptVar(ship, "space.goOvert");
-        CustomerServiceLog("space_commands", "Player " + self + " in ship " + ship + " has been flagged as Rebel Special Forces");
+        scheduleShipDeclaration(self, ship, params, atmospheric_flight.FACTION_REBEL_HASH);
         return SCRIPT_CONTINUE;
     }
     public int spacePvpImperial(obj_id self, dictionary params) throws InterruptedException
     {
         obj_id ship = space_transition.getContainingShip(self);
+        if (!validRegistration(self, ship, params, atmospheric_flight.FACTION_IMPERIAL_HASH))
+            return SCRIPT_CONTINUE;
         if (hasObjVar(ship, "spaceFaction.FactionOverride") && hasObjVar(ship, "spaceFaction.overt"))
         {
             int faction = getIntObjVar(ship, "spaceFaction.FactionOverride");
@@ -1252,7 +1328,7 @@ public class combat_ship_player extends script.base_script
             pvpPrepareToBeDeclared(ship);
             sendSystemMessage(self, "Registering the ship's allegiance as Special Forces with the Imperial Navy.", null);
             sendSystemMessage(self, "The process requires that your ship be at a standstill.", null);
-            messageTo(self, "spacePvpImperial", null, 5, false);
+            messageTo(self, "spacePvpImperial", params, 5, false);
             return SCRIPT_CONTINUE;
         }
         if (!utils.hasScriptVar(ship, "space.goOvertCounter"))
@@ -1276,7 +1352,7 @@ public class combat_ship_player extends script.base_script
             }
             counter = counter + 1;
             utils.setScriptVar(ship, "space.goOvertCounter", counter);
-            messageTo(self, "spacePvpImperial", null, 5, false);
+            messageTo(self, "spacePvpImperial", params, 5, false);
             return SCRIPT_CONTINUE;
         }
         int startTime = utils.getIntScriptVar(ship, "space.goOvertStartTime");
@@ -1289,18 +1365,14 @@ public class combat_ship_player extends script.base_script
             sendSystemMessage(self, "Your ship is already being registered as Special Forces with the Rebellion.", null);
             return SCRIPT_CONTINUE;
         }
-        sendSystemMessage(self, "Your allegiance with the Imperial Navy has been registered. You can now accelerate freely. Your Special Forces status will start in 15 seconds.", null);
-        setObjVar(ship, "spaceFaction.FactionOverride", (-615855020));
-        setObjVar(ship, "spaceFaction.overt", 1);
-        messageTo(ship, "checkSpacePVPStatus", null, 15, false);
-        utils.removeScriptVar(ship, "space.goOvertTimer");
-        utils.removeScriptVar(ship, "space.goOvert");
-        CustomerServiceLog("space_commands", "Player " + self + " in ship " + ship + " has been flagged as Imperial Special Forces");
+        scheduleShipDeclaration(self, ship, params, atmospheric_flight.FACTION_IMPERIAL_HASH);
         return SCRIPT_CONTINUE;
     }
     public int spaceRebelHelper(obj_id self, dictionary params) throws InterruptedException
     {
         obj_id ship = space_transition.getContainingShip(self);
+        if (!validRegistration(self, ship, params, atmospheric_flight.FACTION_REBEL_HASH))
+            return SCRIPT_CONTINUE;
         if (hasObjVar(ship, "spaceFaction.FactionOverride") && hasObjVar(ship, "spaceFaction.overt"))
         {
             int faction = getIntObjVar(ship, "spaceFaction.FactionOverride");
@@ -1334,7 +1406,7 @@ public class combat_ship_player extends script.base_script
             utils.setScriptVar(ship, "space.FactionOverride", "rebel");
             sendSystemMessage(self, "Registering the ship's allegiance as Combatant with the Rebel Navy.", null);
             sendSystemMessage(self, "It will take 30 seconds to complete the registration.", null);
-            messageTo(self, "spaceRebelHelper", null, 30, false);
+            messageTo(self, "spaceRebelHelper", params, 30, false);
             return SCRIPT_CONTINUE;
         }
         int startTime = utils.getIntScriptVar(ship, "space.FactionOverrideStartTimer");
@@ -1354,6 +1426,8 @@ public class combat_ship_player extends script.base_script
     public int spaceImperialHelper(obj_id self, dictionary params) throws InterruptedException
     {
         obj_id ship = space_transition.getContainingShip(self);
+        if (!validRegistration(self, ship, params, atmospheric_flight.FACTION_IMPERIAL_HASH))
+            return SCRIPT_CONTINUE;
         if (hasObjVar(ship, "spaceFaction.FactionOverride") && hasObjVar(ship, "spaceFaction.overt"))
         {
             int faction = getIntObjVar(ship, "spaceFaction.FactionOverride");
@@ -1384,10 +1458,10 @@ public class combat_ship_player extends script.base_script
         {
             int st = getGameTime();
             utils.setScriptVar(ship, "space.FactionOverrideStartTimer", st);
-            utils.setScriptVar(ship, "space.FactionOverride", "rebel");
+            utils.setScriptVar(ship, "space.FactionOverride", "imperial");
             sendSystemMessage(self, "Registering the ship's allegiance as Combatant with the Imperial Navy.", null);
             sendSystemMessage(self, "It will take 30 seconds to complete the registration.", null);
-            messageTo(self, "spaceImperialHelper", null, 30, false);
+            messageTo(self, "spaceImperialHelper", params, 30, false);
             return SCRIPT_CONTINUE;
         }
         int startTime = utils.getIntScriptVar(ship, "space.FactionOverrideStartTimer");
@@ -2521,6 +2595,8 @@ public class combat_ship_player extends script.base_script
             sendSystemMessage(self, "You must be the ship's pilot to use this command.", null);
             return SCRIPT_CONTINUE;
         }
+        if (blockRestussRegistration(self, ship))
+            return SCRIPT_CONTINUE;
         String zone = getCurrentSceneName();
         if (zone.equals("space_heavy1"))
         {
@@ -2543,7 +2619,7 @@ public class combat_ship_player extends script.base_script
             return SCRIPT_CONTINUE;
         }
         CustomerServiceLog("space_commands", "Player " + self + " in ship " + ship + " is going Rebel Special Forces");
-        messageTo(self, "spacePvpRebel", null, 0, false);
+        messageTo(self, "spacePvpRebel", registrationRequest(ship), 0, false);
         return SCRIPT_CONTINUE;
     }
     public int cmdSpacepvpimperial(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
@@ -2564,6 +2640,8 @@ public class combat_ship_player extends script.base_script
             sendSystemMessage(self, "You must be the ship's pilot to use this command.", null);
             return SCRIPT_CONTINUE;
         }
+        if (blockRestussRegistration(self, ship))
+            return SCRIPT_CONTINUE;
         String zone = getCurrentSceneName();
         if (zone.equals("space_heavy1"))
         {
@@ -2586,7 +2664,7 @@ public class combat_ship_player extends script.base_script
             return SCRIPT_CONTINUE;
         }
         CustomerServiceLog("space_commands", "Player " + self + " in ship " + ship + " is going Imperial Special Forces");
-        messageTo(self, "spacePvpImperial", null, 0, false);
+        messageTo(self, "spacePvpImperial", registrationRequest(ship), 0, false);
         return SCRIPT_CONTINUE;
     }
     public int cmdSpaceRebelHelper(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
@@ -2607,6 +2685,8 @@ public class combat_ship_player extends script.base_script
             sendSystemMessage(self, "You must be the ship's pilot to use this command.", null);
             return SCRIPT_CONTINUE;
         }
+        if (blockRestussRegistration(self, ship))
+            return SCRIPT_CONTINUE;
         String zone = getCurrentSceneName();
         if (zone.equals("space_heavy1"))
         {
@@ -2624,7 +2704,7 @@ public class combat_ship_player extends script.base_script
             return SCRIPT_CONTINUE;
         }
         CustomerServiceLog("space_commands", "Player " + self + " in ship " + ship + " is going Rebel Factional Helper");
-        messageTo(self, "spaceRebelHelper", null, 0, false);
+        messageTo(self, "spaceRebelHelper", registrationRequest(ship), 0, false);
         return SCRIPT_CONTINUE;
     }
     public int cmdSpaceImperialHelper(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
@@ -2645,6 +2725,8 @@ public class combat_ship_player extends script.base_script
             sendSystemMessage(self, "You must be the ship's pilot to use this command.", null);
             return SCRIPT_CONTINUE;
         }
+        if (blockRestussRegistration(self, ship))
+            return SCRIPT_CONTINUE;
         String zone = getCurrentSceneName();
         if (zone.equals("space_heavy1"))
         {
@@ -2662,7 +2744,7 @@ public class combat_ship_player extends script.base_script
             return SCRIPT_CONTINUE;
         }
         CustomerServiceLog("space_commands", "Player " + self + " in ship " + ship + " is going Imperial Factional Helper");
-        messageTo(self, "spaceImperialHelper", null, 0, false);
+        messageTo(self, "spaceImperialHelper", registrationRequest(ship), 0, false);
         return SCRIPT_CONTINUE;
     }
     public int cmdBattleStatus(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
@@ -2990,14 +3072,14 @@ public class combat_ship_player extends script.base_script
                 if (!isSpaceScene())
                 {
                     setObjVar(ship, atmospheric_flight.OBJVAR_ACTIVE, 1);
-                    atmospheric_flight.land(self, ship);
+                    atmospheric_flight.landOnLogout(self, ship);
                     return SCRIPT_CONTINUE;
                 }
                 removeObjVar(ship, atmospheric_flight.OBJVAR_ACTIVE);
             }
             if (atmospheric_flight.isAtmosphericShip(ship) && getOwner(ship) == self && getPilotId(ship) == self)
             {
-                atmospheric_flight.land(self, ship);
+                atmospheric_flight.landOnLogout(self, ship);
                 return SCRIPT_CONTINUE;
             }
             if (space_utils.isShipWithInterior(ship) && space_utils.isInStation(self))

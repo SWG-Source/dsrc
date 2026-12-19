@@ -1,0 +1,4 @@
+npc_id	can_attack	can_drop_loot	response	min_pvp_status
+s	s	s	s	s
+stormtrooper	0	0	launcher	special_forces
+rebel_trooper	0	0	launcher	special_forces

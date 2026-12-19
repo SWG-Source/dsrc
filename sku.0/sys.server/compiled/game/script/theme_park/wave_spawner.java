@@ -1,6 +1,7 @@
 package script.theme_park;
 
 import script.dictionary;
+import script.library.atmospheric_base_turret;
 import script.library.create;
 import script.library.restuss_event;
 import script.library.trial;
@@ -212,6 +213,8 @@ public class wave_spawner extends script.base_script
                 setSpawnObjVar(newObject, spawnObjVar);
                 copyObjVar(controller, newObject, DATA_TABLE);
                 attachSpawnScripts(newObject, spawnScript, objType);
+                if (objType == TYPE_AI && spawnTable.startsWith("datatables/spawning/restuss_event/st3_"))
+                    atmospheric_base_turret.registerRestussSoldier(newObject);
                 if (object.contains("patrol_waypoint.iff"))
                 {
                     addToWaypointData(controller, newObject);

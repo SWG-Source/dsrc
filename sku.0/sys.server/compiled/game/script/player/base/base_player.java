@@ -4960,6 +4960,13 @@ public class base_player extends script.base_script
         }
         return SCRIPT_CONTINUE;
     }
+    public int reportAtmosphericGroundHit(obj_id self, dictionary params) throws InterruptedException
+    {
+        if (self.isAuthoritative())
+            atmospheric_combat_feedback.reportGroundImpact(self, params.getObjId("ship"), params.getObjId("target"), params.getInt("damage"));
+        return SCRIPT_CONTINUE;
+    }
+
     public int OnShipWasHit(obj_id self, obj_id attackingShip, int weaponIndex, boolean isMissile, int missileType, int targetedComponent, boolean fromPlayerAutoTurret, float hitLocationX_o, float hitLocationY_o, float hitLocationZ_o) throws InterruptedException
     {
         if (isMissile)
@@ -4979,7 +4986,19 @@ public class base_player extends script.base_script
         hit_result hit = new hit_result();
         hit.damage = damage;
         hit.success = true;
-        doDamage(shooter, self, hit);
+        // OnCreatureDamaged runs inside doDamage, before incapacitation and kill credit.
+        boolean restuss = atmospheric_flight.isRestussAirspace(getWorldLocation(self));
+        if (restuss)
+            utils.setScriptVar(self, gcw.RESTUSS_SHIP_SHOOTER, shooter);
+        try
+        {
+            doDamage(shooter, self, hit);
+        }
+        finally
+        {
+            if (restuss)
+                utils.removeScriptVar(self, gcw.RESTUSS_SHIP_SHOOTER);
+        }
         startCombat(shooter, self);
         startCombat(self, shooter);
         return SCRIPT_CONTINUE;
@@ -10120,6 +10139,8 @@ public class base_player extends script.base_script
         }
         if (regionName.equals(restuss_event.PVP_REGION_NAME))
         {
+            if (atmospheric_flight.isAirborneOccupant(self))
+                return SCRIPT_CONTINUE;
             if ((!factions.isImperial(self) && !factions.isRebel(self)) || !factions.isCovert(self) || getLevel(self) < 75)
             {
                 if (getLevel(self) < 75)
@@ -10340,6 +10361,8 @@ public class base_player extends script.base_script
         }
         if (regionName.equals(restuss_event.PVP_REGION_NAME))
         {
+            if (atmospheric_flight.isAirborneOccupant(self) && !utils.hasScriptVar(self, factions.IN_ADHOC_PVP_AREA))
+                return SCRIPT_CONTINUE;
             sendSystemMessage(self, restuss_event.SID_PVP_EXIT_MESSAGE);
             if (utils.hasScriptVar(self, factions.IN_ADHOC_PVP_AREA))
             {

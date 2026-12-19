@@ -1038,6 +1038,32 @@ public class space_transition extends script.base_script
             updatePVPStatus(ship);
         }
     }
+    public static boolean conflictsWithGroundFaction(obj_id player, int faction) throws InterruptedException
+    {
+        return (faction == atmospheric_flight.FACTION_REBEL_HASH && factions.isImperial(player)) ||
+            (faction == atmospheric_flight.FACTION_IMPERIAL_HASH && factions.isRebel(player));
+    }
+
+    private static final String REGISTRATION_GENERATION = "space.registrationGeneration";
+
+    public static int registrationGeneration(obj_id ship) throws InterruptedException
+    {
+        return utils.hasScriptVar(ship, REGISTRATION_GENERATION) ? utils.getIntScriptVar(ship, REGISTRATION_GENERATION) : 0;
+    }
+
+    public static void cancelShipRegistration(obj_id ship) throws InterruptedException
+    {
+        // A queued callback must not start a fresh registration after a reset.
+        utils.setScriptVar(ship, REGISTRATION_GENERATION, registrationGeneration(ship) + 1);
+        if (utils.hasScriptVar(ship, "space.goOvert") && !hasObjVar(ship, "spaceFaction.overt"))
+            pvpPrepareToBeNeutral(ship);
+        utils.removeScriptVar(ship, "space.goOvert");
+        utils.removeScriptVar(ship, "space.goOvertCounter");
+        utils.removeScriptVar(ship, "space.goOvertStartTime");
+        utils.removeScriptVar(ship, "space.FactionOverride");
+        utils.removeScriptVar(ship, "space.FactionOverrideStartTimer");
+    }
+
     public static void setPlayerOvert(long player) throws InterruptedException
     {
         final obj_id playerObjId = obj_id.getObjId(player);
@@ -1059,6 +1085,11 @@ public class space_transition extends script.base_script
     public static void setPlayerOvert(obj_id player, int overrideFaction) throws InterruptedException
     {
         obj_id ship = getContainingShip(player);
+        if (!isIdValid(ship) || conflictsWithGroundFaction(player, overrideFaction))
+        {
+            sendSystemMessageTestingOnly(player, "You cannot register with the faction opposing your ground allegiance.");
+            return;
+        }
         setObjVar(ship, "spaceFaction.FactionOverride", overrideFaction);
         shipSetSpaceFaction(ship, overrideFaction);
         setPlayerOvert(player);
@@ -1075,6 +1106,7 @@ public class space_transition extends script.base_script
     {
         if (isIdValid(objShip))
         {
+            cancelShipRegistration(objShip);
             if (hasObjVar(objShip, "intBattlefieldTeam"))
             {
                 removeObjVar(objShip, "intBattlefieldTeam");
@@ -1084,39 +1116,74 @@ public class space_transition extends script.base_script
             space_utils.notifyObject(objShip, "checkSpacePVPStatus", null);
         }
     }
+    // A privateer's space track still controls NPC allies, but is not a GCW allegiance.
+    // Game scripts use separate class loaders, so cross-script calls require public access.
+    public static int shipCombatantFaction(obj_id ship, obj_id pilot) throws InterruptedException
+    {
+        if (!isIdValid(pilot))
+            return 0;
+        if (hasObjVar(ship, "spaceFaction.FactionOverride"))
+        {
+            int faction = getIntObjVar(ship, "spaceFaction.FactionOverride");
+            if (faction == atmospheric_flight.FACTION_IMPERIAL_HASH || faction == atmospheric_flight.FACTION_REBEL_HASH)
+                return faction;
+        }
+        if (space_flags.isImperialPilot(pilot))
+            return atmospheric_flight.FACTION_IMPERIAL_HASH;
+        if (space_flags.isRebelPilot(pilot))
+            return atmospheric_flight.FACTION_REBEL_HASH;
+        return 0;
+    }
+
+    public static void reportShipStandDown(obj_id ship, obj_id pilot) throws InterruptedException
+    {
+        int faction = shipCombatantFaction(ship, pilot);
+        if (faction == atmospheric_flight.FACTION_IMPERIAL_HASH)
+            sendSystemMessage(pilot, "Your ship is now an Imperial Combatant.", null);
+        else if (faction == atmospheric_flight.FACTION_REBEL_HASH)
+            sendSystemMessage(pilot, "Your ship is now a Rebel Combatant.", null);
+        else
+            space_utils.sendSystemMessage(pilot, SID_PVP_NOW_NEUTRAL);
+    }
+
     public static void updatePVPStatus(obj_id objShip) throws InterruptedException
     {
+        obj_id pilot = getPilotId(objShip);
         if (hasObjVar(objShip, "spaceFaction.FactionOverride"))
         {
-            shipSetSpaceFaction(objShip, getIntObjVar(objShip, "spaceFaction.FactionOverride"));
+            int faction = getIntObjVar(objShip, "spaceFaction.FactionOverride");
+            if (isIdValid(pilot) && !hasObjVar(objShip, "intBattlefieldTeam") && conflictsWithGroundFaction(pilot, faction))
+            {
+                // Recheck when a delayed declaration activates or a stored ship is relaunched.
+                clearOvertStatus(objShip);
+                shipSetSpaceFaction(objShip, getPlayerSpaceFaction(pilot));
+                sendSystemMessageTestingOnly(pilot, "Ship registration cleared because it conflicts with your ground faction.");
+            }
+            else
+                shipSetSpaceFaction(objShip, faction);
         }
+        int alignment = shipCombatantFaction(objShip, pilot);
+        boolean declared = pvpGetType(objShip) == PVPTYPE_DECLARED;
         if (hasObjVar(objShip, "spaceFaction.overt"))
         {
-            obj_id objPlayer = getPilotId(objShip);
-            int intType = pvpGetType(objShip);
-            if (intType != PVPTYPE_DECLARED)
-            {
-                if (isIdValid(objPlayer))
-                {
-                    space_utils.sendSystemMessage(objPlayer, SID_PVP_NOW_OVERT);
-                }
-            }
+            if (!declared && isIdValid(pilot))
+                space_utils.sendSystemMessage(pilot, SID_PVP_NOW_OVERT);
+            if (alignment != 0)
+                pvpSetAlignedFaction(objShip, alignment);
             pvpMakeDeclared(objShip);
+            return;
+        }
+
+        if (alignment != 0)
+        {
+            pvpSetAlignedFaction(objShip, alignment);
+            pvpMakeCovert(objShip);
         }
         else
-        {
-            int intType = pvpGetType(objShip);
-            if (intType == PVPTYPE_DECLARED)
-            {
-                obj_id objPlayer = getPilotId(objShip);
-                if (isIdValid(objPlayer))
-                {
-                    space_utils.sendSystemMessage(objPlayer, SID_PVP_NOW_NEUTRAL);
-                }
-            }
-            pvpSetAlignedFaction(objShip, 0);
             pvpMakeNeutral(objShip);
-        }
+
+        if (declared && isIdValid(pilot))
+            reportShipStandDown(objShip, pilot);
     }
     public static void doAIImmunityCheck(obj_id objShip) throws InterruptedException
     {

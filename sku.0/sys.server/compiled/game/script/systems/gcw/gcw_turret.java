@@ -185,6 +185,11 @@ public class gcw_turret extends script.base_script
         }
         return SCRIPT_CONTINUE;
     }
+    public int OnShipWasHit(obj_id self, obj_id attackingShip, int weaponIndex, boolean isMissile, int missileType, int targetedComponent, boolean fromPlayerAutoTurret, float hitLocationX_o, float hitLocationY_o, float hitLocationZ_o) throws InterruptedException
+    {
+        atmospheric_base_turret.applyShipGunHit(self, attackingShip, weaponIndex, isMissile, fromPlayerAutoTurret);
+        return SCRIPT_CONTINUE;
+    }
     public int OnDestroy(obj_id self) throws InterruptedException
     {
         int faction = utils.getIntScriptVar(self, "faction");
