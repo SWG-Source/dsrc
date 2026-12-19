@@ -518,8 +518,8 @@ bountycheck	commandClicky	normal	bountycheck				1																								0						
 saberHit	commandClicky	normal	saberHit	failSpecialAttack			01. Mai		1	0	1	1	1	0	1	1	1	0	0	0	0	0	0	0	0	0	0		0	1	0	1		1	0		0	1	1	1	1	0	1	0	1	1	1	1	0	0									0		0	0	0	0	0								enemy	optional		2		combat_melee	0			jedi	1	ALL_LIGHTSABERS		defaultattack		0	0.75			1	
 pvp	commandClicky	normal	cmdPVP				1		1	0	1	1	1	0	1	1	1	0	0	0	0	0	1	0	0	0	0		0	1	0	0	0	1	0	0	0	0	0	0	0	0	1	1	1	1	1	1	0	1									1		1	1	1	1	1									none		3							0				0	0	0				
 battlefield	commandClicky	normal	cmdBattlefield				1		1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1									1		1	1	1	1	1									none		3							0				0	0	0				
-gcwSkirmishCityHelp	commandClicky	normal	cmdGcwSkirmishCityHelp				1		1	1	1	1	1	1	1	1	1	0	0	1	1	1	1	0	0	0	0	1	1	1	0	1	1	1	0	0	0	0	1	1	1	0	1	1	1	1	1	1	0	1									1		1	1	1	1	1									none		3							0				0	0	0				
-gcwscore	commandClicky	normal	cmdGcwScore				1		1	1	1	1	1	1	1	1	1	0	0	1	1	1	1	0	0	0	0	1	1	1	0	1	1	1	0	0	0	0	1	1	1	0	1	1	1	1	1	1	0	1									1		1	1	1	1	1									none		3							0				0	0	0				
+gcwSkirmishCityHelp	commandClicky	normal	cmdGcwSkirmishCityHelp				1		1	1	1	1	1	1	1	1	1	0	0	1	1	1	1	1	0	0	0	1	1	1	0	1	1	1	0	0	0	0	1	1	1	0	1	1	1	1	1	1	0	1									1		1	1	1	1	1									none		3							0				0	0	0				
+gcwscore	commandClicky	normal	cmdGcwScore				1		1	1	1	1	1	1	1	1	1	0	0	1	1	1	1	1	0	0	0	1	1	1	0	1	1	1	0	0	0	0	1	1	1	0	1	1	1	1	1	1	0	1									1		1	1	1	1	1									none		3							0				0	0	0				
 autoDeclineDuelRequests	commandClicky	normal	cmdAutoDeclineDuel				1		1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	0	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	0	1									1		1	1	1	1	1									none		3							0				0	0	0				
 abandonQuest		immediate			abandonQuest																										0	1												1																														none																			
 acceptQuest		immediate			acceptQuest		0																								0	1												1																														none																			
