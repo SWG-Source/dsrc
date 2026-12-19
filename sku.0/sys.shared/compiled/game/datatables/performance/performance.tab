@@ -300,6 +300,10 @@ lyrical	0			startDance+lyrical	11	1	10	dance	0	630	0	0	healing_dance_ability	1
 lyrical2	0			startDance+lyrical2	12	1	10	dance	0	697	0	0	healing_dance_ability	1
 breakdance	0			startDance+breakdance	29	1	10	dance	0	770	0	0	healing_dance_ability	1
 breakdance2	0			startDance+breakdance2	30	1	10	dance	0	850	0	0	healing_dance_ability	1
+breakdance3	0			startDance+breakdance3	33	1	10	dance	0	850	0	0	healing_dance_ability	1
+breakdance4	0			startDance+breakdance4	34	1	10	dance	0	1036	0	0	healing_dance_ability	1
+breakdance5	0			startDance+breakdance5	35	1	10	dance	0	1143	0	0	healing_dance_ability	1
+breakdance6	0			startDance+breakdance6	36	1	10	dance	0	1262	0	0	healing_dance_ability	1
 exotic	0			startDance+exotic	5	1	10	dance	0	938	0	0	healing_dance_ability	1
 exotic2	0			startDance+exotic2	6	1	10	dance	0	1036	0	0	healing_dance_ability	1
 exotic3	0			startDance+exotic3	7	1	10	dance	0	1143	0	0	healing_dance_ability	1
