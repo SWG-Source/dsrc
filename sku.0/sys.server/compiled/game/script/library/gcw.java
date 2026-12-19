@@ -1399,7 +1399,11 @@ public class gcw extends script.base_script
         {
             return null;
         }
-        region[] regionList = getRegionsAtPoint(getLocation(target));
+        return getGcwRegionAt(getLocation(target));
+    }
+    public static String getGcwRegionAt(location position) throws InterruptedException
+    {
+        region[] regionList = getRegionsAtPoint(position);
         String regionName = "";
         if (regionList != null && regionList.length > 0)
         {

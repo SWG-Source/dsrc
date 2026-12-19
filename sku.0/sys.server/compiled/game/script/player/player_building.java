@@ -103,12 +103,29 @@ public class player_building extends script.base_script
     public static final string_id SID_ROTATE_RESTORE_EMPTY_SLOT = new string_id(STF, "rotate_restore_empty_slot");
     public static final string_id SID_DESTRUCTION_LOCKED = new string_id("city/city", "destruction_locked");
     public static final int VAR_TRUE = 1;
+    private boolean canPlaceBaseInRegion(obj_id player, location position) throws InterruptedException
+    {
+        String regionName = gcw.getGcwRegionAt(position);
+        int scene = utils.getElementPositionInArray(gcw.validScenes, position.area);
+        if (scene >= 0 && scene < gcw.defaultRegions.length && gcw.defaultRegions[scene].equals(regionName))
+        {
+            return true;
+        }
+        int imperial = getGcwImperialScorePercentile(regionName);
+        if ((factions.isImperial(player) && imperial >= 51) || (factions.isRebel(player) && imperial <= 49))
+        {
+            return true;
+        }
+        sendSystemMessage(player, new string_id("gcw", "not_controlling_contested_region"));
+        return false;
+    }
     public int OnPlaceStructure(obj_id self, obj_id player, obj_id deed, location position, int rotation) throws InterruptedException
     {
         if (isIdValid(deed) && exists(deed) && player_structure.isFactionPerkBaseDeed(deed))
         {
             String planet = getLocation(self).area;
-            if (!gcw.canPlaceFactionBaseByPlanet(self, deed, planet))
+            if (position == null || !planet.equals(position.area) || !gcw.canPlaceFactionBaseByPlanet(self, deed, planet)
+                    || !canPlaceBaseInRegion(self, position))
             {
                 return SCRIPT_CONTINUE;
             }
@@ -136,7 +153,8 @@ public class player_building extends script.base_script
         try
         {
             if (isIdValid(deed) && exists(deed) && getLocation(self).area.equals(position.area)
-                    && gcw.canPlaceFactionBaseByPlanet(self, deed, position.area))
+                    && gcw.canPlaceFactionBaseByPlanet(self, deed, position.area)
+                    && canPlaceBaseInRegion(self, position))
             {
                 return placeStructure(self, self, deed, position, params.getInt("rotation"), params);
             }
