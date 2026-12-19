@@ -696,6 +696,11 @@ public class incubator extends script.base_script
             sendSystemMessage(player, beast_lib.SID_NOT_BEAST_MASTER);
             return obj_id.NULL_ID;
         }
+        if (isInvulnerable(target))
+        {
+            sendSystemMessage(player, SID_DNA_CREATURE_NOT_ON_LIST);
+            return obj_id.NULL_ID;
+        }
         String targetAppearance = getAppearance(target);
         String finalTargetAppearance = targetAppearance;
         finalTargetAppearance = cleanAppearanceOfHueTag(targetAppearance);
