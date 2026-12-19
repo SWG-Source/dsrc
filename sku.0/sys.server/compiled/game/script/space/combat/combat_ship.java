@@ -23,6 +23,16 @@ public class combat_ship extends script.base_script
         atmospheric_base_turret.logShipGunCollision(self, target, weaponIndex);
         return SCRIPT_CONTINUE;
     }
+    public int receiveInvasionMissile(obj_id self, dictionary params) throws InterruptedException
+    {
+        invasion_turret_combat.receive(self, params);
+        return SCRIPT_CONTINUE;
+    }
+    public int resolveInvasionMissile(obj_id self, dictionary params) throws InterruptedException
+    {
+        invasion_turret_combat.resolve(self, params);
+        return SCRIPT_CONTINUE;
+    }
     public int beginHqMissileLock(obj_id self, dictionary params) throws InterruptedException
     {
         atmospheric_base_turret.beginMissileLock(self, params);
@@ -939,7 +949,14 @@ public class combat_ship extends script.base_script
             launchCountermeasure(self, 0, false, 0);
             if (atmospheric_flight.isAtmosphericShip(self))
             {
-                atmospheric_base_turret.breakMissileLock(self);
+                if (atmospheric_base_turret.hasLock(self))
+                {
+                    atmospheric_base_turret.breakMissileLock(self);
+                }
+                else
+                {
+                    invasion_turret_combat.countermeasure(self, intSlot);
+                }
             }
         }
         else 

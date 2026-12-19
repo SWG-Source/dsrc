@@ -629,6 +629,7 @@ public class atmospheric_flight extends script.base_script
         // network observation volume, and nearby non-god clients must pass the
         // ship visibility check on that first volume entry.
         utils.removeScriptVar(ship, LANDING_DEADLINE);
+        invasion_turret_combat.clearIncoming(ship);
         setObjVar(ship, OBJVAR_ACTIVE, 1);
         if (!space_transition.unpackShipForPlayer(player, ship, unpackLocation))
         {

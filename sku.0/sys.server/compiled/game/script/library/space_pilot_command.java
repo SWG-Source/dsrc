@@ -341,6 +341,10 @@ public class space_pilot_command extends script.base_script
     }
     static void doNormalDamage(obj_id objAttacker, obj_id shipDamaged, float damageAmount, boolean launcher) throws InterruptedException
     {
+        doNormalDamage(objAttacker, shipDamaged, damageAmount, launcher, 1.0f, 1.0f);
+    }
+    public static void doNormalDamage(obj_id objAttacker, obj_id shipDamaged, float damageAmount, boolean launcher, float shieldRating, float armorRating) throws InterruptedException
+    {
         obj_id self = shipDamaged;
         int intTargetedComponent = space_combat.SHIP;
         int intWeaponSlot = 50;
@@ -401,9 +405,18 @@ public class space_pilot_command extends script.base_script
                 utils.setLocalVar(self, "cmd.wasDamagedSkillMod", SHIP_DAMAGED_SKILLMOD_PENALTY_TIME + time);
             }
         }
+        // A city missile has no attacking ship slot. Apply its ratings only to intact layers.
+        if (shieldRating != 1.0f && space_combat.getShieldHitPoints(self, intSide) > 0)
+        {
+            fltDamage *= shieldRating;
+        }
         float fltRemainingDamage = space_combat.doShieldDamage(objAttacker, self, intWeaponSlot, fltDamage, intSide);
         if (fltRemainingDamage > 0)
         {
+            if (armorRating != 1.0f && space_combat.getArmorHitPoints(self, intSide) > 0)
+            {
+                fltRemainingDamage *= armorRating;
+            }
             fltRemainingDamage = space_combat.doArmorDamage(objAttacker, self, intWeaponSlot, fltRemainingDamage, intSide);
             if (fltRemainingDamage > 0)
             {
@@ -449,7 +462,11 @@ public class space_pilot_command extends script.base_script
                             space_utils.notifyObject(objDefenderPilot, "playerShipDestroyed", dctParams);
                             float fltIntensity = rand(0, 1.0f);
                             handleShipDestruction(self, fltIntensity);
-                            utils.setScriptVar(self, "intPVPKill", 1);
+                            // A city defense is a PvE attacker, even when the pilot is declared.
+                            if (!isIdValid(objAttacker) || !hasScript(objAttacker, "systems.gcw.gcw_turret"))
+                            {
+                                utils.setScriptVar(self, "intPVPKill", 1);
+                            }
                             messageTo(self, "killSpacePlayer", null, 10.0f, true);
                         }
                     }

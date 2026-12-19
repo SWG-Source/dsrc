@@ -309,7 +309,7 @@ public class atmospheric_base_turret extends script.base_script
         return getTargetFailure(turret, ship);
     }
 
-    private static boolean hasLock(obj_id ship) throws InterruptedException
+    public static boolean hasLock(obj_id ship) throws InterruptedException
     {
         return utils.hasScriptVar(ship, LOCK_SOURCE) && utils.getIntScriptVar(ship, LOCK_UNTIL) >= getGameTime();
     }
