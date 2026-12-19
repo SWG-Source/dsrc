@@ -11162,6 +11162,16 @@ public class base_player extends script.base_script
     }
     public int handleSmugglerFenceAbility(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
     {
+        // Fence Items has no terminal to supply the dealer and buyback container.
+        if (!smuggler.hasBuyBackContainer(self))
+        {
+            smuggler.createBuyBackControlDeviceOnPlayer(self);
+            if (!smuggler.hasBuyBackContainer(self))
+            {
+                return SCRIPT_CONTINUE;
+            }
+        }
+        utils.setScriptVar(self, "junk_dealer_transaction", self);
         smuggler.showSellJunkSui(self, self, true, true);
         return SCRIPT_CONTINUE;
     }
