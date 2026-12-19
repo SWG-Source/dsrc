@@ -1131,6 +1131,17 @@ public class imperial_general extends script.base_script
         {
             return SCRIPT_OVERRIDE;
         }
+        if (groundquests.isQuestActive(player, gcw.GCW_ELIMINATE_REBELS)
+                && groundquests.isTaskActive(player, gcw.GCW_ELIMINATE_REBELS, "returnToGeneral")
+                && imperial_general_condition_isPlayerImperial(player, npc)
+                && imperial_general_condition_generalIsImperial(player, npc)
+                && ("gcw_city_offensive_imperial_general".equals(getCreatureName(npc))
+                    || "gcw_planet_base_imperial_officer".equals(getCreatureName(npc))))
+        {
+            groundquests.completeTask(player, gcw.GCW_ELIMINATE_REBELS, "returnToGeneral");
+            chat.chat(npc, player, new string_id(c_stringFile, "s_117"));
+            return SCRIPT_CONTINUE;
+        }
         if (imperial_general_condition_isPlayerNeutral(player, npc))
         {
             string_id message = new string_id(c_stringFile, "s_25");
