@@ -89,6 +89,11 @@ public class atmospheric_flight extends script.base_script
             return "Target an active player-controlled atmospheric ship.";
         }
 
+        if (battlefield.getBattlefield(player) != null)
+        {
+            return "You cannot attack an atmospheric ship from inside a battlefield.";
+        }
+
         obj_id pilot = getPilotId(ship);
         if (!isIdValid(pilot) || !exists(pilot))
         {
