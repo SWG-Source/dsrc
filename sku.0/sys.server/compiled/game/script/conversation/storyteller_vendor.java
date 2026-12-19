@@ -114,6 +114,7 @@ public class storyteller_vendor extends script.base_script
         {
             return SCRIPT_OVERRIDE;
         }
+        faceTo(npc, player);
         if (storyteller_vendor_condition_checkFromToken(player, npc))
         {
             string_id message = new string_id(c_stringFile, "s_4");
