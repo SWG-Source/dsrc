@@ -3,6 +3,6 @@
 @class tangible_object_template 6
 
 @class object_template 5
-objectName = "" "temperature_clamp_n"
+objectName = "item_n" "item_meatlump_junkloot_temperature_clamp_01_01"
 detailedDescription = "" "temperature_clamp_d"
 appearanceFilename = "appearance/eqp_tool_sandstat.apt"

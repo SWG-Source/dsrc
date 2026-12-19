@@ -3,6 +3,6 @@
 @class tangible_object_template 6
 
 @class object_template 5
-objectName = "" "pipe_cutter_n"
+objectName = "item_n" "item_meatlump_junkloot_pipe_cutter_01_01"
 detailedDescription = "" "pipe_cutter_d"
 appearanceFilename = "appearance/eqp_comp_chemical_dispersion.apt"

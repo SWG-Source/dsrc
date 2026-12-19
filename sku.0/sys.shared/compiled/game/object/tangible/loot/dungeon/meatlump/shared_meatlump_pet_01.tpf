@@ -3,7 +3,7 @@
 @class tangible_object_template 6
 
 @class object_template 5
-objectName = "" "meatlump_pet_01_n"
+objectName = "item_n" "item_meatlump_junkloot_pet_01_01"
 detailedDescription = "" "meatlump_pet_01_d"
 appearanceFilename = "appearance/thm_endr_cage_bamboo.apt"
 clientDataFile = "clientdata/item/client_meatlump_baxter_cage.cdf"

@@ -17,7 +17,7 @@
 @class tangible_object_template 6
 
 @class object_template 5
-objectName = "som/som_item"  "trophey_xandank"
+objectName = "static_item_n"  "item_tow_trophey_02_03"
 detailedDescription = "som/som_item"  "trophey_xandank"
 
 appearanceFilename = "appearance/frn_all_trophy_xandank.apt"

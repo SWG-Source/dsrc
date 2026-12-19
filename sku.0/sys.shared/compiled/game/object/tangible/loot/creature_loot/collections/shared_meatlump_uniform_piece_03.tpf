@@ -17,6 +17,6 @@
 @class tangible_object_template 6
 
 @class object_template 5
-objectName = "static_item_n" "meatlump_uniform_piece_03_n"
+objectName = "static_item_n" "meatlump_uniform_piece_02_03"
 detailedDescription = "static_item_d" "meatlump_uniform_piece_03_d"
 appearanceFilename = "appearance/shirt_s03_m.sat"

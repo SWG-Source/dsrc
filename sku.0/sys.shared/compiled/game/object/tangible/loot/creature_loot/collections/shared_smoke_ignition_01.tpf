@@ -3,6 +3,6 @@
 @class tangible_object_template 6
 
 @class object_template 5
-objectName = "" "smoke_ignition_01_n"
+objectName = "static_item_n" "col_smoke_ignition_01"
 detailedDescription = "" "smoke_ignition_01_d"
 appearanceFilename = "appearance/eqp_comp_chemical_dispersion.apt"

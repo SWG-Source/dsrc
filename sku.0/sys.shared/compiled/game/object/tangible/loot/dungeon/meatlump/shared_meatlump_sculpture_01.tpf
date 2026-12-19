@@ -3,6 +3,6 @@
 @class tangible_object_template 6
 
 @class object_template 5
-objectName = "" "meatlump_sculpture_01_n"
+objectName = "item_n" "item_meatlump_junkloot_sculpture_01_01"
 detailedDescription = "" "meatlump_sculpture_01_d"
 appearanceFilename = "appearance/frn_tuskan_stone_talisman.apt"

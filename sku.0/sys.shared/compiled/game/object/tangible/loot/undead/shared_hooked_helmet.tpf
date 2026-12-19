@@ -5,7 +5,7 @@
 
 @class object_template 5
 
-objectName = "" "hooked_helmet_n"
+objectName = "static_item_n" "item_outbreak_hooked_helmet"
 detailedDescription = "" "hooked_helmet_d"
 
 appearanceFilename = "appearance/item_stormtrooper_helmet_hook.apt"

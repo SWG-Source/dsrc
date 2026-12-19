@@ -17,6 +17,6 @@
 @class tangible_object_template 6
 
 @class object_template 5
-objectName = "" "mara_jade_comm_number_n"
+objectName = "static_item_n" "item_empire_day_imperial_jade_number"
 detailedDescription = "" "mara_jade_comm_number_d"
 appearanceFilename = "appearance/eqp_data_cube_s01.apt"

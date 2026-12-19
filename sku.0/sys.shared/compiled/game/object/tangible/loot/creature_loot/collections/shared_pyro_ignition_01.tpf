@@ -3,6 +3,6 @@
 @class tangible_object_template 6
 
 @class object_template 5
-objectName = "" "pyro_ignition_01_n"
+objectName = "static_item_n" "col_pyro_ignition_01"
 detailedDescription = "" "pyro_ignition_01_d"
 appearanceFilename = "appearance/eqp_comp_weapon_high_power_module.apt"

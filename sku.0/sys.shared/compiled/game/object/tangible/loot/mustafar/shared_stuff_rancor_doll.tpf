@@ -17,7 +17,7 @@
 @class tangible_object_template 6
 
 @class object_template 5
-objectName = "som/som_item"  "stuffed_rancor_doll"
+objectName = "item_n"  "item_tow_decor_stuffed_rancor_02_01"
 detailedDescription = "som/som_item"  "stuffed_rancor_doll"
 
 appearanceFilename = "appearance/frn_all_sclpt_stuffed_rancor.apt"

@@ -17,7 +17,7 @@
 @class tangible_object_template 6
 
 @class object_template 5
-objectName = "" "jedi_relic_03_n"
+objectName = "item_n" "item_tow_decor_jedi_relic_02_03"
 detailedDescription = "" "jedi_relic_03_d"
 
 appearanceFilename = "appearance/eqp_jedi_relic_s03.apt"

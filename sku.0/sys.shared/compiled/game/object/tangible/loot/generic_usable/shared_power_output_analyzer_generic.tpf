@@ -5,7 +5,7 @@
 
 @class object_template 7
 
-objectName = "" "power_output_analyzer_generic_n"
+objectName = "item_n" "power_output_analyzer_generic"
 detailedDescription = "" "power_output_analyzer_generic_d"
 appearanceFilename = "appearance/eqp_tool_power_output_analyzer.apt"
 
