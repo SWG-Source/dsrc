@@ -379,7 +379,7 @@ public class atmospheric_flight extends script.base_script
         {
             return false;
         }
-        if (isDead(target) || isIncapacitated(target) || shooter == target || group.inSameGroup(shooter, target))
+        if (isDead(target) || isIncapacitated(target) || shooter == target || isInvulnerable(target))
         {
             return false;
         }
@@ -387,7 +387,7 @@ public class atmospheric_flight extends script.base_script
         {
             return false;
         }
-        return pvpCanAttack(shooter, target) && checkShipToGroundSpeed(ship, shooter);
+        return isGroundShipOpponent(target, ship) && checkShipToGroundSpeed(ship, shooter);
     }
 
     public static int getShipGunDamageAgainstGroundPlayer(obj_id ship, int weaponIndex) throws InterruptedException
