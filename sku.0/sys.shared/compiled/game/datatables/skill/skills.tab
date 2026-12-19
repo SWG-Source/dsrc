@@ -2366,10 +2366,10 @@ expertise_en_rising_spirit_1	expertise_en_conditioned_vessel_1									expertise
 expertise_en_rising_spirit_2	expertise_en_rising_spirit_1																					expertise_undiminished_critical_unarmed=2				
 expertise_en_rising_spirit_3	expertise_en_rising_spirit_2																					expertise_undiminished_critical_unarmed=2				
 expertise_en_rising_spirit_4	expertise_en_rising_spirit_3																					expertise_undiminished_critical_unarmed=2				
-expertise_en_emotional_prescience_1	expertise																					expertise_glancing_blow_all=2				
-expertise_en_emotional_prescience_2	expertise_en_emotional_prescience_1																					expertise_glancing_blow_all=2				
-expertise_en_emotional_prescience_3	expertise_en_emotional_prescience_2																					expertise_glancing_blow_all=2				
-expertise_en_emotional_prescience_4	expertise_en_emotional_prescience_3																					expertise_glancing_blow_all=2				
+expertise_en_emotional_prescience_1	expertise																					expertise_glancing_blow_all=4				
+expertise_en_emotional_prescience_2	expertise_en_emotional_prescience_1																					expertise_glancing_blow_all=4				
+expertise_en_emotional_prescience_3	expertise_en_emotional_prescience_2																					expertise_glancing_blow_all=4				
+expertise_en_emotional_prescience_4	expertise_en_emotional_prescience_3																					expertise_glancing_blow_all=4				
 expertise_en_to_the_hilt_1	expertise_en_thrill_1									expertise_en_thrill_1												expertise_buff_duration_line_en_debuff_thrill=2,expertise_en_debuff_thrill_increase=10				
 expertise_en_to_the_hilt_2	expertise_en_to_the_hilt_1																					expertise_buff_duration_line_en_debuff_thrill=2,expertise_en_debuff_thrill_increase=10				
 expertise_en_sweeping_pirouette_1	expertise_en_project_will_1									expertise_en_project_will_1											en_sweeping_pirouette_0					
