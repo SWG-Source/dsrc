@@ -32,6 +32,8 @@ public class bonus_everything extends script.base_script
             case "2011-04-US":
                 end = start + 120 * HOUR;
                 break;
+            // The May extension has one end, with no second grant at the original cutoff.
+            case "2011-05":
             case "2011-07":
                 end = utils.stringToInt(getConfigSetting("GameServer", "bonusEverythingEnd"));
                 break;
