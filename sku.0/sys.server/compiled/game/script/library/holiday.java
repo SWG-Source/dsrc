@@ -891,61 +891,122 @@ public class holiday extends script.base_script
         }
         return _winningPlayers;
     }
-    public static String currentYearObjVar() throws InterruptedException
+    private static final int[] EMPIRE_DAY_GIFT_YEARS = {2009, 2010};
+
+    private static String empireDayClaim(int year)
     {
-        return EMPIRE_DAY_RECEIVED_VII;
+        return year == 2009 ? EMPIRE_DAY_RECEIVED_VII : "gift.empire" + (year - 2000);
     }
-    public static boolean grantEmpireDayGift(obj_id player, int faction) throws InterruptedException
+
+    // The first item is the painting used to identify each bundle in all-years mode.
+    private static String[] empireDayGifts(int year, int faction)
     {
-        if (!isIdValid(player))
+        boolean rebel = faction == REBEL_PLAYER;
+        switch (year)
+        {
+            case 2009:
+                return new String[] {IMPERIAL_AND_REBEL_EVENT_GIFT, rebel ? REBEL_REMEMBRANCE_DAY_GIFT : IMPERIAL_EMPIRE_DAY_GIFT};
+            case 2010:
+                return new String[] {rebel ? "item_empire_day_7yr_painting_rebel" : "item_empire_day_7yr_painting_imperial",
+                        "item_tcg_loot_reward_series7_embroidered_sash"};
+            default:
+                return null;
+        }
+    }
+
+    private static boolean multipleEmpireDayGiftYears() throws InterruptedException
+    {
+        // A single configured year uses the original one-click action.
+        return isEmpireDayYear(2009) && isEmpireDayYear(2010);
+    }
+
+    public static void addEmpireDayGiftMenu(menu_info mi, obj_id player, int faction, string_id label) throws InterruptedException
+    {
+        int root = 0;
+        boolean multiple = multipleEmpireDayGiftYears();
+        for (int year : EMPIRE_DAY_GIFT_YEARS)
+        {
+            if (!isEmpireDayYear(year) || hasObjVar(player, empireDayClaim(year)))
+            {
+                continue;
+            }
+            if (root == 0)
+            {
+                root = mi.addRootMenu(menu_info_types.ITEM_USE, label);
+            }
+            if (multiple)
+            {
+                mi.addSubMenu(root, menu_info_types.SERVER_MENU1 + year - 2009, new string_id("static_item_n", empireDayGifts(year, faction)[0]));
+            }
+        }
+    }
+
+    public static int empireDayGiftYear(int item) throws InterruptedException
+    {
+        boolean multiple = multipleEmpireDayGiftYears();
+        for (int year : EMPIRE_DAY_GIFT_YEARS)
+        {
+            int action = multiple ? menu_info_types.SERVER_MENU1 + year - 2009 : menu_info_types.ITEM_USE;
+            if (item == action && isEmpireDayYear(year))
+            {
+                return year;
+            }
+        }
+        return 0;
+    }
+
+    public static void clearEmpireDayGiftClaims(obj_id player) throws InterruptedException
+    {
+        for (int year : EMPIRE_DAY_GIFT_YEARS)
+        {
+            if (isEmpireDayYear(year))
+            {
+                removeObjVar(player, empireDayClaim(year));
+            }
+        }
+    }
+
+    public static boolean grantEmpireDayGift(obj_id player, int faction, int year) throws InterruptedException
+    {
+        if (!isIdValid(player) || (faction != REBEL_PLAYER && faction != IMPERIAL_PLAYER)
+                || !isEmpireDayYear(year) || hasObjVar(player, empireDayClaim(year)))
         {
             return false;
         }
-        if (faction <= 0)
-        {
-            return false;
-        }
-        CustomerServiceLog("grantGift", getFirstName(player) + "(" + player + ") is about to receive event gifts");
-        String eventGiftOne = IMPERIAL_AND_REBEL_EVENT_GIFT;
-        String eventGiftTwo = "";
-        if (faction == REBEL_PLAYER)
-        {
-            CustomerServiceLog("grantGift", getFirstName(player) + "(" + player + ") has been identified as faction: " + faction + " so the player will receive appropriate factional gifts");
-            eventGiftTwo = REBEL_REMEMBRANCE_DAY_GIFT;
-        }
-        else 
-        {
-            CustomerServiceLog("grantGift", getFirstName(player) + "(" + player + ") has been identified as faction: " + faction + " so the player will receive appropriate factional gifts");
-            eventGiftTwo = IMPERIAL_EMPIRE_DAY_GIFT;
-        }
+        String[] gifts = empireDayGifts(year, faction);
         obj_id inv = utils.getInventoryContainer(player);
-        if (!isValidId(inv) || !exists(inv))
+        if (gifts == null || !isValidId(inv) || !exists(inv))
         {
-            CustomerServiceLog("grantGift", getFirstName(player) + "(" + player + ") did not have a valid inventory. exiting without giving gifts.");
             return false;
         }
-        obj_id giftOne = static_item.createNewItemFunction(eventGiftOne, inv);
-        if (!isValidId(giftOne) || !exists(giftOne))
+        if (year != 2009 && getVolumeFree(inv) < gifts.length)
         {
-            CustomerServiceLog("grantGift", getFirstName(player) + "(" + player + ") failed to receive gift one: " + eventGiftOne + " this may be due to having a full inventory or the item being corrupted.");
+            sendSystemMessage(player, new string_id("player_structure", "inventory_full_generic"));
             return false;
         }
-        obj_id giftTwo = static_item.createNewItemFunction(eventGiftTwo, inv);
-        if (!isValidId(giftTwo) || !exists(giftTwo))
+        obj_id[] created = new obj_id[gifts.length];
+        int count = 0;
+        for (String gift : gifts)
         {
-            CustomerServiceLog("grantGift", getFirstName(player) + "(" + player + ") failed to receive gift one: " + eventGiftTwo + " this may be due to having a full inventory or the item being corrupted.");
+            obj_id item = static_item.createNewItemFunction(gift, inv);
+            if (!isValidId(item) || !exists(item))
+            {
+                break;
+            }
+            created[count++] = item;
+        }
+        if (count != gifts.length || !setObjVar(player, empireDayClaim(year), 1))
+        {
+            // A retry must not duplicate the successful part of a failed bundle.
+            for (int i = 0; i < count; ++i)
+            {
+                destroyObject(created[i]);
+            }
+            CustomerServiceLog("grantGift", player + " failed to receive " + year + " gifts for faction " + faction);
             return false;
         }
-        setObjVar(player, holiday.currentYearObjVar(), 1);
-        if (faction == IMPERIAL_PLAYER)
-        {
-            sendSystemMessage(player, GIFT_GRANTED);
-        }
-        else 
-        {
-            sendSystemMessage(player, GIFT_GRANTED_REBEL);
-        }
-        CustomerServiceLog("grantGift", getFirstName(player) + "(" + player + ") has received " + faction + " gifts: " + eventGiftOne + " and " + eventGiftTwo);
+        sendSystemMessage(player, faction == IMPERIAL_PLAYER ? GIFT_GRANTED : GIFT_GRANTED_REBEL);
+        CustomerServiceLog("grantGift", player + " received " + year + " gifts for faction " + faction);
         return true;
     }
     public static int getEmoteBeligerence(String emote) throws InterruptedException

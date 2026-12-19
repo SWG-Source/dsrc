@@ -4161,6 +4161,8 @@ item_schematic_pvp_bf_saber_03_04			string:loot_schematic.schematic=object/draft
 item_schematic_pvp_bf_saber_03_05			string:loot_schematic.schematic=object/draft_schematic/weapon/lightsaber_two_handed_pvp_bf_gen5.iff,int:loot_schematic.uses=1,string:loot_schematic.skill_req=class_forcesensitive_phase4_master								
 item_schematic_pvp_bf_saber_03_06			string:loot_schematic.schematic=object/draft_schematic/weapon/lightsaber_polearm_pvp_bf_gen5.iff,int:loot_schematic.uses=1,string:loot_schematic.skill_req=class_forcesensitive_phase4_master								
 item_empire_day_6yr_greeter_tie_pilot			string:greeter.give_greeter=tie_fighter_pilot_greeter								
+item_empire_day_7yr_painting_imperial
+item_empire_day_7yr_painting_rebel
 item_empire_day_6yr_painting											
 item_empire_day_6yr_greeter_xwing_pilot			string:greeter.give_greeter=xwing_fighter_pilot_greeter								
 item_empire_day_imperial_token				index_color_1=31							

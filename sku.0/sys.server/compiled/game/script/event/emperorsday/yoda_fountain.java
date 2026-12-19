@@ -101,10 +101,7 @@ public class yoda_fountain extends script.base_script
         {
             return SCRIPT_CONTINUE;
         }
-        if (!hasObjVar(player, holiday.currentYearObjVar()))
-        {
-            mi.addRootMenu(menu_info_types.ITEM_USE, TREE_USE);
-        }
+        holiday.addEmpireDayGiftMenu(mi, player, holiday.REBEL_PLAYER, TREE_USE);
         return SCRIPT_CONTINUE;
     }
     public int OnObjectMenuSelect(obj_id self, obj_id player, int item) throws InterruptedException
@@ -117,7 +114,8 @@ public class yoda_fountain extends script.base_script
         {
             return SCRIPT_CONTINUE;
         }
-        if (item != menu_info_types.ITEM_USE)
+        int year = holiday.empireDayGiftYear(item);
+        if (year == 0)
         {
             return SCRIPT_CONTINUE;
         }
@@ -126,10 +124,7 @@ public class yoda_fountain extends script.base_script
             sendSystemMessage(player, NOT_OLD_ENOUGH);
             return SCRIPT_CONTINUE;
         }
-        if (!hasObjVar(player, holiday.currentYearObjVar()))
-        {
-            holiday.grantEmpireDayGift(player, holiday.REBEL_PLAYER);
-        }
+        holiday.grantEmpireDayGift(player, holiday.REBEL_PLAYER, year);
         return SCRIPT_CONTINUE;
     }
     public int OnDestroy(obj_id self) throws InterruptedException
@@ -226,7 +221,7 @@ public class yoda_fountain extends script.base_script
         }
         else if (text.equals("removeRewardFlag") || text.equals("removeRewards") || text.equals("removeReward"))
         {
-            removeObjVar(speaker, holiday.currentYearObjVar());
+            holiday.clearEmpireDayGiftClaims(speaker);
             sendSystemMessage(speaker, holiday.SID_REMOVED_REWARD_FLAG);
         }
         return SCRIPT_CONTINUE;

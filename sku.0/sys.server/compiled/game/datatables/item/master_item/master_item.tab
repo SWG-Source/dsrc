@@ -8497,6 +8497,8 @@ item_empire_day_2011_furniture_stand	object/tangible/furniture/all/frn_all_stand
 item_empire_day_model_havoc	object/tangible/furniture/all/frn_all_gcw2_havoc.iff												Havoc Starfighter	Havoc Starfighter	
 item_empire_day_model_twing	object/tangible/furniture/all/frn_all_gcw2_twing.iff												T-Wing Interceptor	T-Wing Interceptor	
 item_empire_day_model_tiedefender	object/tangible/furniture/all/frn_all_gcw2_tiedefender.iff												TIE Defender	TIE Defender	
+item_empire_day_7yr_painting_imperial	object/tangible/holiday/empire_day/painting_empire_day_2010_imperial.iff	item
+item_empire_day_7yr_painting_rebel	object/tangible/holiday/empire_day/painting_empire_day_2010_rebel.iff	item
 item_empire_day_2011_station_model	object/tangible/holiday/empire_day/empire_day_space_station.iff												Station Model	Station Model	
 item_empire_day_2011_painting_imperial	object/tangible/holiday/empire_day/painting_empire_day_2011_imperial.iff												Imperial Painting: Darth Vader	Imperial Painting: Darth Vader	
 item_empire_day_2011_painting_rebel	object/tangible/holiday/empire_day/painting_empire_day_2011_rebel.iff												Rebel Painting: Leia Organa	Rebel Painting: Leia Organa	
