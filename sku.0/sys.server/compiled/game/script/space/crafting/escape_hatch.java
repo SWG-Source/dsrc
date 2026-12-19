@@ -2,7 +2,7 @@ package script.space.crafting;
 
 import script.*;
 import script.library.space_transition;
-import script.library.utils;
+import script.library.space_combat;
 
 public class escape_hatch extends script.base_script
 {
@@ -30,13 +30,7 @@ public class escape_hatch extends script.base_script
             LOG("space", "objOwner is " + objOwner + " player is " + objPlayer);
             if (objOwner == objPlayer)
             {
-                LOG("space", "Queing command ");
-                string_id strSpam = new string_id("space/space_interaction", "ejecting");
-                sendSystemMessage(objPlayer, strSpam);
-                utils.setLocalVar(objShip, "intEjecting", 1);
-                dictionary dctParams = new dictionary();
-                dctParams.put("objShip", objShip);
-                messageTo(objShip, "megaDamage", dctParams, 2, false);
+                space_combat.beginOwnerEjection(objShip, objPlayer, false);
                 return SCRIPT_CONTINUE;
             }
             else 

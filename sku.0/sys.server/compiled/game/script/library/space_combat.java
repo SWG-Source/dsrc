@@ -4234,6 +4234,62 @@ public class space_combat extends script.base_script
             }
         }
     }
+    public static boolean hasBountyDuelFlag(obj_id owner) throws InterruptedException
+    {
+        // pvpGetEnemyFlags returns "enemyId signedFactionCrc expireTime".
+        String[] flags = pvpGetEnemyFlags(owner);
+        if (flags != null)
+        {
+            for (String flag : flags)
+            {
+                if (flag.contains(" " + FACTION_HASH_BOUNTY_DUEL + " "))
+                {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+    public static void beginOwnerEjection(obj_id ship, obj_id owner, boolean fromCommand) throws InterruptedException
+    {
+        if (utils.hasLocalVar(ship, "space.pendingEjection"))
+        {
+            sendSystemMessage(owner, new string_id("space/space_interaction", "already_ejecting"));
+            return;
+        }
+        if (hasDeathFlags(ship))
+        {
+            return;
+        }
+        if (getShipCurrentSpeed(ship) != 0.0f)
+        {
+            sendSystemMessage(owner, "Your ship must remain stationary to eject.", null);
+            return;
+        }
+        if (fromCommand)
+        {
+            clearHyperspace(ship);
+        }
+        int sequence = utils.getIntLocalVar(ship, "space.ejectionSequence") + 1;
+        utils.setLocalVar(ship, "space.ejectionSequence", sequence);
+        utils.setLocalVar(ship, "space.pendingEjection", sequence);
+        dictionary request = new dictionary();
+        request.put("objShip", ship);
+        request.put("owner", owner);
+        request.put("sequence", sequence);
+        request.put("origin", getLocation(ship));
+        int wait = hasBountyDuelFlag(owner) ? 10 : 5;
+        request.put("wait", wait);
+        request.put("startedAtMs", System.currentTimeMillis());
+        if (messageTo(ship, "checkOwnerEjection", request, 0.1f, false))
+        {
+            sendSystemMessage(owner, new string_id("space/space_interaction", "eject_in_" + wait));
+        }
+        else
+        {
+            utils.removeLocalVar(ship, "space.pendingEjection");
+        }
+    }
     public static void clearHyperspace(obj_id objShip) throws InterruptedException
     {
         if (utils.hasScriptVar(objShip, "intHyperspacing"))

@@ -2410,19 +2410,7 @@ public class combat_ship_player extends script.base_script
                 space_transition.teleportPlayerToLaunchLoc(self);
                 return SCRIPT_CONTINUE;
             }
-            if (!utils.hasLocalVar(objShip, "intEjecting"))
-            {
-                utils.setLocalVar(objShip, "intEjecting", 1);
-                dictionary dctParams = new dictionary();
-                dctParams.put("objShip", objShip);
-                space_combat.clearHyperspace(objShip);
-                messageTo(objShip, "megaDamage", dctParams, 2, false);
-            }
-            else 
-            {
-                string_id strSpam = new string_id("space/space_interaction", "already_ejecting");
-                sendSystemMessage(self, strSpam);
-            }
+            space_combat.beginOwnerEjection(objShip, self, true);
             return SCRIPT_CONTINUE;
         }
     }

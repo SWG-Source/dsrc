@@ -527,6 +527,46 @@ public class combat_ship extends script.base_script
         float fltRemainingDamage = space_combat.doComponentDamage(objAttacker, self, 0, ship_chassis_slot_type.SCST_reactor, 500000, 0);
         return SCRIPT_CONTINUE;
     }
+    public int checkOwnerEjection(obj_id self, dictionary params) throws InterruptedException
+    {
+        if (!utils.hasLocalVar(self, "space.pendingEjection") ||
+                utils.getIntLocalVar(self, "space.pendingEjection") != params.getInt("sequence"))
+        {
+            return SCRIPT_CONTINUE;
+        }
+        obj_id owner = params.getObjId("owner");
+        if (getOwner(self) != owner || space_transition.getContainingShip(owner) != self || space_combat.hasDeathFlags(self))
+        {
+            utils.removeLocalVar(self, "space.pendingEjection");
+            return SCRIPT_CONTINUE;
+        }
+        if (getShipCurrentSpeed(self) != 0.0f || !params.getLocation("origin").equals(getLocation(self)))
+        {
+            utils.removeLocalVar(self, "space.pendingEjection");
+            sendSystemMessage(owner, "Your ship must remain stationary to eject.", null);
+            return SCRIPT_CONTINUE;
+        }
+        // Use elapsed time rather than counting frames. Recheck for a bounty
+        // engagement before allowing the shorter wait to complete.
+        long elapsed = System.currentTimeMillis() - params.getLong("startedAtMs");
+        int wait = params.getInt("wait");
+        if (elapsed >= 5000L && wait == 5 && space_combat.hasBountyDuelFlag(owner))
+        {
+            wait = 10;
+            params.put("wait", wait);
+        }
+        if (elapsed < wait * 1000L)
+        {
+            if (!messageTo(self, "checkOwnerEjection", params, 0.1f, false))
+            {
+                utils.removeLocalVar(self, "space.pendingEjection");
+            }
+            return SCRIPT_CONTINUE;
+        }
+        utils.removeLocalVar(self, "space.pendingEjection");
+        utils.setLocalVar(self, "intEjecting", 1);
+        return megaDamage(self, params);
+    }
     public int megaDamage(obj_id self, dictionary params) throws InterruptedException
     {
         obj_id objAttacker = params.getObjId("objShip");
