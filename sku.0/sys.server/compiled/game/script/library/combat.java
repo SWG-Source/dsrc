@@ -3233,13 +3233,22 @@ public class combat extends script.base_script
         }
         return evasionRoll > 99.0f ? 99.0f : evasionRoll;
     }
+    public static String getDamageAndCriticalLine(combat_data actionData)
+    {
+        // Saber Flurry shares Jedi Strike bonuses but keeps no_proc for proc checks.
+        if (actionData.actionName != null && actionData.actionName.startsWith("fs_flurry_"))
+        {
+            return "fs_dm";
+        }
+        return actionData.specialLine;
+    }
     public static float getCriticalHitChance(attacker_data attackerData, defender_data defenderData, combat_data actionData, boolean autoAiming) throws InterruptedException
     {
         obj_id attacker = attackerData.id;
         obj_id defender = defenderData.id;
         float critChance = attackerData.critChance;
         float altCritChance = 0.0f;
-        String specialLine = actionData.specialLine;
+        String specialLine = getDamageAndCriticalLine(actionData);
         critChance += getEnhancedSkillStatisticModifierUncapped(attacker, "expertise_critical_line_" + specialLine);
         if (!autoAiming && isPlayer(attacker))
         {

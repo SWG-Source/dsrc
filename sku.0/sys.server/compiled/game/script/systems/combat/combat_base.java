@@ -2453,7 +2453,7 @@ public class combat_base extends script.base_script
         if (specialLine != null && !specialLine.equals(""))
         {
             expertiseDamageBonus += getEnhancedSkillStatisticModifierUncapped(defender, "expertise_damage_line_vulnerability_" + specialLine);
-            expertiseDamageBonus += getEnhancedSkillStatisticModifierUncapped(expert, "expertise_damage_line_" + specialLine);
+            expertiseDamageBonus += getEnhancedSkillStatisticModifierUncapped(expert, "expertise_damage_line_" + combat.getDamageAndCriticalLine(actionData));
             expertiseDamageBonus += killMeter * getSkillStatisticModifier(expert, "kill_meter_damage_line_" + specialLine);
         }
         if (actionName != null && !actionName.equals(""))
