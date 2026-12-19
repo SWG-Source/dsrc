@@ -200,6 +200,16 @@ public class atmospheric_flight extends script.base_script
             getGuildSquadMatchups(player, participant) != 0;
     }
 
+    // Called only for the fatal player launcher hit, before recovery can remove the crew.
+    public static void onGroundMissileKill(obj_id attacker, obj_id ship) throws InterruptedException
+    {
+        obj_id defender = getPilotId(ship);
+        if (isIdValid(defender) && attacker != defender && isFactionalOpponent(attacker, ship))
+        {
+            gcw.grantSpacePvpKillCredit(defender, new obj_id[]{attacker});
+        }
+    }
+
     public static boolean isEligibleGroundMissileTarget(obj_id player, obj_id ship) throws InterruptedException
     {
         return getGroundMissileTargetFailure(player, ship, true) == null;

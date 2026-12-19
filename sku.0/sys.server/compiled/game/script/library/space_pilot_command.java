@@ -337,6 +337,10 @@ public class space_pilot_command extends script.base_script
     }
     public static void doNormalDamage(obj_id objAttacker, obj_id shipDamaged, float damageAmount) throws InterruptedException
     {
+        doNormalDamage(objAttacker, shipDamaged, damageAmount, false);
+    }
+    static void doNormalDamage(obj_id objAttacker, obj_id shipDamaged, float damageAmount, boolean launcher) throws InterruptedException
+    {
         obj_id self = shipDamaged;
         int intTargetedComponent = space_combat.SHIP;
         int intWeaponSlot = 50;
@@ -435,6 +439,10 @@ public class space_pilot_command extends script.base_script
                         else 
                         {
                             space_combat.setDeathFlags(self);
+                            if (launcher && isPlayer(objAttacker) && atmospheric_flight.isAtmosphericShip(self))
+                            {
+                                atmospheric_flight.onGroundMissileKill(objAttacker, self);
+                            }
                             dictionary dctParams = new dictionary();
                             dctParams.put("objAttacker", objAttacker);
                             dctParams.put("objShip", self);

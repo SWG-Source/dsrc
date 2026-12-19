@@ -14,7 +14,7 @@ public class atmospheric_combat_feedback extends script.base_script
     {
         obj_id pilot = getPilotId(ship);
         float[] before = getShipDamageState(ship);
-        space_pilot_command.doNormalDamage(attacker, ship, damage);
+        space_pilot_command.doNormalDamage(attacker, ship, damage, message == LAUNCHER_IMPACT);
         float[] after = getShipDamageState(ship);
         int shields = Math.round(Math.max(0.0f, before[0] - after[0]));
         int components = Math.round(Math.max(0.0f, before[1] - after[1]));
