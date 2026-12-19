@@ -707,7 +707,7 @@ public class combat_base extends script.base_script
             {
                 weaponData.maxRange = cybernetic.getRangedRangeMod(attacker, weaponData.maxRange);
             }
-            else 
+            else if (!"en_unhealthy_fixation".equals(actionData.actionName))
             {
                 adjustMax = 6.0f;
             }

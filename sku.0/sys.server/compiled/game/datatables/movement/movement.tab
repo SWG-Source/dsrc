@@ -198,7 +198,7 @@ sp_ploy_snare	snare	60
 me_cranial_smash_1	snare	25				
 me_stasis_self_1	snare	90				
 en_sweeping_pirouette_root	root		1	1	1	
-en_unhealthy_fixation_debuff	root		1	1	1	
+en_unhealthy_fixation_debuff	stun		1	1	1	
 en_spiral_kick_snare	snare	60				
 buildabuff_movement_speed	boost	10	1	1	1	Buildabuff speed increase (custom strength)
 charge_stun_debuff	root		1	1	1	bm_charge_ temporary stun
