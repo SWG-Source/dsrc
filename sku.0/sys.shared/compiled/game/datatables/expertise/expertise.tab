@@ -9,7 +9,6 @@ expertise_test_postreq_1	99	5	4	1
 expertise_bh_ass_act_1	2	1	1	1			bounty_hunter
 expertise_bh_ass_act_2	2	1	1	2			bounty_hunter
 expertise_bh_ass_act_3	2	1	1	3			bounty_hunter
-expertise_bh_ass_act_4	2	1	1	4			bounty_hunter
 expertise_bh_ass_dam_1	2	2	1	1			bounty_hunter
 expertise_bh_ass_dam_2	2	2	1	2			bounty_hunter
 expertise_bh_ass_dam_3	2	2	1	3			bounty_hunter
@@ -33,7 +32,6 @@ expertise_bh_shields_1	2	5	4	1			bounty_hunter
 expertise_bh_amb_act_1	2	1	5	1			bounty_hunter
 expertise_bh_amb_act_2	2	1	5	2			bounty_hunter
 expertise_bh_amb_act_3	2	1	5	3			bounty_hunter
-expertise_bh_amb_act_4	2	1	5	4			bounty_hunter
 expertise_bh_amb_dam_1	2	2	5	1			bounty_hunter
 expertise_bh_amb_dam_2	2	2	5	2			bounty_hunter
 expertise_bh_amb_dam_3	2	2	5	3			bounty_hunter

@@ -197,7 +197,6 @@ public class qasetup extends script.base_script
         "expertise_bh_ass_act_1",
         "expertise_bh_ass_act_2",
         "expertise_bh_ass_act_3",
-        "expertise_bh_ass_act_4",
         "expertise_bh_ass_dam_1",
         "expertise_bh_ass_dam_2",
         "expertise_bh_ass_dam_3",

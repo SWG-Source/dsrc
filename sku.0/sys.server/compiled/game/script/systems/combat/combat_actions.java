@@ -544,6 +544,8 @@ public class combat_actions extends script.systems.combat.combat_base {
         doDireAbility(self, target, 0);
         if (successfulFastAttack(self, "dm_cc")) {
             setCommandTimerValue(self, TIMER_COOLDOWN, 0.0f);
+        } else {
+            reduceBountyHunterCooldown(self, "bh_dm_cc_1", "expertise_cooldown_line_dm_cc");
         }
         return SCRIPT_CONTINUE;
     }
@@ -555,6 +557,8 @@ public class combat_actions extends script.systems.combat.combat_base {
         doDireAbility(self, target, 0);
         if (successfulFastAttack(self, "dm_cc")) {
             setCommandTimerValue(self, TIMER_COOLDOWN, 0.0f);
+        } else {
+            reduceBountyHunterCooldown(self, "bh_dm_cc_2", "expertise_cooldown_line_dm_cc");
         }
         return SCRIPT_CONTINUE;
     }
@@ -566,6 +570,8 @@ public class combat_actions extends script.systems.combat.combat_base {
         doDireAbility(self, target, 0);
         if (successfulFastAttack(self, "dm_cc")) {
             setCommandTimerValue(self, TIMER_COOLDOWN, 0.0f);
+        } else {
+            reduceBountyHunterCooldown(self, "bh_dm_cc_3", "expertise_cooldown_line_dm_cc");
         }
         return SCRIPT_CONTINUE;
     }

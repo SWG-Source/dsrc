@@ -562,3 +562,7 @@ bm_incubator_dps_armor	ALL	beastmaster	1	8060			Ability Acquisition Bonus
 bm_mutation_chance_increase	ALL	beastmaster	1	8070			Ability Acquisition Bonus
 incubation_time_reduction	ALL	beastmaster	1	8080			Ability Acquisition Bonus
 expertise_cooldown_line_sh	bounty_hunter_1a	bounty_hunter	1	8190			Cooldown reduction for BH heal
+expertise_action_line_dm_cc	bounty_hunter_1a	bounty_hunter	1	8150			Cripple Action Cost
+expertise_action_line_trap	bounty_hunter_1a	bounty_hunter	1	8160			Trap Action Cost
+expertise_cooldown_line_dm_cc	bounty_hunter_1a	bounty_hunter	1	8170			Cripple Cooldown
+expertise_area_size_line_diretrap	bounty_hunter_1a	bounty_hunter	1	8180			BH Dire root AOE range

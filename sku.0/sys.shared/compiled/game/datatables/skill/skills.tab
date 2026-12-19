@@ -1534,8 +1534,7 @@ expertise_test_postreq_1	expertise																								0
 expertise_test_postreq_2	expertise_test_postreq_2																								0	
 expertise_bh_ass_act_1	expertise																					expertise_action_line_dm=5			0	
 expertise_bh_ass_act_2	expertise_bh_ass_act_1																					expertise_action_line_dm=5			0	
-expertise_bh_ass_act_3	expertise_bh_ass_act_2																					expertise_action_line_dm=5			0	
-expertise_bh_ass_act_4	expertise_bh_ass_act_3																					expertise_action_line_dm=5			0	
+expertise_bh_ass_act_3	expertise_bh_ass_act_2																					expertise_action_line_dm=10			0	
 expertise_bh_ass_dam_1	expertise																					expertise_damage_line_dm=5			0	
 expertise_bh_ass_dam_2	expertise_bh_ass_dam_1																					expertise_damage_line_dm=5			0	
 expertise_bh_ass_dam_3	expertise_bh_ass_dam_2																					expertise_damage_line_dm=5			0	
@@ -1558,8 +1557,7 @@ expertise_bh_deflection_4	expertise_bh_deflection_3																					expertis
 expertise_bh_shields_1	expertise_bh_deflection_4									expertise_bh_deflection_4											bh_shields_1				0	
 expertise_bh_amb_act_1	expertise																					expertise_action_line_dm_crit=5			0	
 expertise_bh_amb_act_2	expertise_bh_amb_act_1																					expertise_action_line_dm_crit=5			0	
-expertise_bh_amb_act_3	expertise_bh_amb_act_2																					expertise_action_line_dm_crit=5			0	
-expertise_bh_amb_act_4	expertise_bh_amb_act_3																					expertise_action_line_dm_crit=5			0	
+expertise_bh_amb_act_3	expertise_bh_amb_act_2																					expertise_action_line_dm_crit=10			0	
 expertise_bh_amb_dam_1	expertise																					expertise_damage_line_dm_crit=10			0	
 expertise_bh_amb_dam_2	expertise_bh_amb_dam_1																					expertise_damage_line_dm_crit=10			0	
 expertise_bh_amb_dam_3	expertise_bh_amb_dam_2																					expertise_damage_line_dm_crit=10			0	
@@ -1571,15 +1569,15 @@ expertise_bh_man_crit_1	expertise																					expertise_critical_niche_p
 expertise_bh_man_crit_2	expertise_bh_man_crit_1																					expertise_critical_niche_pvp=1,expertise_critical_niche_npc=1			0	
 expertise_bh_man_crit_3	expertise_bh_man_crit_2																					expertise_critical_niche_pvp=1,expertise_critical_niche_npc=1			0	
 expertise_bh_man_crit_4	expertise_bh_man_crit_3																					expertise_critical_niche_pvp=2,expertise_critical_niche_npc=2			0	
-expertise_bh_trap_dam_1	expertise																					expertise_damage_line_dm_cc=5			0	
-expertise_bh_trap_dam_2	expertise_bh_trap_dam_1																					expertise_damage_line_dm_cc=5			0	
-expertise_bh_trap_dam_3	expertise_bh_trap_dam_2																					expertise_damage_line_dm_cc=5			0	
-expertise_bh_trap_dam_4	expertise_bh_trap_dam_3																					expertise_damage_line_dm_cc=10			0	
-expertise_bh_trap_rng_1	expertise																					expertise_area_size_line_trap=1			0	
-expertise_bh_trap_rng_2	expertise_bh_trap_rng_1																					expertise_area_size_line_trap=1			0	
-expertise_bh_trap_duration_1	expertise																					expertise_buff_duration_group_snare=1			0	
-expertise_bh_trap_duration_2	expertise_bh_trap_duration_1																					expertise_buff_duration_group_snare=1			0	
-expertise_bh_trap_duration_3	expertise_bh_trap_duration_2																					expertise_buff_duration_group_snare=1			0	
+expertise_bh_trap_dam_1	expertise																					expertise_damage_line_dm_cc=5,expertise_action_line_dm_cc=5			0	
+expertise_bh_trap_dam_2	expertise_bh_trap_dam_1																					expertise_damage_line_dm_cc=5,expertise_action_line_dm_cc=5			0	
+expertise_bh_trap_dam_3	expertise_bh_trap_dam_2																					expertise_damage_line_dm_cc=5,expertise_action_line_dm_cc=5			0	
+expertise_bh_trap_dam_4	expertise_bh_trap_dam_3																					expertise_damage_line_dm_cc=10,expertise_action_line_dm_cc=5			0	
+expertise_bh_trap_rng_1	expertise																					expertise_area_size_line_trap=1,expertise_area_size_line_diretrap=1,expertise_action_line_trap=10			0	
+expertise_bh_trap_rng_2	expertise_bh_trap_rng_1																					expertise_area_size_line_trap=1,expertise_area_size_line_diretrap=1,expertise_action_line_trap=10			0	
+expertise_bh_trap_duration_1	expertise																					expertise_buff_duration_group_snare=1,expertise_cooldown_line_dm_cc=20			0	
+expertise_bh_trap_duration_2	expertise_bh_trap_duration_1																					expertise_buff_duration_group_snare=1,expertise_cooldown_line_dm_cc=20			0	
+expertise_bh_trap_duration_3	expertise_bh_trap_duration_2																					expertise_buff_duration_group_snare=1,expertise_cooldown_line_dm_cc=20			0	
 expertise_bh_intimidate_1	expertise_bh_trap_duration_3									expertise_bh_trap_duration_3											bh_intimidate_1				0	
 expertise_bh_dread_strike_1	expertise_bh_intimidate_1									expertise_bh_intimidate_1											bh_dread_strike_1				0	
 expertise_bh_stamina_1	expertise																					stamina_modified=25			0	
