@@ -969,6 +969,10 @@ public class live_conversions extends script.base_script
     public void handleEsbAnniversaryGifts(obj_id player) throws InterruptedException {
         // Advance the existing switch weekly: true/1 is May 4, then 2, 3, 4.
         String phase = getConfigSetting("Custom", "grantEsbAnniversaryRewards");
+        if ("painting".equalsIgnoreCase(phase)) {
+            script.item.event.esb_painting.issue(player);
+            return;
+        }
         if ("true".equalsIgnoreCase(phase)) {
             phase = "1";
         }

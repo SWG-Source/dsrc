@@ -7,4 +7,4 @@
 @class object_template 2
 
 
-sharedTemplate = "object/tangible/painting/shared_item_esb_firespray_painting.iff"
+sharedTemplate = "object/tangible/loot/misc/shared_item_esb_firespray_painting.iff"

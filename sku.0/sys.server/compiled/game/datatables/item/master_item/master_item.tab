@@ -8716,3 +8716,7 @@ item_publish_gift_esb_week_1	object/tangible/item/esb_publish_gift_crate.iff	ite
 item_publish_gift_esb_week_2	object/tangible/item/esb_publish_gift_crate.iff	item								item.event.esb_week
 item_publish_gift_esb_week_3	object/tangible/item/esb_publish_gift_crate.iff	item								item.event.esb_week
 item_publish_gift_esb_week_4	object/tangible/item/esb_publish_gift_crate.iff	item								item.event.esb_week
+item_publish_gift_post_esb_painting	object/tangible/item/esb_publish_gift_crate.iff	item								item.event.esb_painting
+item_esb_xwing_painting	object/tangible/loot/misc/item_esb_xwing_painting.iff	item
+item_esb_destroyer_painting	object/tangible/loot/misc/item_esb_destroyer_painting.iff	item
+item_esb_firespray_painting	object/tangible/loot/misc/item_esb_firespray_painting.iff	item
