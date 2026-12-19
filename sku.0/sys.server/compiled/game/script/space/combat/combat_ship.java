@@ -133,7 +133,9 @@ public class combat_ship extends script.base_script
     }
     private static void resolveSpaceBounty(obj_id attackerShip, obj_id victimShip) throws InterruptedException
     {
-        if (!isSpaceScene() || !space_utils.isPlayerControlledShip(attackerShip))
+        if (!space_utils.isPlayerControlledShip(attackerShip) ||
+                (!isSpaceScene() && !(atmospheric_flight.isPvpEnabled() && atmospheric_flight.isAtmosphericShip(attackerShip) &&
+                        atmospheric_flight.isAtmosphericShip(victimShip))))
         {
             return;
         }
