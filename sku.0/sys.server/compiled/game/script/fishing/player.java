@@ -2,7 +2,6 @@ package script.fishing;
 
 import script.*;
 import script.library.minigame;
-import script.library.prose;
 import script.library.sui;
 import script.library.utils;
 
@@ -458,24 +457,27 @@ public class player extends script.base_script
             minigame.loseCatch(self);
             return SCRIPT_CONTINUE;
         }
-        obj_id myCatch = null;
-        if (status == minigame.FS_CAUGHT)
+        obj_id marker = utils.getObjIdScriptVar(self, minigame.SCRIPTVAR_MARKER);
+        if (!isIdValid(marker) || !hasScript(marker, "fishing.bobber"))
         {
-            myCatch = minigame.spawnFishingFish(self, castLoc);
+            minigame.stopFishing(self);
+            return SCRIPT_CONTINUE;
         }
-        else {
-            obj_id[] loot = minigame.spawnFishingLoot(self, castLoc);
-            if (loot != null && loot.length > 0)
-            {
-                myCatch = loot[0];
-            }
-        }
-        if (isIdValid(myCatch))
+        if (!utils.hasScriptVar(marker, bobber.RETRIEVE_UNTIL))
         {
-            prose_package ppCatch = prose.getPackage(minigame.PROSE_NOTIFY_CATCH, myCatch);
-            sendSystemMessageProse(self, ppCatch);
+            utils.setScriptVar(marker, bobber.RETRIEVE_UNTIL, getCalendarTime() + bobber.RETRIEVE_SECONDS);
+            sendDirtyObjectMenuNotification(marker);
+            sendSystemMessage(self, bobber.RETRIEVE);
+            messageTo(self, "expireFishingCatch", params, bobber.RETRIEVE_SECONDS, false);
         }
-        minigame.stopFishing(self);
+        return SCRIPT_CONTINUE;
+    }
+    public int expireFishingCatch(obj_id self, dictionary params) throws InterruptedException
+    {
+        if (minigame.isCurrentCast(self, params))
+        {
+            minigame.stopFishing(self);
+        }
         return SCRIPT_CONTINUE;
     }
     public int handleCleanupSplash(obj_id self, dictionary params) throws InterruptedException

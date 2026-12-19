@@ -314,6 +314,11 @@ public class minigame extends script.base_script
             setLocation(marker, castLoc);
             faceTo(marker, target);
             utils.setScriptVar(target, SCRIPTVAR_MARKER, marker);
+            if (isPlayer(target))
+            {
+                setName(marker, getString(new string_id("item_n", "fishing_marker")) + " (" + getPlayerFullName(target) + ")");
+                attachScript(marker, "fishing.bobber");
+            }
         }
     }
     public static void initializeFishingData(obj_id target, obj_id pole, location castLoc) throws InterruptedException
