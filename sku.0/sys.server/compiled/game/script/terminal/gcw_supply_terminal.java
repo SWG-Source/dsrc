@@ -101,6 +101,7 @@ public class gcw_supply_terminal extends script.base_script
                     {
                         count = (int)(count * (float)multiplier);
                     }
+                    count = bonus_everything.reward(player, count);
                     if (count > 1)
                     {
                         for (int i = 0; i < count; i++)
@@ -126,6 +127,7 @@ public class gcw_supply_terminal extends script.base_script
                     {
                         count = (int)(count * (float)multiplier);
                     }
+                    count = bonus_everything.reward(player, count);
                     if (count > 1)
                     {
                         for (int i = 0; i < count; i++)

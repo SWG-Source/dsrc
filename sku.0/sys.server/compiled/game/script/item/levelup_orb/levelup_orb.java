@@ -81,6 +81,7 @@ public class levelup_orb extends script.base_script
                 xpNeeded += 1;
             }
         }
-        xp.grant(player, "combat_general", xpNeeded);
+        // This grant is explicitly calibrated to one level, not earned XP.
+        xp.grant(player, "combat_general", xpNeeded, true, null, null, null, false);
     }
 }

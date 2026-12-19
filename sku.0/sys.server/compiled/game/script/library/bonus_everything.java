@@ -54,6 +54,54 @@ public class bonus_everything extends script.base_script
         return activePackage(player) != null;
     }
 
+    // Owner replay settings are independent of the ordinary server rates.
+    private static final int DEFAULT_MULTIPLIER = 5;
+
+    private static double chanceMultiplier(String key) throws InterruptedException
+    {
+        String value = getConfigSetting("GameServer", key);
+        if (value != null)
+        {
+            try
+            {
+                double multiplier = Double.parseDouble(value);
+                if (multiplier >= 1 && Double.isFinite(multiplier))
+                {
+                    return multiplier;
+                }
+            }
+            catch (NumberFormatException ignored)
+            {
+                // Keep the replay default for a malformed setting.
+            }
+        }
+        return DEFAULT_MULTIPLIER;
+    }
+
+    public static double boostChance(double chance, String key) throws InterruptedException
+    {
+        return Math.min(1.0, chance * chanceMultiplier(key));
+    }
+
+    public static int restussStackSize() throws InterruptedException
+    {
+        int amount = utils.stringToInt(getConfigSetting("GameServer", "bonusEverythingRestussMultiplier"));
+        // static_item.createNewItemFunction accepts at most 500 charges per stack.
+        return amount >= 1 && amount <= 500 ? amount : DEFAULT_MULTIPLIER;
+    }
+
+    public static int goldChance(obj_id player, int chance) throws InterruptedException
+    {
+        if (!isActive(player))
+        {
+            return chance;
+        }
+        double boosted = Math.min(100.0, chance * chanceMultiplier("bonusEverythingGoldMultiplier"));
+        int whole = (int) boosted;
+        // Keep the original 1..100 roll, including fractional percentage points.
+        return boosted > whole && Math.random() < boosted - whole ? whole + 1 : whole;
+    }
+
     public static boolean is2011(obj_id player) throws InterruptedException
     {
         String period = activePackage(player);

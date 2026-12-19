@@ -554,6 +554,10 @@ public class destroy_duty extends script.base_script
             int pvpTokens = tokens / 2;
             tokens = tokens + pvpTokens;
         }
+        if (bonus_everything.is2011(player))
+        {
+            tokens *= 2;
+        }
         prose_package pt = prose.getPackage(SID_TOKEN_REWARD, tokens);
         sendQuestSystemMessage(player, pt);
         static_item.createNewItemFunction("item_token_duty_space_01_01", pInv, tokens);

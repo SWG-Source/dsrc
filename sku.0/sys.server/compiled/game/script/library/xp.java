@@ -165,6 +165,10 @@ public class xp extends script.base_script
     }
     public static int grant(obj_id target, String xp_type, int amt, boolean verbose, String callback, dictionary callbackData, obj_id callbackId) throws InterruptedException
     {
+        return grant(target, xp_type, amt, verbose, callback, callbackData, callbackId, true);
+    }
+    public static int grant(obj_id target, String xp_type, int amt, boolean verbose, String callback, dictionary callbackData, obj_id callbackId, boolean eventEligible) throws InterruptedException
+    {
         if (!isIdValid(target) || (xp_type == null) || (xp_type.equals("")))
         {
             return 0;
@@ -175,6 +179,11 @@ public class xp extends script.base_script
         }
         amt = applySpeciesXpModifier(target, xp_type, amt);
         amt = applyInspirationBuffXpModifier(target, xp_type, amt);
+        if (eventEligible)
+        {
+            // Chronicles XP also arrives here. Never multiply it at both levels.
+            amt = bonus_everything.reward(target, amt);
+        }
         if (amt == 0)
         {
             return 0;

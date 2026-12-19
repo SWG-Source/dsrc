@@ -1068,7 +1068,7 @@ public class groundquests extends script.base_script
             }
             else 
             {
-                xp.grantUnmodifiedExperience(player, experienceType, experienceAmount, false);
+                xp.grantUnmodifiedExperience(player, experienceType, bonus_everything.reward(player, experienceAmount), false);
             }
             xp.displayXpFlyText(player, player, experienceAmount);
             xp.displayXpMsg(player, experienceType, experienceAmount);
@@ -1129,6 +1129,10 @@ public class groundquests extends script.base_script
                 {
                     grantGcwRebRewardCount *= grantGcwSFRewardMultip;
                 }
+                if (gcw.GCW_REBEL_TOKEN.equals(grantGcwRebReward))
+                {
+                    grantGcwRebRewardCount = bonus_everything.reward(player, grantGcwRebRewardCount);
+                }
                 for (int i = 0; i < grantGcwRebRewardCount; i++)
                 {
                     obj_id lootItem = static_item.createNewItemFunction(grantGcwRebReward, playerInv);
@@ -1166,6 +1170,10 @@ public class groundquests extends script.base_script
                 if (declared && grantGcwSFRewardMultip != 0)
                 {
                     grantGcwImpRewardCount *= grantGcwSFRewardMultip;
+                }
+                if (gcw.GCW_IMPERIAL_TOKEN.equals(grantGcwImpReward))
+                {
+                    grantGcwImpRewardCount = bonus_everything.reward(player, grantGcwImpRewardCount);
                 }
                 for (int i = 0; i < grantGcwImpRewardCount; i++)
                 {
@@ -1231,9 +1239,16 @@ public class groundquests extends script.base_script
                 boolean giveInclusiveItemInventoryMessage = true;
                 if (inclusiveItemData != null)
                 {
+                    int stackSize = 0;
+                    if (("item_restuss_rebel_commendation_02_01".equals(inclusiveLootNames[j])
+                            || "item_restuss_imperial_commendation_02_01".equals(inclusiveLootNames[j]))
+                            && bonus_everything.is2011(player))
+                    {
+                        stackSize = bonus_everything.restussStackSize();
+                    }
                     for (int i = 0; i < inclusiveLootCounts[j]; ++i)
                     {
-                        obj_id lootItem = static_item.createNewItemFunction(inclusiveLootNames[j], player);
+                        obj_id lootItem = static_item.createNewItemFunction(inclusiveLootNames[j], player, stackSize > 1 ? stackSize : 0);
                         if (i == 0)
                         {
                             utils.addElement(lootItemsResizeable, lootItem);

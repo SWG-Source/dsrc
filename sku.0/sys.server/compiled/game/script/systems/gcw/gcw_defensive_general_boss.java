@@ -141,6 +141,7 @@ public class gcw_defensive_general_boss extends script.base_script
                 continue;
             }
             int count = damage / gcw.GCW_GENERAL_TOKEN_BONUS_DIVISOR;
+            count = bonus_everything.reward(obj_id, count);
             if (!incrementCount(tokenObject, count)) {
                 continue;
             }

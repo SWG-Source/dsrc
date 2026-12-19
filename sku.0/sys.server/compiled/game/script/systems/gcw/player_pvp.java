@@ -821,6 +821,7 @@ public class player_pvp extends script.base_script
         }
         if (canReceiveReward(self))
         {
+            tokens = bonus_everything.reward(self, tokens);
             gcw._grantGcwPoints(null, self, gcwCredits, false, gcw.GCW_POINT_TYPE_GROUND_PVP_REGION, "");
             blog(self, "Player: " + self + " Name: " + getName(self) + " GCW Reward: " + gcwCredits + " Token reward: " + tokens);
             obj_id container = utils.getInventoryContainer(self);

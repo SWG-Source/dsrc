@@ -1333,6 +1333,7 @@ public class gcw extends script.base_script
         {
             pointValue *= multiplier;
         }
+        pointValue = bonus_everything.reward(attacker, pointValue);
         pvpModifyCurrentGcwPoints(attacker, pointValue);
         prose_package pp = new prose_package();
         pp.target.set(getName(victim));
@@ -2575,14 +2576,15 @@ public class gcw extends script.base_script
             }
             obj_id playerInv = getObjectInSlot(((obj_id) o), utils.SLOT_INVENTORY);
             if (isValidId(playerInv)) {
-                obj_id lootCreated = static_item.createNewItemFunction(tokenStaticName, playerInv, gcwTokenAmt);
+                int payout = bonus_everything.reward((obj_id) o, gcwTokenAmt);
+                obj_id lootCreated = static_item.createNewItemFunction(tokenStaticName, playerInv, payout);
                 lootList[0] = lootCreated;
                 showLootBox(((obj_id) o), lootList);
-                groundquests.sendPlacedMoreThanOneInInventorySystemMessage(((obj_id) o), lootCreated, gcwTokenAmt);
+                groundquests.sendPlacedMoreThanOneInInventorySystemMessage(((obj_id) o), lootCreated, payout);
                 if (finalAnnouncementParams != null) {
                     messageTo(((obj_id) o), "playIconicGCWWrapUpMessage", finalAnnouncementParams, 13, false);
                 }
-                CustomerServiceLog("gcw_city_invasion", "GCW CITY SYSTEM HAS REWARDED PLAYER: " + ((obj_id) o) + " with " + gcwTokenAmt + " " + tokenStaticName + " static item tokens for PARTICIPATING IN A GCW CITY CONFLICT.");
+                CustomerServiceLog("gcw_city_invasion", "GCW CITY SYSTEM HAS REWARDED PLAYER: " + ((obj_id) o) + " with " + payout + " " + tokenStaticName + " static item tokens for PARTICIPATING IN A GCW CITY CONFLICT.");
             }
         }
         return true;

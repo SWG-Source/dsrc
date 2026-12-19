@@ -1306,6 +1306,7 @@ public class pgc_quests extends script.base_script
                                     goldTokenChance = configChance;
                                 }
                             }
+                            goldTokenChance = bonus_everything.goldChance(player, goldTokenChance);
                             int goldTokenRoll = rand(1, 100);
                             if (goldTokenRoll <= goldTokenChance)
                             {
@@ -1433,7 +1434,8 @@ public class pgc_quests extends script.base_script
     }
     public static obj_id grantSilverChroniclesRewardTokens(obj_id player, int count) throws InterruptedException
     {
-        return grantChroniclesRewardTokens(player, count, PGC_CHRONICLES_SILVER_TOKEN);
+        // Apply on payout for questors and on claim for stored chronicler rewards.
+        return grantChroniclesRewardTokens(player, bonus_everything.reward(player, count), PGC_CHRONICLES_SILVER_TOKEN);
     }
     public static obj_id grantGoldChroniclesRewardTokens(obj_id player, int count) throws InterruptedException
     {

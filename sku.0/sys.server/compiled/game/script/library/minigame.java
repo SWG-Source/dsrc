@@ -1429,6 +1429,32 @@ public class minigame extends script.base_script
         {
             name = "fish_generic";
         }
+        if ((tableChance > ROLL_FISH_OR_JUNK || name.startsWith("col_")) && bonus_everything.is2011(target))
+        {
+            // Convert only non-fish outcomes. Keep duplicate rows as weights and
+            // leave bait, length and the subsequent ELUSIVE roll independent.
+            String table = "datatables/fishing/fish/" + getCurrentSceneName() + ".iff";
+            String[] rows = table.equals(fishLootTable) ? names : dataTableGetStringColumnNoDefaults(table, "generic");
+            if (rows != null && rows.length > 0)
+            {
+                java.util.List<String> templates = java.util.Arrays.asList(dataTableGetStringColumn(TBL_TEMPLATE, COL_NAME));
+                java.util.List<String> real = new java.util.ArrayList<>();
+                for (String row : rows)
+                {
+                    if (row != null && !row.startsWith("col_") && templates.contains(row))
+                    {
+                        real.add(row);
+                    }
+                }
+                // Convert a fraction of the remaining outcomes to reach the target chance.
+                double p = (ROLL_FISH_OR_JUNK / 100.0) * real.size() / rows.length;
+                double boosted = bonus_everything.boostChance(p, "bonusEverythingRealFishMultiplier");
+                if (boosted > p && (boosted >= 1 || Math.random() * (1 - p) < boosted - p))
+                {
+                    return dataTableGetRow(table, real.get(rand(0, real.size() - 1)));
+                }
+            }
+        }
         return dataTableGetRow(fishLootTable, name);
     }
     public static float rollFishLength(dictionary params) throws InterruptedException

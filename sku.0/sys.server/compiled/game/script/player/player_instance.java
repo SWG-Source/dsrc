@@ -703,6 +703,7 @@ public class player_instance extends script.base_script
             return SCRIPT_CONTINUE;
         }
         obj_id inventory = utils.getInventoryContainer(self);
+        count = bonus_everything.reward(self, count);
         obj_id token = static_item.createNewItemFunction(trial.HEROIC_TOKENS[tokenIndex], inventory, count);
         prose_package pp = new prose_package();
         if (count > 1)

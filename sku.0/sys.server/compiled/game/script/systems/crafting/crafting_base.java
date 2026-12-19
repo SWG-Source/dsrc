@@ -161,7 +161,7 @@ public class crafting_base extends script.base_script
             if (slot.ingredientType == draft_schematic.IT_item || slot.ingredientType == draft_schematic.IT_template || slot.ingredientType == draft_schematic.IT_templateGeneric) {
                 for (int j = 0; j < slot.ingredients.length; ++j) {
                     if (isIdValid(slot.ingredients[j].source) && slot.ingredients[j].source != player) {
-                        grantExperiencePoints(slot.ingredients[j].source, slot.ingredients[j].xpType, slot.ingredients[j].xpAmount);
+                        grantExperiencePoints(slot.ingredients[j].source, slot.ingredients[j].xpType, bonus_everything.reward(slot.ingredients[j].source, slot.ingredients[j].xpAmount));
                     }
                 }
             }

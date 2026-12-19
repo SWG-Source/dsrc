@@ -978,6 +978,7 @@ public class player_saga_quest extends script.base_script
                                     goldTokenChance = configChance;
                                 }
                             }
+                            goldTokenChance = bonus_everything.goldChance(chroniclerId, goldTokenChance);
                             int goldTokenRoll = rand(1, 100);
                             if (goldTokenRoll <= goldTokenChance)
                             {

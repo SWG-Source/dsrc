@@ -2517,6 +2517,11 @@ public class loot extends script.base_script
         String rlsc = getConfigSetting("GameServer", "rlsDropChance");
         double rlsChance = rlsc == null ? 0.005d : Double.parseDouble(rlsc) / 100;
 
+        if (bonus_everything.is2011(player))
+        {
+            rlsChance = bonus_everything.boostChance(rlsChance, "bonusEverythingRlsMultiplier");
+        }
+
         // did they qualify for a RLS chest?
         double rollValue = Math.random();
         if(rollValue > rlsChance){

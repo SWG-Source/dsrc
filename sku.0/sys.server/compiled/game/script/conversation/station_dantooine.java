@@ -494,22 +494,22 @@ public class station_dantooine extends script.base_script
     public void station_dantooine_action_rewardLokPickup(obj_id player, obj_id npc) throws InterruptedException
     {
         space_quest.giveReward(player, "delivery_no_pickup", "stan_dantooine_owner_all_lokdelivery_tier2_1", 20000);
-        grantExperiencePoints(player, "space_combat_general", 2000);
+        grantExperiencePoints(player, "space_combat_general", bonus_everything.reward(player, 2000));
     }
     public void station_dantooine_action_rewardCorelliaPickup(obj_id player, obj_id npc) throws InterruptedException
     {
         space_quest.giveReward(player, "delivery_no_pickup", "stn_dantooine_owner_all_corelliapickup_tier2_1", 10000);
-        grantExperiencePoints(player, "space_combat_general", 1000);
+        grantExperiencePoints(player, "space_combat_general", bonus_everything.reward(player, 1000));
     }
     public void station_dantooine_action_rewardNabooPickup(obj_id player, obj_id npc) throws InterruptedException
     {
         space_quest.giveReward(player, "delivery_no_pickup", "stn_dantooine_owner_all_naboodelivery_tier2_1", 10000);
-        grantExperiencePoints(player, "space_combat_general", 1000);
+        grantExperiencePoints(player, "space_combat_general", bonus_everything.reward(player, 1000));
     }
     public void station_dantooine_action_rewardTatPickup(obj_id player, obj_id npc) throws InterruptedException
     {
         space_quest.giveReward(player, "delivery_no_pickup", "stn_dantooine_owner_all_tatooinedelivery_tier2_1", 10000);
-        grantExperiencePoints(player, "space_combat_general", 1000);
+        grantExperiencePoints(player, "space_combat_general", bonus_everything.reward(player, 1000));
     }
     public void station_dantooine_action_grantLandingMission(obj_id player, obj_id npc) throws InterruptedException
     {
@@ -528,7 +528,7 @@ public class station_dantooine extends script.base_script
     public void station_dantooine_action_rewardLanding(obj_id player, obj_id npc) throws InterruptedException
     {
         space_quest.giveReward(player, "recovery", "stn_dantooine_owner_rebel_landing_tier2_1", 5000);
-        grantExperiencePoints(player, "space_combat_general", 1000);
+        grantExperiencePoints(player, "space_combat_general", bonus_everything.reward(player, 1000));
         setObjVar(player, "space.dantooine_landing_permission", 1);
     }
     public void station_dantooine_action_landStation4(obj_id player, obj_id npc) throws InterruptedException
@@ -554,7 +554,7 @@ public class station_dantooine extends script.base_script
     public void station_dantooine_action_rewardSmuggler(obj_id player, obj_id npc) throws InterruptedException
     {
         space_quest.giveReward(player, "inspect", "stn_dantooine_owner_smuggler_inspect01_tier2_1", 30000);
-        grantExperiencePoints(player, "space_combat_general", 3000);
+        grantExperiencePoints(player, "space_combat_general", bonus_everything.reward(player, 3000));
     }
     public void station_dantooine_action_grantRepairMission(obj_id player, obj_id npc) throws InterruptedException
     {
@@ -569,7 +569,7 @@ public class station_dantooine extends script.base_script
     {
         space_quest.giveReward(player, "delivery_no_pickup", "stn_dantooine_owner_all_mircropickup_tier2_01", 2000);
         setObjVar(player, "space_quests.dantooine_station.fullRepair", 1);
-        grantExperiencePoints(player, "space_combat_general", 1000);
+        grantExperiencePoints(player, "space_combat_general", bonus_everything.reward(player, 1000));
     }
     public void station_dantooine_action_clearLokDelivery(obj_id player, obj_id npc) throws InterruptedException
     {

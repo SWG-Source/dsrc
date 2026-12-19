@@ -1101,6 +1101,10 @@ public class beast_lib extends script.base_script
         {
             modifiedHappiness *= 1.0f + 0.01f * utils.getIntScriptVar(beast, "beastBuff.beastXpBonusPercent");
         }
+        if (isIdValid(beast) && bonus_everything.isActive(getMaster(beast)))
+        {
+            modifiedHappiness = Math.min(LOYALTY_MAX - loyalty, 2 * modifiedHappiness);
+        }
         float newLoyalty = loyalty + modifiedHappiness;
         if (loyalty < LOYALTY_LVL_TWO && newLoyalty >= LOYALTY_LVL_TWO)
         {
@@ -1938,6 +1942,7 @@ public class beast_lib extends script.base_script
             {
                 experienceGain *= multiplier;
             }
+            experienceGain = bonus_everything.reward(master, experienceGain);
             experience += experienceGain;
             prose_package pp = prose.getPackage(xp.SID_FLYTEXT_XP, experience - previousExperience);
             showFlyTextPrivate(beast, master, pp, 2.5f, new color(180, 60, 240, 255));

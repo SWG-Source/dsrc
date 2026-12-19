@@ -627,7 +627,7 @@ public class station_yavin4 extends script.base_script
     public void station_yavin4_action_giveRewardOpening(obj_id player, obj_id npc) throws InterruptedException
     {
         space_quest.giveReward(player, "inspect", "stn_yavin4_company_all_opening_tier2_1", 10000);
-        grantExperiencePoints(player, "space_combat_general", 1000);
+        grantExperiencePoints(player, "space_combat_general", bonus_everything.reward(player, 1000));
     }
     public void station_yavin4_action_grantOpeningMissionTwo(obj_id player, obj_id npc) throws InterruptedException
     {
@@ -641,13 +641,13 @@ public class station_yavin4 extends script.base_script
     public void station_yavin4_action_giveRewardOpeningTwo(obj_id player, obj_id npc) throws InterruptedException
     {
         space_quest.giveReward(player, "recovery", "stn_yavin4_company_all_opening_tier2_2", 25000);
-        grantExperiencePoints(player, "space_combat_general", 2000);
+        grantExperiencePoints(player, "space_combat_general", bonus_everything.reward(player, 2000));
         setObjVar(player, "space_quest.yavin_station.canTakeStationMissions", 1);
     }
     public void station_yavin4_action_giveRewardOpeningThree(obj_id player, obj_id npc) throws InterruptedException
     {
         space_quest.giveReward(player, "escort", "stn_yavin4_company_all_opening_tier2_3", 10000);
-        grantExperiencePoints(player, "space_combat_general", 1000);
+        grantExperiencePoints(player, "space_combat_general", bonus_everything.reward(player, 1000));
         setObjVar(player, "space_quest.yavin_station.canTakeStationMissions", 1);
     }
     public void station_yavin4_action_grantDebrisAssassinate(obj_id player, obj_id npc) throws InterruptedException
@@ -666,7 +666,7 @@ public class station_yavin4 extends script.base_script
     public void station_yavin4_action_giveRewardDebrisAssassinate(obj_id player, obj_id npc) throws InterruptedException
     {
         space_quest.giveReward(player, "assassinate", "stn_yavin4_company_all_debrisassassinate_tier2_1", 15000);
-        grantExperiencePoints(player, "space_combat_general", 1000);
+        grantExperiencePoints(player, "space_combat_general", bonus_everything.reward(player, 1000));
     }
     public void station_yavin4_action_grantDestroyDuty(obj_id player, obj_id npc) throws InterruptedException
     {
@@ -691,7 +691,7 @@ public class station_yavin4 extends script.base_script
     public void station_yavin4_action_giveRewardMassassiOne(obj_id player, obj_id npc) throws InterruptedException
     {
         space_quest.giveReward(player, "space_battle", "stn_yavin4_company_all_massassi_tier2_1", 10000);
-        grantExperiencePoints(player, "space_combat_general", 1000);
+        grantExperiencePoints(player, "space_combat_general", bonus_everything.reward(player, 1000));
     }
     public void station_yavin4_action_grantMassassiPatrolOne(obj_id player, obj_id npc) throws InterruptedException
     {
@@ -717,7 +717,7 @@ public class station_yavin4 extends script.base_script
     public void station_yavin4_action_giveRewardMassassiTwo(obj_id player, obj_id npc) throws InterruptedException
     {
         space_quest.giveReward(player, "patrol", "stn_yavin4_company_all_massassi_tier2_6", 15000);
-        grantExperiencePoints(player, "space_combat_general", 2000);
+        grantExperiencePoints(player, "space_combat_general", bonus_everything.reward(player, 2000));
     }
     public void station_yavin4_action_grantMassassiClosing(obj_id player, obj_id npc) throws InterruptedException
     {
@@ -726,7 +726,7 @@ public class station_yavin4 extends script.base_script
     public void station_yavin4_action_giveRewardMassassiClosing(obj_id player, obj_id npc) throws InterruptedException
     {
         space_quest.giveReward(player, "assassinate", "stn_yavin4_company_all_massassi_tier2_11", 35000);
-        grantExperiencePoints(player, "space_combat_general", 5000);
+        grantExperiencePoints(player, "space_combat_general", bonus_everything.reward(player, 5000));
     }
     public void station_yavin4_action_grantImperialOne(obj_id player, obj_id npc) throws InterruptedException
     {
@@ -735,7 +735,7 @@ public class station_yavin4 extends script.base_script
     public void station_yavin4_action_giveRewardImperialOne(obj_id player, obj_id npc) throws InterruptedException
     {
         space_quest.giveReward(player, "recovery", "stn_yavin4_imp_imperial_tier2_1", 10000);
-        grantExperiencePoints(player, "space_combat_general", 1000);
+        grantExperiencePoints(player, "space_combat_general", bonus_everything.reward(player, 1000));
     }
     public void station_yavin4_action_grantImperialTwo(obj_id player, obj_id npc) throws InterruptedException
     {
@@ -744,7 +744,7 @@ public class station_yavin4 extends script.base_script
     public void station_yavin4_action_giveRewardImperialTwo(obj_id player, obj_id npc) throws InterruptedException
     {
         space_quest.giveReward(player, "rescue", "stn_yavin4_imp_imperial_tier2_2", 20000);
-        grantExperiencePoints(player, "space_combat_general", 2000);
+        grantExperiencePoints(player, "space_combat_general", bonus_everything.reward(player, 2000));
     }
     public void station_yavin4_action_grantSmugglerOne(obj_id player, obj_id npc) throws InterruptedException
     {
@@ -753,7 +753,7 @@ public class station_yavin4 extends script.base_script
     public void station_yavin4_action_giveRewardSmugglerOne(obj_id player, obj_id npc) throws InterruptedException
     {
         space_quest.giveReward(player, "delivery_no_pickup", "stn_yavin4_company_smuggler_tier2_1", 20000);
-        grantExperiencePoints(player, "space_combat_general", 2000);
+        grantExperiencePoints(player, "space_combat_general", bonus_everything.reward(player, 2000));
     }
     public void station_yavin4_action_clearImperialOne(obj_id player, obj_id npc) throws InterruptedException
     {
