@@ -7,7 +7,7 @@
 @class object_template 5
 
 objectName = "obj_n"  "prop_ribbon_magic_efol_r"
-detailedDescription = "obj_d"  "prop_efol_r"
+detailedDescription = "obj_d"  "prop_ribbon_magic_efol_r"
 
 arrangementDescriptorFilename = "abstract/slot/arrangement/wearables/hold_r.iff"
 

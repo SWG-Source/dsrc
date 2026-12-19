@@ -9,7 +9,7 @@
 
 objectName = "wearables_name" "back_love_day_11_hue_wings"
 
-detailedDescription = "wearables_details" "back_love_day_11_hue_wings"
+detailedDescription = "wearables_detail" "back_love_day_11_hue_wings"
 
 
 appearanceFilename = "appearance/loveday_wings_backpack_hue_s01_f.sat"
