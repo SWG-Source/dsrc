@@ -254,6 +254,7 @@ public class terminal_guild extends script.terminal.base.base_terminal
             }
             if (player == guildLeader)
             {
+                mi.addSubMenu(guildManagementMenu, menu_info_types.SERVER_MENU25, new string_id("guild", "menu_member_motd"));
                 mi.addSubMenu(guildManagementMenu, menu_info_types.SERVER_MENU24, new string_id("guild", "menu_recruiting_info"));
             }
             if (player == guildLeader || isGod(player))
@@ -377,6 +378,19 @@ public class terminal_guild extends script.terminal.base.base_terminal
         if (item == menu_info_types.SERVER_MENU24)
         {
             guild_recruiting.edit(player, guildId);
+        }
+        else if (item == menu_info_types.SERVER_MENU25 && player == guildLeader)
+        {
+            String current = getStringObjVar(getMasterGuildObject(), guild.MEMBER_MESSAGE + guildId);
+            dictionary options = new dictionary();
+            options.put(sui.INPUTBOX_INPUT + "-Text", current == null ? "" : current);
+            int page = sui.inputbox(player, player, "@guild:prompt_member_motd_message", sui.OK_CANCEL,
+                    "@guild:menu_member_motd", sui.INPUT_NORMAL, null, "onGuildMemberMessage", options);
+            if (page >= 0)
+            {
+                utils.setScriptVar(player, "guild.messagePage", page);
+                utils.setScriptVar(player, "guild.messageGuild", guildId);
+            }
         }
         else if (item == menu_info_types.ITEM_USE || item == menu_info_types.SERVER_GUILD_INFO)
         {

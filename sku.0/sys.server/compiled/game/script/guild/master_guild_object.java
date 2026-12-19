@@ -6,6 +6,7 @@ import script.library.guild_recruiting;
 import script.library.objvar_mangle;
 import script.library.utils;
 import script.library.waypoint_registry;
+import script.obj_var_list;
 import script.obj_id;
 
 public class master_guild_object extends script.base_script
@@ -46,7 +47,34 @@ public class master_guild_object extends script.base_script
         if (!isIdValid(getMasterGuildObject()))
             messageTo(self, "snapshotRecruitingActivity", null, 1, false);
         else
+        {
             guild_recruiting.snapshotActivity(self);
+            // Guild IDs can be reused after a restart.
+            obj_var_list messages = getObjVarList(self, guild.MEMBER_MESSAGES);
+            if (messages != null)
+            {
+                for (int i = messages.getNumItems() - 1; i >= 0; --i)
+                {
+                    String key = messages.getObjVar(i).getName();
+                    if (!guildExists(utils.stringToInt(key)))
+                        removeObjVar(self, guild.MEMBER_MESSAGE + key);
+                }
+            }
+        }
+        return SCRIPT_CONTINUE;
+    }
+    public int setGuildMemberMessage(obj_id self, dictionary params) throws InterruptedException
+    {
+        int id = params.getInt("id");
+        obj_id leader = params.getObjId("leader");
+        String text = params.getString("text");
+        if (id > 0 && guildExists(id) && isIdValid(leader) && guildGetLeader(id) == leader && text != null)
+        {
+            if (text.isEmpty())
+                removeObjVar(self, guild.MEMBER_MESSAGE + id);
+            else
+                setObjVar(self, guild.MEMBER_MESSAGE + id, text.replaceAll("\\p{Cntrl}", " "));
+        }
         return SCRIPT_CONTINUE;
     }
     public int updateGuildRecruiting(obj_id self, dictionary params) throws InterruptedException

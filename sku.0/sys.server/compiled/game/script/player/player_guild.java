@@ -46,11 +46,34 @@ public class player_guild extends script.base_script
     }
     public int OnLogout(obj_id self) throws InterruptedException
     {
+        utils.removeScriptVar(self, "guild.messagePage");
+        utils.removeScriptVar(self, "guild.messageGuild");
         utils.removeScriptVarTree(self, "guildRecruitingPages");
         utils.removeScriptVar(self, "guild.loginNotified");
         dictionary params = new dictionary();
         params.put("login", false);
         messageTo(self, "handleStatusUpdate", params, 1, false);
+        return SCRIPT_CONTINUE;
+    }
+    public int onGuildMemberMessage(obj_id self, dictionary params) throws InterruptedException
+    {
+        if (!utils.hasScriptVar(self, "guild.messagePage") ||
+                params.getInt("pageId") != utils.getIntScriptVar(self, "guild.messagePage"))
+            return SCRIPT_CONTINUE;
+        int id = utils.getIntScriptVar(self, "guild.messageGuild");
+        utils.removeScriptVar(self, "guild.messagePage");
+        utils.removeScriptVar(self, "guild.messageGuild");
+        if (sui.getIntButtonPressed(params) != sui.BP_OK || id <= 0 || id != getGuildId(self) || guildGetLeader(id) != self)
+            return SCRIPT_CONTINUE;
+        String text = sui.getInputBoxText(params);
+        if (text != null && text.length() <= sui.MAX_INPUT_LENGTH)
+        {
+            dictionary update = new dictionary();
+            update.put("id", id);
+            update.put("leader", self);
+            update.put("text", text.trim());
+            messageTo(getMasterGuildObject(), "setGuildMemberMessage", update, 0, false);
+        }
         return SCRIPT_CONTINUE;
     }
     public int cmdGuildRecruitingInfo(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
@@ -1969,6 +1992,12 @@ public class player_guild extends script.base_script
         int guildId = getGuildId(self);
         if (guildId > 0)
         {
+            if (login && (guildGetMemberPermissions(guildId, self) & guild.GUILD_PERMISSION_MEMBER) != 0)
+            {
+                String text = getStringObjVar(getMasterGuildObject(), guild.MEMBER_MESSAGE + guildId);
+                if (text != null && !text.isEmpty())
+                    sendSystemMessageTestingOnly(self, "Guild Message: " + text + "\\#.");
+            }
             guild.statusNotification(guildId, self, login);
         }
         return SCRIPT_CONTINUE;
