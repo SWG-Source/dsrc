@@ -5001,7 +5001,14 @@ public class base_player extends script.base_script
         hit.damage = damage;
         hit.success = true;
         // Use the ship as the damage source, even when the gunner is not the owner.
-        doDamage(attackingShip, self, hit);
+        if (!doDamage(attackingShip, self, hit))
+        {
+            return SCRIPT_CONTINUE;
+        }
+        if (atmospheric_flight.isBountyOpponent(self, atmospheric_flight.getPvpOwner(attackingShip)))
+        {
+            pvpAttackPerformed(attackingShip, self);
+        }
         startCombat(shooter, self);
         startCombat(self, shooter);
         return SCRIPT_CONTINUE;

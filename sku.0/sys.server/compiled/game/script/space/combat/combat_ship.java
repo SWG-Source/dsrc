@@ -70,6 +70,10 @@ public class combat_ship extends script.base_script
             return SCRIPT_CONTINUE;
         }
         obj_id pilot = getPilotId(self);
+        if (atmospheric_flight.isBountyOpponent(attacker, atmospheric_flight.getPvpOwner(self)))
+        {
+            pvpAttackPerformed(attacker, self);
+        }
         // The pack roll already includes overload. Match space missile PvP before shields.
         atmospheric_combat_feedback.applyShipImpact(attacker, self, damage * 0.5f, atmospheric_combat_feedback.LAUNCHER_IMPACT);
         playClientEffectObj(attacker, "clienteffect/combat_rocket_1_hit_creature.cef", self, "");
