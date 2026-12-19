@@ -8628,15 +8628,9 @@ public class combat_actions extends script.systems.combat.combat_base {
     }
 
     public int en_thrill(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException {
-        int thrillEffectMod = (int) getEnhancedSkillStatisticModifierUncapped(self, "expertise_en_debuff_thrill_increase");
-        if ((thrillEffectMod == 10) && (!combatStandardAction("en_thrill_1", self, target, params, "", ""))) {
-            return SCRIPT_OVERRIDE;
-        } else if ((thrillEffectMod == 20) && (!combatStandardAction("en_thrill_2", self, target, params, "", ""))) {
-            return SCRIPT_OVERRIDE;
-        } else if (!combatStandardAction("en_thrill", self, target, params, "", "")) {
-            return SCRIPT_OVERRIDE;
-        }
-        return SCRIPT_CONTINUE;
+        int bonus = getEnhancedSkillStatisticModifierUncapped(self, "expertise_en_debuff_thrill_increase");
+        String action = bonus >= 4 ? "en_thrill_2" : bonus >= 2 ? "en_thrill_1" : "en_thrill";
+        return combatStandardAction(action, self, target, params) ? SCRIPT_CONTINUE : SCRIPT_OVERRIDE;
     }
 
     public int en_project_will_0(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException {
