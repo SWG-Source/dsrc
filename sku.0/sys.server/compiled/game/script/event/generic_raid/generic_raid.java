@@ -2,6 +2,7 @@ package script.event.generic_raid;
 
 import script.dictionary;
 import script.library.badge;
+import script.library.city_raid;
 import script.library.create;
 import script.library.locations;
 import script.location;
@@ -150,6 +151,7 @@ public class generic_raid extends script.base_script
             String invasionTable = getStringObjVar(self, "auto_invasion.invasion_table");
             String startMessage = dataTableGetString(invasionTable, 0, "SYSMESSTART");
             announceStatusToPlayers(self, startMessage);
+            city_raid.announceStart(self, DATATABLE, invasionTable);
         }
         int numberDead = 0;
         currentWave++;

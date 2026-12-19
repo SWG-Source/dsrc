@@ -2,6 +2,7 @@ package script.event.gcwraids;
 
 import script.dictionary;
 import script.library.badge;
+import script.library.city_raid;
 import script.library.create;
 import script.library.gcw;
 import script.library.locations;
@@ -212,6 +213,7 @@ public class gcwraid extends script.base_script
         if (currentWave == 0)
         {
             announceStatusToPlayers(self, startMessage);
+            city_raid.announceStart(self, DATATABLE, invasionTable);
         }
         setObjVar(self, "auto_invasion.current_wave", currentWave + 1);
         setObjVar(self, "auto_invasion.spawn_number", 1);

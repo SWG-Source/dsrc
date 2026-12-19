@@ -1,6 +1,6 @@
-SPAWN	LEVEL	SCRIPT	NUMWAVES	SYSMESSTART	SYSMESEND	SPAWNDELAY	MAXWAVETIME	TIMEBETWEENWAVES	BADGE
-s	i	s	i	s	s	i	i	i	i
-imperial_civil_patrolman	6	event.gcwraids.invader	5	imp_raid_start	imp_raid_end	5	10	1	0
+SPAWN	LEVEL	SCRIPT	NUMWAVES	SYSMESSTART	SYSMESEND	SPAWNDELAY	MAXWAVETIME	TIMEBETWEENWAVES	BADGE	ATTACKER
+s	i	s	i	s	s	i	i	i	i	s
+imperial_civil_patrolman	6	event.gcwraids.invader	5	imp_raid_start	imp_raid_end	5	10	1	0	@faction/faction_names:imperial
 imperial_civil_patrol_corporal	7								
 imperial_civil_patrol_sergeant	8								
 imperial_cadet	9								
