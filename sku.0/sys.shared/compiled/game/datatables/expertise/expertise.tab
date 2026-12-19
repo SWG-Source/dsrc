@@ -808,6 +808,12 @@ expertise_en_uprising_2	22	5	2	2			entertainer
 expertise_en_annulling_1	22	5	4	1			entertainer
 expertise_en_annulling_2	22	5	4	2			entertainer
 expertise_en_annulling_3	22	5	4	3			entertainer
+expertise_en_show_stopper_1	22	4	5	1			entertainer
+expertise_en_show_stopper_2	22	4	5	2			entertainer
+expertise_en_show_stopper_3	22	4	5	3			entertainer
+expertise_en_stage_presence_1	22	5	5	1			entertainer
+expertise_en_stage_presence_2	22	5	5	2			entertainer
+expertise_en_stage_presence_3	22	5	5	3			entertainer
 expertise_trader_business_accounting_1	29	1	1	1			trader
 expertise_trader_business_accounting_2	29	1	1	2			trader
 expertise_trader_business_accounting_3	29	1	1	3			trader

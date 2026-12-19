@@ -2393,6 +2393,12 @@ expertise_en_uprising_2	expertise_en_uprising_1																					expertise_cr
 expertise_en_annulling_1	expertise_en_void_dance_1									expertise_en_void_dance_1												expertise_buff_en_void_dance_buff=5				
 expertise_en_annulling_2	expertise_en_annulling_1																					expertise_buff_en_void_dance_buff=5				
 expertise_en_annulling_3	expertise_en_annulling_2																					expertise_buff_en_void_dance_buff=5				
+expertise_en_show_stopper_1	expertise																					expertise_critical_hit_reduction=2				
+expertise_en_show_stopper_2	expertise_en_show_stopper_1																					expertise_critical_hit_reduction=2				
+expertise_en_show_stopper_3	expertise_en_show_stopper_2																					expertise_critical_hit_reduction=2				
+expertise_en_stage_presence_1	expertise_en_show_stopper_3									expertise_en_show_stopper_3												expertise_dodge=2				
+expertise_en_stage_presence_2	expertise_en_stage_presence_1																					expertise_dodge=2				
+expertise_en_stage_presence_3	expertise_en_stage_presence_2																					expertise_dodge=2				
 expertise_trader_business_accounting_1	expertise																					expertise_vendor_cost_decrease=1				
 expertise_trader_business_accounting_2	expertise_trader_business_accounting_1																					expertise_vendor_cost_decrease=1				
 expertise_trader_business_accounting_3	expertise_trader_business_accounting_2																					expertise_vendor_cost_decrease=1				
