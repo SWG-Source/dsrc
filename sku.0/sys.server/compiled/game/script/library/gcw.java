@@ -1424,8 +1424,17 @@ public class gcw extends script.base_script
         {
             return;
         }
+        String scene = getCurrentSceneName();
+        boolean shipPvp = pointType == GCW_POINT_TYPE_SPACE_PVP;
+        boolean airspace = !isSpaceScene() && Arrays.asList(validScenes).contains(scene) &&
+                (shipPvp || isIdValid(atmospheric_flight.getActiveShipForPlayer(player)));
         String category = getGcwCategory(pointType);
-        String regionName = getGcwRegion(player);
+        if (airspace && shipPvp)
+        {
+            String system = "rori".equals(scene) ? "naboo" : "talus".equals(scene) ? "corellia" : scene;
+            category = "space_" + system + "_space_pvp";
+        }
+        String regionName = airspace ? scene + "_airspace" : getGcwRegion(player);
         if (category == null || category.length() <= 0 || regionName == null || regionName.length() <= 0)
         {
             return;

@@ -170,6 +170,16 @@ gcw_region_yavin4_15	100000	yavin4	1		galaxy	yavin4
 gcw_region_yavin4_16	100000	yavin4	1		galaxy	yavin4
 gcw_region_yavin4_17	100000		1		galaxy	yavin4
 gcw_region_yavin4_18	500000		1		galaxy	yavin4
+tatooine_airspace	100000				galaxy	tatooine
+corellia_airspace	100000				galaxy	corellia
+dantooine_airspace	100000				galaxy	dantooine
+dathomir_airspace	100000				galaxy	dathomir
+endor_airspace	100000				galaxy	endor
+lok_airspace	100000				galaxy	lok
+naboo_airspace	100000				galaxy	naboo
+rori_airspace	100000				galaxy	rori
+talus_airspace	100000				galaxy	talus
+yavin4_airspace	100000				galaxy	yavin4
 space_corellia_space_pve	100000				galaxy	corellia	talus
 space_corellia_space_pvp	100000				galaxy	corellia	talus
 space_dantooine_space_pve	100000				galaxy	dantooine
