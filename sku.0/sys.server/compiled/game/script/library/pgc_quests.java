@@ -1255,6 +1255,15 @@ public class pgc_quests extends script.base_script
                     {
                         resetQuestHolocron(questHolocron, player);
                     }
+                    else if (hasObjVar(questHolocron, final_piece.MARKER))
+                    {
+                        // No player author to rate or pay. Only the finisher may claim the enclosed piece.
+                        setObjVar(questHolocron, PCG_QUEST_COMPLETE_OBJVAR, player);
+                        setObjVar(questHolocron, PCG_QUEST_WAS_RATED_OBJVAR, -1);
+                        setOwner(questHolocron, player);
+                        setName(questHolocron, "[Completed] " + getAssignedName(questHolocron));
+                        sendDirtyObjectMenuNotification(questHolocron);
+                    }
                     else 
                     {
                         setObjVar(questHolocron, PCG_QUEST_COMPLETE_OBJVAR, player);

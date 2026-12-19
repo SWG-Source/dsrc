@@ -544,6 +544,11 @@ public class quest_holocron extends script.base_script
     }
     public int OnAboutToLoseItem(obj_id self, obj_id destContainer, obj_id transferer, obj_id item) throws InterruptedException
     {
+        if (hasObjVar(self, final_piece.MARKER) && (!isIdValid(transferer)
+                || transferer != getObjIdObjVar(self, pgc_quests.PCG_QUEST_COMPLETE_OBJVAR)))
+        {
+            return SCRIPT_OVERRIDE;
+        }
         if (utils.hasScriptVar(self, "chronicles.allowRewardsReclaimed"))
         {
             return SCRIPT_CONTINUE;
@@ -689,6 +694,10 @@ public class quest_holocron extends script.base_script
         }
         String phaseString = params.getString("phaseString");
         String taskString = params.getString("taskString");
+        if (hasObjVar(self, final_piece.MARKER) && !pgc_quests.getActivePhaseObjVarString(self).equals(phaseString))
+        {
+            return SCRIPT_CONTINUE;
+        }
         if (phaseString != null && phaseString.length() > 0 && taskString != null && taskString.length() > 0)
         {
             pgc_quests.setTaskComplete(self, phaseString, taskString);
