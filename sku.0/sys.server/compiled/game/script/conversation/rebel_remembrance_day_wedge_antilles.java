@@ -120,7 +120,7 @@ public class rebel_remembrance_day_wedge_antilles extends script.base_script
     }
     public void rebel_remembrance_day_wedge_antilles_action_grantMissionOne(obj_id player, obj_id npc) throws InterruptedException
     {
-        groundquests.grantQuest(player, holiday.EMPIREDAYQUEST_REB_COMBAT_01);
+        holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_REB_COMBAT_01, false);
     }
     public void rebel_remembrance_day_wedge_antilles_action_grantMissionTwo(obj_id player, obj_id npc) throws InterruptedException
     {
@@ -128,31 +128,19 @@ public class rebel_remembrance_day_wedge_antilles extends script.base_script
         {
             modifyCollectionSlotValue(player, holiday.REBEL_RESCUE_START_SLOT, 1);
         }
-        groundquests.grantQuest(player, holiday.EMPIREDAYQUEST_REB_COMBAT_02);
+        holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_REB_COMBAT_02, false);
     }
     public void rebel_remembrance_day_wedge_antilles_action_revokeMission2Regrant(obj_id player, obj_id npc) throws InterruptedException
     {
-        if (groundquests.isQuestActive(player, holiday.EMPIREDAYQUEST_REB_COMBAT_02))
-        {
-            groundquests.clearQuest(player, holiday.EMPIREDAYQUEST_REB_COMBAT_02);
-        }
-        groundquests.grantQuest(player, holiday.EMPIREDAYQUEST_REB_COMBAT_02);
+        holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_REB_COMBAT_02, true);
     }
     public void rebel_remembrance_day_wedge_antilles_action_revokeMission3Regrant(obj_id player, obj_id npc) throws InterruptedException
     {
-        if (groundquests.isQuestActive(player, holiday.EMPIREDAYQUEST_REB_COMBAT_03))
-        {
-            groundquests.clearQuest(player, holiday.EMPIREDAYQUEST_REB_COMBAT_03);
-        }
-        groundquests.grantQuest(player, holiday.EMPIREDAYQUEST_REB_COMBAT_03);
+        holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_REB_COMBAT_03, true);
     }
     public void rebel_remembrance_day_wedge_antilles_action_revokeMission4Regrant(obj_id player, obj_id npc) throws InterruptedException
     {
-        if (groundquests.isQuestActive(player, holiday.EMPIREDAYQUEST_REB_COMBAT_04))
-        {
-            groundquests.clearQuest(player, holiday.EMPIREDAYQUEST_REB_COMBAT_04);
-        }
-        groundquests.grantQuest(player, holiday.EMPIREDAYQUEST_REB_COMBAT_04);
+        holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_REB_COMBAT_04, true);
     }
     public void rebel_remembrance_day_wedge_antilles_action_spawnTroopers(obj_id player, obj_id npc) throws InterruptedException
     {
@@ -167,31 +155,19 @@ public class rebel_remembrance_day_wedge_antilles extends script.base_script
     }
     public void rebel_remembrance_day_wedge_antilles_action_revokeMission5Regrant(obj_id player, obj_id npc) throws InterruptedException
     {
-        if (groundquests.isQuestActive(player, holiday.EMPIREDAYQUEST_REB_COMBAT_05))
-        {
-            groundquests.clearQuest(player, holiday.EMPIREDAYQUEST_REB_COMBAT_05);
-        }
-        groundquests.grantQuest(player, holiday.EMPIREDAYQUEST_REB_COMBAT_05);
+        holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_REB_COMBAT_05, true);
     }
     public void rebel_remembrance_day_wedge_antilles_action_revokeMission6Regrant(obj_id player, obj_id npc) throws InterruptedException
     {
-        if (groundquests.isQuestActive(player, holiday.EMPIREDAYQUEST_REB_COMBAT_06))
-        {
-            groundquests.clearQuest(player, holiday.EMPIREDAYQUEST_REB_COMBAT_06);
-        }
-        groundquests.grantQuest(player, holiday.EMPIREDAYQUEST_REB_COMBAT_06);
+        holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_REB_COMBAT_06, true);
     }
     public void rebel_remembrance_day_wedge_antilles_action_revokeMission7Regrant(obj_id player, obj_id npc) throws InterruptedException
     {
-        if (groundquests.isQuestActive(player, holiday.EMPIREDAYQUEST_REB_COMBAT_07))
-        {
-            groundquests.clearQuest(player, holiday.EMPIREDAYQUEST_REB_COMBAT_07);
-        }
-        groundquests.grantQuest(player, holiday.EMPIREDAYQUEST_REB_COMBAT_07);
+        holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_REB_COMBAT_07, true);
     }
     public void rebel_remembrance_day_wedge_antilles_action_grantAutograph(obj_id player, obj_id npc) throws InterruptedException
     {
-        groundquests.grantQuest(player, holiday.EMPIREDAYQUEST_REB_COMBAT_AUTOGRAPH);
+        holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_REB_COMBAT_AUTOGRAPH, false);
     }
     public void rebel_remembrance_day_wedge_antilles_action_giveWaypoint(obj_id player, obj_id npc) throws InterruptedException
     {
@@ -1835,6 +1811,10 @@ public class rebel_remembrance_day_wedge_antilles extends script.base_script
     }
     public int OnStartNpcConversation(obj_id self, obj_id player) throws InterruptedException
     {
+        if (!holiday.isEmpireDayActive())
+        {
+            return SCRIPT_OVERRIDE;
+        }
         obj_id npc = self;
         if (ai_lib.isInCombat(npc) || ai_lib.isInCombat(player))
         {
@@ -2015,6 +1995,12 @@ public class rebel_remembrance_day_wedge_antilles extends script.base_script
             return SCRIPT_CONTINUE;
         }
         obj_id npc = self;
+        if (!holiday.isEmpireDayActive())
+        {
+            utils.removeScriptVar(player, "conversation.rebel_remembrance_day_wedge_antilles.branchId");
+            npcEndConversation(player);
+            return SCRIPT_CONTINUE;
+        }
         int branchId = utils.getIntScriptVar(player, "conversation.rebel_remembrance_day_wedge_antilles.branchId");
         if (branchId == 3 && rebel_remembrance_day_wedge_antilles_handleBranch3(player, npc, response) == SCRIPT_CONTINUE)
         {

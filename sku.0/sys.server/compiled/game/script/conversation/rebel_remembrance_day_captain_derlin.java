@@ -3566,6 +3566,10 @@ public class rebel_remembrance_day_captain_derlin extends script.base_script
     }
     public int OnStartNpcConversation(obj_id self, obj_id player) throws InterruptedException
     {
+        if (!holiday.isEmpireDayActive())
+        {
+            return SCRIPT_OVERRIDE;
+        }
         obj_id npc = self;
         if (ai_lib.isInCombat(npc) || ai_lib.isInCombat(player))
         {
@@ -3927,6 +3931,12 @@ public class rebel_remembrance_day_captain_derlin extends script.base_script
             return SCRIPT_CONTINUE;
         }
         obj_id npc = self;
+        if (!holiday.isEmpireDayActive())
+        {
+            utils.removeScriptVar(player, "conversation.rebel_remembrance_day_captain_derlin.branchId");
+            npcEndConversation(player);
+            return SCRIPT_CONTINUE;
+        }
         int branchId = utils.getIntScriptVar(player, "conversation.rebel_remembrance_day_captain_derlin.branchId");
         if (branchId == 2 && rebel_remembrance_day_captain_derlin_handleBranch2(player, npc, response) == SCRIPT_CONTINUE)
         {

@@ -202,7 +202,7 @@ public class imperial_empire_day_kaythree extends script.base_script
     }
     public void imperial_empire_day_kaythree_action_grantDomesticsMissionOne(obj_id player, obj_id npc) throws InterruptedException
     {
-        groundquests.grantQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_01_DOMESTICS);
+        holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_01_DOMESTICS, false);
         if (getCollectionSlotValue(player, holiday.IMPERIAL_ENGINEERING_START_SLOT) <= 0)
         {
             imperial_empire_day_kaythree_action_grantEngineeringCollectionStart(player, npc);
@@ -210,19 +210,19 @@ public class imperial_empire_day_kaythree extends script.base_script
     }
     public void imperial_empire_day_kaythree_action_grantDomesticsMissionTwo(obj_id player, obj_id npc) throws InterruptedException
     {
-        groundquests.grantQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_02_DOMESTICS);
+        holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_02_DOMESTICS, false);
     }
     public void imperial_empire_day_kaythree_action_grantDomesticsMissionThree(obj_id player, obj_id npc) throws InterruptedException
     {
-        groundquests.grantQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_03_DOMESTICS);
+        holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_03_DOMESTICS, false);
     }
     public void imperial_empire_day_kaythree_action_grantDomesticsMissionFour(obj_id player, obj_id npc) throws InterruptedException
     {
-        groundquests.grantQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_04_DOMESTICS);
+        holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_04_DOMESTICS, false);
     }
     public void imperial_empire_day_kaythree_action_grantDomesticsMissionFive(obj_id player, obj_id npc) throws InterruptedException
     {
-        groundquests.grantQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_05_DOMESTICS);
+        holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_05_DOMESTICS, false);
     }
     public void imperial_empire_day_kaythree_action_spawnTroopers(obj_id player, obj_id npc) throws InterruptedException
     {
@@ -237,35 +237,35 @@ public class imperial_empire_day_kaythree extends script.base_script
     }
     public void imperial_empire_day_kaythree_action_grantDomesticsMissionSix(obj_id player, obj_id npc) throws InterruptedException
     {
-        groundquests.grantQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_06_DOMESTICS);
+        holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_06_DOMESTICS, false);
     }
     public void imperial_empire_day_kaythree_action_grantEntertainerOne(obj_id player, obj_id npc) throws InterruptedException
     {
-        groundquests.grantQuest(player, holiday.EMPIREDAYQUEST_IMP_ENTERTAINER_01);
+        holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_IMP_ENTERTAINER_01, false);
         modifyCollectionSlotValue(player, holiday.IMPERIAL_ENTERTAINER_START_SLOT, 1);
     }
     public void imperial_empire_day_kaythree_action_grantEntertainerTwo(obj_id player, obj_id npc) throws InterruptedException
     {
-        groundquests.grantQuest(player, holiday.EMPIREDAYQUEST_IMP_ENTERTAINER_02);
+        holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_IMP_ENTERTAINER_02, false);
     }
     public void imperial_empire_day_kaythree_action_grantEntertainerThree(obj_id player, obj_id npc) throws InterruptedException
     {
-        groundquests.grantQuest(player, holiday.EMPIREDAYQUEST_IMP_ENTERTAINER_03);
+        holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_IMP_ENTERTAINER_03, false);
     }
     public void imperial_empire_day_kaythree_action_grantEntertainerFour(obj_id player, obj_id npc) throws InterruptedException
     {
-        groundquests.grantQuest(player, holiday.EMPIREDAYQUEST_IMP_ENTERTAINER_04);
+        holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_IMP_ENTERTAINER_04, false);
     }
     public void imperial_empire_day_kaythree_action_grantEntertainerFive(obj_id player, obj_id npc) throws InterruptedException
     {
-        groundquests.grantQuest(player, holiday.EMPIREDAYQUEST_IMP_ENTERTAINER_05);
+        holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_IMP_ENTERTAINER_05, false);
     }
     public void imperial_empire_day_kaythree_action_checkHolidayTimeStampOnPlayer(obj_id player, obj_id npc) throws InterruptedException
     {
     }
     public void imperial_empire_day_kaythree_action_grantEntertainerSix(obj_id player, obj_id npc) throws InterruptedException
     {
-        groundquests.grantQuest(player, holiday.EMPIREDAYQUEST_IMP_ENTERTAINER_06);
+        holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_IMP_ENTERTAINER_06, false);
     }
     public void imperial_empire_day_kaythree_action_entertainerSendSignalIncrementCollection(obj_id player, obj_id npc) throws InterruptedException
     {
@@ -284,7 +284,7 @@ public class imperial_empire_day_kaythree extends script.base_script
     }
     public void imperial_empire_day_kaythree_action_grantEngineeringMissionOne(obj_id player, obj_id npc) throws InterruptedException
     {
-        groundquests.grantQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_01_ENG);
+        holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_01_ENG, false);
         if (getCollectionSlotValue(player, holiday.IMPERIAL_ENGINEERING_START_SLOT) <= 0)
         {
             imperial_empire_day_kaythree_action_grantEngineeringCollectionStart(player, npc);
@@ -292,27 +292,27 @@ public class imperial_empire_day_kaythree extends script.base_script
     }
     public void imperial_empire_day_kaythree_action_grantEngineeringMissionTwo(obj_id player, obj_id npc) throws InterruptedException
     {
-        groundquests.grantQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_02_ENG);
+        holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_02_ENG, false);
     }
     public void imperial_empire_day_kaythree_action_grantEngineeringMissionThree(obj_id player, obj_id npc) throws InterruptedException
     {
-        groundquests.grantQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_03_ENG);
+        holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_03_ENG, false);
     }
     public void imperial_empire_day_kaythree_action_grantEngineeringMissionFour(obj_id player, obj_id npc) throws InterruptedException
     {
-        groundquests.grantQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_04_ENG);
+        holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_04_ENG, false);
     }
     public void imperial_empire_day_kaythree_action_grantEngineeringMissionFive(obj_id player, obj_id npc) throws InterruptedException
     {
-        groundquests.grantQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_05_ENG);
+        holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_05_ENG, false);
     }
     public void imperial_empire_day_kaythree_action_grantEnigineeringMissionSix(obj_id player, obj_id npc) throws InterruptedException
     {
-        groundquests.grantQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_06_ENG);
+        holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_06_ENG, false);
     }
     public void imperial_empire_day_kaythree_action_grantMunitionsMissionOne(obj_id player, obj_id npc) throws InterruptedException
     {
-        groundquests.grantQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_01_MUNITIONS);
+        holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_01_MUNITIONS, false);
         if (getCollectionSlotValue(player, holiday.IMPERIAL_ENGINEERING_START_SLOT) <= 0)
         {
             imperial_empire_day_kaythree_action_grantEngineeringCollectionStart(player, npc);
@@ -320,27 +320,27 @@ public class imperial_empire_day_kaythree extends script.base_script
     }
     public void imperial_empire_day_kaythree_action_grantMunitionsMissionTwo(obj_id player, obj_id npc) throws InterruptedException
     {
-        groundquests.grantQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_02_MUNITIONS);
+        holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_02_MUNITIONS, false);
     }
     public void imperial_empire_day_kaythree_action_grantMunitionsMissionThree(obj_id player, obj_id npc) throws InterruptedException
     {
-        groundquests.grantQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_03_MUNITIONS);
+        holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_03_MUNITIONS, false);
     }
     public void imperial_empire_day_kaythree_action_grantMunitionsMissionFour(obj_id player, obj_id npc) throws InterruptedException
     {
-        groundquests.grantQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_04_MUNITIONS);
+        holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_04_MUNITIONS, false);
     }
     public void imperial_empire_day_kaythree_action_grantMunitionsMissionFive(obj_id player, obj_id npc) throws InterruptedException
     {
-        groundquests.grantQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_05_MUNITIONS);
+        holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_05_MUNITIONS, false);
     }
     public void imperial_empire_day_kaythree_action_grantMunitionsMissionSix(obj_id player, obj_id npc) throws InterruptedException
     {
-        groundquests.grantQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_06_MUNITIONS);
+        holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_06_MUNITIONS, false);
     }
     public void imperial_empire_day_kaythree_action_grantStructuresMissionOne(obj_id player, obj_id npc) throws InterruptedException
     {
-        groundquests.grantQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_01_STRUC);
+        holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_01_STRUC, false);
         if (getCollectionSlotValue(player, holiday.IMPERIAL_ENGINEERING_START_SLOT) <= 0)
         {
             imperial_empire_day_kaythree_action_grantEngineeringCollectionStart(player, npc);
@@ -348,23 +348,23 @@ public class imperial_empire_day_kaythree extends script.base_script
     }
     public void imperial_empire_day_kaythree_action_grantStructuresMissionTwo(obj_id player, obj_id npc) throws InterruptedException
     {
-        groundquests.grantQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_02_STRUC);
+        holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_02_STRUC, false);
     }
     public void imperial_empire_day_kaythree_action_grantStructuresMissionThree(obj_id player, obj_id npc) throws InterruptedException
     {
-        groundquests.grantQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_03_STRUC);
+        holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_03_STRUC, false);
     }
     public void imperial_empire_day_kaythree_action_grantStructuresMissionFour(obj_id player, obj_id npc) throws InterruptedException
     {
-        groundquests.grantQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_04_STRUC);
+        holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_04_STRUC, false);
     }
     public void imperial_empire_day_kaythree_action_grantStructuresMissionFive(obj_id player, obj_id npc) throws InterruptedException
     {
-        groundquests.grantQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_05_STRUC);
+        holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_05_STRUC, false);
     }
     public void imperial_empire_day_kaythree_action_grantStructuresMissionSix(obj_id player, obj_id npc) throws InterruptedException
     {
-        groundquests.grantQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_06_STRUC);
+        holiday.grantEmpireDayQuest(player, holiday.EMPIREDAYQUEST_IMP_CRASHSITE_06_STRUC, false);
     }
     public String imperial_empire_day_kaythree_tokenTO_timeLeftRecruitment(obj_id player, obj_id npc) throws InterruptedException
     {
@@ -3594,6 +3594,10 @@ public class imperial_empire_day_kaythree extends script.base_script
     }
     public int OnStartNpcConversation(obj_id self, obj_id player) throws InterruptedException
     {
+        if (!holiday.isEmpireDayActive())
+        {
+            return SCRIPT_OVERRIDE;
+        }
         obj_id npc = self;
         if (ai_lib.isInCombat(npc) || ai_lib.isInCombat(player))
         {
@@ -3931,6 +3935,12 @@ public class imperial_empire_day_kaythree extends script.base_script
             return SCRIPT_CONTINUE;
         }
         obj_id npc = self;
+        if (!holiday.isEmpireDayActive())
+        {
+            utils.removeScriptVar(player, "conversation.imperial_empire_day_kaythree.branchId");
+            npcEndConversation(player);
+            return SCRIPT_CONTINUE;
+        }
         int branchId = utils.getIntScriptVar(player, "conversation.imperial_empire_day_kaythree.branchId");
         if (branchId == 2 && imperial_empire_day_kaythree_handleBranch2(player, npc, response) == SCRIPT_CONTINUE)
         {

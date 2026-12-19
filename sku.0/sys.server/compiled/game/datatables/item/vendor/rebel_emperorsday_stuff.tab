@@ -1,26 +1,26 @@
-item	cash	token0	token1	token2	token3	token4	class	script	note
-s[none]	i[0]	i[0]	i[0]	i[0]	i[0]	i[0]	i[0]	s	c
-item_event_rebel_candy_01_01	2500						0		"See library.utils for the int value of the classes. 0 is ""all"" but will only show if there are no items for the opener's class."
-item_event_rebel_drink_01_01	2000						0		"So in the case of this table only traders will see the ""all"" items."
-item_event_rebel_decorative_candy_01_01		5							
-item_event_rebel_decorative_drink_01_01		5							
-item_event_imperial_decorative_cookies_01_01		5							
-item_event_imperial_decorative_chocolate_01_01		5							
-item_empire_day_rebel_fireworks		5							
-item_empire_day_rebel_camoflauge_backpack		15							
-item_empire_day_rebel_standing_sign_02_01		20							
-item_empire_day_rebel_hanging_sign_02_01		20							
-item_empire_day_rebel_banner_01_01		20							
-item_empire_day_poster_rebel_resistance		20							
-item_empire_day_poster_imperial_recruitement		20							
-item_empire_day_poster_rebel_resistance_torn		20							
-item_empire_day_poster_imperial_recruitement_defaced		20							
-object/tangible/deed/vehicle_deed/landspeeder_tantive4_deed.iff		20							
-item_deed_atxt_walker		30
-item_empire_day_6yr_painting		10
-item_empire_day_6yr_greeter_xwing_pilot		25
-object/tangible/wearables/bodysuit/bodysuit_bwing.iff		20
-item_empire_day_2011_furniture_stand		5
-item_empire_day_model_havoc		25
-item_empire_day_model_twing		25
-item_tcg_loot_reward_series7_embroidered_sash		20
+item	cash	token0	token1	token2	token3	token4	class	script	stock_2009	stock_2010	stock_2011	stock_all	note
+s[none]	i[0]	i[0]	i[0]	i[0]	i[0]	i[0]	i[0]	s	i[0]	i[0]	i[0]	i[0]	c
+item_event_rebel_candy_01_01	2500						0		1	1	1	1	"See library.utils for the int value of the classes. 0 is ""all"" but will only show if there are no items for the opener's class."
+item_event_rebel_drink_01_01	2000						0		1	1	1	1	"So in the case of this table only traders will see the ""all"" items."
+item_event_rebel_decorative_candy_01_01		5							1	1	1	1
+item_event_rebel_decorative_drink_01_01		5							1	1	1	1
+item_event_imperial_decorative_cookies_01_01		5							1	1	1	1
+item_event_imperial_decorative_chocolate_01_01		5							1	1	1	1
+item_empire_day_rebel_fireworks		5							1	1	1	1
+item_empire_day_rebel_camoflauge_backpack		15							1	1	1	1
+item_empire_day_rebel_standing_sign_02_01		20							1	1	1	1
+item_empire_day_rebel_hanging_sign_02_01		20							1	1	1	1
+item_empire_day_rebel_banner_01_01		20							1	1	1	1
+item_empire_day_poster_rebel_resistance		20							1	1	1	1
+item_empire_day_poster_imperial_recruitement		20							1	1	1	1
+item_empire_day_poster_rebel_resistance_torn		20							1	1	1	1
+item_empire_day_poster_imperial_recruitement_defaced		20							1	1	1	1
+object/tangible/deed/vehicle_deed/landspeeder_tantive4_deed.iff		20							1	1	1	1
+item_deed_atxt_walker		30							0	1	1	1
+item_empire_day_6yr_painting		10							0	1	1	1
+item_empire_day_6yr_greeter_xwing_pilot		25							0	1	1	1
+object/tangible/wearables/bodysuit/bodysuit_bwing.iff		20							0	0	1	1
+item_empire_day_2011_furniture_stand		5							0	0	1	1
+item_empire_day_model_havoc		25							0	0	1	1
+item_empire_day_model_twing		25							0	0	1	1
+item_tcg_loot_reward_series7_embroidered_sash		20							0	0	1	1

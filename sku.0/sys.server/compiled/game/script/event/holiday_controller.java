@@ -41,7 +41,6 @@ public class holiday_controller extends script.base_script
         String halloweenRunning = getConfigSetting("GameServer", "halloween");
         String lifedayRunning = getConfigSetting("GameServer", "lifeday");
         String lovedayRunning = getConfigSetting("GameServer", "loveday");
-        String empiredayRunning = getConfigSetting("GameServer", "empireday_ceremony");
         if (halloweenRunning != null && (halloweenRunning.equals("true") || halloweenRunning.equals("1")))
         {
             names[idx] = "holiday_event";
@@ -78,7 +77,7 @@ public class holiday_controller extends script.base_script
             attribs[idx] = "Love Day Event Running = False";
             idx++;
         }
-        if (empiredayRunning != null && (empiredayRunning.equals("true") || empiredayRunning.equals("1")))
+        if (holiday.getEmpireDayYear() != null)
         {
             names[idx] = "holiday_event";
             attribs[idx] = "Empire Day Event Running = True";
@@ -104,7 +103,7 @@ public class holiday_controller extends script.base_script
         String lifedayRunning = getConfigSetting("GameServer", "lifeday");
         int loveday = universeWideEvents.indexOf("loveday");
         String lovedayRunning = getConfigSetting("GameServer", "loveday");
-        int empireday = universeWideEvents.indexOf("empireday_ceremony");
+        int empireday = ("," + universeWideEvents + ",").indexOf(",empireday_ceremony,");
         String empiredayRunning = getConfigSetting("GameServer", "empireday_ceremony");
 
         switch (text) {
@@ -145,13 +144,19 @@ public class holiday_controller extends script.base_script
                 stopHolidayEventForReals(speaker, "loveday");
                 return SCRIPT_OVERRIDE;
             case "empiredayStart":
-                startHolidayEvent(speaker, "empireday_ceremony", empiredayRunning, empireday);
+                if (holiday.getEmpireDayYear() != null)
+                {
+                    startHolidayEvent(speaker, "empireday_ceremony", empiredayRunning, empireday);
+                }
                 return SCRIPT_OVERRIDE;
             case "empiredayStop":
                 stopHolidayEvent(speaker, "empireday_ceremony", empiredayRunning, empireday);
                 return SCRIPT_OVERRIDE;
             case "empiredayStartForReals":
-                startHolidayEventForReals(speaker, "empireday_ceremony", empiredayRunning);
+                if (holiday.getEmpireDayYear() != null)
+                {
+                    startHolidayEventForReals(speaker, "empireday_ceremony", empiredayRunning);
+                }
                 return SCRIPT_OVERRIDE;
             case "empiredayStopForReals":
                 stopHolidayEventForReals(speaker, "empireday_ceremony");
@@ -308,10 +313,10 @@ public class holiday_controller extends script.base_script
     {
         CustomerServiceLog("holidayEvent", "holiday_controller.empiredayServerStart Empire Day event handler called.");
         String empiredayString = getCurrentUniverseWideEvents();
-        int empireday = empiredayString.indexOf("empireday_ceremony");
+        int empireday = ("," + empiredayString + ",").indexOf(",empireday_ceremony,");
         String empiredayRunning = getConfigSetting("GameServer", "empireday_ceremony");
         CustomerServiceLog("holidayEvent", "holiday_controller.empiredayServerStart empiredayString: " + empiredayString + " empireday: " + empireday + " empiredayRunning: " + empiredayRunning);
-        if (empiredayRunning == null)
+        if (holiday.getEmpireDayYear() == null)
         {
             CustomerServiceLog("holidayEvent", "holiday_controller.empiredayServerStart event is either not running or not in the server configs.");
             if (empireday > -1)

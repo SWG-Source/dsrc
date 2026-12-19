@@ -25,8 +25,16 @@ public class object_for_sale extends script.base_script
     {
         if (item == menu_info_types.ITEM_PUBLIC_CONTAINER_USE1)
         {
+            String token = hasObjVar(self, VENDOR_TOKEN_TYPE) ? getStringObjVar(self, VENDOR_TOKEN_TYPE) : null;
+            if (("item_empire_day_imperial_token".equals(token) || "item_empire_day_rebel_token".equals(token))
+                    && (!holiday.isEmpireDayActive() || !hasObjVar(self, vendor.EMPIRE_DAY_YEAR)
+                        || !holiday.getEmpireDayYear().equals(getStringObjVar(self, vendor.EMPIRE_DAY_YEAR))))
+            {
+                sendSystemMessage(player, new string_id("set_bonus", "vendor_cant_purchase"));
+                return SCRIPT_OVERRIDE;
+            }
             // Existing previews also carry the festival coin type, including credit-only rows.
-            if (hasObjVar(self, VENDOR_TOKEN_TYPE) && "item_event_halloween_coin".equals(getStringObjVar(self, VENDOR_TOKEN_TYPE))
+            if ("item_event_halloween_coin".equals(token)
                     && (!holiday.isMoonFestivalActive() || !hasObjVar(self, vendor.MOON_FESTIVAL_YEAR)
                         || !holiday.getMoonFestivalYear().equals(getStringObjVar(self, vendor.MOON_FESTIVAL_YEAR))))
             {

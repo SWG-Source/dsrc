@@ -19,6 +19,7 @@ public class vendor extends script.base_script
     public static final String VENDOR_CONTAINER_LIST_OBJVAR = "item.vendor.container_list";
     public static final String VENDOR_TOKEN_TYPE = "item.token.type";
     static final String MOON_FESTIVAL_YEAR = "item.vendor.halloweenYear";
+    static final String EMPIRE_DAY_YEAR = "item.vendor.empiredayYear";
     public static final int IMPERIAL = 10;
     public static final int REBEL = 11;
     public int OnInitialize(obj_id self) throws InterruptedException
@@ -31,32 +32,51 @@ public class vendor extends script.base_script
         messageTo(self, "handleInitializeVendor", null, 10, false);
         return SCRIPT_CONTINUE;
     }
-    private boolean isMoonFestivalVendor(obj_id self) throws InterruptedException
+    private String stockYearKey(obj_id self) throws InterruptedException
     {
-        return hasObjVar(self, VENDOR_TABLE_OBJVAR) && "halloween_vendor".equals(getStringObjVar(self, VENDOR_TABLE_OBJVAR));
+        if (!hasObjVar(self, VENDOR_TABLE_OBJVAR))
+        {
+            return null;
+        }
+        String table = getStringObjVar(self, VENDOR_TABLE_OBJVAR);
+        if ("imperial_emperorsday_stuff".equals(table) || "rebel_emperorsday_stuff".equals(table))
+        {
+            return EMPIRE_DAY_YEAR;
+        }
+        return "halloween_vendor".equals(table) ? MOON_FESTIVAL_YEAR : null;
     }
 
-    private boolean hasCurrentFestivalStock(obj_id self) throws InterruptedException
+    private String activeStockYear(String key)
     {
-        String year = holiday.getMoonFestivalYear();
-        return year != null && hasObjVar(self, MOON_FESTIVAL_YEAR) && year.equals(getStringObjVar(self, MOON_FESTIVAL_YEAR));
+        if (EMPIRE_DAY_YEAR.equals(key))
+        {
+            return holiday.isEmpireDayActive() ? holiday.getEmpireDayYear() : null;
+        }
+        return holiday.isMoonFestivalActive() ? holiday.getMoonFestivalYear() : null;
+    }
+
+    private boolean hasCurrentFestivalStock(obj_id self, String key, String year) throws InterruptedException
+    {
+        return year != null && hasObjVar(self, key) && year.equals(getStringObjVar(self, key));
     }
 
     private boolean canShowInventory(obj_id self) throws InterruptedException
     {
-        if (!isMoonFestivalVendor(self))
+        String key = stockYearKey(self);
+        if (key == null)
         {
             return true;
         }
-        if (!holiday.isMoonFestivalActive())
+        String year = activeStockYear(key);
+        if (year == null)
         {
             return false;
         }
-        if (!hasObjVar(self, VENDOR_CONTAINER_LIST_OBJVAR) || !hasCurrentFestivalStock(self))
+        if (!hasObjVar(self, VENDOR_CONTAINER_LIST_OBJVAR) || !hasCurrentFestivalStock(self, key, year))
         {
             handleInitializeVendor(self, null);
         }
-        return hasObjVar(self, VENDOR_CONTAINER_LIST_OBJVAR) && hasCurrentFestivalStock(self);
+        return hasObjVar(self, VENDOR_CONTAINER_LIST_OBJVAR) && hasCurrentFestivalStock(self, key, year);
     }
 
     public int handleInitializeVendor(obj_id self, dictionary params) throws InterruptedException
@@ -65,8 +85,10 @@ public class vendor extends script.base_script
         {
             return SCRIPT_CONTINUE;
         }
-        boolean festival = isMoonFestivalVendor(self);
-        if (festival && hasObjVar(self, VENDOR_CONTAINER_LIST_OBJVAR) && !hasCurrentFestivalStock(self))
+        String yearKey = stockYearKey(self);
+        boolean festival = yearKey != null;
+        String festivalYear = festival ? activeStockYear(yearKey) : null;
+        if (festival && hasObjVar(self, VENDOR_CONTAINER_LIST_OBJVAR) && !hasCurrentFestivalStock(self, yearKey, festivalYear))
         {
             clearVendorStock(self);
         }
@@ -77,12 +99,11 @@ public class vendor extends script.base_script
             }
             return SCRIPT_CONTINUE;
         }
-        if (isDead(self) || (festival && !holiday.isMoonFestivalActive()))
+        if (isDead(self) || (festival && festivalYear == null))
         {
             return SCRIPT_CONTINUE;
         }
         String vendorTable = VENDOR_TABLE_DIRECTORY + getStringObjVar(self, VENDOR_TABLE_OBJVAR) + ".iff";
-        String festivalYear = festival ? holiday.getMoonFestivalYear() : null;
         obj_id[] containerList = new obj_id[12];
         obj_id vendorInventory = utils.getInventoryContainer(self);
         int numRowsInTable = dataTableGetNumRows(vendorTable);
@@ -149,7 +170,7 @@ public class vendor extends script.base_script
                         
                         if (festival)
                         {
-                            setObjVar(objectForSale, MOON_FESTIVAL_YEAR, festivalYear);
+                            setObjVar(objectForSale, yearKey, festivalYear);
                         }
                         setObjVar(objectForSale, OBJECT_FOR_SALE_CASH_COST, creditCost);
                         setObjVar(objectForSale, OBJECT_FOR_SALE_TOKEN_COST, tokenCost);
@@ -179,7 +200,7 @@ public class vendor extends script.base_script
         }
         if (festival)
         {
-            setObjVar(self, MOON_FESTIVAL_YEAR, festivalYear);
+            setObjVar(self, yearKey, festivalYear);
         }
         setObjVar(self, VENDOR_CONTAINER_LIST_OBJVAR, containerList);
         chat.chat(self, "I'm open for business");

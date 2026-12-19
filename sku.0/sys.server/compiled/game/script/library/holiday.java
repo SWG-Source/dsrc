@@ -1826,4 +1826,67 @@ public class holiday extends script.base_script
     {
         return isMoonFestivalConfigured(year) && moonFestivalRunning();
     }
+
+    // The controller still owns activation. This setting selects content only.
+    public static String getEmpireDayYear()
+    {
+        String enabled = getConfigSetting("GameServer", "empireday_ceremony");
+        if (!"true".equals(enabled) && !"1".equals(enabled))
+        {
+            return null;
+        }
+        String year = getConfigSetting("GameServer", "empiredayYear");
+        if (year == null)
+        {
+            return "2011";
+        }
+        year = year.trim();
+        if ("all".equalsIgnoreCase(year))
+        {
+            return "all";
+        }
+        return "2009".equals(year) || "2010".equals(year) || "2011".equals(year) ? year : null;
+    }
+
+    public static boolean isEmpireDayConfigured(int year)
+    {
+        String selection = getEmpireDayYear();
+        return year >= 2009 && year <= 2011 && ("all".equals(selection) || String.valueOf(year).equals(selection));
+    }
+
+    private static boolean empireDayRunning()
+    {
+        String events = getCurrentUniverseWideEvents();
+        return events != null && ("," + events + ",").contains(",empireday_ceremony,");
+    }
+
+    public static boolean isEmpireDayActive()
+    {
+        return getEmpireDayYear() != null && empireDayRunning();
+    }
+
+    public static boolean isEmpireDayYear(int year)
+    {
+        return isEmpireDayConfigured(year) && empireDayRunning();
+    }
+
+    public static void grantEmpireDayQuest(obj_id player, String quest, boolean restart) throws InterruptedException
+    {
+        String year = getEmpireDayYear();
+        if (year == null || !empireDayRunning())
+        {
+            return;
+        }
+        String table = "datatables/spawning/holiday/empire_day_quests.iff";
+        int row = dataTableSearchColumnForString(quest, 0, table);
+        if (row < 0 || dataTableGetInt(table, row, "available_" + year) != 1)
+        {
+            return;
+        }
+        if (restart && groundquests.isQuestActive(player, quest))
+        {
+            groundquests.clearQuest(player, quest);
+        }
+        groundquests.grantQuest(player, quest);
+    }
 }
