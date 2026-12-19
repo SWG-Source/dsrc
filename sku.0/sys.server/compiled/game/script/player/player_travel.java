@@ -1115,12 +1115,14 @@ public class player_travel extends script.base_script
 
 		if (!allowInstantTravelInCity && locations.isInCity(here))
 		{
-			 return false;
+			sendSystemMessage(player, SID_NO_PICKUP_IN_TOWN);
+			return false;
 		}
 		 
 		region geoCities[] = getRegionsWithGeographicalAtPoint(here, regions.GEO_CITY);
 		if (!allowInstantTravelInCity && geoCities != null && geoCities.length > 0)
 		{
+			sendSystemMessage(player, SID_NO_PICKUP_IN_TOWN);
 			return false;
 		}
 
