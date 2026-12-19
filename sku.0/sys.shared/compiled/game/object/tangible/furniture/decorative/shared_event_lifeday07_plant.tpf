@@ -4,7 +4,7 @@
 
 @class object_template 5
 
-objectName = "frn_n" "event_lifeday07_plant"
+objectName = "static_item_n" "item_lifeday_gift_04_13"
 
 detailedDescription = "frn_d" "event_lifeday07_plant"
 

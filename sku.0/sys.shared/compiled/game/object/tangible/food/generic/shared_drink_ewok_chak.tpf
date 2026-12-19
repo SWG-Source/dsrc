@@ -4,7 +4,7 @@
 
 @class object_template 5
 
-objectName = "food_name" "drink_ewok_chak"
+objectName = "static_item_n" "item_event_loveday_decorative_drink"
 detailedDescription = "food_detail" "drink_ewok_chak"
 appearanceFilename = "appearance/item_love_day_juice.apt"
 

@@ -4,7 +4,7 @@
 
 @class object_template 5
 
-objectName = "collection" "col_reward_feather_duster_n"
+objectName = "collection_n" "col_reward_feather_duster"
 detailedDescription = "collection" "col_reward_feather_duster_d"
 
 arrangementDescriptorFilename = "abstract/slot/arrangement/wearables/hold_l.iff"

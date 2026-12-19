@@ -4,7 +4,7 @@
 
 @class object_template 5
 
-objectName = "" "costume_kit"
+objectName = "static_item_n" "item_costume_kit"
 detailedDescription = "" "costume_kit"
 
 appearanceFilename = "appearance/eqp_hologram_projector.apt"

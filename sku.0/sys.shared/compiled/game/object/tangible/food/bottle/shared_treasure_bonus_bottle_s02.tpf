@@ -5,7 +5,7 @@
 
 @class object_template 3
 
-objectName = "food_name" ""
+objectName = "static_item_n" "item_treasure_map_bonus_consumable_04_02"
 detailedDescription = "food_detail" ""
 lookAtText = "food_lookat" ""
 

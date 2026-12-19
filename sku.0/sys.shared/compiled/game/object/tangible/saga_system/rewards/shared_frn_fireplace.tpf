@@ -5,7 +5,7 @@
 
 @class object_template 5
 
-objectName = "collection" "frn_pgc_fireplace"
+objectName = "collection" "frn_pgc_fireplace_n"
 detailedDescription = "collection" "frn_pgc_fireplace"
 
 appearanceFilename = "appearance/frn_pgc_fireplace.apt"

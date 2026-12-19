@@ -4,7 +4,7 @@
 
 @class object_template 5
 
-objectName = "" "lava_flea_generic_deed"
+objectName = "static_item_n" "item_pet_mount_lava_flea_01_01"
 
 detailedDescription = "" "lava_flea_generic_deed"
 

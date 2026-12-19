@@ -5,7 +5,7 @@
 
 @class object_template 5
 
-objectName = "collection" "pgc_glass_pane_01"
+objectName = "static_item_n" "item_pgc_glass_pane_01"
 detailedDescription = "collection" "pgc_glass_pane_01"
 
 appearanceFilename = "appearance/col_fish_tank_panel_s02.apt"

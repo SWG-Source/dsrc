@@ -6,7 +6,7 @@
 @class object_template 7
 
 
-objectName = "" "kashyyyk_bantha"
+objectName = "item_n" "converted_kashyyyk_bantha_decoration"
 detailedDescription = "" ""
 lookAtText = "monster_lookat"  "kashyyyk_bantha"
 appearanceFilename = "appearance/kashyyyk_bantha.sat"

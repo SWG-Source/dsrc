@@ -6,7 +6,7 @@
 
 @class object_template 5
 
-objectName = "item_n" "lifeday_wreath_n"
+objectName = "static_item_n" "item_lifeday_wreath_01_01"
 
 detailedDescription = "item_n" "lifeday_wreath_d"
 

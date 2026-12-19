@@ -6,7 +6,7 @@
 @class object_template 7
 
 
-objectName = "" "crystal_snake"
+objectName = "item_n" "converted_crystal_snake_decoration"
 detailedDescription = "" ""
 lookAtText = "monster_lookat"  "crystal_snake"
 appearanceFilename = "appearance/crystal_snake.sat"

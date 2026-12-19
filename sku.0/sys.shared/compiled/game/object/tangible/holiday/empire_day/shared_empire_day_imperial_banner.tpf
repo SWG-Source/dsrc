@@ -4,7 +4,7 @@
 
 @class object_template 9
 
-objectName = "" "empire_day_imperial_banner_n"
+objectName = "static_item_n" "item_empire_day_imperial_banner_01_01"
 
 detailedDescription = "" "empire_day_imperial_banner_d"
 

@@ -5,7 +5,7 @@
 
 @class object_template 5
 
-objectName = "collection" "pgc_monitorscreen"
+objectName = "collection" "pgc_monitorscreen_n"
 detailedDescription = "collection" "pgc_monitorscreen"
 
 appearanceFilename = "appearance/eqp_monitorscreen_text_s03.apt"

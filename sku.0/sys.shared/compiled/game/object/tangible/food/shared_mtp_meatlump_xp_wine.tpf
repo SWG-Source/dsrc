@@ -19,7 +19,7 @@
 
 @class object_template 3
 
-objectName = "static_item_n" "mtp_meatlump_xp_wine_02_01"
+objectName = "static_item_n" "item_mtp_meatlump_xp_wine_02_01"
 detailedDescription = "static_item_d" "mtp_meatlump_xp_wine_02_01"
 
 appearanceFilename = "appearance/edb_con_winebottle_s01.apt"

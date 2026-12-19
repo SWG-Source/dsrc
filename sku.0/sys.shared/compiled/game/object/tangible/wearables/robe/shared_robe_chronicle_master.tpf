@@ -6,7 +6,7 @@
 
 @class object_template 3
 
-objectName = "wearables_name" "robe_chronicle_master"
+objectName = "static_item_n" "item_pgc_chronicle_master_robe"
 detailedDescription = "wearables_detail" "robe_chronicle_master"
 
 appearanceFilename = "appearance/pgc_robe_s01_f.sat"

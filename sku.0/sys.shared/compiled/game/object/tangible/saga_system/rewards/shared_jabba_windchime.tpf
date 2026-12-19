@@ -5,7 +5,7 @@
 
 @class object_template 5
 
-objectName = "collection" "jabba_windchime"
+objectName = "collection" "jabba_windchime_n"
 detailedDescription = "collection" "jabba_windchime"
 
 appearanceFilename = "appearance/jabba_windchime.apt"

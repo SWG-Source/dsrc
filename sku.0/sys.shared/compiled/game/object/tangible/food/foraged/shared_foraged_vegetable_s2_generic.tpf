@@ -19,7 +19,7 @@
 
 @class object_template 3
 
-objectName = "" "foraged_vegetable_s2_generic_n"
+objectName = "food_name" "foraged_vegetable_2"
 detailedDescription = "" "foraged_vegetable_s2_generic_d"
 lookAtText = "food_lookat" "foraged_vegetable_1"
 

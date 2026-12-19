@@ -5,7 +5,7 @@
 
 @class object_template 5
 
-objectName = "collection" "decal_pgc_s06"
+objectName = "static_item_n" "item_pgc_decal_pgc_s06"
 detailedDescription = "collection" "decal_pgc_s06"
 
 appearanceFilename = "appearance/decal_pgc_s06.apt"

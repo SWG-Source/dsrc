@@ -5,7 +5,7 @@
 
 @class object_template 5
 
-objectName = "collection" "planet_hologram_corellia"
+objectName = "static_item_n" "item_pgc_planet_hologram_corellia"
 detailedDescription = "collection" "planet_hologram_corellia"
 
 appearanceFilename = "appearance/planet_hologram_corellia.apt"

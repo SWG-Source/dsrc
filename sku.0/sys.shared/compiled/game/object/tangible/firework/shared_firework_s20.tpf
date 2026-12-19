@@ -3,6 +3,6 @@
 @class tangible_object_template 6
 
 @class object_template 5
-objectName = "" "firework_s20_n"
+objectName = "item_n" "item_empire_day_rebel_fireworks"
 detailedDescription = "" "firework_s20_d"
 appearanceFilename = "appearance/eqp_firework_s2.apt"

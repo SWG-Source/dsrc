@@ -7,7 +7,7 @@
 
 @class object_template 3
 
-objectName = "" "jacket_lifeday_09_s02_f"
+objectName = "static_item_n" "item_lifeday_09_jacket_02"
 
 detailedDescription = "" "jacket_lifeday_09_s02_f"
 

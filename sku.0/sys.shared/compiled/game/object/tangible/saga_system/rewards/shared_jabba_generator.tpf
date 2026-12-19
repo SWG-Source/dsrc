@@ -5,7 +5,7 @@
 
 @class object_template 5
 
-objectName = "collection" "jabba_generator"
+objectName = "collection" "jabba_generator_n"
 detailedDescription = "collection" "jabba_generator"
 
 appearanceFilename = "appearance/jabba_generator.apt"
