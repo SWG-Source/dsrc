@@ -3611,6 +3611,25 @@ public class buff_handler extends script.base_script
     {
         return SCRIPT_CONTINUE;
     }
+    public int paintTargetAddBuffHandler(obj_id self, String effectName, String subtype, float duration, float value, String buffName, obj_id caster) throws InterruptedException
+    {
+        int rank = (int)value;
+        if (!isIdValid(caster) || rank < 1 || rank > 8)
+        {
+            return SCRIPT_CONTINUE;
+        }
+        // Each family has its own priority and lifetime, independent of the one-second proxy.
+        buff.applyBuff(self, caster, "of_deb_def_" + rank);
+        if (getEnhancedSkillStatisticModifierUncapped(caster, "expertise_of_adv_paint_debuff") > 0)
+        {
+            buff.applyBuff(self, caster, "of_adv_paint_debuff_" + rank);
+        }
+        if (getEnhancedSkillStatisticModifierUncapped(caster, "expertise_of_adv_paint_expose") > 0)
+        {
+            buff.applyBuff(self, caster, "of_adv_paint_expose_" + rank);
+        }
+        return SCRIPT_CONTINUE;
+    }
     public int aggroChannelAddBuffHandler(obj_id self, String effectName, String subtype, float duration, float value, String buffName, obj_id caster) throws InterruptedException
     {
         if (!exists(caster) || !isIdValid(caster))

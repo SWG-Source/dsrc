@@ -1428,8 +1428,9 @@ public class combat_base extends script.base_script
                 if (hitData[i].critical)
                 {
                     float damageMod = combat.doCriticalHitEffect(attackerData, defenderData[i], weaponData, hitData[i], actionData);
-                    float critBonus = 1.0f + (critDamageIncrease / 100.0f);
-                    damageMod += critDamageIncrease / 100.0f;
+                    int criticalBonus = critDamageIncrease + getEnhancedSkillStatisticModifierUncapped(defenderData[i].id, "critical_damage_vulnerability");
+                    float critBonus = 1.0f + (criticalBonus / 100.0f);
+                    damageMod += criticalBonus / 100.0f;
                     minDamage = maxDamage * critBonus;
                     maxDamage = maxDamage * damageMod;
                     criticalHit = true;
@@ -2452,7 +2453,17 @@ public class combat_base extends script.base_script
         String actionName = actionData.actionName;
         if (specialLine != null && !specialLine.equals(""))
         {
-            expertiseDamageBonus += getEnhancedSkillStatisticModifierUncapped(defender, "expertise_damage_line_vulnerability_" + specialLine);
+            // Advanced Target Identification uses the original command names for these two lines.
+            String vulnerabilityLine = specialLine;
+            if ("of_paint".equals(specialLine))
+            {
+                vulnerabilityLine = "of_buff_def";
+            }
+            else if ("of_sure".equals(specialLine) && !"of_dm_boss".equals(actionName))
+            {
+                vulnerabilityLine = "of_dm";
+            }
+            expertiseDamageBonus += getEnhancedSkillStatisticModifierUncapped(defender, "expertise_damage_line_vulnerability_" + vulnerabilityLine);
             expertiseDamageBonus += getEnhancedSkillStatisticModifierUncapped(expert, "expertise_damage_line_" + combat.getDamageAndCriticalLine(actionData));
             expertiseDamageBonus += killMeter * getSkillStatisticModifier(expert, "kill_meter_damage_line_" + specialLine);
         }

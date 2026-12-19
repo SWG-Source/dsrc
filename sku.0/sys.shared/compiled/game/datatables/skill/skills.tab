@@ -1915,7 +1915,9 @@ expertise_of_paint_act_2	expertise_of_paint_act_1									expertise_of_paint_act
 expertise_of_paint_act_3	expertise_of_paint_act_2									expertise_of_paint_act_2												expertise_action_line_of_paint=10			0	
 expertise_of_paint_dam_1	expertise																					expertise_damage_line_of_paint=10,expertise_action_line_of_paint=10			0	
 expertise_of_paint_dam_2	expertise_of_paint_dam_1									expertise_of_paint_dam_1												expertise_damage_line_of_paint=10,expertise_action_line_of_paint=10			0	
+expertise_of_paint_debuff_1	expertise_of_paint_dam_2									expertise_of_paint_dam_2												expertise_of_adv_paint_debuff=1			0	
 expertise_of_advanced_paint_1	expertise_of_paint_dam_2									expertise_of_paint_dam_2											of_deb_def_4				0	
+expertise_of_paint_expose_1	expertise_of_advanced_paint_1									expertise_of_advanced_paint_1												expertise_of_adv_paint_expose=1			0	
 expertise_of_strength_1	expertise																					strength_modified=25			0	
 expertise_of_strength_2	expertise_of_strength_1																					strength_modified=25			0	
 expertise_of_strength_3	expertise_of_strength_2																					strength_modified=25			0	

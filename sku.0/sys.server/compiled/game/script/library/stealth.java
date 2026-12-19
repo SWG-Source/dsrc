@@ -1907,6 +1907,11 @@ public class stealth extends script.base_script
             buff.removeBuff(player, invis);
         }
     }
+    private static int getEffectiveCamouflage(obj_id target, int camouflage) throws InterruptedException
+    {
+        int reduction = getEnhancedSkillStatisticModifierUncapped(target, "stealth_divisor");
+        return camouflage * (100 - reduction) / 100;
+    }
     public static int getApplicableInvisSkillMod(obj_id thing, String buffName) throws InterruptedException
     {
         String modName = "camouflage";
@@ -1937,6 +1942,7 @@ public class stealth extends script.base_script
             if (modName.equals("camouflage"))
             {
                 mod += getEnhancedSkillStatisticModifierUncapped(thing, "stealth");
+                mod = getEffectiveCamouflage(thing, mod);
             }
         }
         return mod;
@@ -2383,6 +2389,10 @@ public class stealth extends script.base_script
     public static float calcBreachDistanceForSkill(obj_id player, String skillMod) throws InterruptedException
     {
         int mod = getEnhancedSkillStatisticModifier(player, skillMod);
+        if ("camouflage".equals(skillMod))
+        {
+            mod = getEffectiveCamouflage(player, mod);
+        }
         float difference = INVIS_BREAK_MAX_FAR_DISTANCE - INVIS_BREAK_NEAR_DISTANCE;
         return INVIS_BREAK_NEAR_DISTANCE + (difference / (1 + ((mod) / 100)));
     }
