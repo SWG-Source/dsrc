@@ -716,42 +716,29 @@ public class groundquests extends script.base_script
         final boolean onAFloor = isOnAFloor(player);
         final location playerLocation = getLocation(player);
         final boolean inACell = (playerLocation.cell != null) && (playerLocation.cell != obj_id.NULL_ID);
-        location newLocation = new location(playerLocation);
-        newLocation.x += relativeOffsetX;
-        newLocation.z += relativeOffsetZ;
-        newLocation = utils.getRandomLocationInRing(newLocation, minimumDistance, maximumDistance);
-        // try to find a suitable location around the player relative to the requested params
-        int count = 0;
-        float xDelta = 0f;
-        float zDelta = 0f;
-        while(!isValidQuestSpawnPoint(player, newLocation, onAFloor, inACell) && count < 100) {
-            if (count % 2 == 0)  {
-                xDelta = (playerLocation.x - newLocation.x) * 2f;
-                if (newLocation.x < playerLocation.x) {
-                    newLocation.x += xDelta;
-                } else {
-                    newLocation.x -= xDelta;
-                }
-            } else {
-                zDelta = (playerLocation.z - newLocation.z) * 2f;
-                if (newLocation.z < playerLocation.z) {
-                    newLocation.z += zDelta;
-                } else {
-                    newLocation.z -= zDelta;
-                }
+        final location center = new location(playerLocation);
+        center.x += relativeOffsetX;
+        center.z += relativeOffsetZ;
+        // A zero-radius encounter specifies a single point, even when its offset is nonzero.
+        final int attempts = minimumDistance == 0 && maximumDistance == 0 ? 1 : 100;
+        location newLocation = null;
+        String rejection = null;
+        for (int i = 0; i < attempts; i++)
+        {
+            newLocation = utils.getRandomLocationInRing(center, minimumDistance, maximumDistance);
+            rejection = questSpawnRejection(player, playerLocation, newLocation, onAFloor, inACell);
+            if (rejection == null)
+            {
+                break;
             }
-            if(getDistance(playerLocation, newLocation) > maximumDistance) {
-                if(rand(0, 1) == 0) {
-                    newLocation.x = playerLocation.x + rand(minimumDistance, maximumDistance);
-                } else {
-                    newLocation.z = playerLocation.z + rand(minimumDistance, maximumDistance);
-                }
-            }
-            count++;
         }
-        if(count >= 100) {
-            // if we can't find a suitable location, return really close around the player, but still random for effect
-            WARNING("groundquests.getRandom2DLocationAroundLocation() was unable to find a suitable location for "+player+" at "+playerLocation.area+" "+playerLocation.x+" "+playerLocation.z);
+        if (rejection != null)
+        {
+            WARNING("groundquests.getRandom2DLocationAroundLocation() was unable to find a suitable location for "
+                    + player + " at " + playerLocation.area + " " + playerLocation.x + " " + playerLocation.z
+                    + " attempts=" + attempts + " lastRejection=" + rejection
+                    + " offset=" + relativeOffsetX + "," + relativeOffsetZ
+                    + " radius=" + minimumDistance + ".." + maximumDistance);
             newLocation = (location)playerLocation.clone();
             newLocation.x += rand(-2f, 2f);
             newLocation.z += rand(-2f, 2f);
@@ -765,26 +752,39 @@ public class groundquests extends script.base_script
     }
     public static boolean isValidQuestSpawnPoint(obj_id player, location newLocation, boolean onAFloor, boolean inACell) throws InterruptedException
     {
-        final location playerLocation = getLocation(player);
-        boolean validPoint = !getCollidesWithObject(newLocation, 2f); // FYI this method doesn't appear to do anything
-        // prevent spawns inside building walls when location should be outside in world
-        if(validPoint && !inACell) {
+        return questSpawnRejection(player, getLocation(player), newLocation, onAFloor, inACell) == null;
+    }
+    private static String questSpawnRejection(obj_id player, location playerLocation, location newLocation, boolean onAFloor, boolean inACell) throws InterruptedException
+    {
+        if (getCollidesWithObject(newLocation, 2f))
+        {
+            return "collision";
+        }
+        if (!inACell)
+        {
             obj_id[] objects = getNonCreaturesInRange(newLocation, 0.5f);
-            for (obj_id o : objects) {
-                if(getTemplateName(o).contains("building")) {
-                    return false;
+            if (objects == null)
+            {
+                return "object-query";
+            }
+            for (obj_id o : objects)
+            {
+                String template = getTemplateName(o);
+                if (template != null && template.contains("building"))
+                {
+                    return "building";
                 }
             }
         }
-        if (validPoint && onAFloor)
+        if (onAFloor && !isRelativePointOnSameFloorAsObject(player, newLocation.x - playerLocation.x, newLocation.z - playerLocation.z))
         {
-            validPoint = isRelativePointOnSameFloorAsObject(player, newLocation.x - playerLocation.x, newLocation.z - playerLocation.z);
+            return "floor";
         }
-        if (validPoint && inACell)
+        if (inACell && !isValidInteriorLocation(newLocation))
         {
-            validPoint = isValidInteriorLocation(newLocation);
+            return "interior";
         }
-        return validPoint;
+        return null;
     }
     public static location getRandom2DLocationInRing(location startLocation, float minimumRadius, float maximumRadius) throws InterruptedException
     {
