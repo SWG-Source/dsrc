@@ -1771,7 +1771,7 @@ public class permanent_structure extends script.base_script
                         }
                         if ((curTime - loginTime) > (60 * 24 * 60 * 60))
                         {
-                            if (hasObjVar(self, "city_packup.inactive_citizen_mail_sent"))
+                            if (!city.isCitizenOfCity(owner, city_id) || hasObjVar(self, "city_packup.inactive_citizen_mail_sent"))
                             {
                                 return SCRIPT_CONTINUE;
                             }
