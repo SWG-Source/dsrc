@@ -1774,4 +1774,56 @@ public class holiday extends script.base_script
         }
         return true;
     }
+
+    // The existing holiday controller remains responsible for running the event.
+    public static String getMoonFestivalYear()
+    {
+        String enabled = getConfigSetting("GameServer", "halloween");
+        if (!"true".equals(enabled) && !"1".equals(enabled))
+        {
+            return null;
+        }
+        String year = getConfigSetting("GameServer", "halloweenYear");
+        if (year == null)
+        {
+            return "2011";
+        }
+        year = year.trim();
+        if ("all".equalsIgnoreCase(year))
+        {
+            return "all";
+        }
+        switch (year)
+        {
+            case "2008":
+            case "2009":
+            case "2010":
+            case "2011":
+                return year;
+            default:
+                return null;
+        }
+    }
+
+    public static boolean isMoonFestivalConfigured(int year)
+    {
+        String selection = getMoonFestivalYear();
+        return year >= 2008 && year <= 2011 && ("all".equals(selection) || String.valueOf(year).equals(selection));
+    }
+
+    private static boolean moonFestivalRunning()
+    {
+        String events = getCurrentUniverseWideEvents();
+        return events != null && ("," + events + ",").contains(",halloween,");
+    }
+
+    public static boolean isMoonFestivalActive()
+    {
+        return getMoonFestivalYear() != null && moonFestivalRunning();
+    }
+
+    public static boolean isMoonFestivalActive(int year)
+    {
+        return isMoonFestivalConfigured(year) && moonFestivalRunning();
+    }
 }

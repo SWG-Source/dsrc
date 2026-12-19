@@ -778,7 +778,7 @@ public class halloween_vendor extends script.base_script
     public int OnStartNpcConversation(obj_id self, obj_id player) throws InterruptedException
     {
         obj_id npc = self;
-        if (ai_lib.isInCombat(npc) || ai_lib.isInCombat(player))
+        if (!holiday.isMoonFestivalActive() || ai_lib.isInCombat(npc) || ai_lib.isInCombat(player))
         {
             return SCRIPT_OVERRIDE;
         }
@@ -921,6 +921,12 @@ public class halloween_vendor extends script.base_script
             return SCRIPT_CONTINUE;
         }
         obj_id npc = self;
+        if (!holiday.isMoonFestivalActive())
+        {
+            utils.removeScriptVar(player, "conversation.halloween_vendor.branchId");
+            npcEndConversation(player);
+            return SCRIPT_CONTINUE;
+        }
         int branchId = utils.getIntScriptVar(player, "conversation.halloween_vendor.branchId");
         if (branchId == 1 && halloween_vendor_handleBranch1(player, npc, response) == SCRIPT_CONTINUE)
         {

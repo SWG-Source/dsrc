@@ -25,6 +25,14 @@ public class object_for_sale extends script.base_script
     {
         if (item == menu_info_types.ITEM_PUBLIC_CONTAINER_USE1)
         {
+            // Existing previews also carry the festival coin type, including credit-only rows.
+            if (hasObjVar(self, VENDOR_TOKEN_TYPE) && "item_event_halloween_coin".equals(getStringObjVar(self, VENDOR_TOKEN_TYPE))
+                    && (!holiday.isMoonFestivalActive() || !hasObjVar(self, vendor.MOON_FESTIVAL_YEAR)
+                        || !holiday.getMoonFestivalYear().equals(getStringObjVar(self, vendor.MOON_FESTIVAL_YEAR))))
+            {
+                sendSystemMessage(player, new string_id("set_bonus", "vendor_cant_purchase"));
+                return SCRIPT_OVERRIDE;
+            }
             if (hasObjVar(self, "faction_recruiter.faction"))
             {
                 String itemFactionName = getStringObjVar(self, "faction_recruiter.faction");

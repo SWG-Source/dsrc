@@ -18,6 +18,7 @@ public class vendor extends script.base_script
     public static final String OBJECT_FOR_SALE_TOKEN_COST = "item.object_for_sale.token_cost";
     public static final String VENDOR_CONTAINER_LIST_OBJVAR = "item.vendor.container_list";
     public static final String VENDOR_TOKEN_TYPE = "item.token.type";
+    static final String MOON_FESTIVAL_YEAR = "item.vendor.halloweenYear";
     public static final int IMPERIAL = 10;
     public static final int REBEL = 11;
     public int OnInitialize(obj_id self) throws InterruptedException
@@ -30,11 +31,44 @@ public class vendor extends script.base_script
         messageTo(self, "handleInitializeVendor", null, 10, false);
         return SCRIPT_CONTINUE;
     }
+    private boolean isMoonFestivalVendor(obj_id self) throws InterruptedException
+    {
+        return hasObjVar(self, VENDOR_TABLE_OBJVAR) && "halloween_vendor".equals(getStringObjVar(self, VENDOR_TABLE_OBJVAR));
+    }
+
+    private boolean hasCurrentFestivalStock(obj_id self) throws InterruptedException
+    {
+        String year = holiday.getMoonFestivalYear();
+        return year != null && hasObjVar(self, MOON_FESTIVAL_YEAR) && year.equals(getStringObjVar(self, MOON_FESTIVAL_YEAR));
+    }
+
+    private boolean canShowInventory(obj_id self) throws InterruptedException
+    {
+        if (!isMoonFestivalVendor(self))
+        {
+            return true;
+        }
+        if (!holiday.isMoonFestivalActive())
+        {
+            return false;
+        }
+        if (!hasObjVar(self, VENDOR_CONTAINER_LIST_OBJVAR) || !hasCurrentFestivalStock(self))
+        {
+            handleInitializeVendor(self, null);
+        }
+        return hasObjVar(self, VENDOR_CONTAINER_LIST_OBJVAR) && hasCurrentFestivalStock(self);
+    }
+
     public int handleInitializeVendor(obj_id self, dictionary params) throws InterruptedException
     {
         if (!hasObjVar(self, VENDOR_TABLE_OBJVAR))
         {
             return SCRIPT_CONTINUE;
+        }
+        boolean festival = isMoonFestivalVendor(self);
+        if (festival && hasObjVar(self, VENDOR_CONTAINER_LIST_OBJVAR) && !hasCurrentFestivalStock(self))
+        {
+            clearVendorStock(self);
         }
         if (hasObjVar(self, VENDOR_CONTAINER_LIST_OBJVAR))
         {
@@ -43,11 +77,12 @@ public class vendor extends script.base_script
             }
             return SCRIPT_CONTINUE;
         }
-        if (isDead(self))
+        if (isDead(self) || (festival && !holiday.isMoonFestivalActive()))
         {
             return SCRIPT_CONTINUE;
         }
         String vendorTable = VENDOR_TABLE_DIRECTORY + getStringObjVar(self, VENDOR_TABLE_OBJVAR) + ".iff";
+        String festivalYear = festival ? holiday.getMoonFestivalYear() : null;
         obj_id[] containerList = new obj_id[12];
         obj_id vendorInventory = utils.getInventoryContainer(self);
         int numRowsInTable = dataTableGetNumRows(vendorTable);
@@ -65,6 +100,10 @@ public class vendor extends script.base_script
         }
         for (int row = 0; row < numRowsInTable; row++)
         {
+            if (festival && dataTableGetInt(vendorTable, row, "stock_" + festivalYear) != 1)
+            {
+                continue;
+            }
             int reqClass = dataTableGetInt(vendorTable, row, "class");
             String item = dataTableGetString(vendorTable, row, "item");
             int creditCost = dataTableGetInt(vendorTable, row, "cash");
@@ -108,6 +147,10 @@ public class vendor extends script.base_script
 				            attachScript(objectForSale, "item.special.nomove");
 			            }                        
                         
+                        if (festival)
+                        {
+                            setObjVar(objectForSale, MOON_FESTIVAL_YEAR, festivalYear);
+                        }
                         setObjVar(objectForSale, OBJECT_FOR_SALE_CASH_COST, creditCost);
                         setObjVar(objectForSale, OBJECT_FOR_SALE_TOKEN_COST, tokenCost);
                         if (hasObjVar(self, VENDOR_TOKEN_TYPE))
@@ -133,6 +176,10 @@ public class vendor extends script.base_script
                     }
                 }
             }
+        }
+        if (festival)
+        {
+            setObjVar(self, MOON_FESTIVAL_YEAR, festivalYear);
         }
         setObjVar(self, VENDOR_CONTAINER_LIST_OBJVAR, containerList);
         chat.chat(self, "I'm open for business");
@@ -180,6 +227,10 @@ public class vendor extends script.base_script
     }
     public int showInventorySUI(obj_id self, dictionary params) throws InterruptedException
     {
+        if (!canShowInventory(self))
+        {
+            return SCRIPT_CONTINUE;
+        }
         obj_id player = params.getObjId("player");
         int profession = utils.getPlayerProfession(player);
         if (factions.isImperial(player))
@@ -220,6 +271,10 @@ public class vendor extends script.base_script
     }
     public int showNonClassInventory(obj_id self, dictionary params) throws InterruptedException
     {
+        if (!canShowInventory(self))
+        {
+            return SCRIPT_CONTINUE;
+        }
         obj_id player = params.getObjId("player");
         obj_id[] containerList = getObjIdArrayObjVar(self, VENDOR_CONTAINER_LIST_OBJVAR);
         obj_id container = containerList[0];
@@ -245,18 +300,29 @@ public class vendor extends script.base_script
      */
     //TODO full implementation with versioning
     public void handleCleanVendor(obj_id self) throws InterruptedException {
+        clearVendorStock(self);
+        messageTo(self, "handleInitializeVendor", null, 10, false);
+    }
+
+    private void clearVendorStock(obj_id self) throws InterruptedException {
+        removeObjVar(self, VENDOR_CONTAINER_LIST_OBJVAR);
         obj_id[] containers = getContents(utils.getInventoryContainer(self));
+        if (containers == null) {
+            return;
+        }
         for (obj_id container : containers) {
-            if(getTemplateName(container).equals(VENDOR_CONTAINER_TEMPLATE)) {
+            if (isIdValid(container) && VENDOR_CONTAINER_TEMPLATE.equals(getTemplateName(container))) {
                 obj_id[] contents = getContents(container);
-                for (obj_id item : contents) {
-                    destroyObject(item);
+                if (contents != null) {
+                    for (obj_id item : contents) {
+                        if (isIdValid(item)) {
+                            destroyObject(item);
+                        }
+                    }
                 }
                 destroyObject(container);
             }
         }
-        removeObjVar(self, VENDOR_CONTAINER_LIST_OBJVAR);
-        messageTo(self, "handleInitializeVendor", null, 10, false);
     }
 
 }
