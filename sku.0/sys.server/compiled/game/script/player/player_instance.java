@@ -691,6 +691,7 @@ public class player_instance extends script.base_script
         {
             count = params.getInt("tokenCount");
         }
+        final boolean flawlessHoth = tokenIndex == 5 && count == 9;
         float multiplier = utils.stringToFloat(getConfigSetting("GameServer", "heroicTokenBonus"));
         if (multiplier > 1)
         {
@@ -715,7 +716,7 @@ public class player_instance extends script.base_script
         pp = prose.setDI(pp, count);
         pp = prose.setTT(pp, new string_id("static_item_n", trial.HEROIC_TOKENS[tokenIndex]));
         sendSystemMessageProse(self, pp);
-        if (tokenIndex == 5 && count == 9)
+        if (flawlessHoth)
         {
             badge.grantBadge(self, "champion_of_hoth");
             obj_id[] rewards = new obj_id[1];
