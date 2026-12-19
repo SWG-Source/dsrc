@@ -229,6 +229,8 @@ public class pet_lib extends script.base_script
         setUpPetControlDevice(petControlDevice, pet);
         if (creatureName.startsWith("officer_reinforcement_"))
         {
+            // Keep the original tier key on the device. The saved model selects its weapon profile on recall.
+            setObjVar(petControlDevice, "pet.creatureName", getStringObjVar(pet, "creature_type"));
             setObjVar(petControlDevice, OFFICER_FACTION, factions.getFactionFlag(master));
             // Retain the actual variant selected when the reinforcement arrived.
             String template = getTemplateName(pet);

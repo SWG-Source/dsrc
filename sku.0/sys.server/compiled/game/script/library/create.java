@@ -470,7 +470,21 @@ public class create extends script.base_script
     public static void initializeCreature(obj_id creature, String creatureName, dictionary creatureDict, int level) throws InterruptedException
     {
         LOGC(aiLoggingEnabled(creature), "debug_ai", ("########## create::initializeCreature() BEGIN ai(" + creature + ") creatureName(" + creatureName + ") ##########"));
-        setCreatureName(creature, creatureName);
+        // The AI controller loads weapons from the row name, independently of creatureDict.
+        String profile = creatureName;
+        if (creatureName.startsWith("officer_reinforcement_"))
+        {
+            String template = getTemplateName(creature);
+            if ((TEMPLATE_PREFIX + "dressed_stormtrooper_m.iff").equals(template))
+            {
+                profile += "_imperial";
+            }
+            else if (template != null && template.startsWith(TEMPLATE_PREFIX + "dressed_rebel_trooper_"))
+            {
+                profile += "_rebel";
+            }
+        }
+        setCreatureName(creature, profile);
         float minScale = creatureDict.getFloat("minScale");
         float maxScale = creatureDict.getFloat("maxScale");
         float baseScale = getScale(creature);
