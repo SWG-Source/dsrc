@@ -1,0 +1,49 @@
+@base object/draft_schematic/clothing/base_artisan_clothing_schematic.iff
+
+@class draft_schematic_object_template 7
+
+itemsPerContainer = 0
+craftedObjectTemplate = "object/tangible/wearables/backpack/back_love_day_11_hue_wings.iff"
+slots = [
+	[
+	optional = false,
+	name = "craft_clothing_ingredients_n" "strap_pad",
+	options = [
+		[ingredientType = IT_resourceClass, ingredients = [[name = "craft_clothing_ingredients_n" "strap_pad", ingredient = "hide", count = 6]], complexity = 0, skillCommand = "unskilled"]],
+	optionalSkillCommand = "",
+	complexity = 0,
+	appearance = "" ],
+	[
+	optional = false,
+	name = "craft_clothing_ingredients_n" "strap_adjustment",
+	options = [
+		[ingredientType = IT_resourceClass, ingredients = [[name = "craft_clothing_ingredients_n" "strap_adjustment", ingredient = "metal", count = 6]], complexity = 0, skillCommand = "unskilled"]],
+	optionalSkillCommand = "",
+	complexity = 0,
+	appearance = "" ],
+	[
+	optional = false,
+	name = "craft_clothing_ingredients_n" "lightweight_frame",
+	options = [
+		[ingredientType = IT_resourceClass, ingredients = [[name = "craft_clothing_ingredients_n" "lightweight_frame", ingredient = "bone_avian_endor", count = 10]], complexity = 0, skillCommand = "unskilled"]],
+	optionalSkillCommand = "",
+	complexity = 0,
+	appearance = "" ],
+	[
+	optional = false,
+	name = "craft_clothing_ingredients_n" "synthetic_feathers",
+	options = [
+		[ingredientType = IT_resourceClass, ingredients = [[name = "craft_clothing_ingredients_n" "synthetic_feathers", ingredient = "petrochem_inert_polymer", count = 50]], complexity = 0, skillCommand = "unskilled"]],
+	optionalSkillCommand = "",
+	complexity = 0,
+	appearance = "" ]]
+skillCommands = ["unskilled"]
+manufactureScripts = [ "systems.crafting.clothing.skill.crafting_clothing_artisan_novice" ]
+
+@class intangible_object_template 1
+
+@class object_template 8
+
+complexity = 15
+sharedTemplate = "object/draft_schematic/clothing/shared_clothing_backpack_efol_wings.iff"
+volume = 1

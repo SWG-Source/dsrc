@@ -1,0 +1,64 @@
+@base object/draft_schematic/furniture/furniture_base.iff
+
+@class draft_schematic_object_template 7
+
+itemsPerContainer = 0
+craftedObjectTemplate = "object/tangible/furniture/all/frn_all_bed_efol.iff"
+slots = [
+	[
+	optional = false,
+	name = "craft_furniture_ingredients_n" "frame",
+	options = [
+		[ingredientType = IT_resourceClass, ingredients = [[name = "craft_furniture_ingredients_n" "frame", ingredient = "wood_deciduous_endor", count = 150]], complexity = 0, skillCommand = "unskilled"]],
+	optionalSkillCommand = "",
+	complexity = 0,
+	appearance = "" ],
+	[
+	optional = false,
+	name = "craft_furniture_ingredients_n" "mattress",
+	options = [
+		[ingredientType = IT_resourceClass, ingredients = [[name = "craft_furniture_ingredients_n" "mattress", ingredient = "hide_wooly_endor", count = 250]], complexity = 0, skillCommand = "unskilled"]],
+	optionalSkillCommand = "",
+	complexity = 0,
+	appearance = "" ],
+	[
+	optional = false,
+	name = "craft_furniture_ingredients_n" "head_base",
+	options = [
+		[ingredientType = IT_resourceClass, ingredients = [[name = "craft_furniture_ingredients_n" "head_base", ingredient = "softwood_conifer_endor", count = 50]], complexity = 0, skillCommand = "unskilled"]],
+	optionalSkillCommand = "",
+	complexity = 0,
+	appearance = "" ],
+	[
+	optional = false,
+	name = "craft_furniture_ingredients_n" "quilting",
+	options = [
+		[ingredientType = IT_resourceClass, ingredients = [[name = "craft_furniture_ingredients_n" "quilting", ingredient = "fiberplast_endor", count = 100]], complexity = 0, skillCommand = "unskilled"]],
+	optionalSkillCommand = "",
+	complexity = 0,
+	appearance = "" ],
+	[
+	optional = false,
+	name = "craft_furniture_ingredients_n" "netting",
+	options = [
+		[ingredientType = IT_resourceClass, ingredients = [[name = "craft_furniture_ingredients_n" "netting", ingredient = "petrochem_inert_polymer", count = 200]], complexity = 0, skillCommand = "unskilled"]],
+	optionalSkillCommand = "",
+	complexity = 0,
+	appearance = "" ],
+	[
+	optional = false,
+	name = "craft_furniture_ingredients_n" "dejarik_accents",
+	options = [
+		[ingredientType = IT_resourceClass, ingredients = [[name = "craft_furniture_ingredients_n" "dejarik_accents", ingredient = "fruit_flowers_endor", count = 14]], complexity = 0, skillCommand = "unskilled"]],
+	optionalSkillCommand = "",
+	complexity = 0,
+	appearance = "" ]]
+skillCommands = ["unskilled"]
+
+@class intangible_object_template 1
+
+@class object_template 8
+
+complexity = 15
+sharedTemplate = "object/draft_schematic/furniture/shared_furniture_bed_efol.iff"
+volume = 1

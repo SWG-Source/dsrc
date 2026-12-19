@@ -1,0 +1,40 @@
+@base object/draft_schematic/furniture/furniture_base.iff
+
+@class draft_schematic_object_template 7
+
+itemsPerContainer = 0
+craftedObjectTemplate = "object/tangible/furniture/efol/armoire_efol.iff"
+slots = [
+	[
+	optional = false,
+	name = "craft_furniture_ingredients_n" "frame",
+	options = [
+		[ingredientType = IT_resourceClass, ingredients = [[name = "craft_furniture_ingredients_n" "frame", ingredient = "wood_deciduous_endor", count = 250]], complexity = 0, skillCommand = "unskilled"]],
+	optionalSkillCommand = "",
+	complexity = 0,
+	appearance = "" ],
+	[
+	optional = false,
+	name = "craft_furniture_ingredients_n" "panelling",
+	options = [
+		[ingredientType = IT_resourceClass, ingredients = [[name = "craft_furniture_ingredients_n" "panelling", ingredient = "softwood_conifer_endor", count = 160]], complexity = 0, skillCommand = "unskilled"]],
+	optionalSkillCommand = "",
+	complexity = 0,
+	appearance = "" ],
+	[
+	optional = false,
+	name = "craft_furniture_ingredients_n" "doors",
+	options = [
+		[ingredientType = IT_resourceClass, ingredients = [[name = "craft_furniture_ingredients_n" "doors", ingredient = "softwood_evergreen_endor", count = 25]], complexity = 0, skillCommand = "unskilled"]],
+	optionalSkillCommand = "",
+	complexity = 0,
+	appearance = "" ]]
+skillCommands = ["unskilled"]
+
+@class intangible_object_template 1
+
+@class object_template 8
+
+complexity = 15
+sharedTemplate = "object/draft_schematic/furniture/shared_furniture_armoire_efol.iff"
+volume = 1
