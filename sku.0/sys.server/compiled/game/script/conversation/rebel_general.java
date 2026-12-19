@@ -1108,6 +1108,17 @@ public class rebel_general extends script.base_script
             chat.chat(npc, player, new string_id(c_stringFile, "s_108"));
             return SCRIPT_CONTINUE;
         }
+        if (groundquests.isQuestActive(player, gcw.GCW_ENTERTAIN_FATIGUE)
+                && groundquests.isTaskActive(player, gcw.GCW_ENTERTAIN_FATIGUE, "returnCureFatigue")
+                && rebel_general_condition_isPlayerRebel(player, npc)
+                && rebel_general_condition_generalIsRebel(player, npc)
+                && ("gcw_city_offensive_rebel_general".equals(getCreatureName(npc))
+                    || "gcw_planet_base_rebel_officer".equals(getCreatureName(npc))))
+        {
+            groundquests.completeTask(player, gcw.GCW_ENTERTAIN_FATIGUE, "returnCureFatigue");
+            chat.chat(npc, player, new string_id(c_stringFile, "s_128"));
+            return SCRIPT_CONTINUE;
+        }
         if (rebel_general_condition_isPlayerNeutral(player, npc))
         {
             string_id message = new string_id(c_stringFile, "s_44");

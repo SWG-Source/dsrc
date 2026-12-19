@@ -1142,6 +1142,17 @@ public class imperial_general extends script.base_script
             chat.chat(npc, player, new string_id(c_stringFile, "s_117"));
             return SCRIPT_CONTINUE;
         }
+        if (groundquests.isQuestActive(player, gcw.GCW_ENTERTAIN_FATIGUE)
+                && groundquests.isTaskActive(player, gcw.GCW_ENTERTAIN_FATIGUE, "returnCureFatigue")
+                && imperial_general_condition_isPlayerImperial(player, npc)
+                && imperial_general_condition_generalIsImperial(player, npc)
+                && ("gcw_city_offensive_imperial_general".equals(getCreatureName(npc))
+                    || "gcw_planet_base_imperial_officer".equals(getCreatureName(npc))))
+        {
+            groundquests.completeTask(player, gcw.GCW_ENTERTAIN_FATIGUE, "returnCureFatigue");
+            chat.chat(npc, player, new string_id(c_stringFile, "s_137"));
+            return SCRIPT_CONTINUE;
+        }
         if (imperial_general_condition_isPlayerNeutral(player, npc))
         {
             string_id message = new string_id(c_stringFile, "s_25");
