@@ -9,6 +9,7 @@ import java.util.Vector;
 import script.base_script;
 
 import script.library.ai_lib;
+import script.library.badge;
 import script.library.chat;
 import script.library.conversation;
 import script.library.groundquests;
@@ -2306,6 +2307,14 @@ public class wod_rubina extends script.base_script
             return SCRIPT_OVERRIDE;
         }
         wod_rubina_normalizeFavor(player);
+        if (wod_rubina_condition_NSFull(player, npc))
+        {
+            badge.grantBadge(player, "bdg_wod_ns_trust");
+        }
+        else if (wod_rubina_condition_SMFull(player, npc))
+        {
+            badge.grantBadge(player, "bdg_wod_sm_trust");
+        }
         if (wod_rubina_condition_onReturnWalkabout2(player, npc))
         {
             string_id message = new string_id(c_stringFile, "npc_intro_greeting");
