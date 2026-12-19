@@ -82,10 +82,8 @@ public class combat_supply_drop_controller extends script.base_script
         obj_id crate = createObject("object/tangible/container/drum/supply_drop_crate.iff", loc);
         utils.setScriptVar(crate, "supply_drop.crateOwner", owner);
         attachScript(crate, "systems.combat.combat_supply_drop_crate");
-        String itemString = "";
-        switch (supplyId)
+        if (supplyId == 0)
         {
-            case 0:
             static_item.createNewItemFunction("item_stimpack_a_02_01", crate);
             static_item.createNewItemFunction("item_stimpack_a_02_01", crate);
             static_item.createNewItemFunction("weapon_npe_grenade_frag_02_01", crate);
@@ -108,49 +106,23 @@ public class combat_supply_drop_controller extends script.base_script
                 int r = rand(0, (foodItems.length - 1));
                 static_item.createNewItemFunction(foodItems[r], crate);
             }
-            break;
-            case 1:
-            itemString = "item_off_temp_stimpack_02_01";
-            break;
-            case 2:
-            itemString = "item_off_temp_stimpack_02_02";
-            break;
-            case 3:
-            itemString = "item_off_temp_stimpack_02_03";
-            break;
-            case 4:
-            itemString = "item_off_temp_stimpack_02_04";
-            break;
-            case 5:
-            itemString = "item_off_temp_stimpack_02_05";
-            break;
-            case 6:
-            itemString = "item_off_temp_stimpack_02_06";
-            break;
-            case 7:
-            itemString = "item_off_temp_tactical_buff_02_01";
-            break;
-            case 8:
-            itemString = "item_off_temp_tactical_buff_02_02";
-            break;
-            case 9:
-            itemString = "item_off_temp_tactical_buff_02_03";
-            break;
-            case 10:
-            itemString = "item_off_temp_tactical_buff_02_04";
-            break;
-            case 11:
-            itemString = "item_off_temp_tactical_buff_02_05";
-            break;
-            case 12:
-            itemString = "item_off_temp_tactical_buff_02_06";
-            break;
         }
-        if (supplyId > 0 && supplyId <= 12 && (itemString != null || !itemString.equals("")))
+        else if (supplyId >= 1 && supplyId <= 12)
         {
+            // Medical ranks use IDs 1-6. Keep existing tactical-only IDs 7-12 for drops in flight.
+            boolean medical = supplyId <= 6;
+            boolean tactical = !medical || hasSkill(owner, "expertise_of_tactical_sup_1");
+            int rank = medical ? supplyId : supplyId - 6;
             for (int i = 0; i < GROUP_SIZE; i++)
             {
-                static_item.createNewItemFunction(itemString, crate);
+                if (medical)
+                {
+                    static_item.createNewItemFunction("item_off_temp_stimpack_02_0" + rank, crate);
+                }
+                if (tactical)
+                {
+                    static_item.createNewItemFunction("item_off_temp_tactical_buff_02_0" + rank, crate);
+                }
             }
         }
         dictionary d = new dictionary();
