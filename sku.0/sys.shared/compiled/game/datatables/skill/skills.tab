@@ -1764,10 +1764,10 @@ expertise_sm_general_hair_trigger_1	expertise_sm_general_gun_oil_1									exper
 expertise_sm_general_hair_trigger_2	expertise_sm_general_hair_trigger_1																					expertise_action_line_sm_dm=4			0	
 expertise_sm_general_hair_trigger_3	expertise_sm_general_hair_trigger_2																					expertise_action_line_sm_dm=4			0	
 expertise_sm_general_hair_trigger_4	expertise_sm_general_hair_trigger_3																					expertise_action_line_sm_dm=4			0	
-expertise_sm_general_switcheroo_1	expertise_sm_general_elbow_grease_1									expertise_sm_general_elbow_grease_1												expertise_glancing_blow_melee_defense=2			0	
-expertise_sm_general_switcheroo_2	expertise_sm_general_switcheroo_1																					expertise_glancing_blow_melee_defense=2			0	
-expertise_sm_general_switcheroo_3	expertise_sm_general_switcheroo_2																					expertise_glancing_blow_melee_defense=2			0	
-expertise_sm_general_switcheroo_4	expertise_sm_general_switcheroo_3																					expertise_glancing_blow_melee_defense=2			0	
+expertise_sm_general_switcheroo_1	expertise_sm_general_elbow_grease_1									expertise_sm_general_elbow_grease_1												expertise_critical_hit_reduction=1,expertise_glancing_blow_melee_defense=2			0	
+expertise_sm_general_switcheroo_2	expertise_sm_general_switcheroo_1																					expertise_critical_hit_reduction=1,expertise_glancing_blow_melee_defense=2			0	
+expertise_sm_general_switcheroo_3	expertise_sm_general_switcheroo_2																					expertise_critical_hit_reduction=1,expertise_glancing_blow_melee_defense=2			0	
+expertise_sm_general_switcheroo_4	expertise_sm_general_switcheroo_3																					expertise_critical_hit_reduction=1,expertise_glancing_blow_melee_defense=2			0	
 expertise_sm_general_off_the_cuff_1	expertise																				sm_off_the_cuff				0	
 expertise_sm_general_meager_fortune_1	expertise_sm_general_spot_a_sucker_1									expertise_sm_general_spot_a_sucker_1												expertise_spot_a_sucker_critical_decrease=50			0	
 expertise_sm_general_lined_pockets_1	expertise_sm_general_hidden_padding_2									expertise_sm_general_hidden_padding_2												expertise_overridable_protection_generic=1475			0	
@@ -1788,10 +1788,10 @@ expertise_sm_general_one_two_pummel_2	expertise_sm_general_one_two_pummel_1					
 expertise_sm_general_one_two_pummel_3	expertise_sm_general_one_two_pummel_2																					expertise_sm_melee_proc=4			0	
 expertise_sm_general_one_two_pummel_4	expertise_sm_general_one_two_pummel_3																					expertise_sm_melee_proc=4			0	
 expertise_sm_general_end_of_the_line_1	expertise_sm_general_double_deal_2									expertise_sm_general_double_deal_2											sm_end_of_the_line				0	
-expertise_sm_general_poor_prospect_1	expertise_sm_general_wretched_fate_1									expertise_sm_general_wretched_fate_1												expertise_spot_a_sucker_damage_decrease_chance=20			0	
-expertise_sm_general_poor_prospect_2	expertise_sm_general_poor_prospect_1																					expertise_spot_a_sucker_damage_decrease_chance=20			0	
-expertise_sm_general_idiot_proof_plan_1	expertise																					damage_decrease_percentage=2			0	
-expertise_sm_general_idiot_proof_plan_2	expertise_sm_general_idiot_proof_plan_1																					damage_decrease_percentage=2			0	
+expertise_sm_general_poor_prospect_1	expertise_sm_general_wretched_fate_1									expertise_sm_general_wretched_fate_1												expertise_spot_a_sucker_damage_decrease_chance=25			0	
+expertise_sm_general_poor_prospect_2	expertise_sm_general_poor_prospect_1																					expertise_spot_a_sucker_damage_decrease_chance=25			0	
+expertise_sm_general_idiot_proof_plan_1	expertise																					damage_decrease_percentage=3			0	
+expertise_sm_general_idiot_proof_plan_2	expertise_sm_general_idiot_proof_plan_1																					damage_decrease_percentage=3			0	
 expertise_sm_general_break_the_deal_1	expertise_sm_general_hammer_fanning_4			1						expertise_sm_general_hammer_fanning_4											sm_break_the_deal				0	
 expertise_sm_general_bad_odds_1	expertise_sm_general_one_two_pummel_4			1						expertise_sm_general_one_two_pummel_4											sm_bad_odds_1				0	
 expertise_sm_general_narrow_escape_1	expertise																				sm_narrow_escape_1				0	
