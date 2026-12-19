@@ -38,7 +38,7 @@ public class chief extends script.base_script
             if (getIntendedTarget(speaker) == self)
             {
                 boolean granted = false;
-                for (int year = 2009; year <= 2010; ++year)
+                for (int year = 2009; year <= 2011; ++year)
                 {
                     String quest = "loveday_flowers_" + year;
                     if (holiday.loveDayQuestAvailable(quest) && !groundquests.isQuestActiveOrComplete(speaker, quest))
