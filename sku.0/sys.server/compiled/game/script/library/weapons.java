@@ -2294,14 +2294,23 @@ public class weapons extends script.base_script
         setObjVar(newSchem, "loot_schematic.schematic", "object/draft_schematic/weapon/appearance/" + schemName + ".iff");
         setObjVar(newSchem, "loot_schematic.uses", 1);
         setObjVar(newSchem, "loot_schematic.skill_req", "class_munitions_phase1_master");
-        obj_id bioLink = getBioLink(weapon);
-        if (isIdValid(bioLink))
+        // GU17.7 exempts the five Restuss rewards, including older restricted copies.
+        String itemName = getStaticItemName(weapon);
+        if (!"weapon_mandalorian_sword_04_01".equals(itemName)
+                && !"weapon_mandalorian_pistol_04_01".equals(itemName)
+                && !"weapon_mandalorian_carbine_04_01".equals(itemName)
+                && !"weapon_mandalorian_rifle_04_01".equals(itemName)
+                && !"weapon_mandalorian_heavy_04_01".equals(itemName))
         {
-            setBioLink(newSchem, bioLink);
-        }
-        if (utils.isItemNoDrop(weapon))
-        {
-            setBioLink(newSchem, player);
+            obj_id bioLink = getBioLink(weapon);
+            if (isIdValid(bioLink))
+            {
+                setBioLink(newSchem, bioLink);
+            }
+            if (utils.isItemNoDrop(weapon))
+            {
+                setBioLink(newSchem, player);
+            }
         }
         attachScript(newSchem, "item.loot_schematic.loot_schematic");
         CustomerServiceLog("new_weapon_conversion", "Weapon(" + weapon + ") about to be destroyed on player " + getFirstName(player) + "(" + player + ") because it was converted into schematic " + schemName + "(" + newSchem + ")");
