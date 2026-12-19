@@ -1547,14 +1547,14 @@ expertise_bh_taunt_1	expertise																				bh_taunt_1				0
 expertise_bh_fumble_1	expertise_bh_taunt_1									expertise_bh_taunt_1											bh_fumble_1				0	
 expertise_bh_stun_1	expertise																				bh_stun_1				0	
 expertise_bh_prescience	expertise_bh_fumble_1									expertise_bh_fumble_1											bh_prescience				0	
-expertise_bh_absorbtion_1	expertise																					expertise_innate_protection_kinetic=125			0	
-expertise_bh_absorbtion_2	expertise_bh_absorbtion_1																					expertise_innate_protection_kinetic=125			0	
-expertise_bh_absorbtion_3	expertise_bh_absorbtion_2																					expertise_innate_protection_kinetic=125			0	
-expertise_bh_absorbtion_4	expertise_bh_absorbtion_3																					expertise_innate_protection_kinetic=125			0	
-expertise_bh_deflection_1	expertise_bh_absorbtion_4									expertise_bh_absorbtion_4												expertise_innate_protection_energy=250			0	
-expertise_bh_deflection_2	expertise_bh_deflection_1																					expertise_innate_protection_energy=250			0	
-expertise_bh_deflection_3	expertise_bh_deflection_2																					expertise_innate_protection_energy=250			0	
-expertise_bh_deflection_4	expertise_bh_deflection_3																					expertise_innate_protection_energy=250			0	
+expertise_bh_absorbtion_1	expertise																					expertise_innate_protection_all=125			0	
+expertise_bh_absorbtion_2	expertise_bh_absorbtion_1																					expertise_innate_protection_all=125			0	
+expertise_bh_absorbtion_3	expertise_bh_absorbtion_2																					expertise_innate_protection_all=125			0	
+expertise_bh_absorbtion_4	expertise_bh_absorbtion_3																					expertise_innate_protection_all=125			0	
+expertise_bh_deflection_1	expertise_bh_absorbtion_4									expertise_bh_absorbtion_4												expertise_innate_protection_all=250			0	
+expertise_bh_deflection_2	expertise_bh_deflection_1																					expertise_innate_protection_all=250			0	
+expertise_bh_deflection_3	expertise_bh_deflection_2																					expertise_innate_protection_all=250			0	
+expertise_bh_deflection_4	expertise_bh_deflection_3																					expertise_innate_protection_all=250			0	
 expertise_bh_shields_1	expertise_bh_deflection_4									expertise_bh_deflection_4											bh_shields_1				0	
 expertise_bh_amb_act_1	expertise																					expertise_action_line_dm_crit=5			0	
 expertise_bh_amb_act_2	expertise_bh_amb_act_1																					expertise_action_line_dm_crit=5			0	
@@ -1614,21 +1614,21 @@ expertise_bh_rifle_dam_1	expertise																					expertise_damage_weapon_0
 expertise_bh_rifle_dam_2	expertise_bh_rifle_dam_1																					expertise_damage_weapon_0=3			0	
 expertise_bh_sniper_1	expertise_bh_rifle_dam_2									expertise_bh_rifle_dam_2											bh_sniper_1				0	
 expertise_bh_cover_1	expertise_bh_sniper_1									expertise_bh_sniper_1											bh_cover_1				0	
-expertise_bh_armor_kin_1	expertise																					expertise_innate_protection_kinetic=250			0	
-expertise_bh_armor_kin_2	expertise_bh_armor_kin_1																					expertise_innate_protection_kinetic=250			0	
-expertise_bh_armor_kin_3	expertise_bh_armor_kin_2																					expertise_innate_protection_kinetic=250			0	
-expertise_bh_armor_kin_4	expertise_bh_armor_kin_3																					expertise_innate_protection_kinetic=250			0	
-expertise_bh_armor_mgb_1	expertise																					expertise_armorset_melee_block_2=1			0	
-expertise_bh_armor_mgb_2	expertise_bh_armor_mgb_1																					expertise_armorset_melee_block_2=1			0	
-expertise_bh_armor_mgb_3	expertise_bh_armor_mgb_2																					expertise_armorset_melee_block_2=1			0	
+expertise_bh_armor_kin_1	expertise																					expertise_innate_protection_kinetic=500			0	
+expertise_bh_armor_kin_2	expertise_bh_armor_kin_1																					expertise_innate_protection_kinetic=500			0	
+expertise_bh_armor_kin_3	expertise_bh_armor_kin_2																					expertise_innate_protection_kinetic=500			0	
+expertise_bh_armor_kin_4	expertise_bh_armor_kin_3																					expertise_innate_protection_kinetic=500			0	
+expertise_bh_armor_mgb_1	expertise																					expertise_dodge=2			0	
+expertise_bh_armor_mgb_2	expertise_bh_armor_mgb_1																					expertise_dodge=2			0	
+expertise_bh_armor_mgb_3	expertise_bh_armor_mgb_2																					expertise_dodge=2			0	
 expertise_bh_armor_sprint_1	expertise																				bh_armor_sprint_1				0	
 expertise_bh_armor_eng_1	expertise																					expertise_innate_protection_energy=500			0	
 expertise_bh_armor_eng_2	expertise_bh_armor_eng_1																					expertise_innate_protection_energy=500			0	
 expertise_bh_armor_eng_3	expertise_bh_armor_eng_2																					expertise_innate_protection_energy=500			0	
 expertise_bh_armor_eng_4	expertise_bh_armor_eng_3																					expertise_innate_protection_energy=500			0	
-expertise_bh_armor_rgb_1	expertise																					expertise_armorset_ranged_dodge_2=1			0	
-expertise_bh_armor_rgb_2	expertise_bh_armor_rgb_1																					expertise_armorset_ranged_dodge_2=1			0	
-expertise_bh_armor_rgb_3	expertise_bh_armor_rgb_2																					expertise_armorset_ranged_dodge_2=1			0	
+expertise_bh_armor_rgb_1	expertise																					expertise_critical_hit_reduction=2			0	
+expertise_bh_armor_rgb_2	expertise_bh_armor_rgb_1																					expertise_critical_hit_reduction=2			0	
+expertise_bh_armor_rgb_3	expertise_bh_armor_rgb_2																					expertise_critical_hit_reduction=2			0	
 expertise_bh_survival_instinct_1	expertise																					expertise_cooldown_line_sh=20			0	
 expertise_bh_survival_instinct_2	expertise_bh_survival_instinct_1																					expertise_cooldown_line_sh=20			0	
 expertise_bh_armor_duelist_1	expertise																				bh_armor_duelist_1				0	
