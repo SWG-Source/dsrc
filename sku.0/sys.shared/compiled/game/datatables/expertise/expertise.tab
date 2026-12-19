@@ -768,10 +768,10 @@ expertise_en_conditioned_vessel_1	22	2	2	1			entertainer
 expertise_en_conditioned_vessel_2	22	2	2	2			entertainer
 expertise_en_conditioned_vessel_3	22	2	2	3			entertainer
 expertise_en_conditioned_vessel_4	22	2	2	4			entertainer
-expertise_en_thought_as_action_1	22	2	3	1			entertainer
-expertise_en_thought_as_action_2	22	2	3	2			entertainer
-expertise_en_thought_as_action_3	22	2	3	3			entertainer
-expertise_en_thought_as_action_4	22	2	3	4			entertainer
+expertise_en_thought_as_action_1	22	3	5	1			entertainer
+expertise_en_thought_as_action_2	22	3	5	2			entertainer
+expertise_en_thought_as_action_3	22	3	5	3			entertainer
+expertise_en_thought_as_action_4	22	3	5	4			entertainer
 expertise_en_folded_inward_1	22	2	5	1			entertainer
 expertise_en_folded_inward_2	22	2	5	2			entertainer
 expertise_en_folded_inward_3	22	2	5	3			entertainer
