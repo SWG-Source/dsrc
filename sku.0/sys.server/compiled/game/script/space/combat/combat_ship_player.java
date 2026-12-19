@@ -1134,7 +1134,7 @@ public class combat_ship_player extends script.base_script
         zoneToCommand(self);
         return SCRIPT_CONTINUE;
     }
-    // The pilot can relaunch the same ship before a queued five-second tick arrives.
+    // The pilot can relaunch the same ship before a queued declaration tick arrives.
     private dictionary newDeclarationRequest(obj_id ship) throws InterruptedException
     {
         int sequence = utils.getIntScriptVar(ship, "space.declarationSequence") + 1;
@@ -1142,6 +1142,8 @@ public class combat_ship_player extends script.base_script
         dictionary request = new dictionary();
         request.put("ship", ship);
         request.put("sequence", sequence);
+        request.put("origin", getLocation(ship));
+        request.put("startedAtMs", System.currentTimeMillis());
         return request;
     }
     private boolean isCurrentDeclaration(obj_id ship, dictionary request) throws InterruptedException
@@ -1149,6 +1151,38 @@ public class combat_ship_player extends script.base_script
         return isIdValid(ship) && request != null && request.getObjId("ship") == ship
                 && request.getInt("sequence") == utils.getIntScriptVar(ship, "space.declarationSequence")
                 && request.containsKey("tick") == utils.hasScriptVar(ship, "space.goOvert");
+    }
+    private boolean declarationStationary(obj_id pilot, obj_id ship, dictionary request) throws InterruptedException
+    {
+        location origin = request.getLocation("origin");
+        if (origin != null && getShipCurrentSpeed(ship) == 0.0f && origin.equals(getLocation(ship)))
+        {
+            return true;
+        }
+        sendSystemMessage(pilot, "Aborting registration. The registration process requires you remain in place.", null);
+        if (utils.hasScriptVar(ship, "space.goOvert"))
+        {
+            utils.removeScriptVar(ship, "space.goOvert");
+            pvpPrepareToBeNeutral(ship);
+        }
+        return false;
+    }
+    // Poll on subsequent server frames. Whole-second queued delays can accumulate
+    // extra time, so the original request determines the end of the standstill.
+    public int watchDeclarationMovement(obj_id self, dictionary params) throws InterruptedException
+    {
+        obj_id ship = space_transition.getContainingShip(self);
+        if (!isCurrentDeclaration(ship, params) || !declarationStationary(self, ship, params))
+        {
+            return SCRIPT_CONTINUE;
+        }
+        if (System.currentTimeMillis() - params.getLong("startedAtMs") < 30000L)
+        {
+            messageTo(self, "watchDeclarationMovement", params, 0.1f, false);
+            return SCRIPT_CONTINUE;
+        }
+        return "rebel".equals(utils.getStringScriptVar(ship, "space.goOvert"))
+                ? spacePvpRebel(self, params) : spacePvpImperial(self, params);
     }
     public int spacePvpRebel(obj_id self, dictionary params) throws InterruptedException
     {
@@ -1184,49 +1218,23 @@ public class combat_ship_player extends script.base_script
             sendSystemMessage(self, "Your are already registered as a Special Forces pilot.", null);
             return SCRIPT_CONTINUE;
         }
+        if (!params.containsKey("tick") && !declarationStationary(self, ship, params))
+        {
+            return SCRIPT_CONTINUE;
+        }
         if (!utils.hasScriptVar(ship, "space.goOvert"))
         {
-            int st = getGameTime();
-            int counter = 1;
-            utils.setScriptVar(ship, "space.goOvertCounter", counter);
-            utils.setScriptVar(ship, "space.goOvertStartTime", st);
             utils.setScriptVar(ship, "space.goOvert", "rebel");
             pvpPrepareToBeDeclared(ship);
             sendSystemMessage(self, "Registering the ship's allegiance as Special Forces with the Rebel Navy.", null);
             sendSystemMessage(self, "The process requires that your ship be at a standstill.", null);
             params.put("tick", true);
-            messageTo(self, "spacePvpRebel", params, 5, false);
+            messageTo(self, "watchDeclarationMovement", params, 0.1f, false);
             return SCRIPT_CONTINUE;
         }
-        if (!utils.hasScriptVar(ship, "space.goOvertCounter"))
-        {
-            utils.removeScriptVar(ship, "space.goOvertStartTimer");
-            utils.removeScriptVar(ship, "space.goOvert");
-            pvpPrepareToBeNeutral(ship);
-            return SCRIPT_CONTINUE;
-        }
-        int counter = utils.getIntScriptVar(ship, "space.goOvertCounter");
-        if (counter < 6)
-        {
-            float speed = space_pilot_command.getShipCurrentSpeed(ship);
-            if (speed > 10.0f)
-            {
-                sendSystemMessage(self, "Aborting registration. The registration process requires you remain in place.", null);
-                utils.removeScriptVar(ship, "space.goOvertStartTimer");
-                utils.removeScriptVar(ship, "space.goOvert");
-                pvpPrepareToBeNeutral(ship);
-                return SCRIPT_CONTINUE;
-            }
-            counter = counter + 1;
-            utils.setScriptVar(ship, "space.goOvertCounter", counter);
-            messageTo(self, "spacePvpRebel", params, 5, false);
-            return SCRIPT_CONTINUE;
-        }
-        int startTime = utils.getIntScriptVar(ship, "space.goOvertStartTime");
         String faction = utils.getStringScriptVar(ship, "space.goOvert");
         if (faction.equals("imperial"))
         {
-            utils.removeScriptVar(ship, "space.goOvertStartTimer");
             utils.removeScriptVar(ship, "space.goOvert");
             pvpPrepareToBeNeutral(ship);
             sendSystemMessage(self, "Your ship is already being registered as Special Forces with the Empire.", null);
@@ -1236,7 +1244,6 @@ public class combat_ship_player extends script.base_script
         setObjVar(ship, "spaceFaction.FactionOverride", (370444368));
         setObjVar(ship, "spaceFaction.overt", 1);
         messageTo(ship, "checkSpacePVPStatus", null, 15, false);
-        utils.removeScriptVar(ship, "space.goOvertStartTimer");
         utils.removeScriptVar(ship, "space.goOvert");
         CustomerServiceLog("space_commands", "Player " + self + " in ship " + ship + " has been flagged as Rebel Special Forces");
         return SCRIPT_CONTINUE;
@@ -1275,49 +1282,23 @@ public class combat_ship_player extends script.base_script
             sendSystemMessage(self, "Your are already registered as a Special Forces pilot.", null);
             return SCRIPT_CONTINUE;
         }
+        if (!params.containsKey("tick") && !declarationStationary(self, ship, params))
+        {
+            return SCRIPT_CONTINUE;
+        }
         if (!utils.hasScriptVar(ship, "space.goOvert"))
         {
-            int st = getGameTime();
-            int counter = 1;
-            utils.setScriptVar(ship, "space.goOvertCounter", counter);
-            utils.setScriptVar(ship, "space.goOvertStartTime", st);
             utils.setScriptVar(ship, "space.goOvert", "imperial");
             pvpPrepareToBeDeclared(ship);
             sendSystemMessage(self, "Registering the ship's allegiance as Special Forces with the Imperial Navy.", null);
             sendSystemMessage(self, "The process requires that your ship be at a standstill.", null);
             params.put("tick", true);
-            messageTo(self, "spacePvpImperial", params, 5, false);
+            messageTo(self, "watchDeclarationMovement", params, 0.1f, false);
             return SCRIPT_CONTINUE;
         }
-        if (!utils.hasScriptVar(ship, "space.goOvertCounter"))
-        {
-            utils.removeScriptVar(ship, "space.goOvertStartTimer");
-            utils.removeScriptVar(ship, "space.goOvert");
-            pvpPrepareToBeNeutral(ship);
-            return SCRIPT_CONTINUE;
-        }
-        int counter = utils.getIntScriptVar(ship, "space.goOvertCounter");
-        if (counter < 6)
-        {
-            float speed = space_pilot_command.getShipCurrentSpeed(ship);
-            if (speed > 10.0f)
-            {
-                sendSystemMessage(self, "Aborting registration. The registration process requires you remain in place.", null);
-                utils.removeScriptVar(ship, "space.goOvertStartTimer");
-                utils.removeScriptVar(ship, "space.goOvert");
-                pvpPrepareToBeNeutral(ship);
-                return SCRIPT_CONTINUE;
-            }
-            counter = counter + 1;
-            utils.setScriptVar(ship, "space.goOvertCounter", counter);
-            messageTo(self, "spacePvpImperial", params, 5, false);
-            return SCRIPT_CONTINUE;
-        }
-        int startTime = utils.getIntScriptVar(ship, "space.goOvertStartTime");
         String faction = utils.getStringScriptVar(ship, "space.goOvert");
         if (faction.equals("rebel"))
         {
-            utils.removeScriptVar(ship, "space.goOvertStartTimer");
             utils.removeScriptVar(ship, "space.goOvert");
             pvpPrepareToBeNeutral(ship);
             sendSystemMessage(self, "Your ship is already being registered as Special Forces with the Rebellion.", null);
@@ -1327,7 +1308,6 @@ public class combat_ship_player extends script.base_script
         setObjVar(ship, "spaceFaction.FactionOverride", (-615855020));
         setObjVar(ship, "spaceFaction.overt", 1);
         messageTo(ship, "checkSpacePVPStatus", null, 15, false);
-        utils.removeScriptVar(ship, "space.goOvertTimer");
         utils.removeScriptVar(ship, "space.goOvert");
         CustomerServiceLog("space_commands", "Player " + self + " in ship " + ship + " has been flagged as Imperial Special Forces");
         return SCRIPT_CONTINUE;
