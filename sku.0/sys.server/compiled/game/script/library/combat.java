@@ -490,6 +490,11 @@ public class combat extends script.base_script
             }
         }
         buffDuration += getExpertiseBuffDurationMods(attacker, actionData, buffName, buffDuration);
+        if ("armor_break".equals(buffName) && actionName != null && actionName.matches("bh_dm_crit_[3-8]")
+                && getEnhancedSkillStatisticModifierUncapped(attacker, "expertise_dm_crit_advanced") > 0)
+        {
+            return buff.applyBuff(defender, attacker, getStringCrc(buffName), buffDuration, buffStrength, 2);
+        }
         return buff.applyBuff(defender, attacker, buffName, buffDuration, buffStrength);
     }
     public static boolean applyAttackerCombatBuffs(obj_id attacker, combat_data actionData) throws InterruptedException

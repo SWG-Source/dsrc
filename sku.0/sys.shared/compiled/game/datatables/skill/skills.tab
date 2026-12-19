@@ -1566,7 +1566,7 @@ expertise_bh_amb_dam_3	expertise_bh_amb_dam_2																					expertise_dama
 expertise_bh_amb_cool_1	expertise																					expertise_cooldown_line_dm_crit=10			0	
 expertise_bh_amb_cool_2	expertise_bh_amb_cool_1																					expertise_cooldown_line_dm_crit=10			0	
 expertise_bh_surprise_1	expertise_bh_amb_cool_2									expertise_bh_amb_cool_2											bh_dm_crit_3				0	
-expertise_bh_amb_dam_cool	expertise_bh_surprise_1									expertise_bh_surprise_1												expertise_damage_line_dm_crit=2,expertise_critical_line_dm_crit=10			0	
+expertise_bh_amb_dam_cool	expertise_bh_surprise_1									expertise_bh_surprise_1												expertise_dm_crit_advanced=1,expertise_critical_line_dm_crit=10			0	
 expertise_bh_man_crit_1	expertise																					expertise_critical_niche_pvp=1,expertise_critical_niche_npc=1			0	
 expertise_bh_man_crit_2	expertise_bh_man_crit_1																					expertise_critical_niche_pvp=1,expertise_critical_niche_npc=1			0	
 expertise_bh_man_crit_3	expertise_bh_man_crit_2																					expertise_critical_niche_pvp=1,expertise_critical_niche_npc=1			0	
