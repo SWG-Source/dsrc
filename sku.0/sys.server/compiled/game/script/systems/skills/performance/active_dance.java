@@ -194,7 +194,8 @@ public class active_dance extends script.base_script
                     messageTo(beast, "doBeastFlourish", null, 0, false);
                 }
             }
-            doAnimationAction(self, "skill_action_" + flourishIndex);
+            // The old dance fall is mapped for both armed and unarmed skill states.
+            doAnimationAction(self, flourishIndex == 9 ? "mistake" : "skill_action_" + flourishIndex);
         }
         performance.performanceTargetedBuffFlourish(self, performance.PERFORMANCE_TYPE_DANCE, 1.0f);
         return SCRIPT_CONTINUE;
