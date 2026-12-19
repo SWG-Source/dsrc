@@ -74,7 +74,7 @@ public class locked_container extends script.base_script
     }
     public void addPlayerToAccess(obj_id container, obj_id player) throws InterruptedException
     {
-        if (!isIdValid(container) || !exists(container) || !isIdValid(player) || !exists(player))
+        if (!isIdValid(container) || !exists(container) || !isIdValid(player))
         {
             return;
         }
@@ -82,7 +82,7 @@ public class locked_container extends script.base_script
     }
     public void removePlayerFromAccess(obj_id container, obj_id player) throws InterruptedException
     {
-        if (!isIdValid(container) || !exists(container) || !isIdValid(player) || !exists(player))
+        if (!isIdValid(container) || !exists(container) || !isIdValid(player))
         {
             return;
         }
