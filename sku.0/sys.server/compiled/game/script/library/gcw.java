@@ -1350,7 +1350,7 @@ public class gcw extends script.base_script
         }
         doGcwPointCsLogging(attacker, pointValue, pointType, information);
         gcwInvasionCreditForGCW(attacker, pointValue);
-        grantGcwPointsToRegion(attacker, pointValue, pointType);
+        grantGcwPointsToRegion(attacker, pointValue, pointType, pvpKill);
     }
     public static void doGcwPointCsLogging(obj_id player, int pointValue, int pointType, String information) throws InterruptedException
     {
@@ -1429,7 +1429,7 @@ public class gcw extends script.base_script
         }
         return regionName;
     }
-    public static void grantGcwPointsToRegion(obj_id player, int pointValue, int pointType) throws InterruptedException
+    private static void grantGcwPointsToRegion(obj_id player, int pointValue, int pointType, boolean pvpKill) throws InterruptedException
     {
         if (!isIdValid(player) || pointValue < 0 || pointType < 0 || pointType >= GCW_POINT_TYPE_MAX)
         {
@@ -1450,16 +1450,20 @@ public class gcw extends script.base_script
         {
             return;
         }
+        // The native score handlers check the same live eligibility used by factional presence.
+        boolean groundKill = pvpKill && pointType == GCW_POINT_TYPE_GROUND_PVP && !airspace && !isSpaceScene();
+        String categorySource = groundKill ? "groundPvpKill" : "grantGcwPointsToCategory";
+        String regionSource = groundKill ? "groundPvpKill" : "grantGcwPointsToRegion";
         if (factions.isImperial(player))
         {
-            adjustGcwImperialScore("grantGcwPointsToCategory", player, category, pointValue);
-            adjustGcwImperialScore("grantGcwPointsToRegion", player, regionName, pointValue);
+            adjustGcwImperialScore(categorySource, player, category, pointValue);
+            adjustGcwImperialScore(regionSource, player, regionName, pointValue);
             LOG("gcw_region_points", "Imperial gain.  regionName: " + regionName + " category: " + category + " pointValue: " + pointValue);
         }
         else if (factions.isRebel(player))
         {
-            adjustGcwRebelScore("grantGcwPointsToCategory", player, category, pointValue);
-            adjustGcwRebelScore("grantGcwPointsToRegion", player, regionName, pointValue);
+            adjustGcwRebelScore(categorySource, player, category, pointValue);
+            adjustGcwRebelScore(regionSource, player, regionName, pointValue);
             LOG("gcw_region_points", "Rebel gain.  regionName: " + regionName + " category: " + category + " pointValue: " + pointValue);
         }
     }
