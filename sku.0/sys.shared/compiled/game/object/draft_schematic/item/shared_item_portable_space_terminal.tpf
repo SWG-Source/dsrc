@@ -2,10 +2,10 @@
 @class draft_schematic_object_template 2
 
 attributes = [
-	[name = "crafting" "complexity", experiment = "" "", value = 7..7],
-	[name = "crafting" "xp", experiment = "" "", value = 55..55],
+	[name = "crafting" "complexity", experiment = "" "", value = 25..25],
+	[name = "crafting" "xp", experiment = "" "", value = 60..60],
 	[name = "crafting" "hitPoints", experiment = "" "", value = 1000..1000],
-	[name = "crafting" "useModifier", experiment = "crafting" "expEffectiveness", value = -15..15]]
+	[name = "crafting" "useModifier", experiment = "" "", value = -15..15]]
 
 slots = [
 	[name = "craft_structure_ingredients_n" "terminal_stand_mount", hardpoint = ""],

@@ -19,9 +19,9 @@ slots = [
 	appearance = "" ],
 	[
 	optional=false,
-	name = "craft_item_ingredients_n" "lightsaber_casting",
+	name = "craft_item_ingredients_n" "lightsaber_casing",
 	options = [
-		[ingredientType=IT_resourceClass, ingredients = [[name="craft_item_ingredients_n" "lightsaber_casting", ingredient="chemical", count=40]], complexity = 0, skillCommand = "unskilled"]],
+		[ingredientType=IT_resourceClass, ingredients = [[name="craft_item_ingredients_n" "lightsaber_casing", ingredient="chemical", count=40]], complexity = 0, skillCommand = "unskilled"]],
 	optionalSkillCommand = "",
 	complexity = 0,
 	appearance = "" ],
@@ -66,11 +66,12 @@ slots = [
 	complexity = 0,
 	appearance = "" ]]
 skillCommands = ["unskilled"]
+manufactureScripts = [ "systems.crafting.item.specific_item.crafting_collection_all" ]
 
 @class intangible_object_template 0
 
 @class object_template 5
 
-complexity = 11
+complexity = 25
 sharedTemplate = "object/draft_schematic/item/shared_item_duel_recording_terminal.iff"
 volume = 1

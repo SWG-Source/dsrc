@@ -6,8 +6,8 @@
 sharedTemplate = "object/tangible/loot/loot_schematic/shared_duel_recording_terminal_schematic.iff"
 
 objvars =+ [ 
-		"loot_schematic.schematic" = "object/draft_schematic/item/duel_recording_terminal.iff", 
-		"loot_schematic.uses" = 1, "loot_schematic.skill_req" = "class_structures_phase1_novice"]
+		"loot_schematic.schematic" = "object/draft_schematic/item/item_duel_recording_terminal.iff",
+		"loot_schematic.uses" = 1, "loot_schematic.skill_req" = "class_munitions_phase4_novice"]
 
 scripts = +[
 	"item.loot_schematic.loot_schematic"]

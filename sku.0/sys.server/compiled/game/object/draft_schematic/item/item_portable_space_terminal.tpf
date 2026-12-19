@@ -4,7 +4,7 @@
 itemsPerContainer = 25
 
 category = CT_misc
-craftedObjectTemplate = "item_portable_space_terminal"
+craftedObjectTemplate = "object/tangible/terminal/portable_space_terminal.iff"
 
 slots = [
 	[
@@ -71,6 +71,6 @@ manufactureScripts = [ "systems.crafting.item.specific_item.crafting_station_ite
 
 @class object_template 5
 
-complexity = 2
+complexity = 25
 sharedTemplate = "object/draft_schematic/item/shared_item_portable_space_terminal.iff"
 volume = 1

@@ -6,8 +6,8 @@
 sharedTemplate = "object/tangible/loot/loot_schematic/shared_portable_bazaar_terminal_schematic.iff"
 
 objvars =+ [ 
-		"loot_schematic.schematic" = "object/draft_schematic/item/portable_bazaar_terminal.iff", 
-		"loot_schematic.uses" = 1, "loot_schematic.skill_req" = "class_structures_phase1_novice"]
+		"loot_schematic.schematic" = "object/draft_schematic/item/item_portable_bazaar_terminal.iff",
+		"loot_schematic.uses" = 1, "loot_schematic.skill_req" = "class_trader"]
 
 scripts = +[
 	"item.loot_schematic.loot_schematic"]
