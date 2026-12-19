@@ -81,7 +81,7 @@ public class nova_orion_object_for_sale extends script.base_script
         }
         if (hasObjVar(self, "item.object_for_sale.resource_cost"))
         {
-            resourceCost = getIntObjVar(self, "item.object_for_sale.resource_cost");
+            resourceCost = spring_fever.resourceCost(self);
         }
         pureConcatenatedJoy += "[" + resourceCost + "] " + getString(new string_id("static_item_n", township.MIDLITHE_CRYSTAL)) + "\n";
         if (creditCost > 0)
@@ -97,7 +97,7 @@ public class nova_orion_object_for_sale extends script.base_script
         boolean hasTheResources = false;
         obj_id[] inventoryContents = getInventoryAndEquipment(player);
         int creditCost = getIntObjVar(self, "item.object_for_sale.cash_cost");
-        int resourceCost = getIntObjVar(self, "item.object_for_sale.resource_cost");
+        int resourceCost = spring_fever.resourceCost(self);
         if (creditCost < 1)
         {
             hasTheCredits = true;
@@ -135,7 +135,7 @@ public class nova_orion_object_for_sale extends script.base_script
         obj_id inventory = utils.getInventoryContainer(player);
         obj_id[] inventoryContents = getInventoryAndEquipment(player);
         int creditCost = getIntObjVar(self, "item.object_for_sale.cash_cost");
-        int resourceCost = getIntObjVar(self, "item.object_for_sale.resource_cost");
+        int resourceCost = spring_fever.resourceCost(self);
         String myName = static_item.getStaticItemName(self);
         obj_id purchasedItem = static_item.createNewItemFunction(myName, inventory);
         CustomerServiceLog("Heroic-Token: ", "player " + getFirstName(player) + "(" + player + ") purchased item " + myName + "(" + purchasedItem + ")");

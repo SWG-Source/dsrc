@@ -110,7 +110,7 @@ public class object_for_sale extends script.base_script
         int creditCost = 0;
         int tokenArrayLength = 0;
         creditCost = getIntObjVar(self, "item.object_for_sale.cash_cost");
-        int[] tokenCost = getIntArrayObjVar(self, "item.object_for_sale.token_cost");
+        int[] tokenCost = spring_fever.tokenCosts(self);
         if (!hasObjVar(self, VENDOR_TOKEN_TYPE))
         {
             if (tokenCost.length > trial.HEROIC_TOKENS.length)
@@ -172,7 +172,7 @@ public class object_for_sale extends script.base_script
 
     public boolean confirmFunds(obj_id self, obj_id player) throws InterruptedException {
         int creditCost = getIntObjVar(self, "item.object_for_sale.cash_cost");
-        int[] tokenCosts = getIntArrayObjVar(self, "item.object_for_sale.token_cost");
+        int[] tokenCosts = spring_fever.tokenCosts(self);
 
         // do we have enough credits for the item?
         boolean hasTheCredits = (creditCost < 1 || money.hasFunds(player, money.MT_TOTAL, creditCost));
@@ -252,7 +252,7 @@ public class object_for_sale extends script.base_script
         obj_id inventory = utils.getInventoryContainer(player);
         obj_id[] inventoryContents = getInventoryAndEquipment(player);
         int creditCost = getIntObjVar(self, "item.object_for_sale.cash_cost");
-        int[] tokenCostForReals = getIntArrayObjVar(self, "item.object_for_sale.token_cost");
+        int[] tokenCostForReals = spring_fever.tokenCosts(self);
         obj_id purchasedItem = obj_id.NULL_ID;
         String myName = "";
         if (static_item.isStaticItem(self))

@@ -2576,8 +2576,7 @@ public class trial extends script.base_script
     public static int getSpaceDutyTokenPrice(int level) throws InterruptedException
     {
         int price = level * 5;
-        price = price + 50;
-        return price;
+        return spring_fever.dutyPartPrice(price + 50);
     }
     public static int getTokenTotal(obj_id player, String token) throws InterruptedException
     {
