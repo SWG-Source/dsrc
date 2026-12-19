@@ -303,8 +303,29 @@ public class halloween_vendor extends script.base_script
         {
             return false;
         }
+        // The Joker and Prankster offers include a device. Secure it before charging or granting.
+        obj_id device = obj_id.NULL_ID;
+        if (year == 2010 || year == 2011)
+        {
+            obj_id inventory = utils.getInventoryContainer(player);
+            if (!isIdValid(inventory) || !exists(inventory) || getVolumeFree(inventory) <= 0)
+            {
+                sendSystemMessage(player, new string_id("spam", "npc_vendor_player_inv_full"));
+                return false;
+            }
+            device = static_item.createNewItemFunction("item_storyteller_persist_wand", inventory);
+            if (!isIdValid(device) || !exists(device))
+            {
+                sendSystemMessage(player, new string_id("set_bonus", "vendor_cant_purchase"));
+                return false;
+            }
+        }
         if (!badge.grantBadge(player, festivalBadge(year)))
         {
+            if (isIdValid(device))
+            {
+                destroyObject(device);
+            }
             return false;
         }
         static_item.decrementUnstackedStaticItemAmount(coins, BADGE_PRICE);
