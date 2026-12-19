@@ -3787,6 +3787,12 @@ public class combat_actions extends script.systems.combat.combat_base {
         return SCRIPT_CONTINUE;
     }
 
+    private int getRallyPointDuration(obj_id officer) throws InterruptedException {
+        int duration = combat.EGG_AURA_DURATION + getEnhancedSkillStatisticModifierUncapped(officer, "expertise_buff_duration_line_of_group_buff");
+        int pieces = getEnhancedSkillStatisticModifierUncapped(officer, "rally_point_duration");
+        return duration + duration * pieces / 10;
+    }
+
     public int of_rally_point_off(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException {
         location eggLoc = combat.getCommandGroundTargetLocation(params);
         location myLoc = getLocation(self);
@@ -3798,9 +3804,7 @@ public class combat_actions extends script.systems.combat.combat_base {
         utils.setScriptVar(objEgg, "objOwner", self);
         utils.setScriptVar(self, "objEgg", objEgg);
         utils.setScriptVar(objEgg, "triggerBuff", "of_rally_point_off");
-        int duration = combat.EGG_AURA_DURATION;
-        duration += (int) getEnhancedSkillStatisticModifierUncapped(self, "rally_point_duration");
-        utils.setScriptVar(objEgg, "triggerDuration", duration);
+        utils.setScriptVar(objEgg, "triggerDuration", getRallyPointDuration(self));
         utils.setScriptVar(objEgg, "triggerPrt", "appearance/pt_rally_point_red.prt");
         attachScript(objEgg, "systems.combat.combat_trigger_area");
         combat_data cData = combat_engine.getCombatData("of_rally_point_off");
@@ -3845,9 +3849,7 @@ public class combat_actions extends script.systems.combat.combat_base {
         utils.setScriptVar(objEgg, "objOwner", self);
         utils.setScriptVar(self, "objEgg", objEgg);
         utils.setScriptVar(objEgg, "triggerBuff", "of_rally_point_def");
-        int duration = combat.EGG_AURA_DURATION;
-        duration += (int) getEnhancedSkillStatisticModifierUncapped(self, "rally_point_duration");
-        utils.setScriptVar(objEgg, "triggerDuration", duration);
+        utils.setScriptVar(objEgg, "triggerDuration", getRallyPointDuration(self));
         utils.setScriptVar(objEgg, "triggerPrt", "appearance/pt_rally_point_blue.prt");
         attachScript(objEgg, "systems.combat.combat_trigger_area");
         combat_data cData = combat_engine.getCombatData("of_rally_point_def");
