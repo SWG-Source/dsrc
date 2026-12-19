@@ -1777,8 +1777,13 @@ public class performance extends script.base_script
             performanceMessageToSelf(actor, null, SID_FLOURISH_NOT_VALID);
             return;
         }
+        int danceIndex = 0;
+        if (index > 0 && instrument != null)
+        {
+            danceIndex = lookupPerformanceIndex((-1788534963), instrument, 0);
+        }
         int instrumentNum = -1;
-        if (instrument != null)
+        if (instrument != null && danceIndex == 0)
         {
             if (!pet_lib.isDroidPet(actor))
             {
@@ -1819,7 +1824,7 @@ public class performance extends script.base_script
         else if (instrumentNum == -1)
         {
             String heartbeat_script;
-            if (hasScript(actor, DANCE_HEARTBEAT_SCRIPT))
+            if (danceIndex != 0 || hasScript(actor, DANCE_HEARTBEAT_SCRIPT))
             {
                 heartbeat_script = DANCE_HEARTBEAT_SCRIPT;
             }
@@ -1841,7 +1846,7 @@ public class performance extends script.base_script
             {
                 obj_id[] members = getGroupMemberIds(group);
                 for (obj_id member : members) {
-                    if (hasScript(member, heartbeat_script)) {
+                    if (hasScript(member, heartbeat_script) && (danceIndex == 0 || getPerformanceType(member) == danceIndex)) {
                         band_members[band_size] = member;
                         ++band_size;
                     }
