@@ -17,7 +17,7 @@ public class city_hall extends script.base_script
     public static final string_id STRUCTURE_DESTROYED_RADIUS_SUBJECT = new string_id("city/city", "structure_destroyed_subject");
     public static final string_id STRUCTURE_DESTROYED_RADIUS_BODY = new string_id("city/city", "structure_destroyed_radius_body");
     public static final string_id CITY_MAINT_SUBJECT = new string_id("city/city", "city_maint_subject");
-    public static final string_id CITY_MAINT_BODY = new string_id("city/city", "city_maint_body");
+    public static final string_id CITY_MAINT_BODY = new string_id("city/city", "city_maint_body_with_balance");
     public static final string_id BUSTED_CIVIC_CAP_SUBJECT = new string_id("city/city", "busted_civic_cap_subject");
     public static final string_id BUSTED_CIVIC_CAP_BODY = new string_id("city/city", "busted_civic_cap_body");
     public static final string_id CITIZEN_OVERAGE_WARNING_SUBJECT = new string_id("city/city", "safe_citizen_overage_subject");
@@ -415,7 +415,7 @@ public class city_hall extends script.base_script
         int total_paid = utils.getIntScriptVar(self, "maint.paid");
         obj_id mayor = cityGetLeader(city_id);
         String mayor_name = cityGetCitizenName(city_id, mayor);
-        prose_package bodypp = prose.getPackage(CITY_MAINT_BODY, mayor_name, total_paid);
+        prose_package bodypp = prose.getPackage(CITY_MAINT_BODY, Integer.toString(getBankBalance(self)), mayor_name, total_paid);
         utils.sendMail(CITY_MAINT_SUBJECT, bodypp, mayor_name, "City Hall");
         return SCRIPT_CONTINUE;
     }
