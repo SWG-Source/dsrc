@@ -997,6 +997,39 @@ public class groundquests extends script.base_script
             sendQuestSystemMessage(player, pp);
         }
     }
+
+    // Both editions use the same non-repeatable quest IDs. The later reward
+    // replaces the keepsake in 2010 and 2011. Combined replay gives each once.
+    private static void selectEmpireDayReward(int questCrc, String[] names, int[] counts) throws InterruptedException
+    {
+        if (names.length < 2 || counts.length < 2)
+        {
+            return;
+        }
+        String poster;
+        String keepsake;
+        if (("item_empire_day_imperial_jade_poster".equals(names[0]) || "item_empire_day_imperial_jade_number".equals(names[0]))
+                && questCrc == getQuestIdFromString(holiday.EMPIREDAYQUEST_IMP_COMBAT_NUMBER))
+        {
+            poster = "item_empire_day_imperial_jade_poster";
+            keepsake = "item_empire_day_imperial_jade_number";
+        }
+        else if (("item_empire_day_rebel_antilles_poster".equals(names[0]) || "item_empire_day_rebel_antilles_autograph".equals(names[0]))
+                && questCrc == getQuestIdFromString(holiday.EMPIREDAYQUEST_REB_COMBAT_AUTOGRAPH))
+        {
+            poster = "item_empire_day_rebel_antilles_poster";
+            keepsake = "item_empire_day_rebel_antilles_autograph";
+        }
+        else
+        {
+            return;
+        }
+        String year = holiday.getEmpireDayYear();
+        names[0] = "2009".equals(year) ? keepsake : poster;
+        names[1] = "all".equals(year) ? keepsake : "";
+        counts[1] = "all".equals(year) ? 1 : 0;
+    }
+
     public static void grantQuestReward(obj_id player, int questCrc, int questLevel, int questTier, String experienceType, int experienceAmount, String factionName, int factionAmount, boolean grantGcwReward, int bankCredits, String item, int itemCount, String weapon, int weaponCount, float weaponSpeed, float weaponDamage, float weaponEfficiency, float weaponElementalValue, String armor, int armorCount, int armorQuality, String[] inclusiveLootNames, int[] inclusiveLootCounts, String exclusiveLootChoiceName, int exclusiveLootChoiceCount, String badgeName, boolean useShowLootBox) throws InterruptedException
     {
         grantQuestReward(player, questCrc, questLevel, questTier, experienceType, experienceAmount, factionName, factionAmount, grantGcwReward, bankCredits, item, itemCount, weapon, weaponCount, weaponSpeed, weaponDamage, weaponEfficiency, weaponElementalValue, armor, armorCount, armorQuality, inclusiveLootNames, inclusiveLootCounts, exclusiveLootChoiceName, exclusiveLootChoiceCount, badgeName, useShowLootBox, 0, 0, null, 0, null, 0, 0);
@@ -1189,6 +1222,7 @@ public class groundquests extends script.base_script
                 CustomerServiceLog("QUEST_REWARD", player + " received reward " + armor + " (" + armorItem + ")");
             }
         }
+        selectEmpireDayReward(questCrc, inclusiveLootNames, inclusiveLootCounts);
         for (int j = 0; j < inclusiveLootNames.length; ++j)
         {
             if ((inclusiveLootNames[j] != null) && (inclusiveLootNames[j].length() > 0))

@@ -4233,7 +4233,9 @@ item_empire_day_rebel_player_city_kiosk_defaced
 item_empire_day_rebel_player_city_kiosk											
 item_empire_day_rebel_fireworks			string:firework.fx=fx_20								
 item_empire_day_imperial_fireworks			string:firework.fx=fx_19								
+item_empire_day_imperial_jade_poster
 item_empire_day_imperial_jade_number											
+item_empire_day_rebel_antilles_poster
 item_empire_day_rebel_antilles_autograph											
 nebulon_frigate_holo_recapture											
 nebulon_frigate_holo_retention			string:use_string=change_color								
