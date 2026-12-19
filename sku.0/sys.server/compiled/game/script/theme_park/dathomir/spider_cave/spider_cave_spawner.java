@@ -38,7 +38,7 @@ public class spider_cave_spawner extends script.base_script
         {
             obj_id nightsisterElderCell = getCellId(self, "r5");
             location nightsisterElderLocation = new location(-6.61f, -45.02f, -141.92f, "dathomir", nightsisterElderCell);
-            obj_id nightsisterElder = create.object("spider_nightsister_elder", nightsisterElderLocation);
+            obj_id nightsisterElder = create.object("spider_nightsister_elder", nightsisterElderLocation, 90);
             int nightsisterElder_yaw = 36;
             setYaw(nightsisterElder, nightsisterElder_yaw);
             attachScript(nightsisterElder, "theme_park.npc_died.npc_died");
