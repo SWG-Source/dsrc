@@ -5,8 +5,8 @@ i	i	h	i	f	f	f	f	f	f	f	s	p
 -2137388254	0	object/building/kashyyyk/thm_all_bones_wookiee_s02.iff	0	1367.07	7.70149	1482.67	0.609054	0.614686	-0.356038	0.352776		$|
 -199245207	0	object/building/kashyyyk/mun_kash_imprv_streetlamp_s02.iff	0	1362.7	4	1485.76	0.981048	0	-0.193767	0		$|
 -451145087	0	object/building/kashyyyk/mun_kash_imprv_streetlamp_s02.iff	0	1377	4.04235	1507.35	-0.644827	0	0.764329	0		$|
--1321335622	0	object/static/halloween/item_restraining_table.iff	0	1367.96	4.88626	1490.42	1	0	0	0		$|
--1828889672	0	object/static/halloween/kashyyyk_restraining_wall.iff	0	1367.13	7.05245	1482.59	0.879969	0	-0.475031	0		$|
+-1321335622	0	object/static/halloween/item_restraining_table.iff	0	1367.13	7.05245	1482.59	0.879969	0	-0.475031	0		$|
+-1828889672	0	object/static/halloween/kashyyyk_restraining_wall.iff	0	1367.13	7.05245	1482.94	0.862807	0	-0.505533	0		$|
 -1718579006	0	object/static/halloween/kashyyyk_operating_table.iff	0	1375.4	4.62535	1501.74	0.813879	0	-0.581035	0		$|
 -1092833496	0	object/static/structure/content/exar_kun_torture_table.iff	0	1362.18	3.98653	1493.12	0.709794	0	-0.704409	0		$|
 -613668036	0	object/building/kashyyyk/thm_all_humanoid_bone_pile_s03.iff	0	1366.89	4.0441	1499.54	0.767815	-0.0191994	0.640184	0.0160079		$|
@@ -78,7 +78,7 @@ i	i	h	i	f	f	f	f	f	f	f	s	p
 -1168183428	0	object/static/structure/general/web_07.iff	0	1374.3	4	1148.28	0.952488	-0.0907595	-0.289429	-0.0275788		$|
 -1545495362	0	object/static/structure/general/web_07.iff	0	1365.31	5	1142.41	1	0	0	0		$|
 -1143907131	0	object/static/structure/general/web_07.iff	0	1378.93	3.37223	1158.19	0.932327	0	0.361615	0		$|
--637151969	0	object/static/structure/general/web_07.iff	0	1388.78	5	1155.05	0.998201	0.059964	0	0		$|
+-637151969	0	object/static/structure/general/web_07.iff	0	1378.93	5	1155.05	0.998201	0.059964	0	0		$|
 -417666902	0	object/static/structure/general/web_07.iff	0	1384	5	1172.55	0.902611	0	-0.430458	0		$|
 -627766998	0	object/static/flora/flora_decd_endr_destree_dead.iff	0	1368.82	4.00323	1140.92	-0.569417	0	0.822049	0		$|
 -1750682956	0	object/static/flora/flora_decd_endr_destree_dead.iff	0	1367.3	5	1149	-0.0257476	0.0599441	0.997868	-0.00154671		$|
