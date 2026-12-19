@@ -6,4 +6,5 @@
 
 @class object_template 3
 
+objvars = +["nocert" = 1, "allProfs" = 1]
 sharedTemplate = "object/tangible/dance_prop/shared_prop_sparkler_efol_r.iff"

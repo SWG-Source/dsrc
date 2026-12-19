@@ -6,4 +6,5 @@
 
 @class object_template 3
 
+objvars = +["nocert" = 1]
 sharedTemplate = "object/tangible/dance_prop/shared_prop_ribbon_magic_efol_l.iff"
