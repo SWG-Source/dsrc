@@ -13,15 +13,7 @@ slots = [
 	optional=false,
 	name = "craft_structure_ingredients_n" "base_structure_assembly",
 	options = [
-		[ingredientType=IT_template, ingredients = [[name="craft_structure_ingredients_n" "power_supply_unit", ingredient="object/tangible/ship/components/chassis/yt1300_chassis_token.iff", count=1]], complexity = 0, skillCommand = "unskilled"]],
-	optionalSkillCommand = "",
-	complexity = 0,
-	appearance = "" ],
-	[
-	optional=false,
-	name = "craft_structure_ingredients_n" "load_bearing_structure_and_shell",
-	options = [
-		[ingredientType=IT_resourceClass, ingredients = [[name="craft_structure_ingredients_n" "load_bearing_structure_and_shell", ingredient="metal", count=1500]], complexity = 0, skillCommand = "unskilled"]],
+		[ingredientType=IT_template, ingredients = [[name="craft_structure_ingredients_n" "base_structure_assembly", ingredient="object/tangible/ship/components/chassis/yt1300_chassis_token.iff", count=1]], complexity = 0, skillCommand = "unskilled"]],
 	optionalSkillCommand = "",
 	complexity = 0,
 	appearance = "" ],
@@ -29,7 +21,7 @@ slots = [
 	optional=false,
 	name = "craft_structure_ingredients_n" "insulation_and_covering",
 	options = [
-		[ingredientType=IT_resourceClass, ingredients = [[name="craft_structure_ingredients_n" "insulation_and_covering", ingredient="ore", count=2500]], complexity = 0, skillCommand = "unskilled"]],
+		[ingredientType=IT_resourceClass, ingredients = [[name="craft_structure_ingredients_n" "insulation_and_covering", ingredient="metal", count=2500]], complexity = 0, skillCommand = "unskilled"]],
 	optionalSkillCommand = "",
 	complexity = 0,
 	appearance = "" ],
@@ -75,6 +67,6 @@ manufactureScripts = [ "systems.crafting.structure.specific_item.crafting_instal
 
 @class object_template 5
 
-complexity = 36
+complexity = 40
 sharedTemplate = "object/draft_schematic/structure/shared_yt1300_house.iff"
-volume = 14
+volume = 1

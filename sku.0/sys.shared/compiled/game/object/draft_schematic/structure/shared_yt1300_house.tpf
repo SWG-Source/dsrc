@@ -2,13 +2,12 @@
 @class draft_schematic_object_template 2
 
 attributes = [
-	[name = "crafting" "complexity", experiment = "" "", value = 36..36],
-	[name = "crafting" "xp", experiment = "" "", value = 7800..7800],
+	[name = "crafting" "complexity", experiment = "" "", value = 40..40],
+	[name = "crafting" "xp", experiment = "" "", value = 10000..10000],
 	[name = "crafting" "hitPoints", experiment = "crafting" "expDurability", value = 50000..100000]]
 
 slots = [
 	[name = "craft_structure_ingredients_n" "base_structure_assembly", hardpoint = ""],
-	[name = "craft_structure_ingredients_n" "load_bearing_structure_and_shell", hardpoint = ""],
 	[name = "craft_structure_ingredients_n" "insulation_and_covering", hardpoint = ""],
 	[name = "craft_structure_ingredients_n" "foundation", hardpoint = ""],
 	[name = "craft_structure_ingredients_n" "wall_sections", hardpoint = ""],
