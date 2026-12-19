@@ -756,6 +756,7 @@ groupTextChatRoomRejoin		immediate			groupTextChatRoomRejoin																				
 gsay		immediate			groupChat																							1	1		0	1												1																														none					0				0										
 gtell		immediate			groupChat																							1	1		0	1												1																														none					0				0										
 guild		immediate			guildChat																							1	1		0	1												1																														none					0				0										
+guildWaypoints		immediate	cmdGuildWaypoint																									1	1		0	1												1																														none		2			0				0
 guildRecruitingInfo		immediate	cmdGuildRecruitingInfo																									1	1		0	1												1																														none		2			0				0
 guildremove		immediate	cmdGuildremove				0																								0	1												1																														optional		2			0				0										
 guildTextChatRoomRejoin		immediate			guildTextChatRoomRejoin																							1	1		0	1												1																														none		2			0				0										

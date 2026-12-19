@@ -121,6 +121,26 @@ public class player_utility extends script.base_script
         }
         return SCRIPT_CONTINUE;
     }
+    public int cmdGuildWaypoint(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
+    {
+        waypoint_registry.open(self, params);
+        return SCRIPT_CONTINUE;
+    }
+    public int receiveWaypointRegistry(obj_id self, dictionary params) throws InterruptedException
+    {
+        waypoint_registry.receive(self, params);
+        return SCRIPT_CONTINUE;
+    }
+    public int onRegistrySelection(obj_id self, dictionary params) throws InterruptedException
+    {
+        waypoint_registry.select(self, params);
+        return SCRIPT_CONTINUE;
+    }
+    public int OnLogout(obj_id self) throws InterruptedException
+    {
+        utils.removeScriptVarTree(self, waypoint_registry.PAGES);
+        return SCRIPT_CONTINUE;
+    }
     public int OnWaypointDestroyed(obj_id self, obj_id waypoint) throws InterruptedException
     {
         if (utils.hasScriptVar(self, "hasClientPath"))

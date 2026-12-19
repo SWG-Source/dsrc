@@ -5,6 +5,7 @@ import script.library.guild;
 import script.library.guild_recruiting;
 import script.library.objvar_mangle;
 import script.library.utils;
+import script.library.waypoint_registry;
 import script.obj_id;
 
 public class master_guild_object extends script.base_script
@@ -23,8 +24,19 @@ public class master_guild_object extends script.base_script
     public static final String VAR_NAMECHANGE_NAMES = VAR_NAMECHANGE + ".names";
     public static final String VAR_NAMECHANGE_ABBREVS = VAR_NAMECHANGE + ".abbrevs";
     public static final String VAR_NAMECHANGE_CHANGERS = VAR_NAMECHANGE + ".changers";
+    public int pruneWaypointRegistries(obj_id self, dictionary params) throws InterruptedException
+    {
+        waypoint_registry.prune(self);
+        return SCRIPT_CONTINUE;
+    }
+    public int requestWaypointRegistry(obj_id self, dictionary params) throws InterruptedException
+    {
+        waypoint_registry.handle(self, params);
+        return SCRIPT_CONTINUE;
+    }
     public int OnInitialize(obj_id self) throws InterruptedException
     {
+        messageTo(self, "pruneWaypointRegistries", null, 0, false);
         messageTo(self, "onGuildUpdatePulse", null, getGuildProcessInterval(), false);
         messageTo(self, "snapshotRecruitingActivity", null, 0, false);
         return SCRIPT_CONTINUE;
@@ -46,6 +58,7 @@ public class master_guild_object extends script.base_script
     {
         updateGuilds(self, false);
         updateGuildNameChanges(self, false);
+        waypoint_registry.prune(self);
         messageTo(self, "onGuildUpdatePulse", null, getGuildProcessInterval(), false);
         return SCRIPT_CONTINUE;
     }
