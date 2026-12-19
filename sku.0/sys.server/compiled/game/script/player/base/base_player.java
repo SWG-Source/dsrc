@@ -12571,6 +12571,10 @@ public class base_player extends script.base_script
             return SCRIPT_CONTINUE;
         }
         location loc = getWaypointLocation(waypoint);
+        if (loc == null || loc.area == null || loc.area.isEmpty()) {
+            sendSystemMessageTestingOnly(self, "Cannot teleport. The waypoint has no available destination.");
+            return SCRIPT_CONTINUE;
+        }
         sendSystemMessageTestingOnly(self, "Teleporting you to the location of Waypoint: "+getWaypointName(waypoint)+" ("+waypoint+") at "+loc+"...");
         warpPlayer(self, loc.area, loc.x, loc.y, loc.z, loc.cell, 0, 0, 0, "noHandler", false);
         return SCRIPT_CONTINUE;
