@@ -38,7 +38,11 @@ public class guild extends script.base_script
     public static final int GUILD_PERMISSION_WAR_INCLUSION = (1 << 21);
     public static final int GUILD_PERMISSION_WAR_EXCLUSION = (1 << 22);
     public static final int GUILD_PERMISSION_ONLINE_STATUS = (1 << 23);
-    public static final int GUILD_PERMISSIONS_ALL_PERSONAL = (GUILD_PERMISSION_WAR_EXCLUSION | GUILD_PERMISSION_ONLINE_STATUS);
+    // Keep the native inclusion and exclusion bits for ground combat.
+    public static final int GUILD_PERMISSION_SPACE_WAR_INCLUSION = (1 << 24);
+    public static final int GUILD_PERMISSION_SPACE_WAR_EXCLUSION = (1 << 25);
+    public static final int GUILD_PERMISSIONS_ALL_PERSONAL = GUILD_PERMISSION_WAR_EXCLUSION |
+            GUILD_PERMISSION_SPACE_WAR_EXCLUSION | GUILD_PERMISSION_ONLINE_STATUS;
     public static final int GUILD_MEMBERS_PER_PAGE = 25;
     public static final String GUILD_MAIL_DISBAND_SUBJECT = "@guildmail:disband_subject";
     public static final string_id GUILD_MAIL_DISBAND_TEXT = new string_id("guildmail", "disband_text");
@@ -146,8 +150,10 @@ public class guild extends script.base_script
     public static final string_id SID_GUILD_PERMISSION_NAMECHANGE = new string_id("guild", "permission_namechange");
     public static final string_id SID_GUILD_PERMISSION_DISBAND = new string_id("guild", "permission_disband");
     public static final string_id SID_GUILD_PERMISSION_RANK = new string_id("guild", "rank");
-    public static final string_id SID_GUILD_PERMISSION_WAR_EXCLUDE = new string_id("guild", "war_exclude");
-    public static final string_id SID_GUILD_PERMISSION_WAR_INCLUDE = new string_id("guild", "war_include");
+    public static final string_id SID_GUILD_PERMISSION_WAR_EXCLUDE = new string_id("guild", "war_exclude_ground");
+    public static final string_id SID_GUILD_PERMISSION_WAR_INCLUDE = new string_id("guild", "war_include_ground");
+    public static final string_id SID_GUILD_PERMISSION_SPACE_WAR_EXCLUDE = new string_id("guild", "war_exclude_space");
+    public static final string_id SID_GUILD_PERMISSION_SPACE_WAR_INCLUDE = new string_id("guild", "war_include_space");
     public static final String STR_SUI_BACK_BUTTON = "@guild:back_button";
     public static final String[] MEMBER_FILTER_LIST = 
     {
@@ -225,7 +231,9 @@ public class guild extends script.base_script
         GUILD_PERMISSION_RANK,
         GUILD_PERMISSION_WAR,
         GUILD_PERMISSION_WAR_EXCLUSION,
-        GUILD_PERMISSION_WAR_INCLUSION
+        GUILD_PERMISSION_WAR_INCLUSION,
+        GUILD_PERMISSION_SPACE_WAR_EXCLUSION,
+        GUILD_PERMISSION_SPACE_WAR_INCLUSION
     };
     public static final int INTERFACE_GUILD_UNKNOWN = 0;
     public static final int INTERFACE_GUILD_ROSTER = 1;
@@ -322,6 +330,20 @@ public class guild extends script.base_script
             return true;
         }
         return false;
+    }
+    public static boolean isSpaceWarEnabled(int guildId, obj_id member) throws InterruptedException
+    {
+        if (guildId <= 0 || !isIdValid(member))
+            return false;
+        int permissions = guildGetMemberPermissions(guildId, member);
+        if ((permissions & GUILD_PERMISSION_MEMBER) == 0)
+            return false;
+        if ((permissions & GUILD_PERMISSION_SPACE_WAR_INCLUSION) != 0)
+            return true;
+        if ((permissions & GUILD_PERMISSION_SPACE_WAR_EXCLUSION) != 0)
+            return false;
+        obj_id[] exclusive = guildGetMemberIdsWithPermissions(guildId, GUILD_PERMISSION_MEMBER | GUILD_PERMISSION_SPACE_WAR_INCLUSION);
+        return exclusive == null || exclusive.length == 0;
     }
     public static boolean hasDeclaredWarAgainst(int guildId, int enemyId) throws InterruptedException
     {
@@ -518,7 +540,8 @@ public class guild extends script.base_script
                 dict2.put("guildId", guildId);
                 messageTo(memberId, "onGuildSponsorVerifyResponseProse", dict2, 0, false);
                 mailToGuild(guildId, GUILD_MAIL_ACCEPT_SUBJECT, GUILD_MAIL_ACCEPT_TEXT, getName(actor), memberName);
-                guildSetMemberPermissionAndAllegiance(guildId, memberId, GUILD_PERMISSION_MEMBER, guildGetLeader(guildId));
+                guildSetMemberPermissionAndAllegiance(guildId, memberId, GUILD_PERMISSION_MEMBER |
+                        GUILD_PERMISSION_WAR_EXCLUSION | GUILD_PERMISSION_SPACE_WAR_EXCLUSION, guildGetLeader(guildId));
                 setObjVar(memberId, VAR_TIME_JOINED_CURRENT_GUILD, getGameTime());
                 mailToPerson(guildId, memberName, GUILD_MAIL_ACCEPT_TARGET_SUBJECT, GUILD_MAIL_ACCEPT_TARGET_TEXT, getName(actor), guildGetName(guildId));
                 messageTo(memberId, "onGuildCreateTerminalDataObject", null, 0, false);
@@ -2523,7 +2546,7 @@ public class guild extends script.base_script
         {
             return;
         }
-        String[][] permissionData = new String[members.length][12];
+        String[][] permissionData = new String[members.length][PERMISSION_INTERFACE_FLAGS.length];
         String[] table_titles = 
         {
             "Name",
@@ -2536,8 +2559,10 @@ public class guild extends script.base_script
             "Guild Name Change",
             "Rank",
             "War",
-            "War Excluded",
-            "War Exclusive"
+            localize(SID_GUILD_PERMISSION_WAR_EXCLUDE),
+            localize(SID_GUILD_PERMISSION_WAR_INCLUDE),
+            localize(SID_GUILD_PERMISSION_SPACE_WAR_EXCLUDE),
+            localize(SID_GUILD_PERMISSION_SPACE_WAR_INCLUDE)
         };
         String[] table_types = 
         {
@@ -2552,10 +2577,12 @@ public class guild extends script.base_script
             "text",
             "text",
             "text",
+            "text",
+            "text",
             "text"
         };
         int[] permissionFlags = PERMISSION_INTERFACE_FLAGS;
-        int[] permissionCounts = new int[11];
+        int[] permissionCounts = new int[permissionFlags.length - 1];
         for (int i = 0, j = members.length; i < j; i++)
         {
             if (!isIdValid(members[i]))
@@ -2564,7 +2591,7 @@ public class guild extends script.base_script
                 continue;
             }
             permissionData[i][0] = guildGetMemberName(guildId, members[i]);
-            for (int k = 0, l = 11; k < l; k++)
+            for (int k = 0; k < permissionCounts.length; k++)
             {
                 if (hasGuildPermission(guildId, members[i], permissionFlags[k + 1]))
                 {

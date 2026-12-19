@@ -627,7 +627,7 @@ public class player_guild extends script.base_script
                 guild.removeWindowPid(self);
                 return cmdGuildNotify(self, null, "", 0);
             }
-            if (permissions.length >= 11 && row <= 10 && guildGetLeader(guildId) == player)
+            if (row <= 12 && permissions.length >= 13 && guildGetLeader(guildId) == player)
             {
                 if (row == 0)
                 {
@@ -673,15 +673,22 @@ public class player_guild extends script.base_script
                 {
                     guild.togglePermission(guildId, player, target, guild.GUILD_PERMISSION_WAR_INCLUSION);
                 }
+                else if (row == 11)
+                {
+                    guild.togglePermission(guildId, player, target, guild.GUILD_PERMISSION_SPACE_WAR_EXCLUSION);
+                }
+                else if (row == 12)
+                {
+                    guild.togglePermission(guildId, player, target, guild.GUILD_PERMISSION_SPACE_WAR_INCLUSION);
+                }
                 guild.selectPermissions(self, player, target, guildId);
                 return SCRIPT_CONTINUE;
             }
             else 
             {
-                if (row == 0)
-                {
-                    guild.togglePersonalPermission(guildId, player, target, guild.GUILD_PERMISSION_WAR_EXCLUSION);
-                }
+                if (memberId == self && permissions.length == 3 && (row == 0 || row == 1))
+                    guild.togglePersonalPermission(guildId, self, target, row == 0 ?
+                            guild.GUILD_PERMISSION_WAR_EXCLUSION : guild.GUILD_PERMISSION_SPACE_WAR_EXCLUSION);
             }
         }
         else if (bp == sui.BP_REVERT)
@@ -701,6 +708,10 @@ public class player_guild extends script.base_script
         }
         return SCRIPT_CONTINUE;
     }
+    private String permissionLabel(int id, obj_id member, int bit, string_id label) throws InterruptedException
+    {
+        return (guild.hasGuildPermission(id, member, bit) ? "+ " : "- ") + localize(label);
+    }
     public int selectPermissionsMessage(obj_id self, dictionary params) throws InterruptedException
     {
         obj_id player = params.getObjId("player");
@@ -711,7 +722,7 @@ public class player_guild extends script.base_script
         String[] perms = null;
         if (leader == player || isGod(player))
         {
-            perms = new String[11];
+            perms = new String[13];
             if (guild.hasGuildPermission(guildId, target, guild.GUILD_PERMISSION_MAIL))
             {
                 perms[0] = "+ " + localize(guild.SID_GUILD_PERMISSION_MAIL);
@@ -784,36 +795,18 @@ public class player_guild extends script.base_script
             {
                 perms[8] = "- " + localize(guild.SID_GUILD_PERMISSION_RANK);
             }
-            if (guild.hasGuildPermission(guildId, target, guild.GUILD_PERMISSION_WAR_EXCLUSION))
-            {
-                perms[9] = "+ " + localize(guild.SID_GUILD_PERMISSION_WAR_EXCLUDE);
-            }
-            else 
-            {
-                perms[9] = "- " + localize(guild.SID_GUILD_PERMISSION_WAR_EXCLUDE);
-            }
-            if (guild.hasGuildPermission(guildId, target, guild.GUILD_PERMISSION_WAR_INCLUSION))
-            {
-                perms[10] = "+ " + localize(guild.SID_GUILD_PERMISSION_WAR_INCLUDE);
-            }
-            else 
-            {
-                perms[10] = "- " + localize(guild.SID_GUILD_PERMISSION_WAR_INCLUDE);
-            }
+            perms[9] = permissionLabel(guildId, target, guild.GUILD_PERMISSION_WAR_EXCLUSION, guild.SID_GUILD_PERMISSION_WAR_EXCLUDE);
+            perms[10] = permissionLabel(guildId, target, guild.GUILD_PERMISSION_WAR_INCLUSION, guild.SID_GUILD_PERMISSION_WAR_INCLUDE);
+            perms[11] = permissionLabel(guildId, target, guild.GUILD_PERMISSION_SPACE_WAR_EXCLUSION, guild.SID_GUILD_PERMISSION_SPACE_WAR_EXCLUDE);
+            perms[12] = permissionLabel(guildId, target, guild.GUILD_PERMISSION_SPACE_WAR_INCLUSION, guild.SID_GUILD_PERMISSION_SPACE_WAR_INCLUDE);
         }
-        else 
+        else
         {
             if (player == target)
             {
-                perms = new String[1];
-                if (guild.hasGuildPermission(guildId, target, guild.GUILD_PERMISSION_WAR_EXCLUSION))
-                {
-                    perms[0] = "+ " + localize(guild.SID_GUILD_PERMISSION_WAR_EXCLUDE);
-                }
-                else 
-                {
-                    perms[0] = "- " + localize(guild.SID_GUILD_PERMISSION_WAR_EXCLUDE);
-                }
+                perms = new String[2];
+                perms[0] = permissionLabel(guildId, target, guild.GUILD_PERMISSION_WAR_EXCLUSION, guild.SID_GUILD_PERMISSION_WAR_EXCLUDE);
+                perms[1] = permissionLabel(guildId, target, guild.GUILD_PERMISSION_SPACE_WAR_EXCLUSION, guild.SID_GUILD_PERMISSION_SPACE_WAR_EXCLUDE);
             }
             else 
             {
