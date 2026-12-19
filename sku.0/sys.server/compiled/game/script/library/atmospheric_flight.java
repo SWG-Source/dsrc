@@ -203,6 +203,7 @@ public class atmospheric_flight extends script.base_script
     // Called only for the fatal player launcher hit, before recovery can remove the crew.
     public static void onGroundMissileKill(obj_id attacker, obj_id ship) throws InterruptedException
     {
+        bounty_hunter.resolveSpaceKill(attacker, getPvpOwner(ship), isGroundShipDuel(attacker, ship));
         obj_id defender = getPilotId(ship);
         if (isIdValid(defender) && attacker != defender && isFactionalOpponent(attacker, ship))
         {

@@ -807,23 +807,31 @@ public class pclib extends script.base_script
         }
         if (isPlayer(killer) && player != killer)
         {
-            if (utils.isProfession(killer, utils.BOUNTY_HUNTER) && bounty_hunter.hasGroundBounty(player) && isBeingHuntedByBountyHunter(player, killer))
+            if (isIdValid(attackingShip))
             {
-                bounty_hunter.winBountyMission(killer, player);
-                smuggler.checkSmugglerMissionBountyFailure(player, killer);
+                bounty_hunter.resolveSpaceKill(atmospheric_flight.getPvpOwner(attackingShip), player,
+                        atmospheric_flight.isGroundShipDuel(player, attackingShip));
             }
-            else if (utils.isProfession(player, utils.BOUNTY_HUNTER) && bounty_hunter.hasGroundBounty(killer) && isBeingHuntedByBountyHunter(killer, player))
+            else
             {
-                bounty_hunter.loseBountyMission(player, killer);
-            }
-            else 
-            {
-                if ((getTotalMoney(player) >= bounty_hunter.MIN_BOUNTY_SET) && (!dueling) && (getLevel(killer) >= 20))
+                if (utils.isProfession(killer, utils.BOUNTY_HUNTER) && bounty_hunter.hasGroundBounty(player) && isBeingHuntedByBountyHunter(player, killer))
                 {
-                    bounty_hunter.showSetBountySUI(player, killer);
+                    bounty_hunter.winBountyMission(killer, player);
+                    smuggler.checkSmugglerMissionBountyFailure(player, killer);
                 }
+                else if (utils.isProfession(player, utils.BOUNTY_HUNTER) && bounty_hunter.hasGroundBounty(killer) && isBeingHuntedByBountyHunter(killer, player))
+                {
+                    bounty_hunter.loseBountyMission(player, killer);
+                }
+                else
+                {
+                    if ((getTotalMoney(player) >= bounty_hunter.MIN_BOUNTY_SET) && (!dueling) && (getLevel(killer) >= 20))
+                    {
+                        bounty_hunter.showSetBountySUI(player, killer);
+                    }
+                }
+                pvp.incrementPlayerDeathBounty(killer, player);
             }
-            pvp.incrementPlayerDeathBounty(killer, player);
             if (isPlayer(player))
             {
                 guildUpdateGuildWarKillTracking(killer, player);

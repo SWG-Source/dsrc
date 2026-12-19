@@ -7,6 +7,33 @@ public class bounty_hunter extends script.base_script
     public bounty_hunter()
     {
     }
+    private static boolean hasPlayerContract(obj_id hunter, obj_id mark) throws InterruptedException
+    {
+        return utils.isProfession(hunter, utils.BOUNTY_HUNTER)
+                && isBeingHuntedByBountyHunter(mark, hunter)
+                && isIdValid(bounty_hunter.getBountyMission(hunter, mark));
+    }
+    public static void resolveSpaceKill(obj_id killer, obj_id victim, boolean duel) throws InterruptedException
+    {
+        if (!isIdValid(killer) || !isIdValid(victim) || killer == victim || !isPlayer(killer) || !isPlayer(victim))
+        {
+            return;
+        }
+        if (hasPlayerContract(killer, victim))
+        {
+            bounty_hunter.winBountyMission(killer, victim, true);
+            smuggler.checkSmugglerMissionBountyFailure(victim, killer);
+        }
+        else if (hasPlayerContract(victim, killer))
+        {
+            bounty_hunter.loseBountyMission(victim, killer, true);
+        }
+        else if (!duel && getTotalMoney(victim) >= bounty_hunter.MIN_BOUNTY_SET)
+        {
+            bounty_hunter.showSetBountySUI(victim, killer, true);
+        }
+        pvp.incrementPlayerDeathBounty(killer, victim, true);
+    }
     public static final String[] LOW_PAYOUT_COMMS = 
     {
         "pp_small_1",

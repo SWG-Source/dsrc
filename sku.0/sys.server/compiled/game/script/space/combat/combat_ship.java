@@ -125,12 +125,6 @@ public class combat_ship extends script.base_script
         float fltRemainingDamage = space_combat.doShieldDamage(null, self, space_combat.SHIP, damage, frontBack);
         return SCRIPT_CONTINUE;
     }
-    private static boolean hasPlayerContract(obj_id hunter, obj_id mark) throws InterruptedException
-    {
-        return utils.isProfession(hunter, utils.BOUNTY_HUNTER)
-                && isBeingHuntedByBountyHunter(mark, hunter)
-                && isIdValid(bounty_hunter.getBountyMission(hunter, mark));
-    }
     private static void resolveSpaceBounty(obj_id attackerShip, obj_id victimShip) throws InterruptedException
     {
         if (!space_utils.isPlayerControlledShip(attackerShip) ||
@@ -146,20 +140,7 @@ public class combat_ship extends script.base_script
         {
             return;
         }
-        if (hasPlayerContract(killer, victim))
-        {
-            bounty_hunter.winBountyMission(killer, victim, true);
-            smuggler.checkSmugglerMissionBountyFailure(victim, killer);
-        }
-        else if (hasPlayerContract(victim, killer))
-        {
-            bounty_hunter.loseBountyMission(victim, killer, true);
-        }
-        else if (!pvpIsDueling(attackerShip, victimShip) && getTotalMoney(victim) >= bounty_hunter.MIN_BOUNTY_SET)
-        {
-            bounty_hunter.showSetBountySUI(victim, killer, true);
-        }
-        pvp.incrementPlayerDeathBounty(killer, victim, true);
+        bounty_hunter.resolveSpaceKill(killer, victim, pvpIsDueling(attackerShip, victimShip));
     }
     public int OnShipWasHit(obj_id self, obj_id objAttacker, int intWeaponIndex, boolean isMissile, int missileType, int intTargetedComponent, boolean fromPlayerAutoTurret, float hitLocationX_o, float hitLocationY_o, float hitLocationZ_o) throws InterruptedException
     {
