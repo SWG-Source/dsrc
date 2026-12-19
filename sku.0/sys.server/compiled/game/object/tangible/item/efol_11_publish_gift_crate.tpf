@@ -6,3 +6,4 @@
 
 
 sharedTemplate = "object/tangible/item/shared_efol_11_publish_gift_crate.iff"
+scripts = +["item.publish_gift.efol_painting_crate"]
