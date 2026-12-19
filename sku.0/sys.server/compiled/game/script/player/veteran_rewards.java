@@ -183,6 +183,32 @@ public class veteran_rewards extends script.base_script
         }
         return SCRIPT_CONTINUE;
     }
+    private boolean fanFaireAvailable(String event)
+    {
+        return !("ff11_gathering".equals(event) || "ff11_gcw".equals(event))
+                || utils.checkConfigFlag("GameServer", "fanFaire2011");
+    }
+
+    // The sample server triggers every veteran event, including events without account flags.
+    // Keep the owner's replay gate separate from the native once-per-character records.
+    private String[] availableEvents(obj_id player)
+    {
+        String[] events = veteranGetTriggeredEvents(player);
+        if (events == null)
+        {
+            return null;
+        }
+        java.util.ArrayList<String> available = new java.util.ArrayList<>();
+        for (String event : events)
+        {
+            if (fanFaireAvailable(event.startsWith("*") ? event.substring(1) : event))
+            {
+                available.add(event);
+            }
+        }
+        return available.toArray(new String[0]);
+    }
+
     public boolean checkForVeteranRewards(obj_id self) throws InterruptedException
     {
         utils.removeScriptVar(self, SCRIPTVAR_EVENT);
@@ -191,7 +217,7 @@ public class veteran_rewards extends script.base_script
         utils.removeScriptVar(self, SCRIPTVAR_REWARD_TAGS);
         if (!hasClaimInProgress(self))
         {
-            String[] events = veteranGetTriggeredEvents(self);
+            String[] events = availableEvents(self);
             if ((events != null) && (events.length > 0))
             {
                 Vector choices = new Vector();
@@ -523,6 +549,11 @@ public class veteran_rewards extends script.base_script
         utils.removeScriptVar(self, SCRIPTVAR_REWARD_TAGS);
         if (!hasClaimInProgress(self))
         {
+            // A selection page can predate a change to the replay setting.
+            if (!fanFaireAvailable(event))
+            {
+                return;
+            }
             setClaimInProgress(self);
             veteranClaimReward(self, event, item);
         }
