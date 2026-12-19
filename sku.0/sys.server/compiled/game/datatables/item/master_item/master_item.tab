@@ -8729,3 +8729,20 @@ item_vehicle_lava_res_kit	object/tangible/veteran_reward/vehicle_lava_res_kit.if
 item_schematic_yt1300_house	object/tangible/loot/loot_schematic/yt1300_house_schematic.iff	item
 item_fan_faire_11_gathering_painting	object/tangible/furniture/all/frn_all_fan_faire_11_painting_01.iff	item
 item_fan_faire_11_gcw_painting	object/tangible/furniture/all/frn_all_fan_faire_11_painting_02.iff	item
+item_year_seven_gift_box_yr_01	object/tangible/furniture/all/year_seven_gift_box.iff	item								item.event.seventh_anniversary
+item_year_seven_gift_box_yr_02	object/tangible/furniture/all/year_seven_gift_box.iff	item								item.event.seventh_anniversary
+item_year_seven_gift_box_yr_03	object/tangible/furniture/all/year_seven_gift_box.iff	item								item.event.seventh_anniversary
+item_year_seven_gift_box_yr_04	object/tangible/furniture/all/year_seven_gift_box.iff	item								item.event.seventh_anniversary
+item_year_seven_gift_box_yr_05	object/tangible/furniture/all/year_seven_gift_box.iff	item								item.event.seventh_anniversary
+item_year_seven_gift_box_yr_06	object/tangible/furniture/all/year_seven_gift_box.iff	item								item.event.seventh_anniversary
+item_year_seven_gift_box_yr_07	object/tangible/furniture/all/year_seven_gift_box.iff	item								item.event.seventh_anniversary
+item_collection_seven_years_01	object/tangible/collection/seven_years_01.iff	item								systems.collections.consume_loot
+item_collection_seven_years_02	object/tangible/collection/seven_years_02.iff	item								systems.collections.consume_loot
+item_collection_seven_years_03	object/tangible/collection/seven_years_03.iff	item								systems.collections.consume_loot
+item_collection_seven_years_04	object/tangible/collection/seven_years_04.iff	item								systems.collections.consume_loot
+item_collection_seven_years_05	object/tangible/collection/seven_years_05.iff	item								systems.collections.consume_loot
+item_collection_seven_years_06	object/tangible/collection/seven_years_06.iff	item								systems.collections.consume_loot
+item_collection_seven_years_07	object/tangible/collection/seven_years_07.iff	item								item.event.final_piece_reward
+item_theed_arch_01	object/tangible/furniture/all/frn_all_theed_arch_s01.iff	item
+item_theed_arch_02	object/tangible/furniture/all/frn_all_theed_arch_s02.iff	item
+item_corellian_corvette	object/tangible/furniture/decorative/yr_2_cor_vette.iff	item

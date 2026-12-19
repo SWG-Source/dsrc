@@ -90,6 +90,7 @@ public class live_conversions extends script.base_script
         addPlayerScripts(player);
         handleEsbAnniversaryGifts(player);
         handleMailOptInRewards(player);
+        script.item.event.seventh_anniversary.grantLoginGifts(player);
     }
     public void runOncePerTravelConversions(obj_id player) throws InterruptedException
     {

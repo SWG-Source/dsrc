@@ -102,6 +102,12 @@ public class collection extends script.base_script
         {
             return false;
         }
+        boolean seventhAnniversary = "col_seven_years".equals(collectionName);
+        if (seventhAnniversary && (!hasCompletedCollection(player, collectionName)
+                || hasObjVar(player, "publish_gifts.seventh_anniversary_finale")))
+        {
+            return false;
+        }
         int row = dataTableSearchColumnForString(collectionName, "collection_name", COLLECTION_REWARD_TABLE);
         if (row < 0)
         {
@@ -267,6 +273,10 @@ public class collection extends script.base_script
         {
             groundquests.sendSignal(player, questSignal);
             CustomerServiceLog("CollectionComplete: ", "Player " + getFirstName(player) + "(" + player + ") has completed " + collectionName + " and was granted QuestSignal " + questSignal + ".");
+        }
+        if (seventhAnniversary && item != null && !item.isEmpty())
+        {
+            setObjVar(player, "publish_gifts.seventh_anniversary_finale", 1);
         }
         if (canResetCollection == true)
         {
