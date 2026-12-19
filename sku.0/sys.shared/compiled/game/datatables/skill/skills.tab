@@ -1944,12 +1944,12 @@ expertise_of_pistol_act_1	expertise																					expertise_action_weapon_
 expertise_of_pistol_act_2	expertise_of_pistol_act_1																					expertise_action_weapon_2=3			0	
 expertise_of_pistol_act_3	expertise_of_pistol_act_2																					expertise_action_weapon_2=5			0	
 expertise_of_pistol_act_4	expertise_of_pistol_act_3																					expertise_action_weapon_2=5			0	
-expertise_of_pistol_dam_1	expertise																					expertise_damage_weapon_2=3			0	
-expertise_of_pistol_dam_2	expertise_of_pistol_dam_1																					expertise_damage_weapon_2=3			0	
-expertise_of_pistol_dam_3	expertise_of_pistol_dam_2																					expertise_damage_weapon_2=3			0	
-expertise_of_pistol_dam_4	expertise_of_pistol_dam_3																					expertise_damage_weapon_2=3			0	
-expertise_of_pistol_crit_1	expertise																					expertise_undiminished_critical_pistol=5,expertise_range_bonus_pistol=4			0	
-expertise_of_pistol_crit_2	expertise_of_pistol_crit_1																					expertise_undiminished_critical_pistol=5,expertise_range_bonus_pistol=4			0	
+expertise_of_pistol_dam_1	expertise																					expertise_damage_weapon_1=2,expertise_damage_weapon_2=3			0	
+expertise_of_pistol_dam_2	expertise_of_pistol_dam_1																					expertise_damage_weapon_1=2,expertise_damage_weapon_2=3			0	
+expertise_of_pistol_dam_3	expertise_of_pistol_dam_2																					expertise_damage_weapon_1=2,expertise_damage_weapon_2=3			0	
+expertise_of_pistol_dam_4	expertise_of_pistol_dam_3																					expertise_damage_weapon_1=2,expertise_damage_weapon_2=3			0	
+expertise_of_pistol_crit_1	expertise																					expertise_undiminished_critical_pistol=5,expertise_undiminished_critical_carbine=5,expertise_range_bonus_pistol=4			0	
+expertise_of_pistol_crit_2	expertise_of_pistol_crit_1																					expertise_undiminished_critical_pistol=5,expertise_undiminished_critical_carbine=5,expertise_range_bonus_pistol=4			0	
 expertise_of_pistol_crit_3	expertise_of_pistol_crit_2									expertise_of_pistol_crit_2															0	
 expertise_of_dm_1	expertise_of_pistol_crit_2									expertise_of_pistol_crit_2											of_pistol_dm				0	
 expertise_of_pistol_bleed	expertise_of_dm_1									expertise_of_dm_1											of_pistol_bleed				0	
