@@ -3,7 +3,7 @@
 @class tangible_object_template 6
 
 @class object_template 5
-objectName = "static_item_template" "speaker_generic_n"
+objectName = "item_n" "speaker_generic"
 detailedDescription = "static_item_template" "speaker_generic_d"
 lookAtText = "trophy_lookat"  "speaker_s01"
 appearanceFilename = "appearance/eqp_speaker.apt"

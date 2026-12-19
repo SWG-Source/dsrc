@@ -4,7 +4,7 @@
 
 @class object_template 5
 
-objectName = "static_item_template" "medical_console_generic_n"
+objectName = "item_n" "medical_console_generic"
 
 detailedDescription = "static_item_template" "medical_console_generic_d"
 

@@ -5,6 +5,6 @@
 
 @class object_template 7
 
-objectName = "" "clipon_id_badge_generic_n"
+objectName = "item_n" "clipon_id_badge_generic"
 detailedDescription = "" "clipon_id_badge_generic_d"
 appearanceFilename = "appearance/eqp_id_badge_s01.apt"

@@ -5,6 +5,6 @@
 
 @class object_template 7
 
-objectName = "" "magseal_detector_generic_n"
+objectName = "item_n" "magseal_detector_generic"
 detailedDescription = "" "magseal_detector_generic_d"
 appearanceFilename = "appearance/eqp_tool_magseal_detector.apt"

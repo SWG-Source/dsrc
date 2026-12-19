@@ -5,6 +5,6 @@
 
 @class object_template 7
 
-objectName = "" "notebook_generic_n"
+objectName = "static_item_n" "item_junk_npc_36thru40_01_03"
 detailedDescription = "" "notebook_generic_d"
 appearanceFilename = "appearance/eqp_notebook_s01.apt"

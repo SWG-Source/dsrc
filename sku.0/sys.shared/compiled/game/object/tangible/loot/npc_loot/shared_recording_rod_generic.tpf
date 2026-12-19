@@ -3,7 +3,7 @@
 @class tangible_object_template 6
 
 @class object_template 5
-objectName = "static_item_template" "recording_rod_generic_n"
+objectName = "item_n" "recording_rod_generic"
 detailedDescription = "static_item_template" "recording_rod_generic_d"
 lookAtText = "trophy_lookat"  "recording_rod_s01"
 appearanceFilename = "appearance/eqp_tool_recording_rod.apt"

@@ -5,6 +5,6 @@
 
 @class object_template 7
 
-objectName = "" "impulse_detector_02_generic_n"
+objectName = "item_n" "impulse_detector_02_generic"
 detailedDescription = "" "impulse_detector_02_generic_d"
 appearanceFilename = "appearance/eqp_tool_impulse_detector_s2.apt"

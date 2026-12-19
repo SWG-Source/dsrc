@@ -3,6 +3,6 @@
 @class tangible_object_template 6
 
 @class object_template 5
-objectName = "static_item_template" "cloth_box_generic_n"
+objectName = "item_n" "cloth_box_generic"
 detailedDescription = "static_item_template" "cloth_box_generic_d"
 appearanceFilename = "appearance/eqp_comp_clothing_patches.apt"

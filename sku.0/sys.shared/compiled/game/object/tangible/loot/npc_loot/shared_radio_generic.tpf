@@ -5,6 +5,6 @@
 
 @class object_template 7
 
-objectName = "" "radio_generic_n"
+objectName = "item_n" "radio_generic"
 detailedDescription = "" "radio_generic_d"
 appearanceFilename = "appearance/eqp_tool_radio_s1.apt"

@@ -5,6 +5,6 @@
 
 @class object_template 7
 
-objectName = "" "datapad_flashy_generic_n"
+objectName = "item_n" "datapad_flashy_generic"
 detailedDescription = "" "datapad_flashy_generic_d"
 appearanceFilename = "appearance/eqp_tool_datapad_s02.apt"

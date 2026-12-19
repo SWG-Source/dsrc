@@ -4,7 +4,7 @@
 
 @class object_template 5
 
-objectName = "static_item_template" "worklight_generic_n"
+objectName = "item_n" "worklight_generic"
 
 detailedDescription = "static_item_template" "worklight_generic_d"
 

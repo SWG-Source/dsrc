@@ -4,7 +4,7 @@
 
 @class object_template 7
 
-objectName = "static_item_template" "chassis_blueprint_device_generic_n"
+objectName = "item_n" "chassis_blueprint_device_generic"
 
 detailedDescription = "static_item_template" "chassis_blueprint_device_generic_d"
 

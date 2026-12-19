@@ -5,6 +5,6 @@
 
 @class object_template 7
 
-objectName = "" "answering_machine_generic_n"
+objectName = "item_n" "answering_machine_generic"
 detailedDescription = "" "answering_machine_generic_d"
 appearanceFilename = "appearance/eqp_tool_ambush_detect.apt"

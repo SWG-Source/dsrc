@@ -5,6 +5,6 @@
 
 @class object_template 7
 
-objectName = "" "disguise_makeup_kit_generic_n"
+objectName = "item_n" "disguise_makeup_kit_generic"
 detailedDescription = "" "disguise_makeup_kit_generic_d"
 appearanceFilename = "appearance/eqp_disguise_kit_materials_s1.apt"

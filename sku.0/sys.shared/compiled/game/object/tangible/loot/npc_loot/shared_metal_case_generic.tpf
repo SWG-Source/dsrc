@@ -3,6 +3,6 @@
 @class tangible_object_template 6
 
 @class object_template 5
-objectName = "static_item_template" "metal_case_generic_n"
+objectName = "item_n" "metal_case_generic"
 detailedDescription = "static_item_template" "metal_case_generic_d"
 appearanceFilename = "appearance/con_gen_crate_basic_s1.apt"

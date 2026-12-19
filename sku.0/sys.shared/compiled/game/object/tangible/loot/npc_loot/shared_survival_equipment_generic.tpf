@@ -5,6 +5,6 @@
 
 @class object_template 7
 
-objectName = "" "survival_equipment_generic_n"
+objectName = "item_n" "survival_equipment_generic"
 detailedDescription = "" "survival_equipment_generic_d"
 appearanceFilename = "appearance/eqp_survival_climbing_equipment_s1.apt"

@@ -4,7 +4,7 @@
 
 @class object_template 5
 
-objectName = "" "software_module_orange_generic_n"
+objectName = "item_n" "software_module_orange_generic"
 
 detailedDescription = "" "software_module_orange_generic_d"
 

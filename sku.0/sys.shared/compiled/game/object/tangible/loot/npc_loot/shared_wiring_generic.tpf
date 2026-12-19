@@ -4,7 +4,7 @@
 
 @class object_template 5
 
-objectName = "" "wiring_generic_n"
+objectName = "item_n" "wiring_generic"
 detailedDescription = "" "wiring_generic_d"
 
 appearanceFilename = "appearance/eqp_wire_spool_s01.apt"

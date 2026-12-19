@@ -3,7 +3,7 @@
 @class tangible_object_template 6
 
 @class object_template 5
-objectName = "" "heroic_exar_claw_s01_n"
+objectName = "static_item_n" "item_heroic_exar_claw_s01"
 detailedDescription = "" "heroic_exar_claw_s01_d"
 lookAtText = ""  ""
 appearanceFilename = "appearance/frn_exar_claw_alter_s01.apt"

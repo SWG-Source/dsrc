@@ -5,6 +5,6 @@
 
 @class object_template 7
 
-objectName = "" "elect_module_wires_n"
+objectName = "item_n" "elect_module_wires"
 detailedDescription = "" "elect_module_wires_d"
 appearanceFilename = "appearance/eqp_comp_sensor_package_unit.apt"

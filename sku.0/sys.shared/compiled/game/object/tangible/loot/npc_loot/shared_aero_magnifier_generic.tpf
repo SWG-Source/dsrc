@@ -5,6 +5,6 @@
 
 @class object_template 7
 
-objectName = "" "aero_magnifier_generic_n"
+objectName = "item_n" "aero_magnifier_generic"
 detailedDescription = "" "aero_magnifier_generic_d"
 appearanceFilename = "appearance/eqp_tool_aeromagnifier.apt"

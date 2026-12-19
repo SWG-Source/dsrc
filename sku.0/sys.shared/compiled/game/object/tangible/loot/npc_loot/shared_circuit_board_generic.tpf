@@ -6,7 +6,7 @@
 
 containerVolumeLimit=5
 
-objectName = "static_item_template" "circuit_board_generic_n"
+objectName = "item_n" "circuit_board_generic"
 
 detailedDescription = "static_item_template" "circuit_board_generic_d"
 

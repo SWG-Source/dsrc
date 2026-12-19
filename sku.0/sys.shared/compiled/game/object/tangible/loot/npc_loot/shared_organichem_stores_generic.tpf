@@ -6,7 +6,7 @@
 
 containerVolumeLimit=5
 
-objectName = "static_item_template" "organichem_stores_generic_n"
+objectName = "item_n" "organichem_stores_generic"
 
 detailedDescription = "static_item_template" "organichem_stores_generic_d"
 

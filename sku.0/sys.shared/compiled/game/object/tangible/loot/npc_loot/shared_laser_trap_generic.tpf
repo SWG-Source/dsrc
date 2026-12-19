@@ -4,7 +4,7 @@
 
 @class object_template 5
 
-objectName = "static_item_template" "laser_trap_generic_n"
+objectName = "static_item_n" "item_junk_npc_56thru60_01_05"
 
 detailedDescription = "static_item_template" "laser_trap_generic_d"
 

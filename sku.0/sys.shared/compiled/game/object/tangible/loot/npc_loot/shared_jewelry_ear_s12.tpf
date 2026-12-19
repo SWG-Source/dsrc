@@ -6,7 +6,7 @@
 
 @class object_template 3
 
-objectName = "static_item_template" "jewelry_ear_s12_n"
+objectName = "static_item_n" "item_tow_junk_jewelry_onyx_02_01"
 detailedDescription = "static_item_template" "jewelry_ear_s12_d"
 lookAtText = "wearables_lookat" "earring_s12"
 appearanceFilename = "appearance/earring_s12.apt"

@@ -4,7 +4,7 @@
 
 @class object_template 5
 
-objectName = "static_item_template" "blue_wiring_generic_n"
+objectName = "static_item_n" "item_npe_junk_wire_blue_01_01"
 detailedDescription = "static_item_template" "blue_wiring_generic_d"
 
 clientDataFile = "clientdata/index/client_shared_index_1_27.cdf"

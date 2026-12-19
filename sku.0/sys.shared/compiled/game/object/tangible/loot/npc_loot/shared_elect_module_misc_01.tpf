@@ -5,6 +5,6 @@
 
 @class object_template 7
 
-objectName = "" "elect_module_misc_01_n"
+objectName = "item_n" "elect_module_misc_01"
 detailedDescription = "" "elect_module_misc_01_d"
 appearanceFilename = "appearance/eqp_comp_deflector_shield.apt"

@@ -6,7 +6,7 @@
 
 containerVolumeLimit=5
 
-objectName = "static_item_template" "canister_small_device_generic_n"
+objectName = "item_n" "canister_small_device_generic"
 
 detailedDescription = "static_item_template" "canister_small_device_generic_d"
 

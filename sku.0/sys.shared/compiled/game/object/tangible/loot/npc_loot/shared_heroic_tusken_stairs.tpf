@@ -3,7 +3,7 @@
 @class tangible_object_template 6
 
 @class object_template 5
-objectName = "" "heroic_tusken_stairs_n"
+objectName = "static_item_n" "item_heroic_tusken_stairs"
 detailedDescription = "" "heroic_tusken_stairs_d"
 lookAtText = ""  ""
 appearanceFilename = "appearance/thm_tato_block_bldg_stairs.apt"

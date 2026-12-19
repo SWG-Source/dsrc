@@ -6,7 +6,7 @@
 
 containerVolumeLimit=5
 
-objectName = "static_item_template" "armor_repair_device_generic_n"
+objectName = "static_item_n" "item_junk_npc_66thru70_01_01"
 
 detailedDescription = "static_item_template" "armor_repair_device_generic_d"
 

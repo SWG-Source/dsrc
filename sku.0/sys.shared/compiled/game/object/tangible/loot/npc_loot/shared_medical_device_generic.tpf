@@ -5,6 +5,6 @@
 
 @class object_template 7
 
-objectName = "" "medical_device_generic_n"
+objectName = "item_n" "medical_device_generic"
 detailedDescription = "" "medical_device_generic_d"
 appearanceFilename = "appearance/eqp_medic_dehabilitation_medicine.apt"
