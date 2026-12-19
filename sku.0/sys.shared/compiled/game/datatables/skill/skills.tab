@@ -1536,13 +1536,13 @@ expertise_bh_ass_act_1	expertise																					expertise_action_line_dm=5	
 expertise_bh_ass_act_2	expertise_bh_ass_act_1																					expertise_action_line_dm=5			0	
 expertise_bh_ass_act_3	expertise_bh_ass_act_2																					expertise_action_line_dm=5			0	
 expertise_bh_ass_act_4	expertise_bh_ass_act_3																					expertise_action_line_dm=5			0	
-expertise_bh_ass_dam_1	expertise																					expertise_damage_line_dm=2			0	
-expertise_bh_ass_dam_2	expertise_bh_ass_dam_1																					expertise_damage_line_dm=3			0	
+expertise_bh_ass_dam_1	expertise																					expertise_damage_line_dm=5			0	
+expertise_bh_ass_dam_2	expertise_bh_ass_dam_1																					expertise_damage_line_dm=5			0	
 expertise_bh_ass_dam_3	expertise_bh_ass_dam_2																					expertise_damage_line_dm=5			0	
 expertise_bh_ass_cool_1	expertise																					expertise_cooldown_line_dm=5			0	
 expertise_bh_ass_cool_2	expertise_bh_ass_cool_1																					expertise_cooldown_line_dm=5			0	
 expertise_bh_innate_1	expertise_bh_ass_cool_2									expertise_bh_ass_cool_2												expertise_freeshot_dm=20			0	
-expertise_bh_return_fire_1	expertise_bh_ass_dam_3									expertise_bh_ass_dam_3											bh_return_fire_command_1				0	
+expertise_bh_return_fire_1	expertise																				bh_return_fire_command_1				0	
 expertise_bh_taunt_1	expertise																				bh_taunt_1				0	
 expertise_bh_fumble_1	expertise_bh_taunt_1									expertise_bh_taunt_1											bh_fumble_1				0	
 expertise_bh_stun_1	expertise																				bh_stun_1				0	
@@ -1560,9 +1560,9 @@ expertise_bh_amb_act_1	expertise																					expertise_action_line_dm_cr
 expertise_bh_amb_act_2	expertise_bh_amb_act_1																					expertise_action_line_dm_crit=5			0	
 expertise_bh_amb_act_3	expertise_bh_amb_act_2																					expertise_action_line_dm_crit=5			0	
 expertise_bh_amb_act_4	expertise_bh_amb_act_3																					expertise_action_line_dm_crit=5			0	
-expertise_bh_amb_dam_1	expertise																					expertise_damage_line_dm_crit=2			0	
-expertise_bh_amb_dam_2	expertise_bh_amb_dam_1																					expertise_damage_line_dm_crit=3			0	
-expertise_bh_amb_dam_3	expertise_bh_amb_dam_2																					expertise_damage_line_dm_crit=5			0	
+expertise_bh_amb_dam_1	expertise																					expertise_damage_line_dm_crit=10			0	
+expertise_bh_amb_dam_2	expertise_bh_amb_dam_1																					expertise_damage_line_dm_crit=10			0	
+expertise_bh_amb_dam_3	expertise_bh_amb_dam_2																					expertise_damage_line_dm_crit=10			0	
 expertise_bh_amb_cool_1	expertise																					expertise_cooldown_line_dm_crit=10			0	
 expertise_bh_amb_cool_2	expertise_bh_amb_cool_1																					expertise_cooldown_line_dm_crit=10			0	
 expertise_bh_surprise_1	expertise_bh_amb_cool_2									expertise_bh_amb_cool_2											bh_dm_crit_3				0	
