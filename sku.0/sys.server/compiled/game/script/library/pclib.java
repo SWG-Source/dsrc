@@ -158,7 +158,51 @@ public class pclib extends script.base_script
     public static final String DECAY_REMAINDER = "decay.remainder";
     public static final float MIN_CLONING_SICKNESS_COST = 100;
     public static final float MAX_CLONING_SICKNESS_COST = 5000;
+    private static int officerPlanetControl(obj_id player) throws InterruptedException
+    {
+        if (pvpGetCurrentGcwRank(player) < 7 || (!factions.isImperial(player) && !factions.isRebel(player)))
+        {
+            return 50;
+        }
+        int imperial = getGcwGroupImperialScorePercentile(getLocation(player).area);
+        return factions.isImperial(player) ? imperial : 100 - imperial;
+    }
+    private static int cloningSicknessPercent(int control)
+    {
+        return control < 70 ? 100 : Math.max(20, 50 - (control - 70));
+    }
+    public static void applyCloningSickness(obj_id player) throws InterruptedException
+    {
+        int percent = cloningSicknessPercent(officerPlanetControl(player));
+        if (percent == 100)
+        {
+            buff.applyBuff(player, "cloning_sickness");
+        }
+        else
+        {
+            buff.applyBuff(player, "cloning_sickness", buff.getDuration("cloning_sickness") * percent / 100);
+        }
+    }
+    public static int getCloningDroidCureCost(obj_id player) throws InterruptedException
+    {
+        int control = officerPlanetControl(player);
+        int cost = cloningSicknessCureCost(player, control);
+        if (control <= 30)
+        {
+            int wait = Math.min(120, 60 + 2 * (30 - control));
+            float elapsed = buff.getDuration("cloning_sickness") - buff.getBuffTimeRemaining(player, "cloning_sickness");
+            if (elapsed < wait)
+            {
+                return cost + 50000;
+            }
+        }
+        return cost;
+    }
     public static int getCloningSicknessCureCost(obj_id player) throws InterruptedException
+    {
+        return cloningSicknessCureCost(player, officerPlanetControl(player));
+    }
+    private static int cloningSicknessCureCost(obj_id player, int control) throws InterruptedException
     {
         float minCost = MIN_CLONING_SICKNESS_COST;
         float maxCost = MAX_CLONING_SICKNESS_COST;
@@ -168,7 +212,8 @@ public class pclib extends script.base_script
             minCost = MIN_CLONING_SICKNESS_COST / 2;
             maxCost = MAX_CLONING_SICKNESS_COST / 2;
         }
-        return (int) (minCost + ((maxCost - minCost) * (getLevel(player) / 90.0f)));
+        int cost = (int) (minCost + ((maxCost - minCost) * (getLevel(player) / 90.0f)));
+        return cost * cloningSicknessPercent(control) / 100;
     }
     public static boolean canAffordCloningSicknessCure(obj_id player) throws InterruptedException
     {
@@ -176,12 +221,15 @@ public class pclib extends script.base_script
     }
     public static void cureCloningSickness(obj_id player) throws InterruptedException
     {
-        if (!canAffordCloningSicknessCure(player))
+        cureCloningSickness(player, getCloningSicknessCureCost(player));
+    }
+    public static void cureCloningSickness(obj_id player, int cost) throws InterruptedException
+    {
+        if (cost > getTotalMoney(player))
         {
             sendSystemMessage(player, new string_id("spam", "not_enough_cash_4_cure"));
             return;
         }
-        int cost = getCloningSicknessCureCost(player);
         if (cost > 0)
         {
             money.requestPayment(player, money.ACCT_CLONING, cost, "none", null, false);

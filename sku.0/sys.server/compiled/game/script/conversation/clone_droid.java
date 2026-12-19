@@ -21,15 +21,15 @@ public class clone_droid extends script.base_script
     public boolean clone_droid_condition_canAffordCure(obj_id player, obj_id npc) throws InterruptedException
     {
         faceTo(npc, player);
-        return pclib.canAffordCloningSicknessCure(player);
+        return pclib.getCloningDroidCureCost(player) <= getTotalMoney(player);
     }
     public void clone_droid_action_payForCure(obj_id player, obj_id npc) throws InterruptedException
     {
-        pclib.cureCloningSickness(player);
+        pclib.cureCloningSickness(player, pclib.getCloningDroidCureCost(player));
     }
     public int clone_droid_tokenDI_cureCost(obj_id player, obj_id npc) throws InterruptedException
     {
-        return pclib.getCloningSicknessCureCost(player);
+        return pclib.getCloningDroidCureCost(player);
     }
     public int clone_droid_handleBranch2(obj_id player, obj_id npc, string_id response) throws InterruptedException
     {
@@ -45,6 +45,12 @@ public class clone_droid extends script.base_script
         }
         if (response.equals("s_12"))
         {
+            if (!clone_droid_condition_isSick(player, npc) ||
+                    pclib.getCloningDroidCureCost(player) > utils.getIntScriptVar(player, "conversation.clone_droid.quote"))
+            {
+                utils.removeScriptVar(player, "conversation.clone_droid.branchId");
+                return OnStartNpcConversation(npc, player);
+            }
             if (clone_droid_condition_canAffordCure(player, npc))
             {
                 clone_droid_action_payForCure(player, npc);
@@ -149,6 +155,7 @@ public class clone_droid extends script.base_script
                 pp.actor.set(player);
                 pp.target.set(npc);
                 pp.digitInteger = clone_droid_tokenDI_cureCost(player, npc);
+                utils.setScriptVar(player, "conversation.clone_droid.quote", pp.digitInteger);
                 npcStartConversation(player, npc, "clone_droid", null, pp, responses);
             }
             else 

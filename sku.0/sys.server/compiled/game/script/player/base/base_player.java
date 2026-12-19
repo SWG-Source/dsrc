@@ -3472,7 +3472,7 @@ public class base_player extends script.base_script
         playClientEffectObj(self, "clienteffect/player_clone_compile.cef", self, null);
         if (!utils.hasScriptVar(self, "no_cloning_sickness") && !instance.isInInstanceArea(self))
         {
-            buff.applyBuff(self, "cloning_sickness");
+            pclib.applyCloningSickness(self);
         }
         else if (utils.hasScriptVar(self, "no_cloning_sickness"))
         {
