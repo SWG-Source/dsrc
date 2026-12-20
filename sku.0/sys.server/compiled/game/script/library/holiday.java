@@ -2431,9 +2431,11 @@ public class holiday extends script.base_script
     }
 
     // Players logging in during the score-freeze stage get the result and the message for their own side.
+    // This reads the persisted stage, so logins in the minutes after a restart, before the controller lists
+    // the universe event again, still get it.
     public static void sendEndgameResult(obj_id player) throws InterruptedException
     {
-        if (!isIdValid(player) || !isEndgameActive() || getEndgameStage() != ENDGAME_STAGE_SCORE_FREEZE)
+        if (!isIdValid(player) || getEndgameStage() != ENDGAME_STAGE_SCORE_FREEZE)
         {
             return;
         }
