@@ -60,6 +60,23 @@ public class prop_controller extends script.base_script
         return hasObjVar(prop, DECORATION_EVENT) && MOON_FESTIVAL.equals(getStringObjVar(prop, DECORATION_EVENT));
     }
 
+    // GU18.4: festival decorations expire when the festival ends, even with ordinary time left.
+    public int checkMoonFestivalDecoration(obj_id self, dictionary params) throws InterruptedException
+    {
+        if (isMoonFestivalDecoration(self))
+        {
+            if (holiday.isMoonFestivalActive(2010) || holiday.isMoonFestivalActive(2011))
+            {
+                messageTo(self, "checkMoonFestivalDecoration", null, 600, false);
+            }
+            else
+            {
+                trial.cleanupObject(self);
+            }
+        }
+        return SCRIPT_CONTINUE;
+    }
+
     public prop_controller()
     {
     }
@@ -93,18 +110,20 @@ public class prop_controller extends script.base_script
             messageTo(self, "checkEmpireDayDecoration", null, delay, false);
             return SCRIPT_CONTINUE;
         }
+        if (isMoonFestivalDecoration(self) && !utils.hasScriptVar(self, "storytellerOnAttachFired"))
+        {
+            // A restored decoration can load before holiday_controller starts the event (600s/720s).
+            float delay = (holiday.isMoonFestivalConfigured(2010) || holiday.isMoonFestivalConfigured(2011)) ? 720 : 1;
+            messageTo(self, "checkMoonFestivalDecoration", null, delay, false);
+            return SCRIPT_CONTINUE;
+        }
         if (!hasObjVar(self, "eventTeamCleaupOverride") && !utils.hasScriptVar(self, "storytellerOnAttachFired"))
         {
             if (hasObjVar(self, "storytellerCreationTime"))
             {
                 int storytellerCreationTime = getIntObjVar(self, "storytellerCreationTime");
                 int remaining = storytellerCreationTime + getStandardCleanupTime(self) - getGameTime();
-                // A restored decoration can load before holiday_controller starts the event (600s/720s).
-                if (isMoonFestivalDecoration(self) && (holiday.isMoonFestivalConfigured(2010) || holiday.isMoonFestivalConfigured(2011)))
-                {
-                    remaining = Math.max(remaining, 720);
-                }
-                else if (keepLifeDayDecoration(self, true))
+                if (keepLifeDayDecoration(self, true))
                 {
                     // Life Day starts at 610s on initialization or 730s on attach.
                     remaining = Math.max(remaining, 730);
@@ -150,14 +169,13 @@ public class prop_controller extends script.base_script
     }
     public int prepCleanupProp(obj_id self, dictionary params) throws InterruptedException
     {
-        if (isEmpireDayDecoration(self))
+        if (isEmpireDayDecoration(self) || isMoonFestivalDecoration(self))
         {
             // The event timer owns expiration even if the ordinary lifetime is longer.
             return SCRIPT_CONTINUE;
         }
         // Only defer ordinary expiration. Explicit removal and destruction still clean up immediately.
-        if (keepLifeDayDecoration(self, false)
-                || (isMoonFestivalDecoration(self) && (holiday.isMoonFestivalActive(2010) || holiday.isMoonFestivalActive(2011))))
+        if (keepLifeDayDecoration(self, false))
         {
             messageTo(self, "prepCleanupProp", null, 600, false);
             return SCRIPT_CONTINUE;
