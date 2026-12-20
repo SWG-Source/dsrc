@@ -47,11 +47,20 @@ public class fishing_leaderboard extends script.base_script
 
     public static void score(obj_id master, dictionary request) throws InterruptedException
     {
-        if (!isTracking(master) || !request.containsKey("angler"))
+        if (!request.containsKey("angler"))
         {
             return;
         }
         int caught = request.getInt("caught");
+        // A catch after the boundary closes the period now rather than waiting for the timer.
+        if (hasObjVar(master, END) && caught >= getIntObjVar(master, END) && getCalendarTime() >= getIntObjVar(master, END))
+        {
+            update(master);
+        }
+        if (!isTracking(master))
+        {
+            return;
+        }
         // A late or retried catch from an earlier period never counts toward the current one.
         if (caught < getIntObjVar(master, START) || caught >= getIntObjVar(master, END))
         {
