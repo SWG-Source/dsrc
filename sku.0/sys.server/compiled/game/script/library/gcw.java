@@ -3109,6 +3109,11 @@ public class gcw extends script.base_script
     // Gold (boss) leaders lead the 3-4 and 5+ tiers. GU-21.2-013 names Gold leaders but not which tiers get them.
     public static final String STRIKE_TEAM_GOLD_LEADER_IMPERIAL = "storyteller_boss_stormtrooper";
     public static final String STRIKE_TEAM_GOLD_LEADER_REBEL = "storyteller_boss_rebel_commando";
+    // GU-21.2-013: leaders can drop a weapon augmentation (the slot one weapon components), Gold leaders from the heroic column.
+    // GU-21.2-014: this roll is separate from any disk roll, so changing it cannot change the Data Disk chance (SWG-788).
+    public static final String STRIKE_TEAM_AUGMENTATION_TABLE = "datatables/loot/loot_items/crafting_loot/weapon_components.iff";
+    public static final String STRIKE_TEAM_AUGMENTATION_MATCH = "_slot_one_";
+    public static final int STRIKE_TEAM_LEADER_LOOT_CHANCE = 25;      // gcwStrikeTeamLeaderLootChance: percent; OWNER DECISION, the notes give no rate
     public static int getStrikeTeamSetting(String name, int defaultValue) throws InterruptedException
     {
         int value = utils.stringToInt(getConfigSetting("GameServer", name));
@@ -3161,6 +3166,42 @@ public class gcw extends script.base_script
             return imperial ? STRIKE_TEAM_GOLD_LEADER_IMPERIAL : STRIKE_TEAM_GOLD_LEADER_REBEL;
         }
         return imperial ? STRIKE_TEAM_LEADER_IMPERIAL : STRIKE_TEAM_LEADER_REBEL;
+    }
+    public static String getStrikeTeamAugmentationColumn(int level, boolean gold) throws InterruptedException
+    {
+        if (gold)
+        {
+            return "wp_comp_heroic";
+        }
+        int band = Math.min(Math.max((level - 1) / 10, 1), 8);
+        return "wp_comp_" + (band * 10 + 1) + "_" + (band * 10 + 10);
+    }
+    public static obj_id addStrikeTeamLeaderLoot(obj_id leader, int level) throws InterruptedException
+    {
+        if (rand(1, 100) > getStrikeTeamSetting("gcwStrikeTeamLeaderLootChance", STRIKE_TEAM_LEADER_LOOT_CHANCE))
+        {
+            return null;
+        }
+        obj_id inventory = utils.getInventoryContainer(leader);
+        String column = getStrikeTeamAugmentationColumn(level, getIntObjVar(leader, "difficultyClass") == 2);
+        String[] items = dataTableGetStringColumnNoDefaults(STRIKE_TEAM_AUGMENTATION_TABLE, column);
+        if (!isIdValid(inventory) || items == null)
+        {
+            return null;
+        }
+        Vector augmentations = new Vector();
+        for (String item : items)
+        {
+            if (item.contains(STRIKE_TEAM_AUGMENTATION_MATCH))
+            {
+                augmentations.add(item);
+            }
+        }
+        if (augmentations.isEmpty())
+        {
+            return null;
+        }
+        return loot.createLootItem(inventory, (String)augmentations.get(rand(0, augmentations.size() - 1)), level);
     }
     public static String getStrikeTeamFaction(String missionFaction) throws InterruptedException
     {
@@ -3272,6 +3313,7 @@ public class gcw extends script.base_script
         if (leader)
         {
             setObjVar(member, STRIKE_TEAM_LEADER, 1);
+            addStrikeTeamLeaderLoot(member, level);
         }
         attachScript(member, SCRIPT_STRIKE_TEAM_MEMBER);
         return member;
