@@ -13,8 +13,7 @@ public class planet_event_handler extends script.base_script
     public int OnAttach(obj_id self) throws InterruptedException
     {
         CustomerServiceLog("holidayEvent", "planet_event_handler.OnAttach: trigger initialized.");
-        String lifedayRunning = getConfigSetting("GameServer", "lifeday");
-        if (lifedayRunning != null && !lifedayRunning.equals("false"))
+        if (holiday.getLifeDayYear() != null)
         {
             CustomerServiceLog("holidayEvent", "planet_event_handler.OnAttach: Life Day oconfig found.");
             checkLifeDayData(self);
@@ -32,8 +31,7 @@ public class planet_event_handler extends script.base_script
     public int OnInitialize(obj_id self) throws InterruptedException
     {
         CustomerServiceLog("holidayEvent", "planet_event_handler.OnInitialize: trigger initialized.");
-        String lifedayRunning = getConfigSetting("GameServer", "lifeday");
-        if (lifedayRunning != null && !lifedayRunning.equals("false"))
+        if (holiday.getLifeDayYear() != null)
         {
             CustomerServiceLog("holidayEvent", "planet_event_handler.OnInitialize: Life Day oconfig found.");
             checkLifeDayData(self);
@@ -166,8 +164,7 @@ public class planet_event_handler extends script.base_script
     }
     public int lifeDayDailyAlarm(obj_id self, dictionary params) throws InterruptedException
     {
-        String lifedayRunning = getConfigSetting("GameServer", "lifeday");
-        if (lifedayRunning != null && !lifedayRunning.equals("false"))
+        if (holiday.getLifeDayYear() != null)
         {
             checkLifeDayData(self);
         }
@@ -267,8 +264,7 @@ public class planet_event_handler extends script.base_script
             return false;
         }
         CustomerServiceLog("holidayEvent", "planet_event_handler.checkForHolidayEventConfigs: Function initialized.");
-        String empiredayRunning = getConfigSetting("GameServer", "empireday_ceremony");
-        if (empiredayRunning != null && (empiredayRunning.equals("true") || empiredayRunning.equals("1")))
+        if (holiday.getEmpireDayYear() != null)
         {
             CustomerServiceLog("holidayEvent", "planet_event_handler.checkForHolidayEventConfigs: EMPIRE DAY CONFIG FOUND.");
             dictionary params = new dictionary();

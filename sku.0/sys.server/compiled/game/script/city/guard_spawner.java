@@ -33,8 +33,7 @@ public class guard_spawner extends script.base_script
             }
             else if (city.equals("theed"))
             {
-                String empiredayRunning = getConfigSetting("GameServer", "empireday_ceremony");
-                if (empiredayRunning != null && (empiredayRunning.equals("true") || empiredayRunning.equals("1")))
+                if (holiday.getEmpireDayYear() != null)
                 {
                     utils.setScriptVar(self, "OFF", "DUE TO EMPIRE DAY");
                     return SCRIPT_CONTINUE;
@@ -297,7 +296,7 @@ public class guard_spawner extends script.base_script
                 String empiredayRunning = getConfigSetting("GameServer", "empireday_ceremony");
                 if (empiredayRunning != null)
                 {
-                    if (empiredayRunning.equals("true") || empiredayRunning.equals("1"))
+                    if (holiday.getEmpireDayYear() != null)
                     {
                         if (city.equals("coronet"))
                         {

@@ -3,6 +3,7 @@ package script.event.ewok_festival;
 import script.dictionary;
 import script.library.ai_lib;
 import script.library.create;
+import script.library.holiday;
 import script.library.utils;
 import script.location;
 import script.obj_id;
@@ -29,13 +30,9 @@ public class loveday_disillusion_blaire_spawner extends script.base_script
             location spawnerLoc = getLocation(self);
             float spawnerYaw = getYaw(self);
             boolean spawnBlaire = false;
-            String lovedayRunning = getConfigSetting("GameServer", "loveday");
-            if (lovedayRunning != null && lovedayRunning.length() > 0)
+            if (holiday.getLoveDayYear() != null)
             {
-                if (lovedayRunning.equals("true") || lovedayRunning.equals("1"))
-                {
-                    spawnBlaire = true;
-                }
+                spawnBlaire = true;
             }
             if (spawnBlaire)
             {

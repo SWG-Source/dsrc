@@ -302,7 +302,7 @@ public class gcw_spawner extends script.base_script
         String empiredayRunning = getConfigSetting("GameServer", "empireday_ceremony");
         if (empiredayRunning != null)
         {
-            if (empiredayRunning.equals("true") || empiredayRunning.equals("1"))
+            if (holiday.getEmpireDayYear() != null)
             {
                 location here = getLocation(self);
                 String city = locations.getCityName(here);

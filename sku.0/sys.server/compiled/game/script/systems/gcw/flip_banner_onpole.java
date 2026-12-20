@@ -2,6 +2,7 @@ package script.systems.gcw;
 
 import script.dictionary;
 import script.library.gcw;
+import script.library.holiday;
 import script.library.locations;
 import script.library.trial;
 import script.library.utils;
@@ -80,7 +81,7 @@ public class flip_banner_onpole extends script.systems.gcw.flip_banner
         String empiredayRunning = getConfigSetting("GameServer", "empireday_ceremony");
         if (empiredayRunning != null)
         {
-            if (empiredayRunning.equals("true") || empiredayRunning.equals("1"))
+            if (holiday.getEmpireDayYear() != null)
             {
                 location here = getLocation(self);
                 String city = locations.getCityName(here);

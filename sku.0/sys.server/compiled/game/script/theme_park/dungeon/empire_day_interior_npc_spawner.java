@@ -308,25 +308,16 @@ public class empire_day_interior_npc_spawner extends script.base_script
     public boolean isEmpireDayRunning() throws InterruptedException
     {
         CustomerServiceLog("holidayEvent", "empire_day_interior_npc_spawner.isEmpireDayRunning: Initializing check for building.");
-        String empiredayRunning = getConfigSetting("GameServer", "empireday_ceremony");
-        if(empiredayRunning == null || empiredayRunning.equals("0") || empiredayRunning.equals("false")){
+        if (holiday.getEmpireDayYear() == null)
+        {
             return false;
         }
-        String empiredayString = getCurrentUniverseWideEvents();
-        int empireday = empiredayString.indexOf("empireday_ceremony");
-        if (empireday < 0)
+        if (!holiday.isUniverseEventRunning("empireday_ceremony"))
         {
             CustomerServiceLog("holidayEvent", "empire_day_interior_npc_spawner.isEmpireDayRunning: event is NOT runing or starting.");
-            if (empiredayRunning.equals("true") || empiredayRunning.equals("1"))
-            {
-                obj_id self = getSelf();
-                CustomerServiceLog("holidayEvent", "empire_day_interior_npc_spawner.isEmpireDayRunning: There is a config that shows the event is running. Sending a message to later to see if we tried to spawn too soon.");
-                messageTo(self, "beginEmpireDaySpawning", null, (holiday.EMPIRE_DAY_EVENT_START_DELAY + 300), false);
-            }
-            else 
-            {
-                CustomerServiceLog("holidayEvent", "empire_day_interior_npc_spawner.isEmpireDayRunning: There is a config that shows the event is NOT running.");
-            }
+            obj_id self = getSelf();
+            CustomerServiceLog("holidayEvent", "empire_day_interior_npc_spawner.isEmpireDayRunning: There is a config that shows the event is running. Sending a message to later to see if we tried to spawn too soon.");
+            messageTo(self, "beginEmpireDaySpawning", null, (holiday.EMPIRE_DAY_EVENT_START_DELAY + 300), false);
             return false;
         }
         CustomerServiceLog("holidayEvent", "empire_day_interior_npc_spawner.isEmpireDayRunning: event is runing or starting.");

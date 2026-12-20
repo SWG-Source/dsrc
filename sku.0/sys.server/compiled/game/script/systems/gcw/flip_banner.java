@@ -2,6 +2,7 @@ package script.systems.gcw;
 
 import script.*;
 import script.library.gcw;
+import script.library.holiday;
 import script.library.locations;
 import script.library.utils;
 
@@ -73,8 +74,7 @@ public class flip_banner extends script.base_script
     }
     public void spawnBanner(obj_id self, String faction) throws InterruptedException
     {
-        String empiredayRunning = getConfigSetting("GameServer", "empireday_ceremony");
-        if (empiredayRunning != null && (empiredayRunning.equals("true") || empiredayRunning.equals("1")))
+        if (holiday.getEmpireDayYear() != null)
         {
             location here = getLocation(self);
             String city = locations.getCityName(here);
