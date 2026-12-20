@@ -53,6 +53,7 @@ public class space_combat extends script.base_script
     public static final String SHIP_DATATABLE = "datatables/space_mobile/space_mobile.iff";
     public static final float DROID_VOCALIZE_DELAY_CONST = 1.0f;
     public static final String DROID_VOCALIZE_DATATABLE = "datatables/space_combat/droid_vocalizations.iff";
+    public static final String ACE_PILOT_DATATABLE = "datatables/npc/space/space_gcw_hero.iff";
     public static final int AVERAGE_COMMAND_SUCCESS_RATE = 65;
     public static final int FIRST_WEAPON = ship_chassis_slot_type.SCST_weapon_first;
     public static final int LAST_WEAPON = ship_chassis_slot_type.SCST_weapon_last;
@@ -564,6 +565,29 @@ public class space_combat extends script.base_script
             factions.addFactionStanding(objPlayer, factions.FACTION_REBEL, intRebelFactionPoints);
         }
     }
+    public static String[] getAceKillCollectionSlots(obj_id objDefender) throws InterruptedException
+    {
+        if (!hasObjVar(objDefender, "ace_name"))
+        {
+            return null;
+        }
+        String aceName = getStringObjVar(objDefender, "ace_name");
+        if (aceName == null || aceName.equals(""))
+        {
+            return null;
+        }
+        int row = dataTableSearchColumnForString(aceName, "hero_name", ACE_PILOT_DATATABLE);
+        if (row < 0)
+        {
+            return null;
+        }
+        String aceShipName = dataTableGetString(ACE_PILOT_DATATABLE, row, "ship_name");
+        if (aceShipName == null || aceShipName.equals(""))
+        {
+            return null;
+        }
+        return getAllCollectionSlotsInCategory("kill_" + aceShipName);
+    }
     public static void grantRewardsAndCreditForKills(obj_id objDefender) throws InterruptedException
     {
         dictionary dctParams = getKillPercentages(objDefender);
@@ -600,6 +624,7 @@ public class space_combat extends script.base_script
                         intAmount = (int)fltTest;
                         String defenderType = getStringObjVar(objDefender, "ship.shipName");
                         String[] slotNames = getAllCollectionSlotsInCategory("kill_" + defenderType);
+                        String[] aceSlotNames = getAceKillCollectionSlots(objDefender);
                         int intImperialFactionPoints = 0;
                         int intRebelFactionPoints = 0;
                         if ((pvpGetType(objAttackers[intI]) == PVPTYPE_DECLARED))
@@ -615,6 +640,7 @@ public class space_combat extends script.base_script
                         }
                         for (Object objPlayer : objPlayers) {
                             collection.spaceGetCreditForKills(((obj_id) objPlayer), slotNames);
+                            collection.spaceGetCreditForKills(((obj_id) objPlayer), aceSlotNames);
                             String tier = getPlayerTierString(((obj_id) objPlayer));
                             if (utils.getIntLocalVar(objDefender, "intRebelFactionPoints") > 0 && factions.isRebel(((obj_id) objPlayer))) {
                                 int credit;
