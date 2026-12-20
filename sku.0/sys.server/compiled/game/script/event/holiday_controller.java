@@ -40,8 +40,7 @@ public class holiday_controller extends script.base_script
         {
             return SCRIPT_CONTINUE;
         }
-        String halloweenRunning = getConfigSetting("GameServer", "halloween");
-        if (halloweenRunning != null && (halloweenRunning.equals("true") || halloweenRunning.equals("1")))
+        if (holiday.getMoonFestivalYear() != null)
         {
             names[idx] = "holiday_event";
             attribs[idx] = "Halloween Event Running = True";
@@ -108,7 +107,7 @@ public class holiday_controller extends script.base_script
         }
 
         String universeWideEvents = getCurrentUniverseWideEvents();
-        int halloween = universeWideEvents.indexOf("halloween");
+        int halloween = ("," + universeWideEvents + ",").indexOf(",halloween,");
         String halloweenRunning = getConfigSetting("GameServer", "halloween");
         int lifeday = ("," + universeWideEvents + ",").indexOf(",lifeday,");
         String lifedayRunning = getConfigSetting("GameServer", "lifeday");
@@ -121,81 +120,49 @@ public class holiday_controller extends script.base_script
 
         switch (text) {
             case "halloweenStart":
-                startHolidayEvent(speaker, "halloween", halloweenRunning, halloween);
+                startSelectedHolidayEvent(speaker, "halloween", holiday.getMoonFestivalYear(), halloweenRunning, halloween, false);
                 return SCRIPT_OVERRIDE;
             case "halloweenStop":
-                stopHolidayEvent(speaker, "halloween", halloweenRunning, halloween);
+                stopSelectedHolidayEvent(speaker, "halloween", holiday.getMoonFestivalYear(), halloweenRunning, halloween);
                 return SCRIPT_OVERRIDE;
             case "halloweenStartForReals":
-                startHolidayEventForReals(speaker, "halloween", halloweenRunning);
+                startSelectedHolidayEvent(speaker, "halloween", holiday.getMoonFestivalYear(), halloweenRunning, halloween, true);
                 return SCRIPT_OVERRIDE;
             case "halloweenStopForReals":
                 stopHolidayEventForReals(speaker, "halloween");
                 return SCRIPT_OVERRIDE;
             case "lifedayStart":
-                if (holiday.getLifeDayYear() != null)
-                {
-                    startHolidayEvent(speaker, "lifeday", lifedayRunning, lifeday);
-                }
+                startSelectedHolidayEvent(speaker, "lifeday", holiday.getLifeDayYear(), lifedayRunning, lifeday, false);
                 return SCRIPT_OVERRIDE;
             case "lifedayStop":
-                if (holiday.getLifeDayYear() == null && lifeday > -1)
-                {
-                    stopUniverseWideEvent("lifeday");
-                }
-                else if (lifedayRunning != null)
-                {
-                    stopHolidayEvent(speaker, "lifeday", lifedayRunning, lifeday);
-                }
+                stopSelectedHolidayEvent(speaker, "lifeday", holiday.getLifeDayYear(), lifedayRunning, lifeday);
                 return SCRIPT_OVERRIDE;
             case "lifedayStartForReals":
-                if (holiday.getLifeDayYear() != null)
-                {
-                    startHolidayEventForReals(speaker, "lifeday", lifedayRunning);
-                }
+                startSelectedHolidayEvent(speaker, "lifeday", holiday.getLifeDayYear(), lifedayRunning, lifeday, true);
                 return SCRIPT_OVERRIDE;
             case "lifedayStopForReals":
                 stopHolidayEventForReals(speaker, "lifeday");
                 return SCRIPT_OVERRIDE;
             case "lovedayStart":
-                if (holiday.getLoveDayYear() != null)
-                {
-                    startHolidayEvent(speaker, "loveday", lovedayRunning, loveday);
-                }
+                startSelectedHolidayEvent(speaker, "loveday", holiday.getLoveDayYear(), lovedayRunning, loveday, false);
                 return SCRIPT_OVERRIDE;
             case "lovedayStop":
-                if (holiday.getLoveDayYear() == null && loveday > -1)
-                {
-                    stopUniverseWideEvent("loveday");
-                }
-                else if (lovedayRunning != null)
-                {
-                    stopHolidayEvent(speaker, "loveday", lovedayRunning, loveday);
-                }
+                stopSelectedHolidayEvent(speaker, "loveday", holiday.getLoveDayYear(), lovedayRunning, loveday);
                 return SCRIPT_OVERRIDE;
             case "lovedayStartForReals":
-                if (holiday.getLoveDayYear() != null)
-                {
-                    startHolidayEventForReals(speaker, "loveday", lovedayRunning);
-                }
+                startSelectedHolidayEvent(speaker, "loveday", holiday.getLoveDayYear(), lovedayRunning, loveday, true);
                 return SCRIPT_OVERRIDE;
             case "lovedayStopForReals":
                 stopHolidayEventForReals(speaker, "loveday");
                 return SCRIPT_OVERRIDE;
             case "empiredayStart":
-                if (holiday.getEmpireDayYear() != null)
-                {
-                    startHolidayEvent(speaker, "empireday_ceremony", empiredayRunning, empireday);
-                }
+                startSelectedHolidayEvent(speaker, "empireday_ceremony", holiday.getEmpireDayYear(), empiredayRunning, empireday, false);
                 return SCRIPT_OVERRIDE;
             case "empiredayStop":
-                stopHolidayEvent(speaker, "empireday_ceremony", empiredayRunning, empireday);
+                stopSelectedHolidayEvent(speaker, "empireday_ceremony", holiday.getEmpireDayYear(), empiredayRunning, empireday);
                 return SCRIPT_OVERRIDE;
             case "empiredayStartForReals":
-                if (holiday.getEmpireDayYear() != null)
-                {
-                    startHolidayEventForReals(speaker, "empireday_ceremony", empiredayRunning);
-                }
+                startSelectedHolidayEvent(speaker, "empireday_ceremony", holiday.getEmpireDayYear(), empiredayRunning, empireday, true);
                 return SCRIPT_OVERRIDE;
             case "empiredayStopForReals":
                 stopHolidayEventForReals(speaker, "empireday_ceremony");
@@ -279,15 +246,76 @@ public class holiday_controller extends script.base_script
     }
     private void stopHolidayEvent(obj_id speaker, String holidayName, String holidayRunning, int holidayStatus) throws InterruptedException
     {
-        if (holidayRunning.equals("true") || holidayRunning.equals("1"))
+        if (holidayRunning != null && (holidayRunning.equals("true") || holidayRunning.equals("1")))
         {
             sendSystemMessageTestingOnly(speaker, "Server config is marked as " + holidayName + " running. If you are sure that it should not be running anyway, say " + holidayName + "StopForReals");
+        }
+        else if (holidayStatus < 0)
+        {
+            sendSystemMessageTestingOnly(speaker, holidayName + " is not running.");
         }
     }
     private void stopHolidayEventForReals(obj_id speaker, String holidayName) throws InterruptedException
     {
-        sendSystemMessageTestingOnly(speaker, holidayName + " stopped.");
+        stopHolidayUniverseEvent(speaker, holidayName);
+    }
+    // The dated holidays start only while the server config selects a documented year or all years
+    // (holiday.getMoonFestivalYear, getLifeDayYear, getLoveDayYear, getEmpireDayYear).
+    private void startSelectedHolidayEvent(obj_id speaker, String holidayName, String selectedYear, String holidayRunning, int holidayStatus, boolean forReals) throws InterruptedException
+    {
+        if (selectedYear == null)
+        {
+            sendSystemMessageTestingOnly(speaker, "Server config does not turn on " + holidayName + " with a documented year, so it was not started.");
+            return;
+        }
+        if (forReals)
+        {
+            startHolidayEventForReals(speaker, holidayName, holidayRunning);
+        }
+        else
+        {
+            startHolidayEvent(speaker, holidayName, holidayRunning, holidayStatus);
+        }
+    }
+    // Without a valid year selection a running event is stopped at once. With one, the ordinary stop only warns.
+    private void stopSelectedHolidayEvent(obj_id speaker, String holidayName, String selectedYear, String holidayRunning, int holidayStatus) throws InterruptedException
+    {
+        if (selectedYear == null)
+        {
+            stopHolidayUniverseEvent(speaker, holidayName);
+            return;
+        }
+        stopHolidayEvent(speaker, holidayName, holidayRunning, holidayStatus);
+    }
+    // src PlanetObject::removeUniverseEvent garbles the list or throws out_of_range when it removes one of
+    // several events, so a dated holiday is only removed while it is the only universe event. The list is
+    // not persisted, so a restart rebuilds it from the server config.
+    private boolean stopHolidayUniverseEvent(obj_id speaker, String holidayName) throws InterruptedException
+    {
+        String events = getCurrentUniverseWideEvents();
+        if (!holiday.isUniverseEventRunning(holidayName))
+        {
+            if (isIdValid(speaker))
+            {
+                sendSystemMessageTestingOnly(speaker, holidayName + " is not running.");
+            }
+            return false;
+        }
+        if (!holidayName.equals(events))
+        {
+            CustomerServiceLog("holidayEvent", "holiday_controller.stopHolidayUniverseEvent " + holidayName + " not stopped: other universe events are running: " + events);
+            if (isIdValid(speaker))
+            {
+                sendSystemMessageTestingOnly(speaker, holidayName + " was not stopped because other universe events are running (" + events + "). The engine cannot remove one of several events; with it off in the server config, a restart rebuilds the list without it.");
+            }
+            return false;
+        }
         stopUniverseWideEvent(holidayName);
+        if (isIdValid(speaker))
+        {
+            sendSystemMessageTestingOnly(speaker, holidayName + " stopped.");
+        }
+        return true;
     }
     // Stopping the endgame holiday also clears its stage, so a replay starts again at the score freeze.
     // src PlanetObject::removeUniverseEvent throws or garbles the list when it removes one of several
@@ -353,29 +381,26 @@ public class holiday_controller extends script.base_script
     {
         CustomerServiceLog("holidayEvent", "holiday_controller.halloweenServerStart Halloween event handler called.");
         String halloweenString = getCurrentUniverseWideEvents();
-        int halloween = halloweenString.indexOf("halloween");
+        int halloween = ("," + halloweenString + ",").indexOf(",halloween,");
         String halloweenRunning = getConfigSetting("GameServer", "halloween");
-        CustomerServiceLog("holidayEvent", "holiday_controller.halloweenServerStart halloweenString: " + halloweenString + " halloween: " + halloween + " halloweenRunning: " + halloweenRunning);
-        if (halloweenRunning == null)
+        CustomerServiceLog("holidayEvent", "holiday_controller.halloweenServerStart halloweenString: " + halloweenString + " halloween: " + halloween + " halloweenRunning: " + halloweenRunning + " halloweenYear: " + getConfigSetting("GameServer", "halloweenYear"));
+        if (holiday.getMoonFestivalYear() == null)
         {
-            CustomerServiceLog("holidayEvent", "holiday_controller.halloweenServerStart Halloween event is either not running or not in the server configs.");
+            CustomerServiceLog("holidayEvent", "holiday_controller.halloweenServerStart Halloween event is either not running, not in the server configs or has no documented halloweenYear.");
             if (halloween > -1)
             {
-                stopUniverseWideEvent("halloween");
+                stopHolidayUniverseEvent(null, "halloween");
             }
         }
-        else if (halloweenRunning.equals("true") || halloweenRunning.equals("1"))
+        else if (halloween < 0)
         {
-            if (halloween < 0)
+            if (!startUniverseWideEvent("halloween"))
             {
-                if (!startUniverseWideEvent("halloween"))
-                {
-                    CustomerServiceLog("holidayEvent", "holiday_controller.halloweenServerStart startUniverseWideEvent reports FAILURE to start universe wide event.");
-                }
-                else 
-                {
-                    CustomerServiceLog("holidayEvent", "holiday_controller.halloweenServerStart startUniverseWideEvent reports SUCCESS starting universe wide event.");
-                }
+                CustomerServiceLog("holidayEvent", "holiday_controller.halloweenServerStart startUniverseWideEvent reports FAILURE to start universe wide event.");
+            }
+            else 
+            {
+                CustomerServiceLog("holidayEvent", "holiday_controller.halloweenServerStart startUniverseWideEvent reports SUCCESS starting universe wide event.");
             }
         }
         return SCRIPT_CONTINUE;
@@ -392,7 +417,7 @@ public class holiday_controller extends script.base_script
             CustomerServiceLog("holidayEvent", "holiday_controller.lifedayServerStart event is either not running or not in the server configs.");
             if (lifeday > -1)
             {
-                stopUniverseWideEvent("lifeday");
+                stopHolidayUniverseEvent(null, "lifeday");
             }
         }
         else if (lifedayRunning.equals("true") || lifedayRunning.equals("1"))
@@ -423,7 +448,7 @@ public class holiday_controller extends script.base_script
             CustomerServiceLog("holidayEvent", "holiday_controller.lovedayServerStart event is either not running or not in the server configs.");
             if (loveday > -1)
             {
-                stopUniverseWideEvent("loveday");
+                stopHolidayUniverseEvent(null, "loveday");
             }
         }
         else if (lovedayRunning.equals("true") || lovedayRunning.equals("1"))
@@ -454,7 +479,7 @@ public class holiday_controller extends script.base_script
             CustomerServiceLog("holidayEvent", "holiday_controller.empiredayServerStart event is either not running or not in the server configs.");
             if (empireday > -1)
             {
-                stopUniverseWideEvent("empireday_ceremony");
+                stopHolidayUniverseEvent(null, "empireday_ceremony");
             }
         }
         else if (empiredayRunning.equals("true") || empiredayRunning.equals("1"))
