@@ -297,6 +297,8 @@ public class interior_spawner extends script.base_script
         String npcType = getType(row, spawner);
         float radius = getRadius(row, spawner, max);
         String scripts = getScripts(row, spawner);
+        // offset a copy so several spawns from one egg each scatter around the anchor instead of drifting from the previous spawn
+        here = new location(here);
         if (radius > 0)
         {
             float newX = rand((radius * (-1.0f)), radius);
