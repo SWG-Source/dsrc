@@ -578,6 +578,7 @@ public class gcw_leaderboard extends script.base_script
         }
         String total = "gcw_leaderboard_" + faction + "_win_total";
         modifyCollectionSlotValue(player, total, 1);
+        modifyCollectionSlotValue(player, "gcw_leaderboard_" + faction + "_win_rank" + place, 1);
         grantCountBadge(player, "bdg_gcw_leaderboard_" + faction + "_winner_", getCollectionSlotValue(player, total));
     }
     public static void grantCountBadge(obj_id player, String prefix, long count) throws InterruptedException
@@ -604,5 +605,81 @@ public class gcw_leaderboard extends script.base_script
                 modifyCollectionSlotValue(player, current, -1);
             }
         }
+    }
+    public static final int ENTITY_CREDIT_PLACES = 5;
+    public static final String HANDLER_MEMBER_CREDIT = "handleGcwLeaderboardMemberCredit";
+    // GU17.6: members and citizens of a winning guild or city are credited (Achievement counters and
+    // Badges) when they belonged for the whole winning period and share its faction. Each is asked to
+    // check its own membership record, so the message also waits for offline characters.
+    public static void sendEntityWinners(dictionary ended) throws InterruptedException
+    {
+        int period = ended.getInt("period");
+        for (int board = BOARD_GUILD_IMPERIAL; board <= BOARD_CITY_REBEL; ++board)
+        {
+            String[] ids = ended.getStringArray("ids" + board);
+            if (ids == null)
+            {
+                continue;
+            }
+            boolean guild = isGuildBoard(board);
+            for (int i = 0; i < ids.length && i < ENTITY_CREDIT_PLACES; ++i)
+            {
+                int id = Integer.parseInt(ids[i]);
+                obj_id[] members = guild ? guildGetMemberIds(id) : cityGetCitizenIds(id);
+                CustomerServiceLog("gcw_leaderboard", "Period " + period + " " + factionName(isImperialBoard(board)) + (guild ? " guild " : " city ") + "winner place " + (i + 1) + ": " + id);
+                if (members == null)
+                {
+                    continue;
+                }
+                for (obj_id member : members)
+                {
+                    if (!isIdValid(member))
+                    {
+                        continue;
+                    }
+                    dictionary params = new dictionary();
+                    params.put("imperial", isImperialBoard(board));
+                    params.put("guild", guild);
+                    params.put("id", id);
+                    params.put("place", i + 1);
+                    params.put("period", period);
+                    messageTo(member, HANDLER_MEMBER_CREDIT, params, 0, true);
+                }
+            }
+        }
+    }
+    public static void creditMember(obj_id player, dictionary params) throws InterruptedException
+    {
+        boolean imperial = params.getBoolean("imperial");
+        boolean guild = params.getBoolean("guild");
+        int id = params.getInt("id");
+        int place = params.getInt("place");
+        int period = params.getInt("period");
+        String idVar = guild ? PLAYER_GUILD : PLAYER_CITY;
+        String sinceVar = guild ? PLAYER_GUILD_SINCE : PLAYER_CITY_SINCE;
+        if (getIntObjVar(player, idVar) != id || !hasObjVar(player, sinceVar) || getIntObjVar(player, sinceVar) >= period)
+        {
+            return;
+        }
+        if (pvpGetAlignedFaction(player) != (imperial ? FACTION_HASH_IMPERIAL : FACTION_HASH_REBEL))
+        {
+            return;
+        }
+        String kind = guild ? "guild" : "city";
+        String faction = factionName(imperial);
+        String creditVar = PLAYER_ROOT + ".creditPeriod." + kind + "." + faction;
+        if (getIntObjVar(player, creditVar) >= period)
+        {
+            return;
+        }
+        setObjVar(player, creditVar, period);
+        String total = "gcw_leaderboard_" + faction + "_" + kind + "_win_total";
+        modifyCollectionSlotValue(player, total, 1);
+        modifyCollectionSlotValue(player, "gcw_leaderboard_" + faction + "_" + kind + "_win_rank" + place, 1);
+        if (place == 1)
+        {
+            badge.grantBadge(player, "bdg_gcw_leaderboard_" + faction + "_" + kind + "_winner_rank1");
+        }
+        grantCountBadge(player, "bdg_gcw_leaderboard_" + faction + "_" + kind + "_winner_", getCollectionSlotValue(player, total));
     }
 }

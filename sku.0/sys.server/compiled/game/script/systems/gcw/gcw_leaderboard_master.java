@@ -67,5 +67,6 @@ public class gcw_leaderboard_master extends script.base_script
     public void handlePeriodResults(obj_id self, dictionary ended) throws InterruptedException
     {
         gcw_leaderboard.sendPlayerWinners(ended);
+        gcw_leaderboard.sendEntityWinners(ended);
     }
 }
