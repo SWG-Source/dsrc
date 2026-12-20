@@ -387,8 +387,17 @@ public class gcw_leaderboard extends script.base_script
         d.put("own", formatRankValue(own < 0 ? 0 : scores[own], total));
         return d;
     }
+    // Hotfix 19.10 (10 Mar 2011): the Previous Week and 2 Weeks Ago guild and city windows also show
+    // 6th - 10th place, starting with the first period end after the update (10 Mar 2011 19:00:00 GMT);
+    // earlier ended periods keep the five-place winners list.
+    public static final int PLACES_6_TO_10_FIRST_PERIOD_END = 1299783600;
+    public static final int ENTITY_WINNERS = 5;
     public static int getShownCount(obj_id master, int board, int slot) throws InterruptedException
     {
+        if (slot != SLOT_CURRENT && !isPlayerBoard(board) && getIntObjVar(master, slotEndVar(slot)) < PLACES_6_TO_10_FIRST_PERIOD_END)
+        {
+            return ENTITY_WINNERS;
+        }
         return getDisplayCount(board);
     }
     public static String getOwnId(obj_id player, int board) throws InterruptedException

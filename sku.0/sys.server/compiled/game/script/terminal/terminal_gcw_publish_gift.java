@@ -38,7 +38,15 @@ public class terminal_gcw_publish_gift extends script.terminal.base.base_termina
         {menu_info_types.SERVER_MENU12, gcw_leaderboard.BOARD_GUILD_IMPERIAL, gcw_leaderboard.SLOT_CURRENT, "gcw_war_terminal_leaderboard_guild_imp_current_menu"},
         {menu_info_types.SERVER_MENU13, gcw_leaderboard.BOARD_GUILD_REBEL, gcw_leaderboard.SLOT_CURRENT, "gcw_war_terminal_leaderboard_guild_reb_current_menu"},
         {menu_info_types.SERVER_MENU14, gcw_leaderboard.BOARD_CITY_IMPERIAL, gcw_leaderboard.SLOT_CURRENT, "gcw_war_terminal_leaderboard_city_imp_current_menu"},
-        {menu_info_types.SERVER_MENU15, gcw_leaderboard.BOARD_CITY_REBEL, gcw_leaderboard.SLOT_CURRENT, "gcw_war_terminal_leaderboard_city_reb_current_menu"}
+        {menu_info_types.SERVER_MENU15, gcw_leaderboard.BOARD_CITY_REBEL, gcw_leaderboard.SLOT_CURRENT, "gcw_war_terminal_leaderboard_city_reb_current_menu"},
+        {menu_info_types.SERVER_MENU16, gcw_leaderboard.BOARD_GUILD_IMPERIAL, gcw_leaderboard.SLOT_PREVIOUS, "gcw_war_terminal_leaderboard_guild_imp_prev1_menu"},
+        {menu_info_types.SERVER_MENU17, gcw_leaderboard.BOARD_GUILD_IMPERIAL, gcw_leaderboard.SLOT_TWO_WEEKS_AGO, "gcw_war_terminal_leaderboard_guild_imp_prev2_menu"},
+        {menu_info_types.SERVER_MENU18, gcw_leaderboard.BOARD_GUILD_REBEL, gcw_leaderboard.SLOT_PREVIOUS, "gcw_war_terminal_leaderboard_guild_reb_prev1_menu"},
+        {menu_info_types.SERVER_MENU19, gcw_leaderboard.BOARD_GUILD_REBEL, gcw_leaderboard.SLOT_TWO_WEEKS_AGO, "gcw_war_terminal_leaderboard_guild_reb_prev2_menu"},
+        {menu_info_types.SERVER_MENU20, gcw_leaderboard.BOARD_CITY_IMPERIAL, gcw_leaderboard.SLOT_PREVIOUS, "gcw_war_terminal_leaderboard_city_imp_prev1_menu"},
+        {menu_info_types.SERVER_MENU21, gcw_leaderboard.BOARD_CITY_IMPERIAL, gcw_leaderboard.SLOT_TWO_WEEKS_AGO, "gcw_war_terminal_leaderboard_city_imp_prev2_menu"},
+        {menu_info_types.SERVER_MENU22, gcw_leaderboard.BOARD_CITY_REBEL, gcw_leaderboard.SLOT_PREVIOUS, "gcw_war_terminal_leaderboard_city_reb_prev1_menu"},
+        {menu_info_types.SERVER_MENU23, gcw_leaderboard.BOARD_CITY_REBEL, gcw_leaderboard.SLOT_TWO_WEEKS_AGO, "gcw_war_terminal_leaderboard_city_reb_prev2_menu"}
     };
     public static final String[] STAIC_BASE_PLANETS = 
     {
