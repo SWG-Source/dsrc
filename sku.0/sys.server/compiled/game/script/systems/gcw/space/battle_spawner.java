@@ -26,7 +26,7 @@ public class battle_spawner extends script.base_class {
     public static final float DEFAULT_LOSS_POINT_MULTIPLIER = 1.0f;
     public static final float DEFAULT_WIN_TOKEN_MULTIPLIER = 2.0f;
     public static final float DEFAULT_LOSS_TOKEN_MULTIPLIER = 1.0f;
-    public static final int DEFAULT_POB_PLAYER_CEILING = 4;
+    public static final int DEFAULT_POB_PLAYER_CEILING = 5;
     public static final int DEFAULT_GUNSHIP_PLAYER_CEILING = 10;
     public static final int DEFAULT_TOKEN_AWARD = 25;
     public static final int DEFAULT_POINT_AWARD = 2500;
