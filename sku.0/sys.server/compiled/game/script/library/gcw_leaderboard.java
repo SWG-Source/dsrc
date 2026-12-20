@@ -347,7 +347,9 @@ public class gcw_leaderboard extends script.base_script
         {
             return "0%";
         }
-        return String.format("%.3f%%", (score * 100.0) / total);
+        // up to three decimals without trailing zeros, as in the SWG Wiki examples (5.49%, 4.575%)
+        String value = new java.math.BigDecimal((score * 100.0) / total).setScale(3, java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
+        return value + "%";
     }
     // Rows for one board: rank, name and Rank Value for the shown entries, and the Rank Value of
     // ownId (the viewing character, or the viewer's guild or city) against the same total.
