@@ -782,6 +782,51 @@ public class atmospheric_flight extends script.base_script
         }
     }
 
+    public static boolean inRestussPvpAirspace(obj_id ship) throws InterruptedException
+    {
+        if (!"rori".equals(getCurrentSceneName()) || !isAtmosphericShip(ship))
+        {
+            return false;
+        }
+        // The stage controller creates and removes this region. Its footprint is horizontal.
+        region[] regions = getRegionsAtPoint(getLocation(ship));
+        if (regions != null)
+        {
+            for (region area : regions)
+            {
+                if (area != null && restuss_event.PVP_REGION_NAME.equals(area.getName()))
+                {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean canLandInRestuss(obj_id player, obj_id ship) throws InterruptedException
+    {
+        if (!inRestussPvpAirspace(ship))
+        {
+            return true;
+        }
+        int faction = pvpGetAlignedFaction(player);
+        if ((faction != FACTION_REBEL_HASH && faction != FACTION_IMPERIAL_HASH) || pvpGetType(player) != PVPTYPE_DECLARED ||
+                pvpGetType(ship) != PVPTYPE_DECLARED || !hasObjVar(ship, "spaceFaction.overt") ||
+                !hasObjVar(ship, "spaceFaction.FactionOverride") || getIntObjVar(ship, "spaceFaction.FactionOverride") != faction)
+        {
+            sendSystemMessage(player, "Landing in Restuss requires you and your ship to be Special Forces for the same faction.", null);
+            return false;
+        }
+        location pos = getLocation(ship);
+        float height = pos.y - getHeightAtLocation(pos.x, pos.z);
+        if (height >= 0.0f && height <= 150.0f)
+        {
+            return true;
+        }
+        sendSystemMessage(player, "You must be within 150 meters of the terrain to land in Restuss.", null);
+        return false;
+    }
+
     public static boolean land(obj_id player) throws InterruptedException
     {
         return land(player, getActiveShipForPlayer(player));
@@ -789,6 +834,10 @@ public class atmospheric_flight extends script.base_script
 
     public static boolean land(obj_id player, obj_id ship) throws InterruptedException
     {
+        if (!canLandInRestuss(player, ship))
+        {
+            return false;
+        }
         if (!isAtmosphericShip(ship) || getOwner(ship) != player || getPilotId(ship) != player ||
                 space_utils.isShipWithInterior(ship) || !space_utils.getGunnersInShip(ship).isEmpty())
         {
@@ -836,6 +885,12 @@ public class atmospheric_flight extends script.base_script
             return;
         }
         obj_id device = getObjIdObjVar(ship, "shipControlDevice");
+        // Recheck position and declaration after the solo countdown. Keep logout cleanup separate.
+        if (!canLandInRestuss(player, ship))
+        {
+            utils.removeScriptVar(ship, LANDING_DEADLINE);
+            return;
+        }
         if (landImmediately(player, ship) && isIdValid(device))
         {
             sendDirtyObjectMenuNotification(device);

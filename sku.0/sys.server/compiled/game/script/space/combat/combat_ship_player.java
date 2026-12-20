@@ -1155,11 +1155,18 @@ public class combat_ship_player extends script.base_script
     private boolean declarationStationary(obj_id pilot, obj_id ship, dictionary request) throws InterruptedException
     {
         location origin = request.getLocation("origin");
-        if (origin != null && getShipCurrentSpeed(ship) == 0.0f && origin.equals(getLocation(ship)))
+        if (atmospheric_flight.inRestussPvpAirspace(ship))
+        {
+            sendSystemMessage(pilot, "You cannot register as Special Forces in Restuss PvP airspace.", null);
+        }
+        else if (origin != null && getShipCurrentSpeed(ship) == 0.0f && origin.equals(getLocation(ship)))
         {
             return true;
         }
-        sendSystemMessage(pilot, "Aborting registration. The registration process requires you remain in place.", null);
+        else
+        {
+            sendSystemMessage(pilot, "Aborting registration. The registration process requires you remain in place.", null);
+        }
         if (utils.hasScriptVar(ship, "space.goOvert"))
         {
             utils.removeScriptVar(ship, "space.goOvert");
@@ -2544,6 +2551,11 @@ public class combat_ship_player extends script.base_script
             sendSystemMessage(self, "You are already in the process of being registered as Special Forces.", null);
             return SCRIPT_CONTINUE;
         }
+        if (atmospheric_flight.inRestussPvpAirspace(ship))
+        {
+            sendSystemMessage(self, "You cannot register as Special Forces in Restuss PvP airspace.", null);
+            return SCRIPT_CONTINUE;
+        }
         CustomerServiceLog("space_commands", "Player " + self + " in ship " + ship + " is going Rebel Special Forces");
         messageTo(self, "spacePvpRebel", newDeclarationRequest(ship), 0, false);
         return SCRIPT_CONTINUE;
@@ -2585,6 +2597,11 @@ public class combat_ship_player extends script.base_script
         if (utils.hasScriptVar(ship, "space.goOvert"))
         {
             sendSystemMessage(self, "You are already in the process of being registered as Special Forces.", null);
+            return SCRIPT_CONTINUE;
+        }
+        if (atmospheric_flight.inRestussPvpAirspace(ship))
+        {
+            sendSystemMessage(self, "You cannot register as Special Forces in Restuss PvP airspace.", null);
             return SCRIPT_CONTINUE;
         }
         CustomerServiceLog("space_commands", "Player " + self + " in ship " + ship + " is going Imperial Special Forces");
