@@ -34,6 +34,8 @@ public class scavenger_collection_droid extends script.base_script
     public static final int BRANCH_BAG = 4;
     public static final int BRANCH_CONFIRM_REBEL_DISK = 5;
     public static final int BRANCH_CONFIRM_IMPERIAL_DISK = 6;
+    public static final int BRANCH_SWAP_TO_REBEL = 7;
+    public static final int BRANCH_SWAP_TO_IMPERIAL = 8;
     public static final int BRANCH_CLUE = 10;
     // The collection's faction is the opposite of the disk's (collection_d eow_imperial_3 and eow_rebel_3).
     public static final String REBEL_DISK_3 = "item_eow_rebel_data_disk_3";
@@ -90,7 +92,51 @@ public class scavenger_collection_droid extends script.base_script
                 return true;
             }
         }
-        return utils.playerHasStaticItemInBankOrInventory(player, HUNT_BAG);
+        return utils.playerHasStaticItemInBankOrInventory(player, HUNT_BAG) || hasDisk(player, true) || hasDisk(player, false);
+    }
+    public boolean hasDisk(obj_id player, boolean rebelDisk) throws InterruptedException
+    {
+        return isIdValid(utils.getStaticItemInInventory(player, rebelDisk ? REBEL_DISK_3 : IMPERIAL_DISK_3));
+    }
+    // The exchange options: Imperial disk for Rebel (s_49 or s_61) and Rebel disk for Imperial (s_54 or s_63).
+    public String[] withExchanges(obj_id player, String imperialToRebel, String rebelToImperial, String... others) throws InterruptedException
+    {
+        java.util.Vector<String> ids = new java.util.Vector<String>();
+        if (hasDisk(player, false))
+        {
+            ids.add(imperialToRebel);
+        }
+        if (hasDisk(player, true))
+        {
+            ids.add(rebelToImperial);
+        }
+        for (String other : others)
+        {
+            ids.add(other);
+        }
+        return ids.toArray(new String[0]);
+    }
+    // Exchange one disk #3 for the other faction's disk #3. The new disk is created before the old one is taken.
+    public boolean exchangeDisk(obj_id player, boolean toRebel) throws InterruptedException
+    {
+        if (!holiday.isEndgameActive())
+        {
+            return false;
+        }
+        obj_id oldDisk = utils.getStaticItemInInventory(player, toRebel ? IMPERIAL_DISK_3 : REBEL_DISK_3);
+        obj_id inventory = utils.getInventoryContainer(player);
+        if (!isIdValid(oldDisk) || !isIdValid(inventory))
+        {
+            return false;
+        }
+        obj_id newDisk = static_item.createNewItemFunction(toRebel ? REBEL_DISK_3 : IMPERIAL_DISK_3, inventory);
+        if (!isIdValid(newDisk))
+        {
+            return false;
+        }
+        static_item.decrementStaticItem(oldDisk);
+        CustomerServiceLog("eow_scavenger_hunt", "Player " + getFirstName(player) + "(" + player + ") exchanged " + (toRebel ? IMPERIAL_DISK_3 : REBEL_DISK_3) + " (" + oldDisk + ") for " + (toRebel ? REBEL_DISK_3 : IMPERIAL_DISK_3) + " (" + newDisk + ")");
+        return true;
     }
     public string_id[] responses(String... ids) throws InterruptedException
     {
@@ -156,7 +202,7 @@ public class scavenger_collection_droid extends script.base_script
         if (isIdValid(utils.getStaticItemInInventory(player, HUNT_BAG)))
         {
             utils.setScriptVar(player, BRANCH, BRANCH_BAG);
-            npcStartConversation(player, npc, CONVO, new string_id(c_stringFile, "s_6"), responses("s_8", "s_12", "s_18"));
+            npcStartConversation(player, npc, CONVO, new string_id(c_stringFile, "s_6"), responses(withExchanges(player, "s_61", "s_63", "s_8", "s_12", "s_18")));
             return SCRIPT_CONTINUE;
         }
         if (isReturningHunter(player))
@@ -166,7 +212,7 @@ public class scavenger_collection_droid extends script.base_script
             pp.stringId = new string_id(c_stringFile, "s_43");
             pp.actor.set(player);
             pp.target.set(npc);
-            npcStartConversation(player, npc, CONVO, null, pp, (Object[])responses("s_45", "s_47"));
+            npcStartConversation(player, npc, CONVO, null, pp, (Object[])responses(withExchanges(player, "s_49", "s_54", "s_45", "s_47")));
             return SCRIPT_CONTINUE;
         }
         utils.setScriptVar(player, BRANCH, BRANCH_FIRST);
@@ -207,7 +253,27 @@ public class scavenger_collection_droid extends script.base_script
             speak(player, "s_14", BRANCH_CONFIRM_IMPERIAL_DISK, "s_20", "s_18");
             return SCRIPT_CONTINUE;
         }
-        if ((branchId == BRANCH_BAG || branchId == BRANCH_CONFIRM_REBEL_DISK || branchId == BRANCH_CONFIRM_IMPERIAL_DISK) && id.equals("s_18"))
+        if ((branchId == BRANCH_BAG || branchId == BRANCH_RETURNING) && (id.equals("s_49") || id.equals("s_61")))
+        {
+            speak(player, "s_50", BRANCH_SWAP_TO_REBEL, "s_52", "s_18");
+            return SCRIPT_CONTINUE;
+        }
+        if ((branchId == BRANCH_BAG || branchId == BRANCH_RETURNING) && (id.equals("s_54") || id.equals("s_63")))
+        {
+            speak(player, "s_56", BRANCH_SWAP_TO_IMPERIAL, "s_58", "s_18");
+            return SCRIPT_CONTINUE;
+        }
+        if (branchId == BRANCH_SWAP_TO_REBEL && id.equals("s_52") && exchangeDisk(player, true))
+        {
+            end(player, "s_53");
+            return SCRIPT_CONTINUE;
+        }
+        if (branchId == BRANCH_SWAP_TO_IMPERIAL && id.equals("s_58") && exchangeDisk(player, false))
+        {
+            end(player, "s_59");
+            return SCRIPT_CONTINUE;
+        }
+        if ((branchId == BRANCH_BAG || branchId == BRANCH_CONFIRM_REBEL_DISK || branchId == BRANCH_CONFIRM_IMPERIAL_DISK || branchId == BRANCH_SWAP_TO_REBEL || branchId == BRANCH_SWAP_TO_IMPERIAL) && id.equals("s_18"))
         {
             end(player, "s_24");
             return SCRIPT_CONTINUE;
