@@ -5023,11 +5023,15 @@ public class base_player extends script.base_script
         {
             return SCRIPT_CONTINUE;
         }
-        hit_result hit = new hit_result();
-        hit.damage = damage;
-        hit.success = true;
+        hit_result hit = atmospheric_flight.getGroundPlayerGunHit(self, damage);
         // Use the ship as the damage source, even when the gunner is not the owner.
-        if (!doDamage(attackingShip, self, hit))
+        if (hit.damage > 0 && !doDamage(attackingShip, self, hit))
+        {
+            return SCRIPT_CONTINUE;
+        }
+        combat.sendCombatSpam(shooter, self, new string_id("space/space_interaction", "air_to_ground_gun_combat_spam_weapon_gun"),
+                hit, new string_id("space/space_interaction", "air_to_ground_gun_combat_spam_attack_name"), true, true, false);
+        if (hit.damage == 0)
         {
             return SCRIPT_CONTINUE;
         }

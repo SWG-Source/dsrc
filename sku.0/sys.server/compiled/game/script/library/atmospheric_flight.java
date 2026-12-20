@@ -432,6 +432,25 @@ public class atmospheric_flight extends script.base_script
         return Math.max(1, Math.round(damage));
     }
 
+    public static combat_engine.hit_result getGroundPlayerGunHit(obj_id target, int damage) throws InterruptedException
+    {
+        // The armor cache already includes worn armor and Energy expertise. Add live armor buffs once.
+        dictionary special = armor.getCombatArmorSpecialProtections(target);
+        float rating = armor.getCombatArmorGeneralProtection(target) + getEnhancedSkillStatisticModifier(target, "private_armor_bonus");
+        if (special != null)
+        {
+            rating += special.getFloat("energy");
+        }
+        float protection = Math.max(0.0f, Math.min(1.0f, combat.convertProtectionToPercent(rating)));
+        combat_engine.hit_result hit = new combat_engine.hit_result();
+        hit.success = true;
+        hit.damageType = DAMAGE_ENERGY;
+        hit.rawDamage = damage;
+        hit.blockedDamage = (int)(damage * protection);
+        hit.damage = damage - hit.blockedDamage;
+        return hit;
+    }
+
     public static int getShipGunDamageAgainstGroundObject(obj_id ship, int slot) throws InterruptedException
     {
         float minimum = getShipWeaponDamageMinimum(ship, slot);
