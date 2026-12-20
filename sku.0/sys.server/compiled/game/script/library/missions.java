@@ -25,7 +25,6 @@ public class missions extends script.base_script
     public static final int BOUNTY_FLAG_NONE = 0;
     public static final int BOUNTY_FLAG_SMUGGLER = 1;
     public static final int DAILY_MISSION_XP_REWARD_DEFAULT = 10;
-    public static final int DAILY_MISSION_CASH_REWARD = 15;
     public static final int DAILY_MISSION_XP_SANITY = 5;
     public static final int DAILY_MISSION_XP_LOW = 9;
     public static final int DAILY_MISSION_XP_MEDIUM = 14;
@@ -33,13 +32,20 @@ public class missions extends script.base_script
     public static final String DAILY_MISSION_OBJVAR = "missions.daily";
     public static final String DAILY_MISSION_CLOCK_OBJVAR = "missions.dailyClock";
     public static final string_id DAILY_REWARD_XP = new string_id("base_player", "prose_mission_xp_amount");
-    public static int getDailyMissionXpLimit() throws InterruptedException
+    // GU21.2 removed the daily limit on the COMPNOR mission XP bonus.
+    // Custom.dailyMissionXpLimit still sets one when a server wants it.
+    public static boolean hasDailyMissionXpLimit() throws InterruptedException
     {
         String config = getConfigSetting("Custom", "dailyMissionXpLimit");
-        if (config != null && config.length() > 0) {
-            return utils.stringToInt(config);
+        return config != null && config.length() > 0;
+    }
+    public static int getDailyMissionXpLimit() throws InterruptedException
+    {
+        if (!hasDailyMissionXpLimit())
+        {
+            return Integer.MAX_VALUE;
         }
-        return DAILY_MISSION_XP_REWARD_DEFAULT;
+        return utils.stringToInt(getConfigSetting("Custom", "dailyMissionXpLimit"));
     }
     public static void sendBountyFail(obj_id hunter, obj_id target) throws InterruptedException
     {
@@ -150,27 +156,15 @@ public class missions extends script.base_script
         int playerLevel = getLevel(player);
         int levelDelta = Math.abs(missionLevel - playerLevel);
         divisor = alterMissionPayoutDivisorDaily(player, divisor);
-        if (utils.isProfession(player, utils.ENTERTAINER))
-        {
-            divisor += 10.0f;
-        }
-        if (utils.isProfession(player, utils.TRADER))
-        {
-            divisor += 20.0f;
-        }
         if (levelDelta >= 10)
         {
             divisor += (float)levelDelta / 2;
         }
         return divisor;
     }
+    // GU21.2 removed the daily limit on mission credits: the daily count no longer reduces the payout.
     public static float alterMissionPayoutDivisorDaily(obj_id player, float divisor) throws InterruptedException
     {
-        int missionsCompleted = getPlayerDailyCount(player);
-        if (missionsCompleted > DAILY_MISSION_CASH_REWARD)
-        {
-            divisor += missionsCompleted;
-        }
         return divisor;
     }
     public static float alterMissionPayoutDivisorDaily(obj_id player) throws InterruptedException

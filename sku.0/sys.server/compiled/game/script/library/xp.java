@@ -1894,12 +1894,16 @@ public class xp extends script.base_script
             {
                 grantCombatStyleXp(player, COMBAT_GENERAL, xpToGrantForRealsies);
                 displayXpFlyText(player, player, xpToGrantForRealsies);
-                int huySaidToUseTTForTheSecondNumber = ((missions.getDailyMissionXpLimit() - missions.getPlayerDailyCount(player)) - 1);
-                prose_package pp = new prose_package();
-                prose.setStringId(pp, missions.DAILY_REWARD_XP);
-                prose.setDI(pp, xpToGrantForRealsies);
-                prose.setTT(pp, "" + huySaidToUseTTForTheSecondNumber);
-                sendSystemMessageProse(player, pp);
+                // The message counts the payouts left today, so send it only while a daily limit is configured.
+                if (missions.hasDailyMissionXpLimit())
+                {
+                    int huySaidToUseTTForTheSecondNumber = ((missions.getDailyMissionXpLimit() - missions.getPlayerDailyCount(player)) - 1);
+                    prose_package pp = new prose_package();
+                    prose.setStringId(pp, missions.DAILY_REWARD_XP);
+                    prose.setDI(pp, xpToGrantForRealsies);
+                    prose.setTT(pp, "" + huySaidToUseTTForTheSecondNumber);
+                    sendSystemMessageProse(player, pp);
+                }
             }
         }
     }
