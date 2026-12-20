@@ -49,7 +49,7 @@ public class vendor extends script.base_script
         {
             return LOVE_DAY_YEAR;
         }
-        if ("life_day_faction_vendor".equals(table) || "life_day_faction_vendor_rebel".equals(table) || "lifeday_stuff".equals(table))
+        if ("life_day_faction_vendor".equals(table) || "life_day_faction_vendor_rebel".equals(table) || "lifeday_stuff".equals(table) || "lifeday_wookiee_stuff".equals(table))
         {
             return LIFE_DAY_YEAR;
         }
