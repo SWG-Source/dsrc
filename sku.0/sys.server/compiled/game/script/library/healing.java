@@ -381,9 +381,9 @@ public class healing extends script.base_script
             if (isDead(defenderDatum.id) || !isValidHealTarget(defenderDatum.id)) {
                 continue;
             }
-            perTick = getHealingAfterReductions(medic, defenderDatum.id, perTick);
-            perTick = getTargetHealingBonus(medic, defenderDatum.id, perTick);
-            startHealOverTime(medic, defenderDatum.id, action_data.actionName, duration, tickLength, perTick, true);
+            int targetPerTick = getHealingAfterReductions(medic, defenderDatum.id, perTick);
+            targetPerTick = getTargetHealingBonus(medic, defenderDatum.id, targetPerTick);
+            startHealOverTime(medic, defenderDatum.id, action_data.actionName, duration, tickLength, targetPerTick, true);
             pvpHelpPerformed(medic, defenderDatum.id);
             location loc = getLocation(defenderDatum.id);
             playHealDamageEffect(loc);

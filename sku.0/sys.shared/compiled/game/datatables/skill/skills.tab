@@ -191,7 +191,7 @@ class_medic_phase2	class	oneByFour	0	0	1	0	0	0						0											1	0
 class_medic_phase2_novice	class_medic_phase2	oneByFour	0	0	0	0	100	0		class_medic_phase1_master		combat_general	116200	205140							me_dm_dot_2,wear_all_armor				1	0
 class_medic_phase2_02	class_medic_phase2	oneByFour	0	0	0	0	100	0		class_medic_phase2_novice		combat_general	157800	267540							me_dm_dot_3,place_hospital,me_bacta_ampule_2	private_place_hospital=100			1	0
 class_medic_phase2_03	class_medic_phase2_02	oneByFour	0	0	0	0	100	0		class_medic_phase2_02		combat_general	205800	339690							me_ae_heal_3				1	0
-class_medic_phase2_04	class_medic_phase2_03	oneByFour	0	0	0	0	100	0		class_medic_phase2_03		combat_general	261300	423410							me_hot_1				1	0
+class_medic_phase2_04	class_medic_phase2_03	oneByFour	0	0	0	0	100	0		class_medic_phase2_03		combat_general	261300	423410							me_hot_1,me_hot_ae_1				1	0
 class_medic_phase2_05	class_medic_phase2_04	oneByFour	0	0	0	0	100	0		class_medic_phase2_04		combat_general	325700	519610							me_fld_dm_dot_1,me_rv_area,me_rv_pvp_area				1	0
 class_medic_phase2_master	class_medic_phase2	oneByFour	0	1	0	0	100	0		class_medic_phase2_05		combat_general	399700	629980							me_dm_4,me_bacta_ampule_3	cybernetic_psychosis_resistance=2			1	0
 class_medic_phase3	class	oneByFour	0	0	1	0	0	0																	1	0
@@ -199,10 +199,10 @@ class_medic_phase3_novice	class_medic_phase3	oneByFour	0	0	0	0	100	0		class_medi
 class_medic_phase3_02	class_medic_phase3	oneByFour	0	0	0	0	100	0		class_medic_phase3_novice		combat_general	582200	901160							me_fld_dm_dot_2				1	0
 class_medic_phase3_03	class_medic_phase3_02	oneByFour	0	0	0	0	100	0		class_medic_phase3_02		combat_general	693200	1065610							me_dm_5,me_bacta_ampule_4				1	0
 class_medic_phase3_04	class_medic_phase3_03	oneByFour	0	0	0	0	100	0		class_medic_phase3_03		combat_general	819700	1252940							me_ae_heal_4				1	0
-class_medic_phase3_05	class_medic_phase3_04	oneByFour	0	0	0	0	100	0		class_medic_phase3_04		combat_general	963800	1466790							me_hot_2				1	0
+class_medic_phase3_05	class_medic_phase3_04	oneByFour	0	0	0	0	100	0		class_medic_phase3_04		combat_general	963800	1466790							me_hot_2,me_hot_ae_2				1	0
 class_medic_phase3_master	class_medic_phase3	oneByFour	0	1	0	0	100	0		class_medic_phase3_05		combat_general	1128300	1710540							me_dm_6,me_dm_dot_5,me_bacta_ampule_5	cybernetic_psychosis_resistance=2			1	0
 class_medic_phase4	class	oneByFour	0	0	1	0	0	0						0											1	0
-class_medic_phase4_novice	class_medic_phase4	oneByFour	0	0	0	0	100	0		class_medic_phase3_master		combat_general	1315800	1988090							me_hot_3				1	0
+class_medic_phase4_novice	class_medic_phase4	oneByFour	0	0	0	0	100	0		class_medic_phase3_master		combat_general	1315800	1988090							me_hot_3,me_hot_ae_3				1	0
 class_medic_phase4_02	class_medic_phase4	oneByFour	0	0	0	0	100	0		class_medic_phase4_novice		combat_general	1529300	2304380							me_fld_dm_dot_3,me_rv_combat				1	0
 class_medic_phase4_03	class_medic_phase4_02	oneByFour	0	0	0	0	100	0		class_medic_phase4_02		combat_general	1772600	2664480							me_ae_heal_5				1	0
 class_medic_phase4_04	class_medic_phase4_03	oneByFour	0	0	0	0	100	0		class_medic_phase4_03		combat_general	2049600	3074500							me_sh_1,me_dm_dot_6				1	0
@@ -1990,10 +1990,10 @@ pvp_rebel_unstoppable_ability																					command_pvp_unstoppable_rebel_
 pvp_rebel_last_man_ability																					command_pvp_last_man_rebel_ability				0	
 pvp_rebel_aura_buff_self																					pvp_aura_buff_rebel_self				0	
 pvp_rebel_airstrike_ability																					pvp_airstrike_rebel_ability				0	
-expertise_me_hot_duration_1	expertise																					expertise_healing_line_me_hot=10			0	
-expertise_me_hot_duration_2	expertise_me_hot_duration_1																					expertise_healing_line_me_hot=10			0	
-expertise_me_hot_duration_3	expertise_me_hot_duration_2																					expertise_healing_line_me_hot=15			0	
-expertise_me_hot_duration_4	expertise_me_hot_duration_3																					expertise_healing_line_me_hot=15			0	
+expertise_me_hot_duration_1	expertise																					expertise_healing_line_me_hot=10,expertise_healing_line_me_hot_ae=10			0	
+expertise_me_hot_duration_2	expertise_me_hot_duration_1																					expertise_healing_line_me_hot=10,expertise_healing_line_me_hot_ae=10			0	
+expertise_me_hot_duration_3	expertise_me_hot_duration_2																					expertise_healing_line_me_hot=15,expertise_healing_line_me_hot_ae=15			0	
+expertise_me_hot_duration_4	expertise_me_hot_duration_3																					expertise_healing_line_me_hot=15,expertise_healing_line_me_hot_ae=15			0	
 expertise_me_drag	expertise_me_hot_duration_4									expertise_me_hot_duration_4											me_drag_1				0	
 expertise_me_revive_duration_1	expertise																					expertise_cooldown_line_me_revive=5,expertise_cooldown_line_me_aoe_revive=5			0	
 expertise_me_revive_duration_2	expertise_me_revive_duration_1																					expertise_cooldown_line_me_revive=5,expertise_cooldown_line_me_aoe_revive=5			0	

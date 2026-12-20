@@ -2478,6 +2478,25 @@ public class combat_actions extends script.systems.combat.combat_base {
         return SCRIPT_CONTINUE;
     }
 
+    private int performBactaBurst(String actionName, obj_id self, obj_id target, String params) throws InterruptedException {
+        if (vehicle.isVehicle(target) || !isInAttackRange(self, target, actionName, false)) {
+            target = self;
+        }
+        return combatStandardAction(actionName, self, target, params, "", "") ? SCRIPT_CONTINUE : SCRIPT_OVERRIDE;
+    }
+
+    public int me_hot_ae_1(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException {
+        return performBactaBurst("me_hot_ae_1", self, target, params);
+    }
+
+    public int me_hot_ae_2(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException {
+        return performBactaBurst("me_hot_ae_2", self, target, params);
+    }
+
+    public int me_hot_ae_3(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException {
+        return performBactaBurst("me_hot_ae_3", self, target, params);
+    }
+
     public int me_sh_1(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException {
         if (!healing.isDamaged(self)) {
             sendSystemMessage(self, new string_id("healing", "no_damage_to_heal_self"));
