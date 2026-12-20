@@ -417,6 +417,9 @@ public class gcw_leaderboard extends script.base_script
         setObjVar(player, PLAYER_PRESENCE_BASE, presence);
         long earned = Math.max(0, lifetime - lifetimeBase) + Math.max(0, presence - presenceBase);
         int period = getCurrentPeriod();
+        // membership is tracked on every report so the join period is known before it matters
+        int guildId = getContributingGuild(player, faction);
+        int cityId = getContributingCity(player, faction);
         if (period < 1 || (faction != FACTION_HASH_IMPERIAL && faction != FACTION_HASH_REBEL))
         {
             return;
@@ -426,20 +429,56 @@ public class gcw_leaderboard extends script.base_script
         params.put("name", getName(player));
         params.put("imperial", faction == FACTION_HASH_IMPERIAL);
         params.put("points", (int)Math.min(Integer.MAX_VALUE, earned));
-        params.put("guildId", getContributingGuild(player, faction));
-        params.put("cityId", getContributingCity(player, faction));
+        params.put("guildId", guildId);
+        params.put("cityId", cityId);
         if (earned > 0)
         {
             messageTo(getMaster(), HANDLER_SCORE, params, 0, true);
         }
     }
+    // GU17.6: a member adds to the guild/city score only while aligned with the guild/city's faction, and
+    // only for a period that started while the character already belonged; one who joins between
+    // periods starts contributing at the next period. The character remembers the guild and city it
+    // last saw and the period in which it first saw them. A membership first seen during a period
+    // (including the first report after this system starts) counts from the following period.
+    public static final String PLAYER_GUILD = PLAYER_ROOT + ".guildId";
+    public static final String PLAYER_GUILD_SINCE = PLAYER_ROOT + ".guildSincePeriod";
+    public static final String PLAYER_CITY = PLAYER_ROOT + ".cityId";
+    public static final String PLAYER_CITY_SINCE = PLAYER_ROOT + ".citySincePeriod";
+    public static int trackMembership(obj_id player, int id, String idVar, String sinceVar) throws InterruptedException
+    {
+        int period = getCurrentPeriod();
+        if (id <= 0)
+        {
+            removeObjVar(player, idVar);
+            removeObjVar(player, sinceVar);
+            return 0;
+        }
+        if (!hasObjVar(player, idVar) || getIntObjVar(player, idVar) != id)
+        {
+            setObjVar(player, idVar, id);
+            setObjVar(player, sinceVar, period);
+            return 0;
+        }
+        return getIntObjVar(player, sinceVar) < period ? id : 0;
+    }
     public static int getContributingGuild(obj_id player, int faction) throws InterruptedException
     {
-        return getGuildId(player);
+        int guildId = trackMembership(player, getGuildId(player), PLAYER_GUILD, PLAYER_GUILD_SINCE);
+        if (guildId > 0 && guildGetCurrentFaction(guildId) == faction)
+        {
+            return guildId;
+        }
+        return 0;
     }
     public static int getContributingCity(obj_id player, int faction) throws InterruptedException
     {
-        return getCitizenOfCityId(player);
+        int cityId = trackMembership(player, getCitizenOfCityId(player), PLAYER_CITY, PLAYER_CITY_SINCE);
+        if (cityId > 0 && cityGetFaction(cityId) == faction)
+        {
+            return cityId;
+        }
+        return 0;
     }
     // The master closes any ended period before calling this, so points land in the current week.
     public static void recordScore(obj_id master, dictionary params) throws InterruptedException
