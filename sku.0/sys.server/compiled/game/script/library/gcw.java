@@ -3083,6 +3083,7 @@ public class gcw extends script.base_script
     public static final String STRIKE_TEAM_TARGET = STRIKE_TEAM_OBJVAR + ".target";
     public static final String STRIKE_TEAM_FACTION = STRIKE_TEAM_OBJVAR + ".faction";
     public static final String STRIKE_TEAM_LEADER = STRIKE_TEAM_OBJVAR + ".leader";
+    public static final String STRIKE_TEAM_TIER = STRIKE_TEAM_OBJVAR + ".tier";
     public static final String STRIKE_TEAM_PENDING = "gcw.strike_team.pending";
     public static final String SCRIPT_STRIKE_TEAM_SHUTTLE = "systems.gcw.gcw_strike_team_shuttle";
     public static final String SCRIPT_STRIKE_TEAM_MEMBER = "systems.gcw.gcw_strike_team_member";
@@ -3092,15 +3093,74 @@ public class gcw extends script.base_script
     public static final int STRIKE_TEAM_CHANCE = 10;                  // gcwStrikeTeamChance: percent per accepted faction mission
     public static final int STRIKE_TEAM_DELAY = 120;                  // gcwStrikeTeamDelay: seconds from accepting to arrival
     public static final int STRIKE_TEAM_LANDING_DISTANCE = 40;        // gcwStrikeTeamLandingDistance: meters from the target
-    public static final int STRIKE_TEAM_TROOPERS = 4;                 // gcwStrikeTeamTroopers: troopers besides the leader
+    // GU-21.2-012 tiers: solo, groups of 2, groups of 3-4 and groups of 5+.
+    public static final int STRIKE_TEAM_TIER_SOLO = 0;
+    public static final int STRIKE_TEAM_TIER_TWO = 1;
+    public static final int STRIKE_TEAM_TIER_SMALL = 2;
+    public static final int STRIKE_TEAM_TIER_LARGE = 3;
+    // Troopers besides the leader. The solo tier has one fewer than a group of 2 (GU-21.1-004), so it has no setting of its own.
+    public static final int STRIKE_TEAM_TROOPERS_TWO = 4;             // gcwStrikeTeamTroopersTwo
+    public static final int STRIKE_TEAM_TROOPERS_SMALL = 5;           // gcwStrikeTeamTroopersSmall
+    public static final int STRIKE_TEAM_TROOPERS_LARGE = 6;           // gcwStrikeTeamTroopersLarge
     public static final String STRIKE_TEAM_TROOPER_IMPERIAL = "gcw_city_imperial_black";
     public static final String STRIKE_TEAM_TROOPER_REBEL = "gcw_city_rebel_commando_assault";
     public static final String STRIKE_TEAM_LEADER_IMPERIAL = "gcw_city_imperial_black_sgt";
     public static final String STRIKE_TEAM_LEADER_REBEL = "gcw_city_rebel_specforce_assault";
+    // Gold (boss) leaders lead the 3-4 and 5+ tiers. GU-21.2-013 names Gold leaders but not which tiers get them.
+    public static final String STRIKE_TEAM_GOLD_LEADER_IMPERIAL = "storyteller_boss_stormtrooper";
+    public static final String STRIKE_TEAM_GOLD_LEADER_REBEL = "storyteller_boss_rebel_commando";
     public static int getStrikeTeamSetting(String name, int defaultValue) throws InterruptedException
     {
         int value = utils.stringToInt(getConfigSetting("GameServer", name));
         return value < 0 ? defaultValue : value;
+    }
+    public static int getStrikeTeamTier(int groupSize) throws InterruptedException
+    {
+        if (groupSize <= 1)
+        {
+            return STRIKE_TEAM_TIER_SOLO;
+        }
+        if (groupSize == 2)
+        {
+            return STRIKE_TEAM_TIER_TWO;
+        }
+        if (groupSize <= 4)
+        {
+            return STRIKE_TEAM_TIER_SMALL;
+        }
+        return STRIKE_TEAM_TIER_LARGE;
+    }
+    public static int getStrikeTeamTierForTarget(obj_id target) throws InterruptedException
+    {
+        obj_id groupObject = getGroupObject(target);
+        return getStrikeTeamTier(isIdValid(groupObject) ? getPCGroupSize(groupObject) : 1);
+    }
+    // The tier an encounter was spawned at, or -1 for anything that is not a strike team member.
+    public static int getStrikeTeamTier(obj_id member) throws InterruptedException
+    {
+        return isIdValid(member) && hasObjVar(member, STRIKE_TEAM_TIER) ? getIntObjVar(member, STRIKE_TEAM_TIER) : -1;
+    }
+    public static int getStrikeTeamTrooperCount(int tier) throws InterruptedException
+    {
+        switch (tier)
+        {
+            case STRIKE_TEAM_TIER_SOLO:
+            return Math.max(0, getStrikeTeamTrooperCount(STRIKE_TEAM_TIER_TWO) - 1);
+            case STRIKE_TEAM_TIER_TWO:
+            return getStrikeTeamSetting("gcwStrikeTeamTroopersTwo", STRIKE_TEAM_TROOPERS_TWO);
+            case STRIKE_TEAM_TIER_SMALL:
+            return getStrikeTeamSetting("gcwStrikeTeamTroopersSmall", STRIKE_TEAM_TROOPERS_SMALL);
+            default:
+            return getStrikeTeamSetting("gcwStrikeTeamTroopersLarge", STRIKE_TEAM_TROOPERS_LARGE);
+        }
+    }
+    public static String getStrikeTeamLeaderName(boolean imperial, int tier) throws InterruptedException
+    {
+        if (tier >= STRIKE_TEAM_TIER_SMALL)
+        {
+            return imperial ? STRIKE_TEAM_GOLD_LEADER_IMPERIAL : STRIKE_TEAM_GOLD_LEADER_REBEL;
+        }
+        return imperial ? STRIKE_TEAM_LEADER_IMPERIAL : STRIKE_TEAM_LEADER_REBEL;
     }
     public static String getStrikeTeamFaction(String missionFaction) throws InterruptedException
     {
@@ -3191,14 +3251,15 @@ public class gcw extends script.base_script
         }
         boolean imperial = strikeFaction.equals("imperial");
         int level = getLevel(target);
-        spawnStrikeTeamMember(shuttle, target, strikeFaction, imperial ? STRIKE_TEAM_LEADER_IMPERIAL : STRIKE_TEAM_LEADER_REBEL, level, true);
-        int troopers = getStrikeTeamSetting("gcwStrikeTeamTroopers", STRIKE_TEAM_TROOPERS);
+        int tier = getStrikeTeamTierForTarget(target);
+        spawnStrikeTeamMember(shuttle, target, strikeFaction, getStrikeTeamLeaderName(imperial, tier), level, tier, true);
+        int troopers = getStrikeTeamTrooperCount(tier);
         for (int i = 0; i < troopers; i++)
         {
-            spawnStrikeTeamMember(shuttle, target, strikeFaction, imperial ? STRIKE_TEAM_TROOPER_IMPERIAL : STRIKE_TEAM_TROOPER_REBEL, level, false);
+            spawnStrikeTeamMember(shuttle, target, strikeFaction, imperial ? STRIKE_TEAM_TROOPER_IMPERIAL : STRIKE_TEAM_TROOPER_REBEL, level, tier, false);
         }
     }
-    public static obj_id spawnStrikeTeamMember(obj_id shuttle, obj_id target, String strikeFaction, String creatureName, int level, boolean leader) throws InterruptedException
+    public static obj_id spawnStrikeTeamMember(obj_id shuttle, obj_id target, String strikeFaction, String creatureName, int level, int tier, boolean leader) throws InterruptedException
     {
         obj_id member = create.object(creatureName, utils.getRandomLocationInRing(getLocation(shuttle), 2.0f, 6.0f), level);
         if (!isIdValid(member))
@@ -3207,6 +3268,7 @@ public class gcw extends script.base_script
         }
         setObjVar(member, STRIKE_TEAM_TARGET, target);
         setObjVar(member, STRIKE_TEAM_FACTION, strikeFaction);
+        setObjVar(member, STRIKE_TEAM_TIER, tier);
         if (leader)
         {
             setObjVar(member, STRIKE_TEAM_LEADER, 1);
