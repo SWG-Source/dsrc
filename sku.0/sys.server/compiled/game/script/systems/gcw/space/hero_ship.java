@@ -2,6 +2,7 @@ package script.systems.gcw.space;
 
 import script.dictionary;
 import script.library.prose;
+import script.library.space_combat;
 import script.library.space_utils;
 import script.library.utils;
 import script.obj_id;
@@ -67,6 +68,12 @@ public class hero_ship extends support_ship {
 
         messageTo(self, "handleDespawn", pilotData, 10.0f, false);
         messageTo(motherShip, "removeSupportShip", params, 0.0f, false);
+
+        // the Ace never dies through the normal kill path, so credit the Ace pilot collections here,
+        // with the same player-kill gate the normal path uses (combat_ship OnShipWasHit).
+        if (isIdValid(attacker) && (space_utils.isPlayerControlledShip(attacker) || hasObjVar(attacker, "commanderPlayer"))) {
+            space_combat.grantAceKillCollectionCredit(self);
+        }
 
         return SCRIPT_CONTINUE;
     }

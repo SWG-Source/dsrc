@@ -588,6 +588,44 @@ public class space_combat extends script.base_script
         }
         return getAllCollectionSlotsInCategory("kill_" + aceShipName);
     }
+    public static void grantAceKillCollectionCredit(obj_id objDefender) throws InterruptedException
+    {
+        String[] aceSlotNames = getAceKillCollectionSlots(objDefender);
+        if (aceSlotNames == null || aceSlotNames.length == 0)
+        {
+            return;
+        }
+        dictionary dctParams = getKillPercentages(objDefender);
+        if (dctParams == null)
+        {
+            return;
+        }
+        obj_id[] objAttackers = dctParams.getObjIdArray("objAttackers");
+        float[] fltPercentages = dctParams.getFloatArray("fltPercentages");
+        if (objAttackers == null || fltPercentages == null)
+        {
+            return;
+        }
+        Vector creditedPlayers = new Vector();
+        for (int intI = 0; intI < objAttackers.length && intI < fltPercentages.length; intI++)
+        {
+            if (!objAttackers[intI].isLoaded() || !objAttackers[intI].isAuthoritative() || fltPercentages[intI] <= MINIMUM_DAMAGE_THRESHOLD)
+            {
+                continue;
+            }
+            Vector objPlayers = space_transition.getContainedPlayers(objAttackers[intI], null);
+            if (objPlayers == null)
+            {
+                continue;
+            }
+            for (Object objPlayer : objPlayers) {
+                if (!creditedPlayers.contains(objPlayer)) {
+                    creditedPlayers.add(objPlayer);
+                    collection.spaceGetCreditForKills(((obj_id) objPlayer), aceSlotNames);
+                }
+            }
+        }
+    }
     public static void grantRewardsAndCreditForKills(obj_id objDefender) throws InterruptedException
     {
         dictionary dctParams = getKillPercentages(objDefender);
@@ -624,7 +662,6 @@ public class space_combat extends script.base_script
                         intAmount = (int)fltTest;
                         String defenderType = getStringObjVar(objDefender, "ship.shipName");
                         String[] slotNames = getAllCollectionSlotsInCategory("kill_" + defenderType);
-                        String[] aceSlotNames = getAceKillCollectionSlots(objDefender);
                         int intImperialFactionPoints = 0;
                         int intRebelFactionPoints = 0;
                         if ((pvpGetType(objAttackers[intI]) == PVPTYPE_DECLARED))
@@ -640,7 +677,6 @@ public class space_combat extends script.base_script
                         }
                         for (Object objPlayer : objPlayers) {
                             collection.spaceGetCreditForKills(((obj_id) objPlayer), slotNames);
-                            collection.spaceGetCreditForKills(((obj_id) objPlayer), aceSlotNames);
                             String tier = getPlayerTierString(((obj_id) objPlayer));
                             if (utils.getIntLocalVar(objDefender, "intRebelFactionPoints") > 0 && factions.isRebel(((obj_id) objPlayer))) {
                                 int credit;

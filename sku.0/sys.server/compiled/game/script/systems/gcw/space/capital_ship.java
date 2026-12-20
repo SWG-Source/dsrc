@@ -61,7 +61,7 @@ public class capital_ship extends script.space.combat.combat_space_base {
         obj_id destroyedShip = params.getObjId("destroyedShip");
         Vector spawnedShips = getResizeableObjIdArrayObjVar(self, "supportCraft");
         if (spawnedShips == null) return SCRIPT_CONTINUE;
-        if (hasObjVar(destroyedShip, "ace_pilot"))
+        if (hasObjVar(destroyedShip, "ace_name"))
             removeObjVar(self, "heroSpawned");
 
         try {
