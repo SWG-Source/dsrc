@@ -347,6 +347,12 @@ public class mission_player extends script.systems.missions.base.mission_player_
         obj_id objMission = params.getObjId("missionObject");
         LOG("mission", "starting mission " + objMission.toString());
         startMission(objMission);
+        gcw.checkForStrikeTeam(self, objMission);
+        return SCRIPT_CONTINUE;
+    }
+    public int callGcwStrikeTeam(obj_id self, dictionary params) throws InterruptedException
+    {
+        gcw.callStrikeTeam(self, params.getString("strikeFaction"));
         return SCRIPT_CONTINUE;
     }
     public int OnAssignMission(obj_id self, dictionary params) throws InterruptedException
