@@ -377,8 +377,8 @@ public class fishing_leaderboard extends script.base_script
             else
             {
                 String key = PREVIOUS + period;
-                String[] names = getStringArrayObjVar(master, key + "." + board + ".names");
-                float[] scores = getFloatArrayObjVar(master, key + "." + board + ".scores");
+                String[] names = objvar_mangle.getMangledStringArrayObjVar(master, key + "." + board + ".names");
+                float[] scores = objvar_mangle.getMangledFloatArrayObjVar(master, key + "." + board + ".scores");
                 if (names != null && scores != null)
                 {
                     for (int i = 0; i < names.length && i < scores.length; ++i)
