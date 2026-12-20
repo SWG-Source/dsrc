@@ -575,7 +575,6 @@ public class qasetup extends script.base_script
         "expertise_me_hot_duration_2",
         "expertise_me_hot_duration_3",
         "expertise_me_hot_duration_4",
-        "expertise_me_drag",
         "expertise_me_revive_duration_1",
         "expertise_me_revive_duration_2",
         "expertise_me_revive_duration_3",
