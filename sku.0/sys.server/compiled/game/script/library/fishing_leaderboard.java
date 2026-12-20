@@ -260,10 +260,7 @@ public class fishing_leaderboard extends script.base_script
                 names[i] = name == null ? ids[i] : name;
                 scores[i] = getScore(master, board, ids[i]);
             }
-            String key = PREVIOUS + "1." + board;
-            setObjVar(master, key + ".ids", ids);
-            setObjVar(master, key + ".names", names);
-            setObjVar(master, key + ".scores", scores);
+            savePeriod(master, PREVIOUS + "1." + board, ids, names, scores);
         }
     }
 
@@ -277,14 +274,23 @@ public class fishing_leaderboard extends script.base_script
         setObjVar(master, to + ".end", getIntObjVar(master, from + ".end"));
         for (String board : BOARDS)
         {
-            String[] ids = getStringArrayObjVar(master, from + "." + board + ".ids");
-            if (ids != null && ids.length > 0)
+            String key = from + "." + board;
+            String[] ids = objvar_mangle.getMangledStringArrayObjVar(master, key + ".ids");
+            String[] names = objvar_mangle.getMangledStringArrayObjVar(master, key + ".names");
+            float[] scores = objvar_mangle.getMangledFloatArrayObjVar(master, key + ".scores");
+            if (ids != null && names != null && scores != null)
             {
-                setObjVar(master, to + "." + board + ".ids", ids);
-                setObjVar(master, to + "." + board + ".names", getStringArrayObjVar(master, from + "." + board + ".names"));
-                setObjVar(master, to + "." + board + ".scores", getFloatArrayObjVar(master, from + "." + board + ".scores"));
+                savePeriod(master, to + "." + board, ids, names, scores);
             }
         }
+    }
+
+    // A full week's standings can outgrow one objvar, so store them in segments.
+    private static void savePeriod(obj_id master, String key, String[] ids, String[] names, float[] scores) throws InterruptedException
+    {
+        objvar_mangle.setMangledStringArrayObjVar(master, key + ".ids", ids);
+        objvar_mangle.setMangledStringArrayObjVar(master, key + ".names", names);
+        objvar_mangle.setMangledFloatArrayObjVar(master, key + ".scores", scores);
     }
 
     public static float total(float[] lengths)
