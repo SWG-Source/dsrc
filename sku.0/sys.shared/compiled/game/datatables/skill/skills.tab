@@ -2041,10 +2041,10 @@ expertise_me_strength_2	expertise_me_strength_1																					strength_mod
 expertise_me_strength_3	expertise_me_strength_2																					strength_modified=10			0	
 expertise_me_strength_4	expertise_me_strength_3																					strength_modified=20			0	
 expertise_me_enhance_strength_1	expertise_me_strength_4									expertise_me_strength_4											me_enhance_strength_1				0	
-expertise_me_carbine_damage_1	expertise																					expertise_damage_weapon_1=2			0	
-expertise_me_carbine_damage_2	expertise_me_carbine_damage_1																					expertise_damage_weapon_1=2			0	
-expertise_me_carbine_damage_3	expertise_me_carbine_damage_2																					expertise_damage_weapon_1=3			0	
-expertise_me_carbine_damage_4	expertise_me_carbine_damage_3																					expertise_damage_weapon_1=3			0	
+expertise_me_carbine_damage_1	expertise																					expertise_damage_weapon_1=2,expertise_damage_weapon_2=2			0	
+expertise_me_carbine_damage_2	expertise_me_carbine_damage_1																					expertise_damage_weapon_1=2,expertise_damage_weapon_2=2			0	
+expertise_me_carbine_damage_3	expertise_me_carbine_damage_2																					expertise_damage_weapon_1=3,expertise_damage_weapon_2=3			0	
+expertise_me_carbine_damage_4	expertise_me_carbine_damage_3																					expertise_damage_weapon_1=3,expertise_damage_weapon_2=3			0	
 expertise_me_dueterium_rounds_1	expertise_me_carbine_damage_4									expertise_me_carbine_damage_4												expertise_dueterium_rounds_proc=5			0	
 expertise_me_humanoid_crits_1	expertise																					expertise_critical_niche_pvp=1,expertise_critical_niche_npc=1			0	
 expertise_me_humanoid_crits_2	expertise_me_humanoid_crits_1																					expertise_critical_niche_pvp=2,expertise_critical_niche_npc=2			0	
