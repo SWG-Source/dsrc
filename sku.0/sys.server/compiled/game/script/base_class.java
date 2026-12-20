@@ -21152,13 +21152,34 @@ public class base_class
 	private static native void _adjustGcwImperialScore(String source, long sourceOid, String gcwCategory, int adjustment);
 	public static void adjustGcwImperialScore(String source, obj_id sourceOid, String gcwCategory, int adjustment)
 	{
+		if (isGcwScoreFrozen())
+		{
+			return;
+		}
 		_adjustGcwImperialScore(source, getLongWithNull(sourceOid), gcwCategory, adjustment);
 	}
 
 	private static native void _adjustGcwRebelScore(String source, long sourceOid, String gcwCategory, int adjustment);
 	public static void adjustGcwRebelScore(String source, obj_id sourceOid, String gcwCategory, int adjustment)
 	{
+		if (isGcwScoreFrozen())
+		{
+			return;
+		}
 		_adjustGcwRebelScore(source, getLongWithNull(sourceOid), gcwCategory, adjustment);
+	}
+
+	// The end-of-war score freeze: while the owner-controlled endgame holiday runs, scripts add no GCW points.
+	// Stopping the holiday resumes ordinary scoring. See script.event.holiday_controller and library.holiday.
+	private static boolean isGcwScoreFrozen()
+	{
+		String enabled = getConfigSetting("GameServer", "endgame");
+		if (!"true".equals(enabled) && !"1".equals(enabled))
+		{
+			return false;
+		}
+		String events = getCurrentUniverseWideEvents();
+		return events != null && ("," + events + ",").contains(",endgame,");
 	}
 
 	/**

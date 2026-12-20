@@ -205,6 +205,10 @@ public class holiday_controller extends script.base_script
                 {
                     startHolidayEvent(speaker, holiday.ENDGAME_EVENT, endgameRunning, endgame);
                     beginEndgameReplay();
+                    if (endgame < 0 && holiday.isEndgameActive())
+                    {
+                        holiday.announceEndgameResult();
+                    }
                 }
                 else
                 {
@@ -226,6 +230,7 @@ public class holiday_controller extends script.base_script
                 {
                     startHolidayEventForReals(speaker, holiday.ENDGAME_EVENT, endgameRunning);
                     beginEndgameReplay();
+                    holiday.announceEndgameResult();
                 }
                 return SCRIPT_OVERRIDE;
             case "endgameStopForReals":
@@ -494,6 +499,7 @@ public class holiday_controller extends script.base_script
                 else
                 {
                     CustomerServiceLog("holidayEvent", "holiday_controller.endgameServerStart startUniverseWideEvent reports SUCCESS starting universe wide event.");
+                    holiday.announceEndgameResult();
                 }
             }
             beginEndgameReplay();

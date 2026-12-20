@@ -81,6 +81,7 @@ public class player_utility extends script.base_script
                 buff.applyBuff(self, "tcg_series3_hands_of_seduction");
             }
         }
+        holiday.sendEndgameResult(self);
         return SCRIPT_CONTINUE;
     }
     public int OnIncapacitated(obj_id self, obj_id killer) throws InterruptedException

@@ -2380,4 +2380,50 @@ public class holiday extends script.base_script
             removeObjVar(state, ENDGAME_OBJVAR);
         }
     }
+
+    // GCW adjustments are dropped while the endgame holiday runs (base_class.adjustGcw*Score), so the
+    // galaxy-wide group keeps the result reached at the score freeze. 50 is a tie, reported as a stalemate.
+    public static final String ENDGAME_RESULT_GROUP = "galaxy";
+
+    public static String getEndgameResult()
+    {
+        int imperial = getGcwGroupImperialScorePercentile(ENDGAME_RESULT_GROUP);
+        if (imperial > 50)
+        {
+            return "imperial";
+        }
+        if (imperial < 50)
+        {
+            return "rebel";
+        }
+        return "neutral";
+    }
+
+    public static void announceEndgameResult()
+    {
+        String result = getEndgameResult();
+        CustomerServiceLog("holidayEvent", "holiday.announceEndgameResult GCW score frozen. galaxy imperial percentile: " + getGcwGroupImperialScorePercentile(ENDGAME_RESULT_GROUP) + " result: " + result);
+        sendSystemMessageGalaxy(new string_id("eow", result + "_winner"));
+    }
+
+    // Players logging in during the score-freeze stage get the result and the message for their own side.
+    public static void sendEndgameResult(obj_id player) throws InterruptedException
+    {
+        if (!isIdValid(player) || !isEndgameActive() || isEndgameRestartStage())
+        {
+            return;
+        }
+        String result = getEndgameResult();
+        String side = "neut";
+        if (factions.isImperial(player))
+        {
+            side = "imp";
+        }
+        else if (factions.isRebel(player))
+        {
+            side = "reb";
+        }
+        sendSystemMessage(player, new string_id("eow", result + "_winner"));
+        sendSystemMessage(player, new string_id("eow", result + "_winner_" + side));
+    }
 }
