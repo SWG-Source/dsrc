@@ -325,23 +325,21 @@ public class gcw_leaderboard extends script.base_script
         {
             return;
         }
-        String[] ids = getIds(master, SLOT_CURRENT, board);
-        String[] names = getNames(master, SLOT_CURRENT, board);
-        int[] scores = getScores(master, SLOT_CURRENT, board);
-        int index = find(ids, id);
-        if (index < 0)
+        int[] entry = getIntArrayObjVar(master, entryScoreVar(SLOT_CURRENT, board, id));
+        int seq;
+        long total = points;
+        if (entry != null && entry.length >= 2)
         {
-            ids = Arrays.copyOf(ids, ids.length + 1);
-            names = Arrays.copyOf(names, names.length + 1);
-            scores = Arrays.copyOf(scores, scores.length + 1);
-            index = ids.length - 1;
-            ids[index] = id;
-            scores[index] = 0;
+            total += entry[0];
+            seq = entry[1];
         }
-        names[index] = (name == null || name.length() == 0) ? id : name;
-        long total = (long)scores[index] + points;
-        scores[index] = (int)Math.min(Integer.MAX_VALUE, total);
-        setBoard(master, SLOT_CURRENT, board, ids, names, scores);
+        else
+        {
+            String nextVar = boardVar(SLOT_CURRENT, board, "next");
+            seq = getIntObjVar(master, nextVar);
+            setObjVar(master, nextVar, seq + 1);
+        }
+        setEntry(master, SLOT_CURRENT, board, id, name, (int)Math.min(Integer.MAX_VALUE, total), seq);
     }
     public static String formatRankValue(int score, long total) throws InterruptedException
     {
@@ -356,8 +354,8 @@ public class gcw_leaderboard extends script.base_script
     public static dictionary buildDisplay(obj_id master, int board, int slot, String ownId) throws InterruptedException
     {
         String[] ids = getIds(master, slot, board);
-        String[] names = getNames(master, slot, board);
-        int[] scores = getScores(master, slot, board);
+        String[] names = getNames(master, slot, board, ids);
+        int[] scores = getScores(master, slot, board, ids);
         int[] order = getRankOrder(scores);
         int shown = Math.min(order.length, getShownCount(master, board, slot));
         long total = 0;
@@ -430,7 +428,7 @@ public class gcw_leaderboard extends script.base_script
         params.put("cityId", getContributingCity(player, faction));
         if (earned > 0)
         {
-            messageTo(getMaster(), HANDLER_SCORE, params, 0, false);
+            messageTo(getMaster(), HANDLER_SCORE, params, 0, true);
         }
     }
     public static int getContributingGuild(obj_id player, int faction) throws InterruptedException
