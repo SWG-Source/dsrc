@@ -297,6 +297,7 @@ public class gcwraid extends script.base_script
     }
     public int endInvasion(obj_id self, dictionary params) throws InterruptedException
     {
+        boolean raidWasActive = getIntObjVar(self, "auto_invasion.invasion_active") == 1;
         setObjVar(self, "auto_invasion.invasion_active", 0);
         obj_id spawn;
         for (int i = 1; i <= 20; i++)
@@ -320,7 +321,8 @@ public class gcwraid extends script.base_script
                 }
             }
         }
-        if (holiday.isEndgameActive())
+        // OnInitialize also calls endInvasion, with invasion_active already 0 and the last raid's table still set.
+        if (raidWasActive && holiday.isEndgameActive())
         {
             grantEndgameRaidBadges(self, getStringObjVar(self, "auto_invasion.invasion_table"));
         }
