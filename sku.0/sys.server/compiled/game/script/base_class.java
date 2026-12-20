@@ -21169,8 +21169,10 @@ public class base_class
 		_adjustGcwRebelScore(source, getLongWithNull(sourceOid), gcwCategory, adjustment);
 	}
 
-	// The end-of-war score freeze: while the owner-controlled endgame holiday runs, scripts add no GCW points.
-	// Stopping the holiday resumes ordinary scoring. See script.event.holiday_controller and library.holiday.
+	// The end-of-war score freeze: while the endgame setting is on and a replay has recorded its result
+	// (library.holiday ENDGAME_RESULT_OBJVAR on the Tatooine planet object), scripts add no GCW points.
+	// Stopping the replay removes the record and resumes ordinary scoring. C++ factional presence and
+	// score decay in PlanetObject are not covered here.
 	private static boolean isGcwScoreFrozen()
 	{
 		String enabled = getConfigSetting("GameServer", "endgame");
@@ -21178,8 +21180,8 @@ public class base_class
 		{
 			return false;
 		}
-		String events = getCurrentUniverseWideEvents();
-		return events != null && ("," + events + ",").contains(",endgame,");
+		obj_id state = getPlanetByName("tatooine");
+		return isIdValid(state) && hasObjVar(state, "endgame.result");
 	}
 
 	/**

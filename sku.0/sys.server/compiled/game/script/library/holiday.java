@@ -2381,13 +2381,16 @@ public class holiday extends script.base_script
         }
     }
 
-    // GCW adjustments are dropped while the endgame holiday runs (base_class.adjustGcw*Score), so the
-    // galaxy-wide group keeps the result reached at the score freeze. 50 is a tie, reported as a stalemate.
+    // The score freeze. A new replay records the galaxy result once under endgame.result on the Tatooine planet
+    // object. While it is recorded, base_class.adjustGcw*Score drops script GCW points, and the announced result
+    // stays the recorded one through restarts. Stopping the replay removes it (clearEndgameState) and scoring
+    // resumes. Above 50 Imperial, below 50 Rebel and exactly 50 neither, as in gcw_mulit_image_painting.
     public static final String ENDGAME_RESULT_GROUP = "galaxy";
+    public static final String ENDGAME_RESULT_OBJVAR = "endgame.result";
+    public static final String ENDGAME_IMPERIAL_PERCENTILE_OBJVAR = "endgame.imperialPercentile";
 
-    public static String getEndgameResult()
+    public static String getEndgameResultForPercentile(int imperial)
     {
-        int imperial = getGcwGroupImperialScorePercentile(ENDGAME_RESULT_GROUP);
         if (imperial > 50)
         {
             return "imperial";
@@ -2399,21 +2402,46 @@ public class holiday extends script.base_script
         return "neutral";
     }
 
-    public static void announceEndgameResult()
+    // The recorded result, or null when no score freeze is recorded.
+    public static String getEndgameResult()
     {
-        String result = getEndgameResult();
-        CustomerServiceLog("holidayEvent", "holiday.announceEndgameResult GCW score frozen. galaxy imperial percentile: " + getGcwGroupImperialScorePercentile(ENDGAME_RESULT_GROUP) + " result: " + result);
+        obj_id state = getEndgameStateObject();
+        if (!isEndgameEnabled() || !isIdValid(state) || !hasObjVar(state, ENDGAME_RESULT_OBJVAR))
+        {
+            return null;
+        }
+        return getStringObjVar(state, ENDGAME_RESULT_OBJVAR);
+    }
+
+    // Records the result and announces it to the galaxy. Does nothing when a result is already recorded.
+    public static boolean freezeEndgameResult() throws InterruptedException
+    {
+        obj_id state = getEndgameStateObject();
+        if (!isEndgameEnabled() || !isIdValid(state) || hasObjVar(state, ENDGAME_RESULT_OBJVAR))
+        {
+            return false;
+        }
+        int imperial = getGcwGroupImperialScorePercentile(ENDGAME_RESULT_GROUP);
+        String result = getEndgameResultForPercentile(imperial);
+        setObjVar(state, ENDGAME_IMPERIAL_PERCENTILE_OBJVAR, imperial);
+        setObjVar(state, ENDGAME_RESULT_OBJVAR, result);
+        CustomerServiceLog("holidayEvent", "holiday.freezeEndgameResult GCW score frozen. galaxy imperial percentile: " + imperial + " result: " + result);
         sendSystemMessageGalaxy(new string_id("eow", result + "_winner"));
+        return true;
     }
 
     // Players logging in during the score-freeze stage get the result and the message for their own side.
     public static void sendEndgameResult(obj_id player) throws InterruptedException
     {
-        if (!isIdValid(player) || !isEndgameActive() || isEndgameRestartStage())
+        if (!isIdValid(player) || !isEndgameActive() || getEndgameStage() != ENDGAME_STAGE_SCORE_FREEZE)
         {
             return;
         }
         String result = getEndgameResult();
+        if (result == null)
+        {
+            return;
+        }
         String side = "neut";
         if (factions.isImperial(player))
         {
