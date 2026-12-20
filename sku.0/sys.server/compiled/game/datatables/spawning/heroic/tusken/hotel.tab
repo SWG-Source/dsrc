@@ -45,14 +45,14 @@ waitForComplete:triggerId:citizen1:citizen
 "waitForComplete:triggerId:citizen8:citizen,citizen,citizen,citizen,citizen,citizen,citizen,citizen"											
 "waitForComplete:triggerId:citizen9:citizen,citizen,citizen,citizen,citizen,citizen,citizen,citizen,citizen"											
 "waitForComplete:triggerId:citizen10:citizen,citizen,citizen,citizen,citizen,citizen,citizen,citizen,citizen,citizen"											
-heroic_tusken_citizen		citizen1	r5	16	1.2	6.6	154				1
-heroic_tusken_citizen		citizen2	r5	24	1.2	5.8	-149				1
-heroic_tusken_citizen		citizen3	r5	17	1.28	-13.78	26				1
-heroic_tusken_citizen		citizen4	r5	23	2.38	-14	-41				1
-heroic_tusken_citizen		citizen5	r6	-20.8	1.6	12.8	136				1
-heroic_tusken_citizen		citizen6	r6	-15.35	1	5.06	-51				1
-heroic_tusken_citizen		citizen7	r8	-6.7	1.6	-6.12	-6.1				1
-heroic_tusken_citizen		citizen8	r4	0.42	0.99	-14.76	179				1
-heroic_tusken_citizen		citizen9	r4	7.98	1	-899	-33				1
-heroic_tusken_citizen		citizen10	r4	-3.3	0.99	0.603	25				1
+heroic_tusken_mos_espa_citizen		citizen1	r5	16	1.2	6.6	154				1
+heroic_tusken_mos_espa_citizen		citizen2	r5	24	1.2	5.8	-149				1
+heroic_tusken_mos_espa_citizen		citizen3	r5	17	1.28	-13.78	26				1
+heroic_tusken_mos_espa_citizen		citizen4	r5	23	2.38	-14	-41				1
+heroic_tusken_mos_espa_citizen		citizen5	r6	-20.8	1.6	12.8	136				1
+heroic_tusken_mos_espa_citizen		citizen6	r6	-15.35	1	5.06	-51				1
+heroic_tusken_mos_espa_citizen		citizen7	r8	-6.7	1.6	-6.12	-6.1				1
+heroic_tusken_mos_espa_citizen		citizen8	r4	0.42	0.99	-14.76	179				1
+heroic_tusken_mos_espa_citizen		citizen9	r4	7.98	1	-8.99	-33				1
+heroic_tusken_mos_espa_citizen		citizen10	r4	-3.3	0.99	0.603	25				1
 "signalMaster;triggerFired;string:triggerType=triggerId,string:triggerName=update_hotel"		secured									
