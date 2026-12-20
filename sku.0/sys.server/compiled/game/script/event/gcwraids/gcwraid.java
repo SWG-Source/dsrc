@@ -4,7 +4,9 @@ import script.dictionary;
 import script.library.badge;
 import script.library.city_raid;
 import script.library.create;
+import script.library.factions;
 import script.library.gcw;
+import script.library.holiday;
 import script.library.locations;
 import script.location;
 import script.obj_id;
@@ -318,6 +320,10 @@ public class gcwraid extends script.base_script
                 }
             }
         }
+        if (holiday.isEndgameActive())
+        {
+            grantEndgameRaidBadges(self, getStringObjVar(self, "auto_invasion.invasion_table"));
+        }
         removeObjVar(self, "auto_invasion.spawn_delay");
         removeObjVar(self, "auto_invasion.max_waves");
         removeObjVar(self, "auto_invasion.current_wave");
@@ -339,6 +345,36 @@ public class gcwraid extends script.base_script
         setObjVar(self, "auto_invasion.testing_multiplier", 1);
         messageTo(self, "invasionTimerPing", null, 2700, false);
         return SCRIPT_CONTINUE;
+    }
+    // End-of-war raid badges (GU21.5): only members or helpers of the defending faction within the
+    // existing award range. eow_rebel_2 is for fending off an Imperial raid, eow_imperial_2 a Rebel raid.
+    private void grantEndgameRaidBadges(obj_id self, String invasionTable) throws InterruptedException
+    {
+        if (invasionTable == null || invasionTable.length() < 1)
+        {
+            return;
+        }
+        String attacker = dataTableGetString(invasionTable, 0, "ATTACKER");
+        boolean imperialRaid = "@faction/faction_names:imperial".equals(attacker);
+        boolean rebelRaid = "@faction/faction_names:rebel".equals(attacker);
+        if (!imperialRaid && !rebelRaid)
+        {
+            return;
+        }
+        String badgeName = imperialRaid ? "eow_rebel_2" : "eow_imperial_2";
+        obj_id[] objPlayers = getPlayerCreaturesInRange(self, 255);
+        if (objPlayers == null)
+        {
+            return;
+        }
+        for (obj_id objPlayer : objPlayers)
+        {
+            boolean defender = imperialRaid ? factions.isRebelorRebelHelper(objPlayer) : factions.isImperialorImperialHelper(objPlayer);
+            if (defender)
+            {
+                badge.grantBadge(objPlayer, badgeName);
+            }
+        }
     }
     private void announceStatusToPlayers(obj_id self, String messageId) throws InterruptedException
     {
