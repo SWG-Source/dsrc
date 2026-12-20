@@ -92,6 +92,7 @@ public class collection extends script.base_script
             LOG(identifier, text);
         }
     }
+    public static final String SCAVENGER_HUNT_COLLECTION = "eow_scavenger_hunt";
     public static boolean grantCollectionReward(obj_id player, String collectionName, boolean canResetCollection) throws InterruptedException
     {
         if (!isIdValid(player) || !exists(player))
@@ -99,6 +100,11 @@ public class collection extends script.base_script
             return false;
         }
         if (collectionName == null || collectionName.equals(""))
+        {
+            return false;
+        }
+        // The end-of-war Scavenger Hunt bag (SWG-905) is only awarded while the endgame holiday runs.
+        if (SCAVENGER_HUNT_COLLECTION.equals(collectionName) && !holiday.isEndgameActive())
         {
             return false;
         }

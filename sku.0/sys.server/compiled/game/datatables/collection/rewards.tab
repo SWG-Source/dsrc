@@ -553,4 +553,5 @@ wod_ns_trader_quest_col			bdg_wod_ns_trader
 wod_ns_hunt_col			bdg_wod_ns_hunting														
 wod_ns_fish_col			bdg_wod_ns_fishing														
 wod_ns_herb_col					item_wod_herb_reward_jar												A seed jar NS
+eow_scavenger_hunt					eow_scavenger_collection_bag												A bag of scavenged parts.
 wod_herb_col					item_wod_smc_herb_reward_jar												A seed jar SMC
