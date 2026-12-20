@@ -139,6 +139,10 @@ public class story_event_wand extends script.base_script
         {
             messageTo(target, "checkEmpireDayDecoration", null, 600, false);
         }
+        else if (prop_controller.MOON_FESTIVAL.equals(event))
+        {
+            messageTo(target, "checkMoonFestivalDecoration", null, 600, false);
+        }
         sendSystemMessage(player, new string_id("storyteller", "prop_made_persistant"));
         return SCRIPT_CONTINUE;
     }
