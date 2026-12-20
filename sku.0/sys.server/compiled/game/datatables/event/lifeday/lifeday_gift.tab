@@ -6,4 +6,4 @@ s	s	s	s	s	i[0]	i[0]	c
 2008	item_event_lifeday_holo_table,item_event_lifeday_family_painting	item_event_lifeday_proton_chair,item_event_lifeday_aquarium	sound/music_celebration_a.snd	clienteffect/pt_lifeday_forrest_grow.cef
 2009	item_lifeday_09_painting,item_lifeday_09_painting,item_lifeday_09_fireplace_02	item_lifeday_09_lamp_02,item_lifeday_09_lamp_01	sound/music_celebration_a.snd	clienteffect/pt_lifeday_forrest_grow.cef
 2010	item_lifeday_painting_2010_01,item_lifeday_painting_2010_03,item_lifeday_10_figrin_dan_jacket	item_lifeday_painting_2010_02,item_lifeday_painting_2010_04,item_lifeday_10_figrin_dan_jacket	sound/music_celebration_a.snd	clienteffect/pt_lifeday_forrest_grow.cef
-2011	item_lifeday_robe	item_lifeday_robe	sound/music_celebration_a.snd	clienteffect/pt_lifeday_forrest_grow.cef
+2011	item_st_persist_lifeday_2010:10,item_lifeday_ornament_2010	item_lifeday_robe	sound/music_celebration_a.snd	clienteffect/pt_lifeday_forrest_grow.cef	1	0	GU22: the personal box grants the Decoration Device (Amount 10) and the blue ornament together. An optional :N sets the granted count.
