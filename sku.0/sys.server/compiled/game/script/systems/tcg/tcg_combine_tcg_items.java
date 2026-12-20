@@ -19,6 +19,19 @@ public class tcg_combine_tcg_items extends script.base_script
     public static final String TEMPLATE_PATTERN = "object/tangible/tcg/series3/combine_object_";
     public static final String COMBINE = "combine";
     public static final String JET_PACK_DEED = "item_tcg_merr_sonn_jt12_jetpack_deed";
+    // GU20.1: Examine shows whether this piece is still available for a combination.
+    public int OnGetAttributes(obj_id self, obj_id player, String[] names, String[] attribs) throws InterruptedException
+    {
+        int idx = utils.getValidAttributeIndex(names);
+        if (idx == -1 || !hasObjVar(self, COMBINE))
+        {
+            return SCRIPT_CONTINUE;
+        }
+        String combine = getStringObjVar(self, COMBINE);
+        names[idx] = "can_be_combined";
+        attribs[idx] = (combine != null && combine.startsWith("true")) ? "Yes" : "No";
+        return SCRIPT_CONTINUE;
+    }
     public int OnObjectMenuRequest(obj_id self, obj_id player, menu_info mi) throws InterruptedException
     {
         blog("combine: OnObjectMenuRequest - Init");
