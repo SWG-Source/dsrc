@@ -126,6 +126,11 @@ public class player_faction extends script.base_script
         gcw_leaderboard.creditMember(self, params);
         return SCRIPT_CONTINUE;
     }
+    public int handleGcwLeaderboardLeaderAccess(obj_id self, dictionary params) throws InterruptedException
+    {
+        gcw_leaderboard.grantLeaderAccess(self, params);
+        return SCRIPT_CONTINUE;
+    }
     public int handleGcwLeaderboardDisplay(obj_id self, dictionary params) throws InterruptedException
     {
         int count = params.getInt("count");

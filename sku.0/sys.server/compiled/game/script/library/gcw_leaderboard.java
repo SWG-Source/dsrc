@@ -565,6 +565,7 @@ public class gcw_leaderboard extends script.base_script
         {
             setObjVar(player, PLAYER_REIGN + faction, period);
         }
+        grantWarAccess(player, imperial, period);
         // the Current Winner slot only for the latest winners list (a late or catch-up delivery for an
         // older period still counts the win)
         String current = "gcw_leaderboard_" + faction + "_current_winner";
@@ -625,6 +626,7 @@ public class gcw_leaderboard extends script.base_script
             for (int i = 0; i < ids.length && i < ENTITY_CREDIT_PLACES; ++i)
             {
                 int id = Integer.parseInt(ids[i]);
+                sendLeaderAccess(guild ? guildGetLeader(id) : cityGetLeader(id), isImperialBoard(board), guild, id, period);
                 obj_id[] members = guild ? guildGetMemberIds(id) : cityGetCitizenIds(id);
                 CustomerServiceLog("gcw_leaderboard", "Period " + period + " " + factionName(isImperialBoard(board)) + (guild ? " guild " : " city ") + "winner place " + (i + 1) + ": " + id);
                 if (members == null)
@@ -681,5 +683,50 @@ public class gcw_leaderboard extends script.base_script
             badge.grantBadge(player, "bdg_gcw_leaderboard_" + faction + "_" + kind + "_winner_rank1");
         }
         grantCountBadge(player, "bdg_gcw_leaderboard_" + faction + "_" + kind + "_winner_", getCollectionSlotValue(player, total));
+    }
+    // GU17.6 (supersedes GU16.0-086): the ImperialWarRoom / RebelWarRoom chat rooms and the Imperial /
+    // Rebel War Planner title are for same-faction character winners of the past 2 weeks, and for the
+    // same-faction mayor or guild leader of a city or guild that won in the past 2 weeks. A win in
+    // period p therefore grants access until the end of period p + 2. The game server reads
+    // these creature objvars (seconds since 1970, GMT) for the chat room and title checks.
+    public static final String PLAYER_WAR_ACCESS = PLAYER_ROOT + ".warAccess.";
+    public static final String HANDLER_LEADER_ACCESS = "handleGcwLeaderboardLeaderAccess";
+    public static void grantWarAccess(obj_id player, boolean imperial, int period) throws InterruptedException
+    {
+        if (pvpGetAlignedFaction(player) != (imperial ? FACTION_HASH_IMPERIAL : FACTION_HASH_REBEL))
+        {
+            return;
+        }
+        String var = PLAYER_WAR_ACCESS + factionName(imperial);
+        int until = getPeriodEndTime(period + 2);
+        if (getIntObjVar(player, var) < until)
+        {
+            setObjVar(player, var, until);
+        }
+    }
+    public static void sendLeaderAccess(obj_id leader, boolean imperial, boolean guild, int id, int period) throws InterruptedException
+    {
+        if (!isIdValid(leader))
+        {
+            return;
+        }
+        dictionary params = new dictionary();
+        params.put("imperial", imperial);
+        params.put("guild", guild);
+        params.put("id", id);
+        params.put("period", period);
+        messageTo(leader, HANDLER_LEADER_ACCESS, params, 0, true);
+    }
+    // The leader must still lead that guild or city when the message arrives.
+    public static void grantLeaderAccess(obj_id player, dictionary params) throws InterruptedException
+    {
+        boolean guild = params.getBoolean("guild");
+        int id = params.getInt("id");
+        obj_id leader = guild ? guildGetLeader(id) : cityGetLeader(id);
+        if (!isIdValid(leader) || !leader.equals(player))
+        {
+            return;
+        }
+        grantWarAccess(player, params.getBoolean("imperial"), params.getInt("period"));
     }
 }
