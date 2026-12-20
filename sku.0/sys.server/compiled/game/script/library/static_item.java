@@ -747,6 +747,8 @@ public class static_item extends script.base_script
         String tableTemplate = dataTableGetString(MASTER_ITEM_TABLE, itemRow, "template_name");
         obj_id player = utils.getContainingPlayer(self);
         obj_id bioLink = getBioLink(self);
+        // Removable items keep their No Trade state; initializeObject skips nomove on them without it.
+        boolean hadNoTrade = hasObjVar(self, "noTrade");
         if (!getTemplateName(self).equals(tableTemplate))
         {
             CustomerServiceLog("versionUpdate: ", "Old Item's (" + self + ") object template has changed. A new one must be created.");
@@ -811,6 +813,10 @@ public class static_item extends script.base_script
         if (chargeList > 0 && chargeList <= 500)
         {
             setCount(self, chargeList);
+        }
+        if (hadNoTrade && dataTableSearchColumnForString(itemName, 0, ITEM_NO_TRADE_REMOVABLE_TABLE) >= 0)
+        {
+            setObjVar(self, "noTrade", 1);
         }
         initializeObject(self, itemData);
     }

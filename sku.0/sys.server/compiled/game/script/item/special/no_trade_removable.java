@@ -27,8 +27,17 @@ public class no_trade_removable extends script.base_script {
     public static final String SCRIPT_NAME = "item.special.no_trade_removable";
     public static final String NO_TRADE_SCRIPT_NAME = "item.special.nomove";
 
+    // Datapad devices are intangible and have no owner id; the datapad holder owns them.
+    private boolean isOwner(obj_id self, obj_id player) throws InterruptedException {
+        if (getOwner(self) == player) {
+            return true;
+        }
+        obj_id datapad = utils.getPlayerDatapad(player);
+        return isIdValid(datapad) && getContainedBy(self) == datapad;
+    }
+
     public int OnObjectMenuRequest(obj_id self, obj_id player, menu_info mi) throws InterruptedException {
-        if ((getOwner(self) == player || isGod(player)) && hasObjVar(self, "noTrade")
+        if ((isOwner(self, player) || isGod(player)) && hasObjVar(self, "noTrade")
                 && utils.getContainingPlayer(self) == player) {
             mi.addRootMenu(RADIAL_MENU_ENTRY, SID_REMOVE_NO_TRADE);
         }
@@ -37,7 +46,7 @@ public class no_trade_removable extends script.base_script {
 
     public int OnObjectMenuSelect(obj_id self, obj_id player, int selectedMenuItem) throws InterruptedException {
         if (selectedMenuItem == RADIAL_MENU_ENTRY) {
-            if (getOwner(self) != player && !isGod(player)) {
+            if (!isOwner(self, player) && !isGod(player)) {
                 sendSystemMessage(player, SID_ITEM_NOT_OWNER);
                 return SCRIPT_CONTINUE;
             }
