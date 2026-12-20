@@ -1602,7 +1602,7 @@ expertise_bh_carbine_act_4	expertise_bh_carbine_act_3																					expert
 expertise_bh_carbine_dam_1	expertise																					expertise_damage_weapon_1=2,expertise_damage_weapon_2=2			0	
 expertise_bh_carbine_dam_2	expertise_bh_carbine_dam_1																					expertise_damage_weapon_1=3,expertise_damage_weapon_2=3			0	
 expertise_bh_carbine_crit_1	expertise_bh_carbine_dam_2									expertise_bh_carbine_dam_2												expertise_range_bonus_carbine=10,expertise_undiminished_critical_carbine=10,expertise_undiminished_critical_pistol=10,expertise_range_bonus_pistol=5			0	
-expertise_bh_relentless_1	expertise_bh_carbine_crit_1									expertise_bh_carbine_crit_1											bh_relentless_1				0	
+expertise_bh_relentless_1	expertise																				bh_relentless_1				0	
 expertise_bh_rifle_act_1	expertise																					expertise_action_weapon_0=3			0	
 expertise_bh_rifle_act_2	expertise_bh_rifle_act_1																					expertise_action_weapon_0=3			0	
 expertise_bh_rifle_act_3	expertise_bh_rifle_act_2																					expertise_action_weapon_0=4			0	
@@ -1610,7 +1610,7 @@ expertise_bh_rifle_act_4	expertise_bh_rifle_act_3																					expertise_
 expertise_bh_rifle_dam_1	expertise																					expertise_damage_weapon_0=2			0	
 expertise_bh_rifle_dam_2	expertise_bh_rifle_dam_1																					expertise_damage_weapon_0=3			0	
 expertise_bh_sniper_1	expertise_bh_rifle_dam_2									expertise_bh_rifle_dam_2											bh_sniper_1				0	
-expertise_bh_cover_1	expertise_bh_sniper_1									expertise_bh_sniper_1											bh_cover_1				0	
+expertise_bh_cover_1	expertise																				bh_cover_1				0	
 expertise_bh_armor_kin_1	expertise																					expertise_innate_protection_kinetic=500			0	
 expertise_bh_armor_kin_2	expertise_bh_armor_kin_1																					expertise_innate_protection_kinetic=500			0	
 expertise_bh_armor_kin_3	expertise_bh_armor_kin_2																					expertise_innate_protection_kinetic=500			0	
