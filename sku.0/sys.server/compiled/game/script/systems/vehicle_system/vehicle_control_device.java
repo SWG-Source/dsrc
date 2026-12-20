@@ -43,6 +43,12 @@ public class vehicle_control_device extends script.base_script
         {
             LOG("vcdping-debug", "vehicle_control_device.OnInitialize(): self=[" + self + "] exited");
         }
+        // GU20.2: restricted devices listed by template in no_trade_removable.tab offer the owner's removal action.
+        if (hasObjVar(self, "noTrade") && !hasScript(self, "item.special.no_trade_removable")
+                && dataTableSearchColumnForString(getTemplateName(self), 0, static_item.ITEM_NO_TRADE_REMOVABLE_TABLE) >= 0)
+        {
+            attachScript(self, "item.special.no_trade_removable");
+        }
         if (hasObjVar(self, "pet.uses_left"))
         {
             int uses = getIntObjVar(self, "pet.uses_left");

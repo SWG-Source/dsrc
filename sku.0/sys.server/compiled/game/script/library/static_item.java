@@ -151,7 +151,12 @@ public class static_item extends script.base_script
         if (scriptList != null && !scriptList.equals(""))
         {
             String[] scriptArray = split(scriptList, ',');
+            boolean noTradeRemovable = dataTableSearchColumnForString(itemName, 0, ITEM_NO_TRADE_REMOVABLE_TABLE) >= 0;
             for (String aScriptArray : scriptArray) {
+                // Keep No Trade off after the owner removed it; nomove would set it again on reload.
+                if (noTradeRemovable && aScriptArray.equals("item.special.nomove") && !hasObjVar(object, "noTrade")) {
+                    continue;
+                }
                 if (!hasScript(object, aScriptArray)) {
                     attachScript(object, aScriptArray);
                 }

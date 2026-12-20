@@ -134,6 +134,13 @@ public class vehicle_deed extends script.base_script
             {
                 setObjVar(petControlDevice, "noTrade", 1);
                 attachScript(petControlDevice, "item.special.nomove");
+                // GU20.2: a device from a No Trade Removable deed keeps the owner's removal action.
+                String deedName = getStaticItemName(deed);
+                if ((deedName != null && !deedName.equals("") && dataTableSearchColumnForString(deedName, 0, static_item.ITEM_NO_TRADE_REMOVABLE_TABLE) >= 0)
+                        || dataTableSearchColumnForString(pcdTemplate, 0, static_item.ITEM_NO_TRADE_REMOVABLE_TABLE) >= 0)
+                {
+                    attachScript(petControlDevice, "item.special.no_trade_removable");
+                }
             }
             attachScript(petControlDevice, "systems.vehicle_system.vehicle_control_device");
             debugServerConsoleMsg(player, "+++ VEHICLE_DEED . createCraftedCreatureDevice +++ successfully created PCD object for vehicular prototype. Obj_id is #" + petControlDevice);
