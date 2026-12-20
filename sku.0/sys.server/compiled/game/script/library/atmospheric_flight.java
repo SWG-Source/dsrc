@@ -966,7 +966,7 @@ public class atmospheric_flight extends script.base_script
             setObjVar(ship, OBJVAR_DESTRUCTION_GROUND_LOCATION, crashLocation);
         }
 
-        String destinationScene = getDestructionSpaceScene(crashLocation.area);
+        String destinationScene = getMatchingSpaceScene(crashLocation.area);
         if (!isIdValid(pilot) || destinationScene == null)
         {
             emergencyDestructionRecovery(ship, pilot, crashLocation, "NO_PILOT_OR_DESTINATION");
@@ -1092,7 +1092,7 @@ public class atmospheric_flight extends script.base_script
         removeObjVar(ship, OBJVAR_DESTRUCTION_SPACE_SCENE);
     }
 
-    private static String getDestructionSpaceScene(String groundScene) throws InterruptedException
+    private static String getMatchingSpaceScene(String groundScene) throws InterruptedException
     {
         if ("corellia".equals(groundScene) || "talus".equals(groundScene))
         {
@@ -1276,7 +1276,7 @@ public class atmospheric_flight extends script.base_script
         }
 
         String destinationScene = getSceneForHyperspacePoint(hyperspacePoint);
-        return destinationScene != null && destinationScene.startsWith("space_");
+        return destinationScene != null && destinationScene.equals(getMatchingSpaceScene(getCurrentSceneName()));
     }
 
     public static void verifySpaceTransition(obj_id player, obj_id ship, String groundScene) throws InterruptedException
