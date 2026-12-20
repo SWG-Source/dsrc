@@ -42,7 +42,7 @@ public class halloween_vendor extends script.base_script
     public boolean halloween_vendor_condition_doesntHaveThree(obj_id player, obj_id npc) throws InterruptedException
     {
         long collectionValue = getCollectionSlotValue(player, "received_halloween_reward");
-        if (collectionValue < 1)
+        if (collectionValue < 1 || (allowsRepeatProjectorUpgrade() && hasProjectorTwo(player)))
         {
             return true;
         }
@@ -61,7 +61,7 @@ public class halloween_vendor extends script.base_script
             int numberOfCoins = utils.countOfStackedItemsInArray(coins);
             if (numberOfCoins != 0)
             {
-                if (isIdValid(trickDeviceTwo) && exists(trickDeviceTwo) && numberOfCoins >= 700 && collectionValue < 1)
+                if (isIdValid(trickDeviceTwo) && exists(trickDeviceTwo) && numberOfCoins >= 700 && (collectionValue < 1 || allowsRepeatProjectorUpgrade()))
                 {
                     return true;
                 }
@@ -78,6 +78,24 @@ public class halloween_vendor extends script.base_script
         else 
         {
             return false;
+        }
+    }
+    // From GU18 the organizer upgrades any held Projector II, even after an earlier upgrade.
+    // 2008 and 2009 stock keeps the one-time received_halloween_reward gate.
+    private boolean allowsRepeatProjectorUpgrade() throws InterruptedException
+    {
+        return holiday.isMoonFestivalActive(2010) || holiday.isMoonFestivalActive(2011);
+    }
+    private boolean hasProjectorTwo(obj_id player) throws InterruptedException
+    {
+        obj_id trickDeviceTwo = utils.getStaticItemInInventory(player, "item_event_halloween_trick_device_02_01");
+        return isIdValid(trickDeviceTwo) && exists(trickDeviceTwo);
+    }
+    private void markProjectorThreeReward(obj_id player) throws InterruptedException
+    {
+        if (getCollectionSlotValue(player, "received_halloween_reward") < 1)
+        {
+            modifyCollectionSlotValue(player, "received_halloween_reward", 1);
         }
     }
     public boolean halloween_vendor_condition_hasDevice(obj_id player, obj_id npc) throws InterruptedException
@@ -243,12 +261,11 @@ public class halloween_vendor extends script.base_script
                                     tokenCostForReals--;
                                     setCount(inventoryContent, getCount(inventoryContent) - 1);
                                     if (tokenCostForReals <= 0) {
-                                        static_item.createNewItemFunction("item_event_halloween_trick_device_03_01", inventory);
-                                        obj_id trickDeviceThree = utils.getStaticItemInInventory(player, "item_event_halloween_trick_device_03_01");
+                                        obj_id trickDeviceThree = static_item.createNewItemFunction("item_event_halloween_trick_device_03_01", inventory);
                                         if (isIdValid(trickDeviceThree) && exists(trickDeviceThree)) {
                                             setObjVar(trickDeviceThree, "deviceOwner", player);
                                             destroyObject(trickDeviceTwo);
-                                            modifyCollectionSlotValue(player, "received_halloween_reward", 1);
+                                            markProjectorThreeReward(player);
                                         }
                                     }
                                 }
@@ -258,11 +275,10 @@ public class halloween_vendor extends script.base_script
                             destroyObject(inventoryContent);
                             tokenCostForReals--;
                             if (tokenCostForReals <= 0) {
-                                static_item.createNewItemFunction("item_event_halloween_trick_device_03_01", inventory);
-                                obj_id trickDeviceThree = utils.getStaticItemInInventory(player, "item_event_halloween_trick_device_03_01");
+                                obj_id trickDeviceThree = static_item.createNewItemFunction("item_event_halloween_trick_device_03_01", inventory);
                                 if (isIdValid(trickDeviceThree) && exists(trickDeviceThree)) {
                                     destroyObject(trickDeviceTwo);
-                                    modifyCollectionSlotValue(player, "received_halloween_reward", 1);
+                                    markProjectorThreeReward(player);
                                 }
                             }
                         }
