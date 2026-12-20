@@ -228,7 +228,7 @@ public class fishing_records extends script.base_script
         return best;
     }
 
-    // Snapshot just the record contribution for the guild/city travel registry.
+    // Snapshot the record and ELUSIVE contributions for the guild/city travel registry.
     // Use the guild roster because the holders need not be online on this server.
     public static void refreshTravel(obj_id master) throws InterruptedException
     {
@@ -243,7 +243,22 @@ public class fishing_records extends script.base_script
                 holders.put(player, holders.getOrDefault(player, 0) + 1);
             }
         }
-        int[] cities = new int[7], guilds = new int[7];
+        // Each ELUSIVE list appearance is a permanent point while its angler keeps logging in.
+        int appearances = getIntObjVar(master, fishing.OBJVAR_ELUSIVE_FISH_LEADERBOARD_COUNT_TOTAL);
+        for (int i = 0; i < appearances; ++i)
+        {
+            obj_id player = fishing.getElusiveHolder(master, i);
+            if (isIdValid(player) && getPlayerLastLoginTime(player) >= cutoff)
+            {
+                holders.put(player, holders.getOrDefault(player, 0) + 1);
+            }
+        }
+        int total = 0;
+        for (int count : holders.values())
+        {
+            total += count;
+        }
+        int[] cities = new int[total], guilds = new int[total];
         int index = 0;
         for (obj_id player : holders.keySet())
         {
@@ -280,6 +295,13 @@ public class fishing_records extends script.base_script
                     }
                 }
             }
+        }
+        // Clear the old supply rather than depend on storing an empty array.
+        if (total == 0)
+        {
+            removeObjVar(master, "fishing.travel.city");
+            removeObjVar(master, "fishing.travel.guild");
+            return;
         }
         setObjVar(master, "fishing.travel.city", cities);
         setObjVar(master, "fishing.travel.guild", guilds);

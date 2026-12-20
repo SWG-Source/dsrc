@@ -30,6 +30,7 @@ public class fishing extends script.base_script {
     public static final String OBJVAR_ELUSIVE_FISH_PLAYER_CAUGHT_COUNT = "fishing.elusive_fish_caught"; // count also used for guild/city travel point perk
     public static final String OBJVAR_ELUSIVE_FISH_LEADERBOARD_COUNT_TOTAL = "elusive_fish.leaderboard_total";
     public static final String OBJVAR_ELUSIVE_FISH_LEADERBOARD_TREE = "elusive_fish.leaderboard.e_";
+    public static final String OBJVAR_ELUSIVE_FISH_LEADERBOARD_HOLDER = "elusive_fish.leaderboard_holder.e_";
     public static final String OBJVAR_ELUSIVE_FISH_COUNT_TABLE_TREE = "elusive_fish.count_table.fish_";
     public static final String OBJVAR_ELUSIVE_FISH_COUNT_TABLE_MADE = "elusive_fish.count_table_made";
     public static final String OBJVAR_ELUSIVE_FISH_COUNT_TOTAL= "elusive_fish.count_rewarded_total";
@@ -194,6 +195,7 @@ public class fishing extends script.base_script {
             setObjVar(master, countKey, caught + 1);
             setObjVar(master, OBJVAR_ELUSIVE_FISH_COUNT_TOTAL, total + 1);
             setObjVar(master, OBJVAR_ELUSIVE_FISH_LEADERBOARD_TREE + index, entry);
+            setObjVar(master, OBJVAR_ELUSIVE_FISH_LEADERBOARD_HOLDER + index, player);
             setObjVar(master, OBJVAR_ELUSIVE_FISH_LEADERBOARD_COUNT_TOTAL, index + 1);
         }
         dictionary award = new dictionary();
@@ -201,6 +203,20 @@ public class fishing extends script.base_script {
         award.put("fish", fish);
         messageTo(fish, "handleElusiveFish", award, 0, true);
         messageTo(player, "handleElusiveCredit", award, 0, true);
+    }
+
+    // The angler behind a list entry. Entries written before the holder was stored keep only the name.
+    public static obj_id getElusiveHolder(obj_id master, int index) throws InterruptedException {
+        if (hasObjVar(master, OBJVAR_ELUSIVE_FISH_LEADERBOARD_HOLDER + index)) {
+            return getObjIdObjVar(master, OBJVAR_ELUSIVE_FISH_LEADERBOARD_HOLDER + index);
+        }
+        String[] entry = getStringArrayObjVar(master, OBJVAR_ELUSIVE_FISH_LEADERBOARD_TREE + index);
+        if (entry == null || entry.length < 4 || entry[3] == null || entry[3].isEmpty()) {
+            return null;
+        }
+        String name = entry[3].trim();
+        int space = name.indexOf(' ');
+        return getPlayerIdFromFirstName(space < 0 ? name : name.substring(0, space));
     }
 
     public static void creditElusive(obj_id player, String pair, obj_id fish) throws InterruptedException {
