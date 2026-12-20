@@ -1947,6 +1947,7 @@ expertise_of_1h_dam_4	expertise_of_1h_dam_3																					expertise_damage
 expertise_of_1h_crit_1	expertise																					expertise_undiminished_critical_melee=5			0	
 expertise_of_1h_crit_2	expertise_of_1h_crit_1																					expertise_undiminished_critical_melee=5			0	
 expertise_of_decapitate_1	expertise_of_1h_crit_2									expertise_of_1h_crit_2											of_decapitate_1				0	
+expertise_of_leg_strike_1	expertise_of_decapitate_1									expertise_of_decapitate_1											of_leg_strike_1				0	
 expertise_of_vortex_1	expertise_of_decapitate_1									expertise_of_decapitate_1											of_vortex_1				0	
 expertise_of_pistol_act_1	expertise																					expertise_action_weapon_2=2			0	
 expertise_of_pistol_act_2	expertise_of_pistol_act_1																					expertise_action_weapon_2=3			0	
