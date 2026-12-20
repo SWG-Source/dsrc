@@ -93,12 +93,12 @@ public class fishing_leaderboard extends script.base_script
         if (!board.equals(PLAYER))
         {
             // Any eligible catch earns credit toward a group win, even one outside the best 25.
-            obj_id[] credited = getObjIdArrayObjVar(master, key + ".credit");
+            obj_id[] credited = objvar_mangle.getMangledObjIdArrayObjVar(master, key + ".credit");
             if (credited == null || !Arrays.asList(credited).contains(angler))
             {
                 credited = credited == null ? new obj_id[1] : Arrays.copyOf(credited, credited.length + 1);
                 credited[credited.length - 1] = angler;
-                setObjVar(master, key + ".credit", credited);
+                objvar_mangle.setMangledObjIdArrayObjVar(master, key + ".credit", credited);
             }
         }
         int at = 0;
@@ -132,19 +132,20 @@ public class fishing_leaderboard extends script.base_script
 
     private static void addMember(obj_id master, String listName, String id) throws InterruptedException
     {
-        String[] list = getStringArrayObjVar(master, listName);
+        // Rosters and participant lists can outgrow one objvar, so store them in segments.
+        String[] list = objvar_mangle.getMangledStringArrayObjVar(master, listName);
         if (list != null && Arrays.asList(list).contains(id))
         {
             return;
         }
         list = list == null ? new String[1] : Arrays.copyOf(list, list.length + 1);
         list[list.length - 1] = id;
-        setObjVar(master, listName, list);
+        objvar_mangle.setMangledStringArrayObjVar(master, listName, list);
     }
 
     public static boolean isEligible(obj_id master, String board, int id, obj_id angler) throws InterruptedException
     {
-        obj_id[] members = getObjIdArrayObjVar(master, ELIGIBLE + board + "." + id);
+        obj_id[] members = objvar_mangle.getMangledObjIdArrayObjVar(master, ELIGIBLE + board + "." + id);
         return members != null && Arrays.asList(members).contains(angler);
     }
 
@@ -173,7 +174,7 @@ public class fishing_leaderboard extends script.base_script
                 }
                 if (!joined.isEmpty())
                 {
-                    setObjVar(master, ELIGIBLE + GUILD + "." + id, joined.toArray(new obj_id[0]));
+                    objvar_mangle.setMangledObjIdArrayObjVar(master, ELIGIBLE + GUILD + "." + id, joined.toArray(new obj_id[0]));
                 }
             }
         }
@@ -185,7 +186,7 @@ public class fishing_leaderboard extends script.base_script
                 obj_id[] citizens = cityGetCitizenIds(id);
                 if (citizens != null && citizens.length > 0)
                 {
-                    setObjVar(master, ELIGIBLE + CITY + "." + id, citizens);
+                    objvar_mangle.setMangledObjIdArrayObjVar(master, ELIGIBLE + CITY + "." + id, citizens);
                 }
             }
         }
@@ -222,7 +223,7 @@ public class fishing_leaderboard extends script.base_script
     // Ids on a board, highest score first.
     public static String[] getStandings(obj_id master, String board) throws InterruptedException
     {
-        String[] ids = getStringArrayObjVar(master, ROOT + board + LIST);
+        String[] ids = objvar_mangle.getMangledStringArrayObjVar(master, ROOT + board + LIST);
         if (ids == null)
         {
             return new String[0];
