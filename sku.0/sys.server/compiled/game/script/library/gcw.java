@@ -3088,7 +3088,7 @@ public class gcw extends script.base_script
     public static final String SCRIPT_STRIKE_TEAM_SHUTTLE = "systems.gcw.gcw_strike_team_shuttle";
     public static final String SCRIPT_STRIKE_TEAM_MEMBER = "systems.gcw.gcw_strike_team_member";
     public static final String TEMPLATE_YT2400 = "object/creature/npc/theme_park/must_yt2400.iff";
-    // OWNER DECISION: the patch notes give no spawn chance, arrival delay, landing distance, team size or troop types.
+    // OWNER DECISION: the patch notes give no spawn chance, arrival delay, landing distance, team size or troop stats.
     // These are placeholders, each overridable by the GameServer setting named in its comment.
     public static final int STRIKE_TEAM_CHANCE = 10;                  // gcwStrikeTeamChance: percent per accepted faction mission
     public static final int STRIKE_TEAM_DELAY = 120;                  // gcwStrikeTeamDelay: seconds from accepting to arrival
@@ -3127,6 +3127,23 @@ public class gcw extends script.base_script
             return STRIKE_TEAM_DESPAWN_NEVER;
         }
         return inCombat ? STRIKE_TEAM_DESPAWN_RECHECK : STRIKE_TEAM_DESPAWN_NOW;
+    }
+    // The closing client names the team members (string/en/mob/creature_names.stf), but no creature row with their stats or
+    // appearance survives, so the existing creatures above supply those and the members only take these display names.
+    public static final String STRIKE_TEAM_NAME_LEADER_IMPERIAL = "eow_imperial_shuttle_officer";     // "Imperial Strike Leader"
+    public static final String STRIKE_TEAM_NAME_LEADER_REBEL = "eow_rebel_shuttle_officer";           // "Rebel Strike Leader"
+    public static final String STRIKE_TEAM_NAME_TROOPER_IMPERIAL = "eow_imperial_shuttle_darktrooper"; // "Imperial Strike Trooper"
+    public static final String STRIKE_TEAM_NAME_TROOPER_REBEL = "eow_rebel_shuttle_trooper";          // "Rebel Strike Trooper"
+    public static void setStrikeTeamMemberName(obj_id member, boolean imperial, boolean leader) throws InterruptedException
+    {
+        String nameKey = leader ? (imperial ? STRIKE_TEAM_NAME_LEADER_IMPERIAL : STRIKE_TEAM_NAME_LEADER_REBEL) : (imperial ? STRIKE_TEAM_NAME_TROOPER_IMPERIAL : STRIKE_TEAM_NAME_TROOPER_REBEL);
+        string_id nameId = new string_id(create.CREATURE_NAME_FILE, nameKey);
+        String actualName = getString(nameId);
+        if (actualName != null && !actualName.equals(""))
+        {
+            setName(member, "");
+            setName(member, nameId);
+        }
     }
     public static int getStrikeTeamSetting(String name, int defaultValue) throws InterruptedException
     {
@@ -3321,6 +3338,7 @@ public class gcw extends script.base_script
         {
             return null;
         }
+        setStrikeTeamMemberName(member, strikeFaction.equals("imperial"), leader);
         setObjVar(member, STRIKE_TEAM_TARGET, target);
         setObjVar(member, STRIKE_TEAM_FACTION, strikeFaction);
         setObjVar(member, STRIKE_TEAM_TIER, tier);
