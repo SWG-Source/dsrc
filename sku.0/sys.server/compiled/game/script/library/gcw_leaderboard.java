@@ -2,6 +2,7 @@ package script.library;
 
 import script.dictionary;
 import script.obj_id;
+import script.obj_var_list;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -80,37 +81,102 @@ public class gcw_leaderboard extends script.base_script
     {
         return OBJVAR_ROOT + "." + SLOT_NAMES[slot] + ".end";
     }
+    // Each entry is stored as its own objvars: <board>.s.<id> = {score, entry order} and
+    // <board>.n.<id> = name. The engine limits one objvar value to 1000 bytes, so a board cannot be
+    // kept as whole arrays once it has more than a few dozen entries.
+    public static final int MAX_NAME_LENGTH = 100;
+    public static String entryScoreVar(int slot, int board, String id) throws InterruptedException
+    {
+        return boardVar(slot, board, "s." + id);
+    }
+    public static String entryNameVar(int slot, int board, String id) throws InterruptedException
+    {
+        return boardVar(slot, board, "n." + id);
+    }
+    // Entry ids in entry order.
     public static String[] getIds(obj_id master, int slot, int board) throws InterruptedException
     {
-        String[] ids = getStringArrayObjVar(master, boardVar(slot, board, "ids"));
-        return ids == null ? new String[0] : ids;
+        obj_var_list list = getObjVarList(master, boardVar(slot, board, "s"));
+        if (list == null || list.getNumItems() == 0)
+        {
+            return new String[0];
+        }
+        int count = list.getNumItems();
+        String[] ids = new String[count];
+        int[] seq = new int[count];
+        for (int i = 0; i < count; ++i)
+        {
+            ids[i] = list.getObjVar(i).getName();
+            int[] entry = getIntArrayObjVar(master, entryScoreVar(slot, board, ids[i]));
+            seq[i] = (entry == null || entry.length < 2) ? Integer.MAX_VALUE : entry[1];
+        }
+        Integer[] order = new Integer[count];
+        for (int i = 0; i < count; ++i)
+        {
+            order[i] = i;
+        }
+        Arrays.sort(order, Comparator.comparingInt((Integer i) -> seq[i]));
+        String[] result = new String[count];
+        for (int i = 0; i < count; ++i)
+        {
+            result[i] = ids[order[i]];
+        }
+        return result;
     }
-    public static String[] getNames(obj_id master, int slot, int board) throws InterruptedException
+    public static String[] getNames(obj_id master, int slot, int board, String[] ids) throws InterruptedException
     {
-        String[] names = getStringArrayObjVar(master, boardVar(slot, board, "names"));
-        return names == null ? new String[0] : names;
+        String[] names = new String[ids.length];
+        for (int i = 0; i < ids.length; ++i)
+        {
+            String name = getStringObjVar(master, entryNameVar(slot, board, ids[i]));
+            names[i] = name == null ? ids[i] : name;
+        }
+        return names;
     }
-    public static int[] getScores(obj_id master, int slot, int board) throws InterruptedException
+    public static int[] getScores(obj_id master, int slot, int board, String[] ids) throws InterruptedException
     {
-        int[] scores = getIntArrayObjVar(master, boardVar(slot, board, "scores"));
-        return scores == null ? new int[0] : scores;
+        int[] scores = new int[ids.length];
+        for (int i = 0; i < ids.length; ++i)
+        {
+            int[] entry = getIntArrayObjVar(master, entryScoreVar(slot, board, ids[i]));
+            scores[i] = (entry == null || entry.length < 1) ? 0 : entry[0];
+        }
+        return scores;
+    }
+    public static boolean setEntry(obj_id master, int slot, int board, String id, String name, int score, int seq) throws InterruptedException
+    {
+        if (name == null || name.length() == 0)
+        {
+            name = id;
+        }
+        if (name.length() > MAX_NAME_LENGTH)
+        {
+            name = name.substring(0, MAX_NAME_LENGTH);
+        }
+        boolean ok = setObjVar(master, entryScoreVar(slot, board, id), new int[]{score, seq});
+        ok &= setObjVar(master, entryNameVar(slot, board, id), name);
+        if (!ok)
+        {
+            CustomerServiceLog("gcw_leaderboard", "Could not store entry " + id + " on board " + board + " slot " + SLOT_NAMES[slot]);
+        }
+        return ok;
     }
     public static void setBoard(obj_id master, int slot, int board, String[] ids, String[] names, int[] scores) throws InterruptedException
     {
-        if (ids == null || names == null || scores == null || ids.length == 0 || ids.length != names.length || ids.length != scores.length)
+        clearBoard(master, slot, board);
+        if (ids == null || names == null || scores == null || ids.length != names.length || ids.length != scores.length)
         {
-            clearBoard(master, slot, board);
             return;
         }
-        setObjVar(master, boardVar(slot, board, "ids"), ids);
-        setObjVar(master, boardVar(slot, board, "names"), names);
-        setObjVar(master, boardVar(slot, board, "scores"), scores);
+        for (int i = 0; i < ids.length; ++i)
+        {
+            setEntry(master, slot, board, ids[i], names[i], scores[i], i);
+        }
+        setObjVar(master, boardVar(slot, board, "next"), ids.length);
     }
     public static void clearBoard(obj_id master, int slot, int board) throws InterruptedException
     {
-        removeObjVar(master, boardVar(slot, board, "ids"));
-        removeObjVar(master, boardVar(slot, board, "names"));
-        removeObjVar(master, boardVar(slot, board, "scores"));
+        removeObjVar(master, OBJVAR_ROOT + "." + SLOT_NAMES[slot] + "." + board);
     }
     // Entry order: highest score first; equal scores keep their earlier position.
     public static int[] getRankOrder(int[] scores) throws InterruptedException
@@ -163,8 +229,8 @@ public class gcw_leaderboard extends script.base_script
                 clearBoard(master, SLOT_TWO_WEEKS_AGO, board);
             }
             String[] ids = getIds(master, SLOT_CURRENT, board);
-            String[] names = getNames(master, SLOT_CURRENT, board);
-            int[] scores = getScores(master, SLOT_CURRENT, board);
+            String[] names = getNames(master, SLOT_CURRENT, board, ids);
+            int[] scores = getScores(master, SLOT_CURRENT, board, ids);
             int[] order = getRankOrder(scores);
             String[] sortedIds = new String[order.length];
             String[] sortedNames = new String[order.length];
@@ -201,6 +267,7 @@ public class gcw_leaderboard extends script.base_script
     }
     public static void copyBoard(obj_id master, int fromSlot, int toSlot, int board) throws InterruptedException
     {
-        setBoard(master, toSlot, board, getIds(master, fromSlot, board), getNames(master, fromSlot, board), getScores(master, fromSlot, board));
+        String[] ids = getIds(master, fromSlot, board);
+        setBoard(master, toSlot, board, ids, getNames(master, fromSlot, board, ids), getScores(master, fromSlot, board, ids));
     }
 }
