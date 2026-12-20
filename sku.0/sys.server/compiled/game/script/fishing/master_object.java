@@ -100,6 +100,11 @@ public class master_object extends script.base_script {
         return SCRIPT_CONTINUE;
     }
 
+    public int handleReadFishingLeaderboard(obj_id self, dictionary params) throws InterruptedException {
+        fishing_leaderboard.readView(self, params);
+        return SCRIPT_CONTINUE;
+    }
+
     public int handleReadFishingRecords(obj_id self, dictionary params) throws InterruptedException {
         fishing_records.seed(self);
         dictionary rows = fishing_records.records(self);

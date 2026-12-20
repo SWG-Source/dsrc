@@ -302,6 +302,120 @@ public class fishing_leaderboard extends script.base_script
         objvar_mangle.setMangledFloatArrayObjVar(master, key + ".scores", scores);
     }
 
+    // Pole menu choices: {menu label, board, period}. Period 0 is the current week.
+    public static final String[][] VIEWS = {
+        {"mnu_fishing_leaderboard_player_current", PLAYER, "0"},
+        {"mnu_fishing_leaderboard_player_prev1", PLAYER, "1"},
+        {"mnu_fishing_leaderboard_player_prev2", PLAYER, "2"},
+        {"mnu_fishing_leaderboard_guild_current", GUILD, "0"},
+        {"mnu_fishing_leaderboard_guild_prev1", GUILD, "1"},
+        {"mnu_fishing_leaderboard_guild_prev2", GUILD, "2"},
+        {"mnu_fishing_leaderboard_city_current", CITY, "0"},
+        {"mnu_fishing_leaderboard_city_prev1", CITY, "1"},
+        {"mnu_fishing_leaderboard_city_prev2", CITY, "2"}
+    };
+    public static final String MY_GUILD = "mnu_fishing_leaderboard_my_guild_current";
+    public static final String MY_CITY = "mnu_fishing_leaderboard_my_city_current";
+
+    public static void requestView(obj_id viewer, String label, String board, int period, int id) throws InterruptedException
+    {
+        fishing_records.listen(viewer);
+        dictionary request = new dictionary();
+        request.put("viewer", viewer);
+        request.put("label", label);
+        request.put("board", board);
+        request.put("period", period);
+        request.put("id", id);
+        messageTo(fishing.getMasterFishingObject(), "handleReadFishingLeaderboard", request, 0, false);
+    }
+
+    // Build the rows on the master and send them to the viewer.
+    public static void readView(obj_id master, dictionary request) throws InterruptedException
+    {
+        String board = request.getString("board");
+        int period = request.getInt("period");
+        int id = request.getInt("id");
+        dictionary view = new dictionary();
+        view.put("label", request.getString("label"));
+        ArrayList<String[]> rows = new ArrayList<>();
+        if (id > 0)
+        {
+            // My guild or city: its counted fish this week.
+            String key = ROOT + board + "." + id;
+            float[] lengths = getFloatArrayObjVar(master, key + ".len");
+            obj_id[] anglers = getObjIdArrayObjVar(master, key + ".who");
+            String[] ids = getStandings(master, board);
+            int rank = Arrays.asList(ids).indexOf(Integer.toString(id)) + 1;
+            String name = getEntryName(master, board, Integer.toString(id));
+            view.put("prompt", (name == null ? "" : name) + (rank > 0 ? " #" + rank + " " + total(lengths) + "m" : ""));
+            view.put("columns", new String[] {"Angler", "Length"});
+            if (lengths != null && anglers != null)
+            {
+                for (int i = 0; i < lengths.length && i < anglers.length; ++i)
+                {
+                    String angler = getStringObjVar(master, ROOT + PLAYER + "." + anglers[i] + ".name");
+                    rows.add(new String[] {angler == null ? anglers[i].toString() : angler, lengths[i] + "m"});
+                }
+            }
+        }
+        else
+        {
+            view.put("columns", new String[] {"Rank", "Name", "Score"});
+            if (period == 0)
+            {
+                String[] ids = getStandings(master, board);
+                for (int i = 0; i < ids.length; ++i)
+                {
+                    String name = getEntryName(master, board, ids[i]);
+                    rows.add(new String[] {Integer.toString(i + 1), name == null ? ids[i] : name, getScore(master, board, ids[i]) + "m"});
+                }
+                if (hasObjVar(master, END))
+                {
+                    view.put("prompt", "Period ending " + getCalendarTimeStringGMT(getIntObjVar(master, END)));
+                }
+            }
+            else
+            {
+                String key = PREVIOUS + period;
+                String[] names = getStringArrayObjVar(master, key + "." + board + ".names");
+                float[] scores = getFloatArrayObjVar(master, key + "." + board + ".scores");
+                if (names != null && scores != null)
+                {
+                    for (int i = 0; i < names.length && i < scores.length; ++i)
+                    {
+                        rows.add(new String[] {Integer.toString(i + 1), names[i], scores[i] + "m"});
+                    }
+                }
+                if (hasObjVar(master, key + ".end"))
+                {
+                    view.put("prompt", "Period ending " + getCalendarTimeStringGMT(getIntObjVar(master, key + ".end")));
+                }
+            }
+        }
+        view.put("count", rows.size());
+        for (int i = 0; i < rows.size(); ++i)
+        {
+            view.put("row" + i, rows.get(i));
+        }
+        messageTo(request.getObjId("viewer"), "handleFishingLeaderboard", view, 0, false);
+    }
+
+    public static void showView(obj_id viewer, dictionary view) throws InterruptedException
+    {
+        int count = view.getInt("count");
+        String[] columns = view.getStringArray("columns");
+        String[] types = new String[columns.length];
+        Arrays.fill(types, "text");
+        String[][] rows = new String[count][];
+        for (int i = 0; i < count; ++i)
+        {
+            rows[i] = view.getStringArray("row" + i);
+        }
+        String prompt = view.getString("prompt");
+        sui.table(viewer, viewer, sui.OK_ONLY, "@fishing:" + view.getString("label"), "noHandler",
+                prompt == null ? getClusterName() : prompt, columns, types, rows, true, true);
+    }
+
     public static float total(float[] lengths)
     {
         float sum = 0.0f;

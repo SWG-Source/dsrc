@@ -1,6 +1,7 @@
 package script.fishing;
 
 import script.dictionary;
+import script.library.fishing_leaderboard;
 import script.library.fishing_records;
 import script.library.fishing;
 import script.obj_id;
@@ -66,6 +67,12 @@ public class angler extends script.base_script
                 setObjVar(self, version, sequence);
             }
         }
+        return SCRIPT_CONTINUE;
+    }
+
+    public int handleFishingLeaderboard(obj_id self, dictionary params) throws InterruptedException
+    {
+        fishing_leaderboard.showView(self, params);
         return SCRIPT_CONTINUE;
     }
 
