@@ -23,6 +23,7 @@ public class interior_spawner extends script.base_script
     public static final String SCRIPTS = "SCRIPTS";
     public static final String SENTINEL = "SENTINEL";
     public static final String PLANET_LEVEL = "PLANET_LEVEL";
+    public static final String LEVEL = "LEVEL";
     public static final String SCRIPTVAR_CREATIONS = "myCreations";
     public static final String SCRIPTVAR_TIMERS = "respawnTimes";
     public static final String SCRIPTVAR_LAST_LEVEL = "lastLevel";
@@ -271,6 +272,14 @@ public class interior_spawner extends script.base_script
         int useLevel = row.getInt(PLANET_LEVEL);
         return (useLevel == 1);
     }
+    public int getRowLevel(dictionary row) throws InterruptedException
+    {
+        if (row == null || !row.containsKey(LEVEL))
+        {
+            return 0;
+        }
+        return row.getInt(LEVEL);
+    }
     public obj_id spawnMob(obj_id spawner, int max, int level, location here, dictionary row) throws InterruptedException
     {
         if (!isIdValid(spawner) || !exists(spawner))
@@ -329,6 +338,12 @@ public class interior_spawner extends script.base_script
     }
     public int getRandomPlanetCreatureLevel(obj_id spawner, String npcType, int lastLevel, location here, dictionary row) throws InterruptedException
     {
+        // an explicit per-spawn LEVEL in the poi_spawner row overrides the creatures.tab base level for that spawn only
+        int rowLevel = getRowLevel(row);
+        if (rowLevel > 0)
+        {
+            return rowLevel;
+        }
         int minLevel = locations.getMinDifficultyForPlanet(here.area);
         int maxLevel = locations.getMaxDifficultyForPlanet(here.area);
         utils.setScriptVar(spawner, "testing_planetMinLevel", minLevel);
