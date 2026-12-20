@@ -3,6 +3,7 @@ package script.planet;
 import script.dictionary;
 import script.library.cloninglib;
 import script.library.gcw;
+import script.library.gcw_leaderboard;
 import script.library.scheduled_drop;
 import script.library.utils;
 import script.location;
@@ -53,6 +54,14 @@ public class planet_base extends script.base_script
             {
                 CustomerServiceLog("holidayEvent", "planet_base.doSpawnSetup: Tatooine Planet detected. Script Not Attached. Attaching event.planet_event_handler");
                 attachScript(tatooinePlanet, "event.planet_event_handler");
+            }
+            if (!hasScript(tatooinePlanet, gcw_leaderboard.MASTER_SCRIPT))
+            {
+                attachScript(tatooinePlanet, gcw_leaderboard.MASTER_SCRIPT);
+            }
+            else 
+            {
+                messageTo(tatooinePlanet, gcw_leaderboard.HANDLER_INIT, null, 1.0f, false);
             }
             if(scheduled_drop.isSystemEnabled()) {
                 scheduled_drop.instantiatePromotionsOnCluster();
