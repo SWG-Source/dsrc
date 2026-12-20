@@ -25,8 +25,7 @@ public class atmospheric_flight extends script.base_script
     public static final int FACTION_REBEL_HASH = 370444368;
     public static final int FACTION_IMPERIAL_HASH = -615855020;
     public static final float GROUND_TO_AIR_RANGE = 500.0f;
-    // Live describes approximately normal character run speed (GU21.5/GU22).
-    // Use one policy for every implemented ship-to-ground damage path.
+    // Rat practice and turret checks retain their own speed requirement.
     public static final float MINIMUM_SHIP_TO_GROUND_SPEED = 7.0f;
     public static final String GROUND_ATTACK_SPEED_WARNING = "atmosphericFlight.groundAttackSpeedWarning";
     public static final float DEFAULT_LAUNCH_ALTITUDE = 100.0f;
@@ -407,7 +406,7 @@ public class atmospheric_flight extends script.base_script
         {
             return false;
         }
-        return isGroundShipOpponent(target, ship) && checkShipToGroundSpeed(ship, shooter);
+        return isGroundShipOpponent(target, ship);
     }
 
     public static int getShipGunDamageAgainstGroundPlayer(obj_id ship, int weaponIndex) throws InterruptedException
