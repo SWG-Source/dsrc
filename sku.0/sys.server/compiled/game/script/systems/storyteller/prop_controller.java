@@ -15,6 +15,17 @@ public class prop_controller extends script.base_script
     static final String LIFE_DAY = "lifeday";
     static final String LIFE_DAY_TREE_SLOT = "col_lifeday_tree_tracking_";
     static final int[] LIFE_DAY_YEARS = {2010, 2011};
+    static final String LOVE_DAY = "loveday";
+
+    private boolean keepLoveDayDecoration(obj_id prop, boolean initializing) throws InterruptedException
+    {
+        if (!hasObjVar(prop, DECORATION_EVENT) || !LOVE_DAY.equals(getStringObjVar(prop, DECORATION_EVENT)))
+        {
+            return false;
+        }
+        // The only Festival of Love device is the 2011 collection reward.
+        return initializing ? holiday.getLoveDayYear() != null && holiday.isLoveDaySelected(2011) : holiday.isLoveDayYear(2011);
+    }
 
     private boolean keepLifeDayDecoration(obj_id prop, boolean initializing) throws InterruptedException
     {
@@ -128,6 +139,11 @@ public class prop_controller extends script.base_script
                     // Life Day starts at 610s on initialization or 730s on attach.
                     remaining = Math.max(remaining, 730);
                 }
+                else if (keepLoveDayDecoration(self, true))
+                {
+                    // Love Day starts at 615s on initialization or 735s on attach.
+                    remaining = Math.max(remaining, 735);
+                }
                 messageTo(self, "prepCleanupProp", null, Math.max(1, remaining), false);
             }
             else 
@@ -175,7 +191,7 @@ public class prop_controller extends script.base_script
             return SCRIPT_CONTINUE;
         }
         // Only defer ordinary expiration. Explicit removal and destruction still clean up immediately.
-        if (keepLifeDayDecoration(self, false))
+        if (keepLifeDayDecoration(self, false) || keepLoveDayDecoration(self, false))
         {
             messageTo(self, "prepCleanupProp", null, 600, false);
             return SCRIPT_CONTINUE;
@@ -228,7 +244,8 @@ public class prop_controller extends script.base_script
         if ((myStorytellerId == player || myStorytellerId == utils.getObjIdScriptVar(player, "storytellerAssistant") || isGod(player)))
         {
             if (hasObjVar(self, "storytellerCreationTime") && !isMoonFestivalDecoration(self)
-                    && !isEmpireDayDecoration(self) && !keepLifeDayDecoration(self, false))
+                    && !isEmpireDayDecoration(self) && !keepLifeDayDecoration(self, false)
+                    && !keepLoveDayDecoration(self, false))
             {
                 int storytellerCreationTime = getIntObjVar(self, "storytellerCreationTime");
                 int timeRemaining = storytellerCreationTime + getStandardCleanupTime(self) - getGameTime();

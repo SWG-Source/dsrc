@@ -8706,6 +8706,7 @@ item_special_sign_wod_sm_banner_consumable_03	object/tangible/item/skillmod/skil
 item_ground_air_launcher	object/tangible/item/ground_air_rocket.iff	item
 item_st_persist_ed_2011	object/tangible/storyteller/story_event_wand.iff	item								systems.storyteller.story_event_wand
 item_st_persist_lifeday_2010	object/tangible/storyteller/story_event_wand.iff	item								systems.storyteller.story_event_wand
+item_st_persist_efol_2011	object/tangible/storyteller/story_event_wand.iff	item					10			systems.storyteller.story_event_wand
 item_storyteller_persist_wand	object/tangible/storyteller/story_event_wand.iff	item								systems.storyteller.story_event_wand
 item_publish_gift_post_efol_11_painting	object/tangible/item/efol_11_publish_gift_crate.iff	item
 item_frn_all_painting_efol_11_s01	object/tangible/loot/misc/frn_all_painting_efol_11_s01.iff	item
