@@ -52,9 +52,9 @@ messagePlayers:heroic_tusken_starport_cleared:none		secured
 waitForComplete:triggerId:expert1:expert							
 "waitForComplete:triggerId:expert2:expert,expert"							
 "waitForComplete:triggerId:expert3:expert,expert,expert"							
-heroic_tusken_mos_eisley_expect		expert1	foyer4	-9.5	0.6	55.2	36
-heroic_tusken_mos_eisley_expect		expert2	foyer4	13.1	0.6	55.1	-47
-heroic_tusken_mos_eisley_expect		expert3	ticket3	-42	1.6	50	126
+heroic_tusken_mos_espa_expert		expert1	foyer4	-9.5	0.6	55.2	36
+heroic_tusken_mos_espa_expert		expert2	foyer4	13.1	0.6	55.1	-47
+heroic_tusken_mos_espa_expert		expert3	ticket3	-42	1.6	50	126
 heroic_tusken_mos_eisley_expect		expert4	arrivals1	37	0.6	36.4	137
 heroic_tusken_mos_eisley_expect		expert5	foyer4	2.1	0.63	66	179
 messagePlayers:heroic_tusken_starport_expert_one:object/mobile/macy_malo.iff		expert1					
