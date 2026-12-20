@@ -3405,6 +3405,7 @@ public class space_combat extends script.base_script
         final float NPC_NPC_DAMAGE_MULTIPLIER = 1.0f;
         final float PVP_MULTIPLIER = 0.5f;
         final float GUNSHIP_PVP_MULTIPLIER = 0.25f;
+        final float POB_PVP_MULTIPLIER = 0.5f;
         float fltMinDamage = getShipWeaponDamageMinimum(objAttacker, intWeaponSlot);
         float fltMaxDamage = getShipWeaponDamageMaximum(objAttacker, intWeaponSlot);
         float fltGeneralEfficiency = getShipComponentEfficiencyGeneral(objAttacker, intWeaponSlot);
@@ -3440,9 +3441,16 @@ public class space_combat extends script.base_script
         {
             fltDamage = fltDamage * PVP_MULTIPLIER;
             String defenderChassis = getShipChassisType(objDefender);
-            if (defenderChassis.startsWith("player_gunship") && !isMissile)
+            if (defenderChassis.startsWith("player_gunship"))
             {
-                fltDamage = fltDamage * GUNSHIP_PVP_MULTIPLIER;
+                if (!isMissile)
+                {
+                    fltDamage = fltDamage * GUNSHIP_PVP_MULTIPLIER;
+                }
+            }
+            else if (space_utils.isShipWithInterior(objDefender))
+            {
+                fltDamage = fltDamage * POB_PVP_MULTIPLIER;
             }
         }
         float skillMod = (float)getEnhancedSkillStatisticModifierUncapped(objAttacker, "ship_weapon_damage") / 100;
