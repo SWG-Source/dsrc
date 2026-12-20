@@ -192,6 +192,101 @@ public class fishing_leaderboard extends script.base_script
         }
     }
 
+    // Periods end every Thursday at 19:00 GMT. Calendar time zero was a Thursday at 00:00 GMT.
+    public static final int WEEK = 7 * 86400;
+    public static final int PERIOD_OFFSET = 19 * 3600;
+    public static final String[] BOARDS = {PLAYER, GUILD, CITY};
+    public static final String PREVIOUS = "fishing.lb_prev";
+
+    public static int lastBoundary(int now)
+    {
+        int into = (now - PERIOD_OFFSET) % WEEK;
+        if (into < 0)
+        {
+            into += WEEK;
+        }
+        return now - into;
+    }
+
+    /**
+     * Start tracking at the first period boundary after the master exists, as the original
+     * tracking began on a Thursday at 19:00 GMT and named its first winners a week later.
+     * Returns the seconds until the next period boundary.
+     */
+    public static int update(obj_id master) throws InterruptedException
+    {
+        int now = getCalendarTime();
+        if (!hasObjVar(master, END))
+        {
+            setObjVar(master, END, lastBoundary(now) + WEEK);
+        }
+        int end = getIntObjVar(master, END);
+        if (now >= end)
+        {
+            if (isTracking(master))
+            {
+                closePeriod(master, end);
+            }
+            removeObjVar(master, ROOT + PLAYER);
+            removeObjVar(master, ROOT + GUILD);
+            removeObjVar(master, ROOT + CITY);
+            // After downtime the new period starts at the latest boundary, not at the missed one.
+            int start = lastBoundary(now);
+            setObjVar(master, START, start);
+            setObjVar(master, END, start + WEEK);
+            snapshotEligibility(master);
+        }
+        return getIntObjVar(master, END) - now;
+    }
+
+    // Keep the final standings of the two previous periods. Names are fixed as they were at the end.
+    private static void closePeriod(obj_id master, int end) throws InterruptedException
+    {
+        copyPeriod(master, PREVIOUS + "1", PREVIOUS + "2");
+        removeObjVar(master, PREVIOUS + "1");
+        setObjVar(master, PREVIOUS + "1.end", end);
+        for (String board : BOARDS)
+        {
+            String[] ids = getStandings(master, board);
+            if (ids.length == 0)
+            {
+                continue;
+            }
+            String[] names = new String[ids.length];
+            float[] scores = new float[ids.length];
+            for (int i = 0; i < ids.length; ++i)
+            {
+                String name = getEntryName(master, board, ids[i]);
+                names[i] = name == null ? ids[i] : name;
+                scores[i] = getScore(master, board, ids[i]);
+            }
+            String key = PREVIOUS + "1." + board;
+            setObjVar(master, key + ".ids", ids);
+            setObjVar(master, key + ".names", names);
+            setObjVar(master, key + ".scores", scores);
+        }
+    }
+
+    private static void copyPeriod(obj_id master, String from, String to) throws InterruptedException
+    {
+        removeObjVar(master, to);
+        if (!hasObjVar(master, from + ".end"))
+        {
+            return;
+        }
+        setObjVar(master, to + ".end", getIntObjVar(master, from + ".end"));
+        for (String board : BOARDS)
+        {
+            String[] ids = getStringArrayObjVar(master, from + "." + board + ".ids");
+            if (ids != null && ids.length > 0)
+            {
+                setObjVar(master, to + "." + board + ".ids", ids);
+                setObjVar(master, to + "." + board + ".names", getStringArrayObjVar(master, from + "." + board + ".names"));
+                setObjVar(master, to + "." + board + ".scores", getFloatArrayObjVar(master, from + "." + board + ".scores"));
+            }
+        }
+    }
+
     public static float total(float[] lengths)
     {
         float sum = 0.0f;

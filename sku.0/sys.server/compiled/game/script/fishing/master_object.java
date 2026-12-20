@@ -45,13 +45,9 @@ public class master_object extends script.base_script {
         if(!hasObjVar(self, OBJVAR_CONTROLLER_SETUP_TIME)) {
             messageTo(self, "handleSetupMasterFishingObject", null, 20f, true);
         }
-        // Update the leader board weekly, and force update if 7-days have passed since last update (in case of offline fails to trigger update)
-        createWeeklyAlarmClock(self, "handleUpdateLeaderboards", null, DAY_OF_WEEK_THU, 19, 0,0);
-        if (!hasObjVar(self, OBJVAR_LEADERBOARD_UPDATE_TIME)) {
-            messageTo(self, "handleWeeklyUpdateLeaderboards", null, 20f, true);
-        }
-        if(getCalendarTime() > getIntObjVar(self, OBJVAR_LEADERBOARD_UPDATE_TIME) + 604800) {
-            messageTo(self, "handleWeeklyUpdateLeaderboards", null, 20f, true);
+        // Close any period that ended while the server was down, then wait for the next Thursday 19:00 GMT.
+        if (!hasMessageTo(self, "handleWeeklyUpdateLeaderboards")) {
+            handleWeeklyUpdateLeaderboards(self, null);
         }
         return SCRIPT_CONTINUE;
     }
@@ -92,8 +88,9 @@ public class master_object extends script.base_script {
      * Called when it is time to update all of the fishing leaderboards (does not include elusive fish as that is lifetime per galaxy)
      */
     public int handleWeeklyUpdateLeaderboards(obj_id self, dictionary params) throws InterruptedException {
-        // placeholder for weekly updated leaderboards
+        int wait = fishing_leaderboard.update(self);
         setObjVar(self, OBJVAR_LEADERBOARD_UPDATE_TIME, getCalendarTime());
+        messageTo(self, "handleWeeklyUpdateLeaderboards", null, Math.max(wait, 1), false);
         return SCRIPT_CONTINUE;
     }
 
