@@ -17,6 +17,7 @@ public class holiday_controller extends script.base_script
         messageTo(self, "lifedayServerStart", null, 610.0f, false);
         messageTo(self, "lovedayServerStart", null, 615.0f, false);
         messageTo(self, "empiredayServerStart", null, holiday.EMPIRE_DAY_EVENT_START_DELAY, false);
+        messageTo(self, "endgameServerStart", null, holiday.ENDGAME_EVENT_START_DELAY, false);
         return SCRIPT_CONTINUE;
     }
     public int OnAttach(obj_id self) throws InterruptedException
@@ -25,6 +26,7 @@ public class holiday_controller extends script.base_script
         messageTo(self, "lifedayServerStart", null, 730.0f, false);
         messageTo(self, "lovedayServerStart", null, 735.0f, false);
         messageTo(self, "empiredayServerStart", null, (holiday.EMPIRE_DAY_EVENT_START_DELAY + 100), false);
+        messageTo(self, "endgameServerStart", null, (holiday.ENDGAME_EVENT_START_DELAY + 100), false);
         return SCRIPT_CONTINUE;
     }
     public int OnGetAttributes(obj_id self, obj_id player, String[] names, String[] attribs) throws InterruptedException
@@ -79,11 +81,22 @@ public class holiday_controller extends script.base_script
         {
             names[idx] = "holiday_event";
             attribs[idx] = "Empire Day Event Running = True";
+            idx++;
         }
         else 
         {
             names[idx] = "holiday_event";
             attribs[idx] = "Empire Day Event Running = False";
+            idx++;
+        }
+        names[idx] = "holiday_event";
+        if (!holiday.isEndgameActive())
+        {
+            attribs[idx] = holiday.isEndgameEnabled() ? "Endgame Event Running = False (enabled, not started)" : "Endgame Event Running = False";
+        }
+        else
+        {
+            attribs[idx] = holiday.isEndgameRestartStage() ? "Endgame Event Running = True (restart stage)" : "Endgame Event Running = True (score freeze stage)";
         }
         return SCRIPT_CONTINUE;
     }
@@ -103,6 +116,8 @@ public class holiday_controller extends script.base_script
         String lovedayRunning = getConfigSetting("GameServer", "loveday");
         int empireday = ("," + universeWideEvents + ",").indexOf(",empireday_ceremony,");
         String empiredayRunning = getConfigSetting("GameServer", "empireday_ceremony");
+        int endgame = ("," + universeWideEvents + ",").indexOf("," + holiday.ENDGAME_EVENT + ",");
+        String endgameRunning = getConfigSetting("GameServer", "endgame");
 
         switch (text) {
             case "halloweenStart":
@@ -185,6 +200,40 @@ public class holiday_controller extends script.base_script
             case "empiredayStopForReals":
                 stopHolidayEventForReals(speaker, "empireday_ceremony");
                 return SCRIPT_OVERRIDE;
+            case "endgameStart":
+                if (holiday.isEndgameEnabled())
+                {
+                    startHolidayEvent(speaker, holiday.ENDGAME_EVENT, endgameRunning, endgame);
+                    beginEndgameReplay();
+                }
+                else
+                {
+                    sendSystemMessageTestingOnly(speaker, "Server config is not marked as endgame running");
+                }
+                return SCRIPT_OVERRIDE;
+            case "endgameStop":
+                if (!holiday.isEndgameEnabled())
+                {
+                    stopEndgameEvent(speaker);
+                }
+                else
+                {
+                    stopHolidayEvent(speaker, holiday.ENDGAME_EVENT, endgameRunning, endgame);
+                }
+                return SCRIPT_OVERRIDE;
+            case "endgameStartForReals":
+                if (holiday.isEndgameEnabled())
+                {
+                    startHolidayEventForReals(speaker, holiday.ENDGAME_EVENT, endgameRunning);
+                    beginEndgameReplay();
+                }
+                return SCRIPT_OVERRIDE;
+            case "endgameStopForReals":
+                stopEndgameEvent(speaker);
+                return SCRIPT_OVERRIDE;
+            case "endgameRestartStage":
+                startEndgameRestartStage(speaker);
+                return SCRIPT_OVERRIDE;
         }
         return SCRIPT_CONTINUE;
     }
@@ -239,6 +288,53 @@ public class holiday_controller extends script.base_script
     {
         sendSystemMessageTestingOnly(speaker, holidayName + " stopped.");
         stopUniverseWideEvent(holidayName);
+    }
+    // Stopping the endgame holiday also clears its stage, so a replay starts again at the score freeze.
+    private void stopEndgameEvent(obj_id speaker) throws InterruptedException
+    {
+        holiday.clearEndgameState();
+        if (holiday.isUniverseEventRunning(holiday.ENDGAME_EVENT))
+        {
+            stopUniverseWideEvent(holiday.ENDGAME_EVENT);
+            if (isIdValid(speaker))
+            {
+                sendSystemMessageTestingOnly(speaker, holiday.ENDGAME_EVENT + " stopped.");
+            }
+        }
+        else if (isIdValid(speaker))
+        {
+            sendSystemMessageTestingOnly(speaker, holiday.ENDGAME_EVENT + " is not running.");
+        }
+    }
+    // A new replay begins at the score-freeze stage. A replay already in progress, including one resumed
+    // after a restart, keeps its stage. Called right after starting the universe event, which may reach the
+    // Tatooine planet object's authoritative server a moment later, so only the setting is checked here.
+    private void beginEndgameReplay() throws InterruptedException
+    {
+        if (holiday.isEndgameEnabled() && holiday.beginEndgameReplay())
+        {
+            CustomerServiceLog("holidayEvent", "holiday_controller.beginEndgameReplay score-freeze stage started.");
+        }
+    }
+    private void startEndgameRestartStage(obj_id speaker) throws InterruptedException
+    {
+        if (!holiday.isEndgameActive())
+        {
+            sendSystemMessageTestingOnly(speaker, "The endgame holiday must be enabled and running before the restart stage can begin.");
+            return;
+        }
+        if (holiday.getEndgameStage() == holiday.ENDGAME_STAGE_RESTART)
+        {
+            sendSystemMessageTestingOnly(speaker, "The endgame restart stage is already running.");
+            return;
+        }
+        if (!holiday.beginEndgameRestartStage())
+        {
+            sendSystemMessageTestingOnly(speaker, "The endgame restart stage could not start.");
+            return;
+        }
+        CustomerServiceLog("holidayEvent", "holiday_controller.startEndgameRestartStage restart stage started by " + speaker);
+        sendSystemMessageTestingOnly(speaker, "endgame restart stage started.");
     }
     public int halloweenServerStart(obj_id self, dictionary params) throws InterruptedException
     {
@@ -362,6 +458,33 @@ public class holiday_controller extends script.base_script
                     CustomerServiceLog("holidayEvent", "holiday_controller.empiredayServerStart startUniverseWideEvent reports SUCCESS starting universe wide event.");
                 }
             }
+        }
+        return SCRIPT_CONTINUE;
+    }
+    public int endgameServerStart(obj_id self, dictionary params) throws InterruptedException
+    {
+        String endgameString = getCurrentUniverseWideEvents();
+        boolean running = holiday.isUniverseEventRunning(holiday.ENDGAME_EVENT);
+        CustomerServiceLog("holidayEvent", "holiday_controller.endgameServerStart endgameString: " + endgameString + " endgameRunning: " + getConfigSetting("GameServer", "endgame"));
+        if (!holiday.isEndgameEnabled())
+        {
+            // Absent or false: endgame content stays inactive, and a previously started replay is stopped.
+            stopEndgameEvent(null);
+        }
+        else
+        {
+            if (!running)
+            {
+                if (!startUniverseWideEvent(holiday.ENDGAME_EVENT))
+                {
+                    CustomerServiceLog("holidayEvent", "holiday_controller.endgameServerStart startUniverseWideEvent reports FAILURE to start universe wide event.");
+                }
+                else
+                {
+                    CustomerServiceLog("holidayEvent", "holiday_controller.endgameServerStart startUniverseWideEvent reports SUCCESS starting universe wide event.");
+                }
+            }
+            beginEndgameReplay();
         }
         return SCRIPT_CONTINUE;
     }

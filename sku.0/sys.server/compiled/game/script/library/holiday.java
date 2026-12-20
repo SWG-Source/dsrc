@@ -2296,4 +2296,88 @@ public class holiday extends script.base_script
         }
         return isLoveDaySelected(2011) ? dataTableGetInt(LOVE_DAY_QUESTS, row, "hearts_2011") : 0;
     }
+
+    // End-of-war replay (SWG-27). The GameServer "endgame" boolean enables it. The holiday controller runs the
+    // universe event "endgame" for event content and keeps the replay stage under the "endgame" objvar on the
+    // Tatooine planet object, beside the universe event list, so a restart resumes the same stage. The stage is
+    // not a second universe event: PlanetObject::removeUniverseEvent cannot remove the last of several events.
+    public static final String ENDGAME_EVENT = "endgame";
+    public static final String ENDGAME_OBJVAR = "endgame";
+    public static final String ENDGAME_STAGE_OBJVAR = "endgame.stage";
+    public static final int ENDGAME_STAGE_SCORE_FREEZE = 1;
+    public static final int ENDGAME_STAGE_RESTART = 2;
+    public static final float ENDGAME_EVENT_START_DELAY = 740.0f;
+
+    public static boolean isEndgameEnabled()
+    {
+        String enabled = getConfigSetting("GameServer", "endgame");
+        return "true".equals(enabled) || "1".equals(enabled);
+    }
+
+    public static boolean isUniverseEventRunning(String eventName)
+    {
+        String events = getCurrentUniverseWideEvents();
+        return events != null && ("," + events + ",").contains("," + eventName + ",");
+    }
+
+    // Score-freeze stage onward: the score freeze, the result announcement and Jabba's gathering.
+    public static boolean isEndgameActive()
+    {
+        return isEndgameEnabled() && isUniverseEventRunning(ENDGAME_EVENT);
+    }
+
+    // Restart stage: the Endor, Coronet and Theed sites. The score-freeze stage content stays active.
+    public static boolean isEndgameRestartStage()
+    {
+        return isEndgameActive() && getEndgameStage() == ENDGAME_STAGE_RESTART;
+    }
+
+    public static obj_id getEndgameStateObject()
+    {
+        return getPlanetByName("tatooine");
+    }
+
+    // 0 when no replay is in progress, else ENDGAME_STAGE_SCORE_FREEZE or ENDGAME_STAGE_RESTART.
+    public static int getEndgameStage()
+    {
+        obj_id state = getEndgameStateObject();
+        if (!isIdValid(state) || !hasObjVar(state, ENDGAME_STAGE_OBJVAR))
+        {
+            return 0;
+        }
+        return getIntObjVar(state, ENDGAME_STAGE_OBJVAR);
+    }
+
+    // Starts a new replay at the score-freeze stage. Returns false when a replay already has a stage.
+    public static boolean beginEndgameReplay() throws InterruptedException
+    {
+        obj_id state = getEndgameStateObject();
+        if (!isIdValid(state) || getEndgameStage() > 0)
+        {
+            return false;
+        }
+        setObjVar(state, ENDGAME_STAGE_OBJVAR, ENDGAME_STAGE_SCORE_FREEZE);
+        return true;
+    }
+
+    public static boolean beginEndgameRestartStage() throws InterruptedException
+    {
+        obj_id state = getEndgameStateObject();
+        if (!isIdValid(state) || !isEndgameActive() || getEndgameStage() != ENDGAME_STAGE_SCORE_FREEZE)
+        {
+            return false;
+        }
+        setObjVar(state, ENDGAME_STAGE_OBJVAR, ENDGAME_STAGE_RESTART);
+        return true;
+    }
+
+    // Removes every endgame.* objvar so the next start is a fresh replay.
+    public static void clearEndgameState() throws InterruptedException
+    {
+        obj_id state = getEndgameStateObject();
+        if (isIdValid(state))
+        {
+            removeObjVar(state, ENDGAME_OBJVAR);
+        }
+    }
 }
