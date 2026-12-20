@@ -425,7 +425,7 @@ public class atmospheric_flight extends script.base_script
             return 0;
         }
         float damage = rand(minimum * efficiency, maximum * efficiency);
-        damage *= armorEffectiveness;
+        damage *= armorEffectiveness * 1.35f;
         damage *= 0.5f;
         damage *= 1.0f + ((float)getEnhancedSkillStatisticModifierUncapped(ship, "ship_weapon_damage") / 100.0f);
         return Math.max(1, Math.round(damage));
