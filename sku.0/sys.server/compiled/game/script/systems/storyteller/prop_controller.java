@@ -17,14 +17,26 @@ public class prop_controller extends script.base_script
     static final int[] LIFE_DAY_YEARS = {2010, 2011};
     static final String LOVE_DAY = "loveday";
 
-    private boolean keepLoveDayDecoration(obj_id prop, boolean initializing) throws InterruptedException
+    private boolean isLoveDayDecoration(obj_id prop) throws InterruptedException
     {
-        if (!hasObjVar(prop, DECORATION_EVENT) || !LOVE_DAY.equals(getStringObjVar(prop, DECORATION_EVENT)))
+        return hasObjVar(prop, DECORATION_EVENT) && LOVE_DAY.equals(getStringObjVar(prop, DECORATION_EVENT));
+    }
+
+    // GU19.6: Festival of Love decorations stay up until the festival ends. The only device is the 2011 reward.
+    public int checkLoveDayDecoration(obj_id self, dictionary params) throws InterruptedException
+    {
+        if (isLoveDayDecoration(self))
         {
-            return false;
+            if (holiday.isLoveDayYear(2011))
+            {
+                messageTo(self, "checkLoveDayDecoration", null, 600, false);
+            }
+            else
+            {
+                trial.cleanupObject(self);
+            }
         }
-        // The only Festival of Love device is the 2011 collection reward.
-        return initializing ? holiday.getLoveDayYear() != null && holiday.isLoveDaySelected(2011) : holiday.isLoveDayYear(2011);
+        return SCRIPT_CONTINUE;
     }
 
     private boolean keepLifeDayDecoration(obj_id prop, boolean initializing) throws InterruptedException
@@ -128,6 +140,13 @@ public class prop_controller extends script.base_script
             messageTo(self, "checkMoonFestivalDecoration", null, delay, false);
             return SCRIPT_CONTINUE;
         }
+        if (isLoveDayDecoration(self) && !utils.hasScriptVar(self, "storytellerOnAttachFired"))
+        {
+            // Love Day starts at 615s on initialization or 735s on attach.
+            float delay = holiday.getLoveDayYear() != null && holiday.isLoveDaySelected(2011) ? 735 : 1;
+            messageTo(self, "checkLoveDayDecoration", null, delay, false);
+            return SCRIPT_CONTINUE;
+        }
         if (!hasObjVar(self, "eventTeamCleaupOverride") && !utils.hasScriptVar(self, "storytellerOnAttachFired"))
         {
             if (hasObjVar(self, "storytellerCreationTime"))
@@ -138,11 +157,6 @@ public class prop_controller extends script.base_script
                 {
                     // Life Day starts at 610s on initialization or 730s on attach.
                     remaining = Math.max(remaining, 730);
-                }
-                else if (keepLoveDayDecoration(self, true))
-                {
-                    // Love Day starts at 615s on initialization or 735s on attach.
-                    remaining = Math.max(remaining, 735);
                 }
                 messageTo(self, "prepCleanupProp", null, Math.max(1, remaining), false);
             }
@@ -185,13 +199,13 @@ public class prop_controller extends script.base_script
     }
     public int prepCleanupProp(obj_id self, dictionary params) throws InterruptedException
     {
-        if (isEmpireDayDecoration(self) || isMoonFestivalDecoration(self))
+        if (isEmpireDayDecoration(self) || isMoonFestivalDecoration(self) || isLoveDayDecoration(self))
         {
             // The event timer owns expiration even if the ordinary lifetime is longer.
             return SCRIPT_CONTINUE;
         }
         // Only defer ordinary expiration. Explicit removal and destruction still clean up immediately.
-        if (keepLifeDayDecoration(self, false) || keepLoveDayDecoration(self, false))
+        if (keepLifeDayDecoration(self, false))
         {
             messageTo(self, "prepCleanupProp", null, 600, false);
             return SCRIPT_CONTINUE;
@@ -245,7 +259,7 @@ public class prop_controller extends script.base_script
         {
             if (hasObjVar(self, "storytellerCreationTime") && !isMoonFestivalDecoration(self)
                     && !isEmpireDayDecoration(self) && !keepLifeDayDecoration(self, false)
-                    && !keepLoveDayDecoration(self, false))
+                    && !isLoveDayDecoration(self))
             {
                 int storytellerCreationTime = getIntObjVar(self, "storytellerCreationTime");
                 int timeRemaining = storytellerCreationTime + getStandardCleanupTime(self) - getGameTime();

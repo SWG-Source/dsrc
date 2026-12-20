@@ -166,6 +166,10 @@ public class story_event_wand extends script.base_script
         {
             messageTo(target, "checkMoonFestivalDecoration", null, 600, false);
         }
+        else if (loveDay)
+        {
+            messageTo(target, "checkLoveDayDecoration", null, 600, false);
+        }
         sendSystemMessage(player, new string_id("storyteller", "prop_made_persistant"));
         if (loveDay)
         {
