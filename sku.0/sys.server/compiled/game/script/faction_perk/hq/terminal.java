@@ -552,23 +552,7 @@ public class terminal extends script.terminal.base.base_terminal
             }
             else 
             {
-                if (deedType.equals("turret"))
-                {
-                    obj_id objBuilding = getTopMostContainer(self);
-                    if (isIdValid(objBuilding))
-                    {
-                        if (hasObjVar(objBuilding, "isPvpBase"))
-                        {
-                            sendSystemMessage(player, new string_id(STRING_FILE_LOC, "terminal_response_special_forces_no_turrets"));
-                            return SCRIPT_CONTINUE;
-                        }
-                    }
-                    else 
-                    {
-                        debugServerConsoleMsg(player, "Trying to donate turrets to a Factional HQ terminal without a topmost container");
-                        return SCRIPT_CONTINUE;
-                    }
-                }
+                // GU21.5: Special Forces bases accept turret deeds too, gated below on vulnerability like mines.
             }
         }
         String displayType = utils.packStringId(new string_id("faction_perk", deedType));
@@ -582,6 +566,13 @@ public class terminal extends script.terminal.base.base_terminal
         // The base can come under attack or the donor can leave god mode while the list is open.
         if (structure != player_structure.getStructure(self) || deedDonationBlocked(structure, player))
         {
+            return SCRIPT_CONTINUE;
+        }
+        // GU21.5: defenses go to a base only while it is vulnerable. The menu checks this when the list opens;
+        // recheck here because the vulnerability window can close while the list is open.
+        if (!hasObjVar(structure, hq.VAR_OBJECTIVE_TRACKING) && !isGod(player))
+        {
+            sendSystemMessageProse(player, prose.getPackage(new string_id(STRING_FILE_LOC, "terminal_response44"), displayType));
             return SCRIPT_CONTINUE;
         }
         if (deedType != null && deedType.equals("mine"))
