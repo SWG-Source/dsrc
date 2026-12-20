@@ -1016,9 +1016,12 @@ public class space_combat extends script.base_script
             }
             else 
             {
-                CustomerServiceLog("space_loot", "Failed to make credit chip due to inventory/loot box being full " + intCredits + " in container " + objContainer + " owned by " + objAttacker, getOwner(objAttacker));
-                string_id strSpam = new string_id("space/space_loot", "no_more_credits");
-                space_utils.sendSystemMessageShip(objAttacker, strSpam, true, true, true, true);
+                CustomerServiceLog("space_loot", "Failed to make credit chip worth " + intCredits + " in container " + objContainer + " owned by " + objAttacker, getOwner(objAttacker));
+                if (isLootContainerFull(objAttacker, objContainer))
+                {
+                    string_id strSpam = new string_id("space/space_loot", "no_more_credits");
+                    space_utils.sendSystemMessageShip(objAttacker, strSpam, true, true, true, true);
+                }
             }
         }
         if (hasObjVar(objDefender, "collection.collectionLoot") && hasObjVar(objDefender, "collection.rollBaseChance"))
@@ -4536,13 +4539,43 @@ public class space_combat extends script.base_script
                 return true;
             }
         }
-        string_id strSpam = new string_id("space/space_loot", "no_more_loot");
-        if (space_utils.isShipWithInterior(objAttacker))
+        CustomerServiceLog("space_loot", "Failed to create " + lootItem + " in " + objContainer + " contained by " + objAttacker, getOwner(objAttacker));
+        if (isLootContainerFull(objAttacker, objContainer))
         {
-            strSpam = new string_id("space/space_loot", "loot_box_full");
+            String message = space_utils.isShipWithInterior(objAttacker) ? "loot_box_full" : "no_more_loot";
+            space_utils.sendSystemMessageShip(objAttacker, new string_id("space/space_loot", message), true, true, true, true);
         }
-        space_utils.sendSystemMessageShip(objAttacker, strSpam, true, true, true, true);
-        CustomerServiceLog("space_loot", "Failed to create " + lootItem + " in " + objContainer + " contained by " + objAttacker + ". The Ship or Player Inventory container was full.", getOwner(objAttacker));
+        return false;
+    }
+    private static boolean isLootContainerFull(obj_id ship, obj_id container) throws InterruptedException
+    {
+        // A missing volume container also reports zero free space.
+        int capacity = getTotalVolume(container);
+        if (capacity <= 0)
+        {
+            return false;
+        }
+        if (getFilledVolume(container) >= capacity)
+        {
+            return true;
+        }
+        obj_id top = getTopMostContainer(container);
+        if (!isIdValid(top))
+        {
+            return false;
+        }
+        // createObjectTrackItemCount checks the destination count under the top-level flag.
+        if (hasObjVar(top, "player_structure") &&
+                player_structure.getStructureNumItems(container) >= space_utils.POB_LOOT_BOX_CAPACITY)
+        {
+            return true;
+        }
+        // The interior ship has a separate storage limit, including any expansion.
+        if (top == ship && space_utils.isShipWithInterior(ship) && hasObjVar(ship, "itemLimit"))
+        {
+            int limit = getPobBaseItemLimit(ship) + player_structure.getTotalIncreasedStorageAmountStructure(ship);
+            return limit > 0 && player_structure.getStructureNumItems(ship) >= limit;
+        }
         return false;
     }
 }
