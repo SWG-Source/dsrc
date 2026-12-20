@@ -89,6 +89,48 @@ public class player_faction extends script.base_script
     }
     public int OnPvpFactionChanged(obj_id self, int oldFaction, int newFaction) throws InterruptedException
     {
+        // points earned before the change count for the old faction's leaderboard
+        gcw_leaderboard.syncPlayer(self, oldFaction);
+        return SCRIPT_CONTINUE;
+    }
+    public int OnLogin(obj_id self) throws InterruptedException
+    {
+        gcw_leaderboard.syncPlayer(self, pvpGetAlignedFaction(self));
+        if (!hasMessageTo(self, gcw_leaderboard.HANDLER_SYNC))
+        {
+            messageTo(self, gcw_leaderboard.HANDLER_SYNC, null, gcw_leaderboard.SYNC_INTERVAL, false);
+        }
+        return SCRIPT_CONTINUE;
+    }
+    public int OnLogout(obj_id self) throws InterruptedException
+    {
+        gcw_leaderboard.syncPlayer(self, pvpGetAlignedFaction(self));
+        return SCRIPT_CONTINUE;
+    }
+    public int handleGcwLeaderboardSync(obj_id self, dictionary params) throws InterruptedException
+    {
+        gcw_leaderboard.syncPlayer(self, pvpGetAlignedFaction(self));
+        if (!hasMessageTo(self, gcw_leaderboard.HANDLER_SYNC))
+        {
+            messageTo(self, gcw_leaderboard.HANDLER_SYNC, null, gcw_leaderboard.SYNC_INTERVAL, false);
+        }
+        return SCRIPT_CONTINUE;
+    }
+    public int handleGcwLeaderboardDisplay(obj_id self, dictionary params) throws InterruptedException
+    {
+        int count = params.getInt("count");
+        if (count <= 0)
+        {
+            sendSystemMessage(self, "There are no entries on this leaderboard.", "");
+            return SCRIPT_CONTINUE;
+        }
+        String[][] rows = new String[count][];
+        for (int i = 0; i < count; ++i)
+        {
+            rows[i] = params.getStringArray("row" + i);
+        }
+        String prompt = "Your Rank Value: " + params.getString("own");
+        sui.table(self, self, sui.OK_ONLY, params.getString("title"), "noHandler", prompt, gcw_leaderboard.COLUMN_NAMES, gcw_leaderboard.COLUMN_TYPES, rows, true, true);
         return SCRIPT_CONTINUE;
     }
     public int OnEnterRegion(obj_id self, String planet, String name) throws InterruptedException

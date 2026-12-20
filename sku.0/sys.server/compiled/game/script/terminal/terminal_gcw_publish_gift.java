@@ -2,6 +2,7 @@ package script.terminal;
 
 import script.*;
 import script.library.gcw;
+import script.library.gcw_leaderboard;
 import script.library.sui;
 import script.library.utils;
 
@@ -28,6 +29,17 @@ public class terminal_gcw_publish_gift extends script.terminal.base.base_termina
     public static final string_id SID_MENU_GCW_FACTIONAL_PRESENCE = new string_id("gcw", "gcw_factional_presence_war_terminal_menu");
     public static final string_id SID_MENU_GCW_PERSONAL_CONTRIBUTION = new string_id("gcw", "gcw_personal_contribution_war_terminal_menu");
     public static final string_id SID_MENU_GCW_REGION_DEFENDER = new string_id("gcw", "gcw_region_defender_war_terminal_menu");
+    public static final string_id SID_MENU_GCW_LEADERBOARD = new string_id("gcw", "gcw_war_terminal_leaderboard_menu");
+    // menu item, board, period slot, menu string (gcw.stf)
+    public static final Object[][] LEADERBOARD_MENUS = 
+    {
+        {menu_info_types.SERVER_MENU10, gcw_leaderboard.BOARD_PLAYER_IMPERIAL, gcw_leaderboard.SLOT_CURRENT, "gcw_war_terminal_leaderboard_player_imp_current_menu"},
+        {menu_info_types.SERVER_MENU11, gcw_leaderboard.BOARD_PLAYER_REBEL, gcw_leaderboard.SLOT_CURRENT, "gcw_war_terminal_leaderboard_player_reb_current_menu"},
+        {menu_info_types.SERVER_MENU12, gcw_leaderboard.BOARD_GUILD_IMPERIAL, gcw_leaderboard.SLOT_CURRENT, "gcw_war_terminal_leaderboard_guild_imp_current_menu"},
+        {menu_info_types.SERVER_MENU13, gcw_leaderboard.BOARD_GUILD_REBEL, gcw_leaderboard.SLOT_CURRENT, "gcw_war_terminal_leaderboard_guild_reb_current_menu"},
+        {menu_info_types.SERVER_MENU14, gcw_leaderboard.BOARD_CITY_IMPERIAL, gcw_leaderboard.SLOT_CURRENT, "gcw_war_terminal_leaderboard_city_imp_current_menu"},
+        {menu_info_types.SERVER_MENU15, gcw_leaderboard.BOARD_CITY_REBEL, gcw_leaderboard.SLOT_CURRENT, "gcw_war_terminal_leaderboard_city_reb_current_menu"}
+    };
     public static final String[] STAIC_BASE_PLANETS = 
     {
         "corellia",
@@ -79,6 +91,11 @@ public class terminal_gcw_publish_gift extends script.terminal.base.base_termina
         mi.addSubMenu(gcwMenu, menu_info_types.SERVER_MENU2, SID_MENU_GCW_FACTIONAL_PRESENCE);
         mi.addSubMenu(gcwMenu, menu_info_types.SERVER_MENU3, SID_MENU_GCW_PERSONAL_CONTRIBUTION);
         mi.addSubMenu(gcwMenu, menu_info_types.SERVER_MENU4, SID_MENU_GCW_REGION_DEFENDER);
+        int leaderboardMenu = mi.addRootMenu(menu_info_types.SERVER_MENU9, SID_MENU_GCW_LEADERBOARD);
+        for (Object[] entry : LEADERBOARD_MENUS)
+        {
+            mi.addSubMenu(leaderboardMenu, (Integer)entry[0], new string_id("gcw", (String)entry[3]));
+        }
         return super.OnObjectMenuRequest(self, player, mi);
     }
     public int OnObjectMenuSelect(obj_id self, obj_id player, int item) throws InterruptedException
@@ -109,6 +126,18 @@ public class terminal_gcw_publish_gift extends script.terminal.base.base_termina
                         item = mostRecentAction;
                     }
                 }
+            }
+        }
+        for (Object[] entry : LEADERBOARD_MENUS)
+        {
+            if (item == (Integer)entry[0])
+            {
+                if (isIntelPad)
+                {
+                    setObjVar(self, "gcwWarIntelPadMostRecentAction", item);
+                }
+                requestLeaderboard(player, (Integer)entry[1], (Integer)entry[2], (String)entry[3]);
+                return SCRIPT_CONTINUE;
             }
         }
         if (item == menu_info_types.ITEM_USE)
@@ -354,6 +383,22 @@ public class terminal_gcw_publish_gift extends script.terminal.base.base_termina
             }
         }
         return SCRIPT_CONTINUE;
+    }
+    public void requestLeaderboard(obj_id player, int board, int slot, String menuString) throws InterruptedException
+    {
+        // report the viewer's own latest points first so the window includes them
+        gcw_leaderboard.syncPlayer(player, pvpGetAlignedFaction(player));
+        dictionary params = new dictionary();
+        params.put("player", player);
+        params.put("board", board);
+        params.put("slot", slot);
+        params.put("title", "@gcw:" + menuString);
+        String ownId = gcw_leaderboard.getOwnId(player, board);
+        if (ownId != null)
+        {
+            params.put("ownId", ownId);
+        }
+        messageTo(gcw_leaderboard.getMaster(), gcw_leaderboard.HANDLER_REQUEST, params, 1.0f, false);
     }
     public int refreshSuiGcwData(obj_id self, dictionary params) throws InterruptedException
     {

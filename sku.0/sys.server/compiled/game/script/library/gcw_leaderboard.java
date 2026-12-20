@@ -40,6 +40,36 @@ public class gcw_leaderboard extends script.base_script
     };
     public static final String HANDLER_PERIOD_END = "handleGcwLeaderboardPeriodEnd";
     public static final String HANDLER_INIT = "handleGcwLeaderboardInit";
+    public static final String HANDLER_SCORE = "handleGcwLeaderboardScore";
+    public static final String HANDLER_REQUEST = "handleGcwLeaderboardRequest";
+    public static final String HANDLER_DISPLAY = "handleGcwLeaderboardDisplay";
+    public static final String HANDLER_SYNC = "handleGcwLeaderboardSync";
+    // SWG Wiki, GCW Leaderboard (captured 21 Mar 2011): the top 25 players and the top 10 guilds and
+    // cities are shown; the Rank Value is an entry's score as a percentage of the sum of those shown.
+    public static final int DISPLAY_PLAYERS = 25;
+    public static final int DISPLAY_ENTITIES = 10;
+    public static final int FACTION_HASH_IMPERIAL = -615855020;
+    public static final int FACTION_HASH_REBEL = 370444368;
+    // Implementation cadence, not a game rule: how often an online character reports the GCW points
+    // and factional presence it has earned since its last report.
+    public static final float SYNC_INTERVAL = 300.0f;
+    public static final String PLAYER_ROOT = "gcw_leaderboard";
+    public static final String PLAYER_LIFETIME_BASE = PLAYER_ROOT + ".lifetimeGcwPoints";
+    public static final String PLAYER_PRESENCE_BASE = PLAYER_ROOT + ".factionalPresenceBase";
+    // written by the game server each time factional presence adds to a GCW region score
+    public static final String PLAYER_PRESENCE_TOTAL = PLAYER_ROOT + ".factionalPresence";
+    public static final String[] COLUMN_NAMES = 
+    {
+        "Rank",
+        "Name",
+        "Rank Value"
+    };
+    public static final String[] COLUMN_TYPES = 
+    {
+        "text",
+        "text",
+        "text"
+    };
     public static obj_id getMaster() throws InterruptedException
     {
         return getPlanetByName("tatooine");
@@ -269,5 +299,168 @@ public class gcw_leaderboard extends script.base_script
     {
         String[] ids = getIds(master, fromSlot, board);
         setBoard(master, toSlot, board, ids, getNames(master, fromSlot, board, ids), getScores(master, fromSlot, board, ids));
+    }
+    public static int getBoard(boolean imperial, int type) throws InterruptedException
+    {
+        return (type * 2) + (imperial ? 0 : 1);
+    }
+    public static int getDisplayCount(int board) throws InterruptedException
+    {
+        return isPlayerBoard(board) ? DISPLAY_PLAYERS : DISPLAY_ENTITIES;
+    }
+    public static int find(String[] ids, String id) throws InterruptedException
+    {
+        for (int i = 0; i < ids.length; ++i)
+        {
+            if (ids[i].equals(id))
+            {
+                return i;
+            }
+        }
+        return -1;
+    }
+    public static void addScore(obj_id master, int board, String id, String name, int points) throws InterruptedException
+    {
+        if (points <= 0 || id == null)
+        {
+            return;
+        }
+        String[] ids = getIds(master, SLOT_CURRENT, board);
+        String[] names = getNames(master, SLOT_CURRENT, board);
+        int[] scores = getScores(master, SLOT_CURRENT, board);
+        int index = find(ids, id);
+        if (index < 0)
+        {
+            ids = Arrays.copyOf(ids, ids.length + 1);
+            names = Arrays.copyOf(names, names.length + 1);
+            scores = Arrays.copyOf(scores, scores.length + 1);
+            index = ids.length - 1;
+            ids[index] = id;
+            scores[index] = 0;
+        }
+        names[index] = (name == null || name.length() == 0) ? id : name;
+        long total = (long)scores[index] + points;
+        scores[index] = (int)Math.min(Integer.MAX_VALUE, total);
+        setBoard(master, SLOT_CURRENT, board, ids, names, scores);
+    }
+    public static String formatRankValue(int score, long total) throws InterruptedException
+    {
+        if (total <= 0)
+        {
+            return "0%";
+        }
+        return String.format("%.3f%%", (score * 100.0) / total);
+    }
+    // Rows for one board: rank, name and Rank Value for the shown entries, and the Rank Value of
+    // ownId (the viewing character, or the viewer's guild or city) against the same total.
+    public static dictionary buildDisplay(obj_id master, int board, int slot, String ownId) throws InterruptedException
+    {
+        String[] ids = getIds(master, slot, board);
+        String[] names = getNames(master, slot, board);
+        int[] scores = getScores(master, slot, board);
+        int[] order = getRankOrder(scores);
+        int shown = Math.min(order.length, getShownCount(master, board, slot));
+        long total = 0;
+        for (int i = 0; i < shown; ++i)
+        {
+            total += scores[order[i]];
+        }
+        String[][] rows = new String[shown][];
+        for (int i = 0; i < shown; ++i)
+        {
+            rows[i] = new String[]
+            {
+                Integer.toString(i + 1),
+                names[order[i]],
+                formatRankValue(scores[order[i]], total)
+            };
+        }
+        dictionary d = new dictionary();
+        d.put("board", board);
+        d.put("slot", slot);
+        d.put("count", shown);
+        for (int i = 0; i < shown; ++i)
+        {
+            d.put("row" + i, rows[i]);
+        }
+        int own = ownId == null ? -1 : find(ids, ownId);
+        d.put("own", formatRankValue(own < 0 ? 0 : scores[own], total));
+        return d;
+    }
+    public static int getShownCount(obj_id master, int board, int slot) throws InterruptedException
+    {
+        return getDisplayCount(board);
+    }
+    public static String getOwnId(obj_id player, int board) throws InterruptedException
+    {
+        if (isPlayerBoard(board))
+        {
+            return player.toString();
+        }
+        int id = isGuildBoard(board) ? getGuildId(player) : getCitizenOfCityId(player);
+        return id > 0 ? Integer.toString(id) : null;
+    }
+    // Reports the GCW points and factional presence the character earned since its last report.
+    // The first report only records the starting totals, so earlier GCW history is not counted.
+    public static void syncPlayer(obj_id player, int faction) throws InterruptedException
+    {
+        if (!isIdValid(player) || !isPlayer(player))
+        {
+            return;
+        }
+        long lifetime = pvpGetLifetimeGcwPoints(player);
+        int presence = getIntObjVar(player, PLAYER_PRESENCE_TOTAL);
+        boolean hasBase = hasObjVar(player, PLAYER_LIFETIME_BASE);
+        long lifetimeBase = hasBase ? utils.stringToLong(getStringObjVar(player, PLAYER_LIFETIME_BASE)) : lifetime;
+        int presenceBase = hasObjVar(player, PLAYER_PRESENCE_BASE) ? getIntObjVar(player, PLAYER_PRESENCE_BASE) : presence;
+        setObjVar(player, PLAYER_LIFETIME_BASE, Long.toString(lifetime));
+        setObjVar(player, PLAYER_PRESENCE_BASE, presence);
+        long earned = Math.max(0, lifetime - lifetimeBase) + Math.max(0, presence - presenceBase);
+        int period = getCurrentPeriod();
+        if (period < 1 || (faction != FACTION_HASH_IMPERIAL && faction != FACTION_HASH_REBEL))
+        {
+            return;
+        }
+        dictionary params = new dictionary();
+        params.put("player", player);
+        params.put("name", getName(player));
+        params.put("imperial", faction == FACTION_HASH_IMPERIAL);
+        params.put("points", (int)Math.min(Integer.MAX_VALUE, earned));
+        params.put("guildId", getContributingGuild(player, faction));
+        params.put("cityId", getContributingCity(player, faction));
+        if (earned > 0)
+        {
+            messageTo(getMaster(), HANDLER_SCORE, params, 0, false);
+        }
+    }
+    public static int getContributingGuild(obj_id player, int faction) throws InterruptedException
+    {
+        return getGuildId(player);
+    }
+    public static int getContributingCity(obj_id player, int faction) throws InterruptedException
+    {
+        return getCitizenOfCityId(player);
+    }
+    // The master closes any ended period before calling this, so points land in the current week.
+    public static void recordScore(obj_id master, dictionary params) throws InterruptedException
+    {
+        boolean imperial = params.getBoolean("imperial");
+        int points = params.getInt("points");
+        obj_id player = params.getObjId("player");
+        if (!isIdValid(player) || points <= 0)
+        {
+            return;
+        }
+        addScore(master, getBoard(imperial, 0), player.toString(), params.getString("name"), points);
+        int guildId = params.getInt("guildId");
+        if (guildId > 0)
+        {
+            addScore(master, getBoard(imperial, 1), Integer.toString(guildId), guildGetName(guildId), points);
+        }
+        int cityId = params.getInt("cityId");
+        if (cityId > 0)
+        {
+            addScore(master, getBoard(imperial, 2), Integer.toString(cityId), cityGetName(cityId), points);
+        }
     }
 }

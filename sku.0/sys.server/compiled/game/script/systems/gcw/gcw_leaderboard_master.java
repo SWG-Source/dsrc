@@ -29,6 +29,25 @@ public class gcw_leaderboard_master extends script.base_script
         armPeriodEnd(self);
         return SCRIPT_CONTINUE;
     }
+    public int handleGcwLeaderboardScore(obj_id self, dictionary params) throws InterruptedException
+    {
+        closePeriods(self);
+        gcw_leaderboard.recordScore(self, params);
+        return SCRIPT_CONTINUE;
+    }
+    public int handleGcwLeaderboardRequest(obj_id self, dictionary params) throws InterruptedException
+    {
+        closePeriods(self);
+        obj_id player = params.getObjId("player");
+        if (!isIdValid(player))
+        {
+            return SCRIPT_CONTINUE;
+        }
+        dictionary d = gcw_leaderboard.buildDisplay(self, params.getInt("board"), params.getInt("slot"), params.getString("ownId"));
+        d.put("title", params.getString("title"));
+        messageTo(player, gcw_leaderboard.HANDLER_DISPLAY, d, 0, false);
+        return SCRIPT_CONTINUE;
+    }
     public void armPeriodEnd(obj_id self) throws InterruptedException
     {
         if (!hasMessageTo(self, gcw_leaderboard.HANDLER_PERIOD_END))
