@@ -518,8 +518,19 @@ public class atmospheric_flight extends script.base_script
             return false;
         }
 
+        return isStationaryForLaunch(player);
+    }
+
+    private static boolean isStationaryForLaunch(obj_id player) throws InterruptedException
+    {
         int locomotion = getLocomotion(player);
-        return locomotion != LOCOMOTION_WALKING && locomotion != LOCOMOTION_RUNNING;
+        if (locomotion < 0 || locomotion == LOCOMOTION_WALKING || locomotion == LOCOMOTION_RUNNING)
+        {
+            return false;
+        }
+
+        // The swimming state also covers treading water.
+        return getState(player, STATE_SWIMMING) != 1 || getMovementSpeed(player) == 0.0f;
     }
 
     private static boolean isPobLandingInterlockActive(obj_id ship) throws InterruptedException
@@ -687,6 +698,11 @@ public class atmospheric_flight extends script.base_script
             if (!features.isSpaceEdition(passenger))
             {
                 logPobPassengerRejected(player, passenger, ship, "NO_SPACE_EXPANSION");
+                continue;
+            }
+            if (!isStationaryForLaunch(passenger))
+            {
+                logPobPassengerRejected(player, passenger, ship, "NOT_STATIONARY");
                 continue;
             }
             accepted.add(passenger);
