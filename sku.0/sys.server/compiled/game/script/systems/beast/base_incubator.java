@@ -1109,6 +1109,8 @@ public class base_incubator extends script.base_script
                 CustomerServiceLog("BeastIncubator: ", "player " + getFirstName(player) + "(" + player + ") mutation chance was larger than cap, so we are setting it to cap of " + incubator.MUTATION_MAX_INCREASE);
                 mutationChance = incubator.MUTATION_MAX_INCREASE;
             }
+            mutationChance *= incubator.MUTATION_CHANCE_MULTIPLIER;
+            CustomerServiceLog("BeastIncubator: ", "player " + getFirstName(player) + "(" + player + ") mutation chance after the x" + incubator.MUTATION_CHANCE_MULTIPLIER + " multiplier is " + mutationChance);
             incubator.blog("INCUBATOR", "session(" + sessionNumber + ") MutationChance is: " + mutationChance + " = Math.round(" + enzymeBonus + " + " + dnaBonus + " + " + mutagenBonus + " + " + incubatorBonus + " + " + exoticMutationBonus + ")");
             int chance = rand(1, 100);
             if (isGod(player))

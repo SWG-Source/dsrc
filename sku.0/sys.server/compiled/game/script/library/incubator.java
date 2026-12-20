@@ -38,6 +38,9 @@ public class incubator extends script.base_script
     public static final float MUTATION_BONUS_INCUBATOR = 3.5f;
     public static final float MUTATION_BONUS_MUTAGEN = 4.5f;
     public static final float BASE_MUTATION_CHANCE = 2.0f;
+    // Hotfix 21.6 (GU-21.6-034): beast mutation chances are five times higher. Applied to the capped
+    // chance so that the 18% ceiling becomes 90%.
+    public static final int MUTATION_CHANCE_MULTIPLIER = 5;
     public static final int MUTATION_PALETTE_LENGTH = 20;
     public static final int GUI_TIME_TO_REFRESH = 10800;
     public static final float TEMP_SCALE_CONVERSION_TO_PERCENT = 0.1f;
