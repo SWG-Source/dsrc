@@ -2040,7 +2040,7 @@ expertise_me_strength_1	expertise																					strength_modified=10			0
 expertise_me_strength_2	expertise_me_strength_1																					strength_modified=10			0	
 expertise_me_strength_3	expertise_me_strength_2																					strength_modified=10			0	
 expertise_me_strength_4	expertise_me_strength_3																					strength_modified=20			0	
-expertise_me_enhance_strength_1	expertise_me_strength_4									expertise_me_strength_4											me_enhance_strength_1				0	
+expertise_me_enhance_strength_1	expertise																				me_enhance_strength_1				0	
 expertise_me_carbine_damage_1	expertise																					expertise_damage_weapon_1=2,expertise_damage_weapon_2=2			0	
 expertise_me_carbine_damage_2	expertise_me_carbine_damage_1																					expertise_damage_weapon_1=2,expertise_damage_weapon_2=2			0	
 expertise_me_carbine_damage_3	expertise_me_carbine_damage_2																					expertise_damage_weapon_1=3,expertise_damage_weapon_2=3			0	
@@ -2054,7 +2054,7 @@ expertise_me_agility_1	expertise																					agility_modified=10			0
 expertise_me_agility_2	expertise_me_agility_1																					agility_modified=10			0	
 expertise_me_agility_3	expertise_me_agility_2																					agility_modified=10			0	
 expertise_me_agility_4	expertise_me_agility_3																					agility_modified=20			0	
-expertise_me_enhance_agility_1	expertise_me_agility_4									expertise_me_agility_4											me_enhance_agility_1				0	
+expertise_me_enhance_agility_1	expertise																				me_enhance_agility_1				0	
 expertise_me_unarmed_damage_1	expertise																					expertise_damage_melee=3			0	
 expertise_me_unarmed_damage_2	expertise_me_unarmed_damage_1																					expertise_damage_melee=3			0	
 expertise_me_unarmed_damage_3	expertise_me_unarmed_damage_2																					expertise_damage_melee=4			0	
@@ -2067,22 +2067,22 @@ expertise_me_cranial_smash_1	expertise_me_unarmed_crit_3									expertise_me_un
 expertise_me_agro_healing_1	expertise																					expertise_agro_healing=10			0	
 expertise_me_agro_healing_2	expertise_me_agro_healing_1																					expertise_agro_healing=20			0	
 expertise_me_agro_healing_3	expertise_me_agro_healing_2																					expertise_agro_healing=20			0	
-expertise_me_evasion_1	expertise_me_agro_healing_3									expertise_me_agro_healing_3											me_evasion_1				0	
+expertise_me_evasion_1	expertise																				me_evasion_1				0	
 expertise_me_precision_1	expertise																					precision_modified=10			0	
 expertise_me_precision_2	expertise_me_precision_1																					precision_modified=10			0	
 expertise_me_precision_3	expertise_me_precision_2																					precision_modified=10			0	
 expertise_me_precision_4	expertise_me_precision_3																					precision_modified=20			0	
-expertise_me_enhance_precision_1	expertise_me_precision_4									expertise_me_precision_4											me_enhance_precision_1				0	
-expertise_me_kinetic_armor_1	expertise																					expertise_innate_protection_kinetic=150,expertise_innate_protection_all=75			0	
+expertise_me_enhance_precision_1	expertise																				me_enhance_precision_1				0	
+expertise_me_kinetic_armor_1	expertise_me_energy_armor_4									expertise_me_energy_armor_4												expertise_innate_protection_kinetic=150,expertise_innate_protection_all=75			0	
 expertise_me_kinetic_armor_2	expertise_me_kinetic_armor_1																					expertise_innate_protection_kinetic=150,expertise_innate_protection_all=75			0	
 expertise_me_kinetic_armor_3	expertise_me_kinetic_armor_2																					expertise_innate_protection_kinetic=150,expertise_innate_protection_all=75			0	
 expertise_me_kinetic_armor_4	expertise_me_kinetic_armor_3																					expertise_innate_protection_kinetic=150,expertise_innate_protection_all=75			0	
-expertise_me_enhance_block_1	expertise_me_kinetic_armor_4									expertise_me_kinetic_armor_4											me_enhance_block_1				0	
+expertise_me_enhance_block_1	expertise																				me_enhance_block_1				0	
 expertise_me_energy_armor_1	expertise																					expertise_innate_protection_energy=150,expertise_innate_protection_all=75			0	
 expertise_me_energy_armor_2	expertise_me_energy_armor_1																					expertise_innate_protection_energy=150,expertise_innate_protection_all=75			0	
 expertise_me_energy_armor_3	expertise_me_energy_armor_2																					expertise_innate_protection_energy=150,expertise_innate_protection_all=75			0	
 expertise_me_energy_armor_4	expertise_me_energy_armor_3																					expertise_innate_protection_energy=150,expertise_innate_protection_all=75			0	
-expertise_me_enhance_dodge_1	expertise_me_energy_armor_4									expertise_me_energy_armor_4											me_enhance_dodge_1				0	
+expertise_me_enhance_dodge_1	expertise																				me_enhance_dodge_1				0	
 expertise_co_remote_detonator_1	expertise																				co_remote_detonator_1				0	
 expertise_co_suppressing_fire_1	expertise																				co_suppressing_fire				0	
 expertise_co_powered_armor_1	expertise																					expertise_innate_protection_all=250			0	

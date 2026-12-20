@@ -460,7 +460,7 @@ expertise_me_strength_1	16	1	1	1			medic
 expertise_me_strength_2	16	1	1	2			medic
 expertise_me_strength_3	16	1	1	3			medic
 expertise_me_strength_4	16	1	1	4			medic
-expertise_me_enhance_strength_1	16	1	2	1			medic
+expertise_me_enhance_strength_1	16	2	2	1			medic
 expertise_me_carbine_damage_1	16	2	1	1			medic
 expertise_me_carbine_damage_2	16	2	1	2			medic
 expertise_me_carbine_damage_3	16	2	1	3			medic
@@ -474,7 +474,7 @@ expertise_me_agility_1	16	1	3	1			medic
 expertise_me_agility_2	16	1	3	2			medic
 expertise_me_agility_3	16	1	3	3			medic
 expertise_me_agility_4	16	1	3	4			medic
-expertise_me_enhance_agility_1	16	1	5	1			medic
+expertise_me_enhance_agility_1	16	2	5	1			medic
 expertise_me_unarmed_damage_1	16	2	3	1			medic
 expertise_me_unarmed_damage_2	16	2	3	2			medic
 expertise_me_unarmed_damage_3	16	2	3	3			medic
@@ -492,11 +492,11 @@ expertise_me_precision_1	16	1	6	1			medic
 expertise_me_precision_2	16	1	6	2			medic
 expertise_me_precision_3	16	1	6	3			medic
 expertise_me_precision_4	16	1	6	4			medic
-expertise_me_enhance_precision_1	16	1	7	1			medic
-expertise_me_kinetic_armor_1	16	2	5	1			medic
-expertise_me_kinetic_armor_2	16	2	5	2			medic
-expertise_me_kinetic_armor_3	16	2	5	3			medic
-expertise_me_kinetic_armor_4	16	2	5	4			medic
+expertise_me_enhance_precision_1	16	2	6	1			medic
+expertise_me_kinetic_armor_1	16	3	7	1			medic
+expertise_me_kinetic_armor_2	16	3	7	2			medic
+expertise_me_kinetic_armor_3	16	3	7	3			medic
+expertise_me_kinetic_armor_4	16	3	7	4			medic
 expertise_me_enhance_block_1	16	5	5	1			medic
 expertise_me_energy_armor_1	16	2	7	1			medic
 expertise_me_energy_armor_2	16	2	7	2			medic
