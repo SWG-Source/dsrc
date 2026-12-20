@@ -76,6 +76,12 @@ public class angler extends script.base_script
         return SCRIPT_CONTINUE;
     }
 
+    public int handleFishingLeaderboardWin(obj_id self, dictionary params) throws InterruptedException
+    {
+        fishing_leaderboard.creditFirstPlace(self, params);
+        return SCRIPT_CONTINUE;
+    }
+
     public int handleElusiveList(obj_id self, dictionary params) throws InterruptedException
     {
         fishing.showElusiveFishLeaderboard(self, params);

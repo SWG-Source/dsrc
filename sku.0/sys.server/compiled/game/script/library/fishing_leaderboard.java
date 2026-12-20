@@ -234,6 +234,7 @@ public class fishing_leaderboard extends script.base_script
         {
             if (isTracking(master))
             {
+                awardFirstPlace(master, end);
                 closePeriod(master, end);
             }
             removeObjVar(master, ROOT + PLAYER);
@@ -270,6 +271,80 @@ public class fishing_leaderboard extends script.base_script
                 scores[i] = getScore(master, board, ids[i]);
             }
             savePeriod(master, PREVIOUS + "1." + board, ids, names, scores);
+        }
+    }
+
+    /**
+     * Credit first place on each board. A winning guild or city credits each member or citizen
+     * who was eligible and caught a non-collection fish that period. Equal top scores all count.
+     * Other places wait for the size of the winners list, which the notes do not give.
+     */
+    private static void awardFirstPlace(obj_id master, int end) throws InterruptedException
+    {
+        for (String board : BOARDS)
+        {
+            String[] ids = getStandings(master, board);
+            if (ids.length == 0)
+            {
+                continue;
+            }
+            float top = getScore(master, board, ids[0]);
+            for (String id : ids)
+            {
+                if (getScore(master, board, id) < top)
+                {
+                    break;
+                }
+                obj_id[] recipients = board.equals(PLAYER)
+                        ? new obj_id[] {utils.stringToObjId(id)}
+                        : getObjIdArrayObjVar(master, ROOT + board + "." + id + ".credit");
+                if (recipients == null)
+                {
+                    continue;
+                }
+                dictionary award = new dictionary();
+                award.put("board", board);
+                award.put("end", end);
+                award.put("galaxy", getClusterName());
+                for (obj_id recipient : recipients)
+                {
+                    if (isIdValid(recipient))
+                    {
+                        messageTo(recipient, "handleFishingLeaderboardWin", award, 0, true);
+                    }
+                }
+            }
+        }
+    }
+
+    // Runs on the angler. Hobbies counters and badges for a first place on one board.
+    public static void creditFirstPlace(obj_id player, dictionary award) throws InterruptedException
+    {
+        String board = award.getString("board");
+        int end = award.getInt("end");
+        String once = "fishing.lb_award." + board;
+        if (!getClusterName().equals(award.getString("galaxy")) || getIntObjVar(player, once) >= end)
+        {
+            return;
+        }
+        setObjVar(player, once, end);
+        String counter = board.equals(PLAYER) ? "fishing_leaderboard_win" : "fishing_leaderboard_" + board + "_win";
+        String badgeName = board.equals(PLAYER) ? "bdg_fishing_leaderboard_winner" : "bdg_fishing_leaderboard_" + board + "_winner";
+        modifyCollectionSlotValue(player, counter + "_total", 1);
+        modifyCollectionSlotValue(player, counter + "_rank1", 1);
+        if (!badge.hasBadge(player, badgeName + "_rank1"))
+        {
+            badge.grantBadge(player, badgeName + "_rank1");
+        }
+        // Appearance badges at 1, 5, 10, 15 and so on through 100.
+        long total = getCollectionSlotValue(player, counter + "_total");
+        if (total == 1 || (total % 5 == 0 && total <= 100))
+        {
+            String step = badgeName + "_" + total + "x";
+            if (!badge.hasBadge(player, step))
+            {
+                badge.grantBadge(player, step);
+            }
         }
     }
 
