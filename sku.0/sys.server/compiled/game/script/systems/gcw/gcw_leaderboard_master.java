@@ -66,5 +66,6 @@ public class gcw_leaderboard_master extends script.base_script
     // The winners of the period that ended are the leading entries of each board in "ended".
     public void handlePeriodResults(obj_id self, dictionary ended) throws InterruptedException
     {
+        gcw_leaderboard.sendPlayerWinners(ended);
     }
 }

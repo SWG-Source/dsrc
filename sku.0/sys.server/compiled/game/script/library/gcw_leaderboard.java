@@ -417,6 +417,7 @@ public class gcw_leaderboard extends script.base_script
         {
             return;
         }
+        expireCurrentWinner(player);
         long lifetime = pvpGetLifetimeGcwPoints(player);
         int presence = getIntObjVar(player, PLAYER_PRESENCE_TOTAL);
         boolean hasBase = hasObjVar(player, PLAYER_LIFETIME_BASE);
@@ -509,6 +510,91 @@ public class gcw_leaderboard extends script.base_script
         if (cityId > 0)
         {
             addScore(master, getBoard(imperial, 2), Integer.toString(cityId), cityGetName(cityId), points);
+        }
+    }
+    // Winners list sizes: the top 10 characters and the top 5 guilds and cities of each faction (SWG
+    // Wiki capture of 21 Mar 2011; the client's collection rows count wins by place 1-10 for
+    // characters and 1-5 for guilds and cities).
+    public static final int PLAYER_WINNERS = 10;
+    public static final String HANDLER_PLAYER_WINNER = "handleGcwLeaderboardPlayerWinner";
+    public static final String PLAYER_REIGN = PLAYER_ROOT + ".winnerPeriod.";
+    public static String factionName(boolean imperial) throws InterruptedException
+    {
+        return imperial ? "imperial" : "rebel";
+    }
+    // Sends each character on a faction's winners list its result; the message waits for offline characters.
+    public static void sendPlayerWinners(dictionary ended) throws InterruptedException
+    {
+        int period = ended.getInt("period");
+        for (int board = BOARD_PLAYER_IMPERIAL; board <= BOARD_PLAYER_REBEL; ++board)
+        {
+            String[] ids = ended.getStringArray("ids" + board);
+            if (ids == null)
+            {
+                continue;
+            }
+            for (int i = 0; i < ids.length && i < PLAYER_WINNERS; ++i)
+            {
+                obj_id player = obj_id.getObjId(Long.parseLong(ids[i]));
+                dictionary params = new dictionary();
+                params.put("imperial", isImperialBoard(board));
+                params.put("place", i + 1);
+                params.put("period", period);
+                messageTo(player, HANDLER_PLAYER_WINNER, params, 0, true);
+                CustomerServiceLog("gcw_leaderboard", "Period " + period + " " + factionName(isImperialBoard(board)) + " character winner place " + (i + 1) + ": " + ids[i]);
+            }
+        }
+    }
+    // GU17.6 titles: the "Current Winner" slot (title Reigning Alliance Hero / Reigning Imperial
+    // Champion) for the latest winners list, the 1st place badge (Elite ...), and the
+    // Decorated ... badges at 1, 5, 10, 15 ... wins (rows exist through 100).
+    public static void awardPlayerWinner(obj_id player, dictionary params) throws InterruptedException
+    {
+        boolean imperial = params.getBoolean("imperial");
+        int place = params.getInt("place");
+        int period = params.getInt("period");
+        String faction = factionName(imperial);
+        if (getIntObjVar(player, PLAYER_REIGN + faction) >= period)
+        {
+            return;
+        }
+        setObjVar(player, PLAYER_REIGN + faction, period);
+        String current = "gcw_leaderboard_" + faction + "_current_winner";
+        if (!hasCompletedCollectionSlot(player, current))
+        {
+            modifyCollectionSlotValue(player, current, 1);
+        }
+        if (place == 1)
+        {
+            badge.grantBadge(player, "bdg_gcw_leaderboard_" + faction + "_winner_rank1");
+        }
+        String total = "gcw_leaderboard_" + faction + "_win_total";
+        modifyCollectionSlotValue(player, total, 1);
+        grantCountBadge(player, "bdg_gcw_leaderboard_" + faction + "_winner_", getCollectionSlotValue(player, total));
+    }
+    public static void grantCountBadge(obj_id player, String prefix, long count) throws InterruptedException
+    {
+        if (count == 1 || (count > 0 && count % 5 == 0))
+        {
+            String name = prefix + count + "x";
+            if (getCollectionSlotInfo(name) != null)
+            {
+                badge.grantBadge(player, name);
+            }
+        }
+    }
+    // The Current Winner slot is removed once the character misses the next winners list.
+    public static void expireCurrentWinner(obj_id player) throws InterruptedException
+    {
+        int latestEnded = getCurrentPeriod() - 1;
+        for (int i = 0; i < 2; ++i)
+        {
+            String faction = factionName(i == 0);
+            String current = "gcw_leaderboard_" + faction + "_current_winner";
+            if (hasCompletedCollectionSlot(player, current) && getIntObjVar(player, PLAYER_REIGN + faction) < latestEnded)
+            {
+                modifyCollectionSlotValue(player, current, -1);
+            }
         }
     }
 }

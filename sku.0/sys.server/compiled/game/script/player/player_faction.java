@@ -116,6 +116,11 @@ public class player_faction extends script.base_script
         }
         return SCRIPT_CONTINUE;
     }
+    public int handleGcwLeaderboardPlayerWinner(obj_id self, dictionary params) throws InterruptedException
+    {
+        gcw_leaderboard.awardPlayerWinner(self, params);
+        return SCRIPT_CONTINUE;
+    }
     public int handleGcwLeaderboardDisplay(obj_id self, dictionary params) throws InterruptedException
     {
         int count = params.getInt("count");
