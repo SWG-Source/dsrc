@@ -73,9 +73,12 @@ public class tcg_bespin_lights extends script.base_script
             return;
         }
         attachScript(newLight, "systems.tcg.tcg_bespin_lights");
+        // GU20.1: keep the combine examine entry and a used piece's state across the swap.
+        attachScript(newLight, "systems.tcg.tcg_combine_tcg_items_generic");
+        String combineState = hasObjVar(self, "combine") ? getStringObjVar(self, "combine") : "true";
         setObjVar(newLight, "status", position);
         setObjVar(newLight, "type", type);
-        setObjVar(newLight, "combine", "true");
+        setObjVar(newLight, "combine", combineState);
         setObjVar(newLight, "tcg.combineItemTemplatePattern", "object/tangible/tcg/series8/combine_decorative_");
         setObjVar(newLight, "tcg.setName", "set8_cloud_house");
         float[] orientation = getQuaternion(self);
