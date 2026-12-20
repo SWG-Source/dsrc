@@ -2584,6 +2584,8 @@ item_storage_increase_05_03			int:increaseAmount=100
 item_storage_increase_05_04			int:increaseAmount=200								
 col_gulginaw_feather_02_01			string:collection.slotName=col_feather:gulginaw_feather_01								
 eow_scavenger_collection_bag
+item_eow_imperial_data_disk_3
+item_eow_rebel_data_disk_3
 col_kai_tok_feather_02_01			string:collection.slotName=col_feather:kai_tok_feather_01								
 col_mantigrue_feather_02_01			string:collection.slotName=col_feather:manitgrue_feather_01								
 col_peko_peko_feather_02_01			string:collection.slotName=col_feather:peko_peko_feather_01								

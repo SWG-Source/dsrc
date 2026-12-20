@@ -2,7 +2,9 @@ package script.conversation;
 
 import script.*;
 import script.library.ai_lib;
+import script.library.badge;
 import script.library.holiday;
+import script.library.static_item;
 import script.library.utils;
 
 // Reprogrammed Scavenger Droid (creature key scavenger_collection_droid): Jabba's end-of-war
@@ -29,7 +31,15 @@ public class scavenger_collection_droid extends script.base_script
     public static final int BRANCH_FIRST = 1;
     public static final int BRANCH_EXPLAIN = 2;
     public static final int BRANCH_RETURNING = 3;
+    public static final int BRANCH_BAG = 4;
+    public static final int BRANCH_CONFIRM_REBEL_DISK = 5;
+    public static final int BRANCH_CONFIRM_IMPERIAL_DISK = 6;
     public static final int BRANCH_CLUE = 10;
+    // The collection's faction is the opposite of the disk's (collection_d eow_imperial_3 and eow_rebel_3).
+    public static final String REBEL_DISK_3 = "item_eow_rebel_data_disk_3";
+    public static final String IMPERIAL_DISK_3 = "item_eow_imperial_data_disk_3";
+    public static final String REBEL_DISK_BADGE = "eow_imperial_3";
+    public static final String IMPERIAL_DISK_BADGE = "eow_rebel_3";
     // The repeatable clue list: each droid line and the player's reply that asks for the next one.
     public static final String[][] CLUES =
     {
@@ -37,7 +47,9 @@ public class scavenger_collection_droid extends script.base_script
         {"s_66", "s_69"},
         {"s_71", "s_73"},
         {"s_75", "s_77"},
-        {"s_79", null}
+        {"s_79", "s_81"},
+        {"s_83", "s_82"},
+        {"s_84", null}
     };
     public int OnInitialize(obj_id self) throws InterruptedException
     {
@@ -100,6 +112,30 @@ public class scavenger_collection_droid extends script.base_script
         utils.removeScriptVar(player, BRANCH);
         npcEndConversationWithMessage(player, new string_id(c_stringFile, message));
     }
+    // Trade one Bag of Scavenged Parts for the chosen disk #3 and its Scavenger Hunter badge.
+    // Nothing is taken unless the holiday is still running and the disk was created.
+    public boolean tradeBagForDisk(obj_id player, boolean rebelDisk) throws InterruptedException
+    {
+        if (!holiday.isEndgameActive())
+        {
+            return false;
+        }
+        obj_id bag = utils.getStaticItemInInventory(player, HUNT_BAG);
+        obj_id inventory = utils.getInventoryContainer(player);
+        if (!isIdValid(bag) || !isIdValid(inventory))
+        {
+            return false;
+        }
+        obj_id disk = static_item.createNewItemFunction(rebelDisk ? REBEL_DISK_3 : IMPERIAL_DISK_3, inventory);
+        if (!isIdValid(disk))
+        {
+            return false;
+        }
+        destroyObject(bag);
+        badge.grantBadge(player, rebelDisk ? REBEL_DISK_BADGE : IMPERIAL_DISK_BADGE);
+        CustomerServiceLog("eow_scavenger_hunt", "Player " + getFirstName(player) + "(" + player + ") traded a Bag of Scavenged Parts for " + (rebelDisk ? REBEL_DISK_3 : IMPERIAL_DISK_3) + " (" + disk + ")");
+        return true;
+    }
     public void giveClue(obj_id player, int clue) throws InterruptedException
     {
         String[] line = CLUES[clue];
@@ -116,6 +152,12 @@ public class scavenger_collection_droid extends script.base_script
         if (ai_lib.isInCombat(npc) || ai_lib.isInCombat(player) || !holiday.isEndgameActive())
         {
             return SCRIPT_OVERRIDE;
+        }
+        if (isIdValid(utils.getStaticItemInInventory(player, HUNT_BAG)))
+        {
+            utils.setScriptVar(player, BRANCH, BRANCH_BAG);
+            npcStartConversation(player, npc, CONVO, new string_id(c_stringFile, "s_6"), responses("s_8", "s_12", "s_18"));
+            return SCRIPT_CONTINUE;
         }
         if (isReturningHunter(player))
         {
@@ -153,6 +195,31 @@ public class scavenger_collection_droid extends script.base_script
         if ((branchId == BRANCH_EXPLAIN && id.equals("s_57")) || (branchId == BRANCH_RETURNING && id.equals("s_45")))
         {
             giveClue(player, 0);
+            return SCRIPT_CONTINUE;
+        }
+        if (branchId == BRANCH_BAG && id.equals("s_8"))
+        {
+            speak(player, "s_10", BRANCH_CONFIRM_REBEL_DISK, "s_19", "s_18");
+            return SCRIPT_CONTINUE;
+        }
+        if (branchId == BRANCH_BAG && id.equals("s_12"))
+        {
+            speak(player, "s_14", BRANCH_CONFIRM_IMPERIAL_DISK, "s_20", "s_18");
+            return SCRIPT_CONTINUE;
+        }
+        if ((branchId == BRANCH_BAG || branchId == BRANCH_CONFIRM_REBEL_DISK || branchId == BRANCH_CONFIRM_IMPERIAL_DISK) && id.equals("s_18"))
+        {
+            end(player, "s_24");
+            return SCRIPT_CONTINUE;
+        }
+        if (branchId == BRANCH_CONFIRM_REBEL_DISK && id.equals("s_19") && tradeBagForDisk(player, true))
+        {
+            end(player, "s_21");
+            return SCRIPT_CONTINUE;
+        }
+        if (branchId == BRANCH_CONFIRM_IMPERIAL_DISK && id.equals("s_20") && tradeBagForDisk(player, false))
+        {
+            end(player, "s_22");
             return SCRIPT_CONTINUE;
         }
         if (branchId == BRANCH_RETURNING && id.equals("s_47"))
