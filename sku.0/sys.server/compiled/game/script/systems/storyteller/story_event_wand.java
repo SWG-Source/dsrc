@@ -22,6 +22,19 @@ public class story_event_wand extends script.base_script
         return SCRIPT_CONTINUE;
     }
 
+    public int OnGetAttributes(obj_id self, obj_id player, String[] names, String[] attribs) throws InterruptedException
+    {
+        // A device granted with a count, such as the 2011 Life Day gift's 10, shows it as Amount.
+        int idx = utils.getValidAttributeIndex(names);
+        int count = getCount(self);
+        if (idx != -1 && count > 0)
+        {
+            names[idx] = "num_in_stack";
+            attribs[idx] = Integer.toString(count);
+        }
+        return SCRIPT_CONTINUE;
+    }
+
     private String availableTreeSlot(obj_id player) throws InterruptedException
     {
         // In all-years mode use the first available year, retaining each character's other claim.

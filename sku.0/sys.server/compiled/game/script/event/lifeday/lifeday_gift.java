@@ -123,7 +123,15 @@ public class lifeday_gift extends script.base_script
             {
                 HashSet theSet = new HashSet();
                 for (String itemName : itemNames) {
-                    theSet.add(static_item.createNewItemFunction(itemName, pInv));
+                    // An entry may carry a count, as in item_name:10.
+                    int charges = 0;
+                    int countIdx = itemName.indexOf(':');
+                    if (countIdx > 0)
+                    {
+                        charges = utils.stringToInt(itemName.substring(countIdx + 1));
+                        itemName = itemName.substring(0, countIdx);
+                    }
+                    theSet.add(static_item.createNewItemFunction(itemName, pInv, Math.max(0, charges)));
                 }
                 obj_id[] gift = new obj_id[theSet.size()];
                 theSet.toArray(gift);
