@@ -10745,6 +10745,7 @@ public class base_player extends script.base_script
             }
             if (getDistance(getLocation(self), creatureLoc) <= xp.MAX_DISTANCE)
             {
+                gcw.grantStrikeTeamLeaderCredit(self, params.getString(gcw.STRIKE_TEAM_LEADER_CREDIT_PARAM));
                 badge.checkForCombatTargetBadge(self, creatureName);
                 String[] slotNames = getAllCollectionSlotsInCategory("kill_" + creatureName);
                 if (slotNames == null || slotNames.length <= 0)

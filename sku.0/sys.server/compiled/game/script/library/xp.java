@@ -933,6 +933,10 @@ public class xp extends script.base_script
             params.put("col_faction", dataTableGetString(CREATURES_TABLE, creatureName, "col_faction"));
         params.put("difficultyClass", dataTableGetInt(CREATURES_TABLE, creatureName, "difficultyClass"));
         params.put("target", target);
+        if (hasObjVar(target, gcw.STRIKE_TEAM_LEADER))
+        {
+            params.put(gcw.STRIKE_TEAM_LEADER_CREDIT_PARAM, getStringObjVar(target, gcw.STRIKE_TEAM_FACTION));
+        }
         if (hasObjVar(target, "quest_spawner.spawned_by"))
         {
             params.put("spawnedBy", getObjIdObjVar(target, "quest_spawner.spawned_by"));

@@ -3247,6 +3247,44 @@ public class gcw extends script.base_script
         }
         return null;
     }
+    // SWG-788: with the endgame holiday on, killing a strike team leader credits the opposing end-of-war badge through the
+    // existing kill_eow_*_shuttle_officer collection category. Leaders do not use the eow_*_shuttle_officer creature names, so
+    // the ungated automatic kill credit in base_player never fires for them and this is the only path.
+    public static final String STRIKE_TEAM_LEADER_KILL_CATEGORY_IMPERIAL = "kill_eow_imperial_shuttle_officer";
+    public static final String STRIKE_TEAM_LEADER_KILL_CATEGORY_REBEL = "kill_eow_rebel_shuttle_officer";
+    public static final String STRIKE_TEAM_LEADER_CREDIT_PARAM = "strikeTeamLeaderFaction";
+    public static String getStrikeTeamLeaderKillCategory(String strikeFaction) throws InterruptedException
+    {
+        if ("imperial".equals(strikeFaction))
+        {
+            return STRIKE_TEAM_LEADER_KILL_CATEGORY_IMPERIAL;
+        }
+        if ("rebel".equals(strikeFaction))
+        {
+            return STRIKE_TEAM_LEADER_KILL_CATEGORY_REBEL;
+        }
+        return null;
+    }
+    public static void grantStrikeTeamLeaderCredit(obj_id player, String strikeFaction) throws InterruptedException
+    {
+        String category = getStrikeTeamLeaderKillCategory(strikeFaction);
+        if (category == null || !holiday.isEndgameActive())
+        {
+            return;
+        }
+        String[] slotNames = getAllCollectionSlotsInCategory(category);
+        if (slotNames == null)
+        {
+            return;
+        }
+        for (String slotName : slotNames)
+        {
+            if (!hasCompletedCollectionSlot(player, slotName))
+            {
+                modifyCollectionSlotValue(player, slotName, 1);
+            }
+        }
+    }
     public static void checkForStrikeTeam(obj_id player, obj_id missionData) throws InterruptedException
     {
         if (!isIdValid(player) || !isIdValid(missionData) || utils.hasScriptVar(player, STRIKE_TEAM_PENDING))
