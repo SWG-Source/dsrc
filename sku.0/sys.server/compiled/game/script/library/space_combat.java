@@ -3469,10 +3469,7 @@ public class space_combat extends script.base_script
             String defenderChassis = getShipChassisType(objDefender);
             if (defenderChassis.startsWith("player_gunship"))
             {
-                if (!isMissile)
-                {
-                    fltDamage = fltDamage * GUNSHIP_PVP_MULTIPLIER;
-                }
+                fltDamage = fltDamage * GUNSHIP_PVP_MULTIPLIER;
             }
             else if (space_utils.isShipWithInterior(objDefender))
             {
