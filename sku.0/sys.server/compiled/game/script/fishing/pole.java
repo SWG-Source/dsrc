@@ -35,8 +35,6 @@ public class pole extends script.base_script
         menu_info_types.SERVER_MENU37, menu_info_types.SERVER_MENU38, menu_info_types.SERVER_MENU39
     };
     // SERVER_MENU47-50 are reserved for no-trade removal and the Galactic Reserve.
-    private static final int MY_GUILD = menu_info_types.SERVER_MENU41;
-    private static final int MY_CITY = menu_info_types.SERVER_MENU42;
     private int syntheticDiscardAction(obj_id bait) throws InterruptedException
     {
         if (!minigame.isSyntheticBait(bait) || !hasObjVar(bait, minigame.VAR_FISHING_BAIT_STATUS))
@@ -116,14 +114,6 @@ public class pole extends script.base_script
         {
             mi.addSubMenu(leaderboard, LEADERBOARD_VIEWS[i], new string_id(STF_FISH, fishing_leaderboard.VIEWS[i][0]));
         }
-        if (getGuildId(player) > 0)
-        {
-            mi.addSubMenu(leaderboard, MY_GUILD, new string_id(STF_FISH, fishing_leaderboard.MY_GUILD));
-        }
-        if (getCitizenOfCityId(player) > 0)
-        {
-            mi.addSubMenu(leaderboard, MY_CITY, new string_id(STF_FISH, fishing_leaderboard.MY_CITY));
-        }
         return SCRIPT_CONTINUE;
     }
     public int OnObjectMenuSelect(obj_id self, obj_id player, int item) throws InterruptedException
@@ -197,16 +187,8 @@ public class pole extends script.base_script
             if (item == LEADERBOARD_VIEWS[i])
             {
                 String[] view = fishing_leaderboard.VIEWS[i];
-                fishing_leaderboard.requestView(player, view[0], view[1], utils.stringToInt(view[2]), 0);
+                fishing_leaderboard.requestView(player, view[0], view[1], utils.stringToInt(view[2]));
             }
-        }
-        if (item == MY_GUILD && getGuildId(player) > 0)
-        {
-            fishing_leaderboard.requestView(player, fishing_leaderboard.MY_GUILD, fishing_leaderboard.GUILD, 0, getGuildId(player));
-        }
-        else if (item == MY_CITY && getCitizenOfCityId(player) > 0)
-        {
-            fishing_leaderboard.requestView(player, fishing_leaderboard.MY_CITY, fishing_leaderboard.CITY, 0, getCitizenOfCityId(player));
         }
         if(item == menu_info_types.SERVER_MENU30) {
             fishing_records.listen(player);
