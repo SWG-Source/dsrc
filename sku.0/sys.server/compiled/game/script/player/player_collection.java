@@ -24,6 +24,16 @@ public class player_collection extends script.base_script
     public static final string_id SID_INTERRUPTED_DAMAGED = new string_id("quest/groundquests", "countdown_interrupted_damaged");
     public static final string_id SID_INVIS_COLLECTION_FAIL = new string_id("collection", "invis_collection_failed");
     public static final int GCW_INSURGENT_LOCKOUT = 3600;
+    // SWG-905: a Scavenger Hunt finished while the endgame holiday was off, or whose bag could not be created, stays
+    // complete and unrewarded. Grant the bag through the normal reward path at the next login while the holiday runs.
+    public int OnLogin(obj_id self) throws InterruptedException
+    {
+        if (holiday.isEndgameActive() && hasCompletedCollection(self, collection.SCAVENGER_HUNT_COLLECTION))
+        {
+            collection.grantCollectionReward(self, collection.SCAVENGER_HUNT_COLLECTION, true);
+        }
+        return SCRIPT_CONTINUE;
+    }
     public int creditEmpireDayActivity(obj_id self, dictionary params) throws InterruptedException
     {
         String counter = params.getString("counter");
