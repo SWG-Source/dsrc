@@ -297,7 +297,7 @@ public class fishing_leaderboard extends script.base_script
                 }
                 obj_id[] recipients = board.equals(PLAYER)
                         ? new obj_id[] {utils.stringToObjId(id)}
-                        : getObjIdArrayObjVar(master, ROOT + board + "." + id + ".credit");
+                        : objvar_mangle.getMangledObjIdArrayObjVar(master, ROOT + board + "." + id + ".credit");
                 if (recipients == null)
                 {
                     continue;
