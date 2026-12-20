@@ -1,0 +1,245 @@
+package script.library;
+
+import script.dictionary;
+import script.obj_id;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+
+/**
+ * Weekly Fishing Leaderboard (HF17.9). Every score lives on the galaxy's master fishing object.
+ * An angler scores the 10 longest non-collection fish of the period. A guild or city scores the
+ * 25 longest caught by its eligible members or citizens. Only someone who already belonged when
+ * the period started is eligible, so a new member contributes from the next period.
+ */
+public class fishing_leaderboard extends script.base_script
+{
+    public static final int PLAYER_FISH = 10;
+    public static final int GROUP_FISH = 25;
+    public static final String PLAYER = "player";
+    public static final String GUILD = "guild";
+    public static final String CITY = "city";
+
+    public static final String ROOT = "fishing.lb.";
+    public static final String START = ROOT + "start";
+    public static final String END = ROOT + "end";
+    // Membership at the start of the current period. Kept apart from the scores, which reset.
+    public static final String ELIGIBLE = "fishing.lb_eligible.";
+    private static final String LIST = ".list";
+
+    // The submitted catch. The angler's guild and city are read where the angler is authoritative.
+    public static void addCatch(dictionary request, obj_id angler, obj_id fish) throws InterruptedException
+    {
+        request.put("angler", angler);
+        request.put("anglerName", getPlayerFullName(angler));
+        request.put("length", fishing.getFishLength(fish));
+        request.put("caught", fishing.getFishCaughtTime(fish));
+        request.put("guildId", getGuildId(angler));
+        request.put("cityId", getCitizenOfCityId(angler));
+    }
+
+    public static boolean isTracking(obj_id master) throws InterruptedException
+    {
+        return hasObjVar(master, START) && hasObjVar(master, END);
+    }
+
+    public static void score(obj_id master, dictionary request) throws InterruptedException
+    {
+        if (!isTracking(master) || !request.containsKey("angler"))
+        {
+            return;
+        }
+        int caught = request.getInt("caught");
+        // A late or retried catch from an earlier period never counts toward the current one.
+        if (caught < getIntObjVar(master, START) || caught >= getIntObjVar(master, END))
+        {
+            return;
+        }
+        obj_id angler = request.getObjId("angler");
+        float length = request.getFloat("length");
+        if (!isIdValid(angler) || length <= 0.0f)
+        {
+            return;
+        }
+        String name = request.getString("anglerName");
+        setObjVar(master, ROOT + PLAYER + "." + angler + ".name", name == null ? angler.toString() : name);
+        add(master, PLAYER, angler.toString(), angler, length, PLAYER_FISH);
+        int guildId = request.getInt("guildId");
+        if (guildId > 0 && isEligible(master, GUILD, guildId, angler))
+        {
+            add(master, GUILD, Integer.toString(guildId), angler, length, GROUP_FISH);
+        }
+        int cityId = request.getInt("cityId");
+        if (cityId > 0 && isEligible(master, CITY, cityId, angler))
+        {
+            add(master, CITY, Integer.toString(cityId), angler, length, GROUP_FISH);
+        }
+    }
+
+    // Keep the longest fish in descending order, with the angler who caught each one.
+    private static void add(obj_id master, String board, String id, obj_id angler, float length, int keep) throws InterruptedException
+    {
+        String key = ROOT + board + "." + id;
+        float[] lengths = getFloatArrayObjVar(master, key + ".len");
+        obj_id[] anglers = getObjIdArrayObjVar(master, key + ".who");
+        if (lengths == null || anglers == null || lengths.length != anglers.length)
+        {
+            lengths = new float[0];
+            anglers = new obj_id[0];
+            addMember(master, ROOT + board + LIST, id);
+        }
+        if (!board.equals(PLAYER))
+        {
+            // Any eligible catch earns credit toward a group win, even one outside the best 25.
+            obj_id[] credited = getObjIdArrayObjVar(master, key + ".credit");
+            if (credited == null || !Arrays.asList(credited).contains(angler))
+            {
+                credited = credited == null ? new obj_id[1] : Arrays.copyOf(credited, credited.length + 1);
+                credited[credited.length - 1] = angler;
+                setObjVar(master, key + ".credit", credited);
+            }
+        }
+        int at = 0;
+        while (at < lengths.length && lengths[at] >= length)
+        {
+            ++at;
+        }
+        if (at >= keep)
+        {
+            return;
+        }
+        int size = Math.min(lengths.length + 1, keep);
+        float[] newLengths = new float[size];
+        obj_id[] newAnglers = new obj_id[size];
+        for (int i = 0, j = 0; i < size; ++i)
+        {
+            if (i == at)
+            {
+                newLengths[i] = length;
+                newAnglers[i] = angler;
+            }
+            else
+            {
+                newLengths[i] = lengths[j];
+                newAnglers[i] = anglers[j++];
+            }
+        }
+        setObjVar(master, key + ".len", newLengths);
+        setObjVar(master, key + ".who", newAnglers);
+    }
+
+    private static void addMember(obj_id master, String listName, String id) throws InterruptedException
+    {
+        String[] list = getStringArrayObjVar(master, listName);
+        if (list != null && Arrays.asList(list).contains(id))
+        {
+            return;
+        }
+        list = list == null ? new String[1] : Arrays.copyOf(list, list.length + 1);
+        list[list.length - 1] = id;
+        setObjVar(master, listName, list);
+    }
+
+    public static boolean isEligible(obj_id master, String board, int id, obj_id angler) throws InterruptedException
+    {
+        obj_id[] members = getObjIdArrayObjVar(master, ELIGIBLE + board + "." + id);
+        return members != null && Arrays.asList(members).contains(angler);
+    }
+
+    // Record who belongs at the start of a period. Use the rosters because members need not be online.
+    public static void snapshotEligibility(obj_id master) throws InterruptedException
+    {
+        removeObjVar(master, ELIGIBLE.substring(0, ELIGIBLE.length() - 1));
+        int[] guilds = getAllGuildIds();
+        if (guilds != null)
+        {
+            for (int id : guilds)
+            {
+                obj_id[] members = guildGetMemberIds(id);
+                if (members == null)
+                {
+                    continue;
+                }
+                List<obj_id> joined = new ArrayList<>();
+                for (obj_id member : members)
+                {
+                    // A sponsored applicant has no permissions and is not yet a member.
+                    if (guildGetMemberPermissions(id, member) != guild.GUILD_PERMISSIONS_NONE)
+                    {
+                        joined.add(member);
+                    }
+                }
+                if (!joined.isEmpty())
+                {
+                    setObjVar(master, ELIGIBLE + GUILD + "." + id, joined.toArray(new obj_id[0]));
+                }
+            }
+        }
+        int[] cities = getAllCityIds();
+        if (cities != null)
+        {
+            for (int id : cities)
+            {
+                obj_id[] citizens = cityGetCitizenIds(id);
+                if (citizens != null && citizens.length > 0)
+                {
+                    setObjVar(master, ELIGIBLE + CITY + "." + id, citizens);
+                }
+            }
+        }
+    }
+
+    public static float total(float[] lengths)
+    {
+        float sum = 0.0f;
+        if (lengths != null)
+        {
+            for (float length : lengths)
+            {
+                sum += length;
+            }
+        }
+        return sum;
+    }
+
+    public static float getScore(obj_id master, String board, String id) throws InterruptedException
+    {
+        return total(getFloatArrayObjVar(master, ROOT + board + "." + id + ".len"));
+    }
+
+    public static String getEntryName(obj_id master, String board, String id) throws InterruptedException
+    {
+        if (board.equals(PLAYER))
+        {
+            return getStringObjVar(master, ROOT + PLAYER + "." + id + ".name");
+        }
+        int number = utils.stringToInt(id);
+        return board.equals(GUILD) ? guildGetName(number) : cityGetName(number);
+    }
+
+    // Ids on a board, highest score first.
+    public static String[] getStandings(obj_id master, String board) throws InterruptedException
+    {
+        String[] ids = getStringArrayObjVar(master, ROOT + board + LIST);
+        if (ids == null)
+        {
+            return new String[0];
+        }
+        final float[] scores = new float[ids.length];
+        Integer[] order = new Integer[ids.length];
+        for (int i = 0; i < ids.length; ++i)
+        {
+            scores[i] = getScore(master, board, ids[i]);
+            order[i] = i;
+        }
+        Arrays.sort(order, Comparator.comparingDouble(i -> -scores[i]));
+        String[] sorted = new String[ids.length];
+        for (int i = 0; i < ids.length; ++i)
+        {
+            sorted[i] = ids[order[i]];
+        }
+        return sorted;
+    }
+}

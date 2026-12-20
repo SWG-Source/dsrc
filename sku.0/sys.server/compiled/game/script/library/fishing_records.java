@@ -39,6 +39,7 @@ public class fishing_records extends script.base_script
         request.put("fish", fish);
         request.put("elusive", fishing.rollElusive());
         request.put("galaxy", getClusterName());
+        fishing_leaderboard.addCatch(request, angler, fish);
         sendRecord(angler, request);
     }
 

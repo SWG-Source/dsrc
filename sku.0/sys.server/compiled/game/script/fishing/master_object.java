@@ -2,6 +2,7 @@ package script.fishing;
 
 import script.dictionary;
 import script.library.fishing;
+import script.library.fishing_leaderboard;
 import script.library.fishing_records;
 import script.obj_id;
 
@@ -98,6 +99,7 @@ public class master_object extends script.base_script {
 
     public int handleFishingRecord(obj_id self, dictionary params) throws InterruptedException {
         fishing_records.accept(self, params);
+        fishing_leaderboard.score(self, params);
         return SCRIPT_CONTINUE;
     }
 
