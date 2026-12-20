@@ -554,13 +554,21 @@ public class gcw_leaderboard extends script.base_script
         int place = params.getInt("place");
         int period = params.getInt("period");
         String faction = factionName(imperial);
-        if (getIntObjVar(player, PLAYER_REIGN + faction) >= period)
+        // one award per faction and period, whatever order the messages arrive in
+        String wonVar = PLAYER_ROOT + ".won." + faction + "." + period;
+        if (hasObjVar(player, wonVar))
         {
             return;
         }
-        setObjVar(player, PLAYER_REIGN + faction, period);
+        setObjVar(player, wonVar, 1);
+        if (getIntObjVar(player, PLAYER_REIGN + faction) < period)
+        {
+            setObjVar(player, PLAYER_REIGN + faction, period);
+        }
+        // the Current Winner slot only for the latest winners list (a late or catch-up delivery for an
+        // older period still counts the win)
         String current = "gcw_leaderboard_" + faction + "_current_winner";
-        if (!hasCompletedCollectionSlot(player, current))
+        if (period >= getCurrentPeriod() - 1 && !hasCompletedCollectionSlot(player, current))
         {
             modifyCollectionSlotValue(player, current, 1);
         }
