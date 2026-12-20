@@ -3078,4 +3078,140 @@ public class gcw extends script.base_script
         flushSUIPage(page);
         return true;
     }
+    // Factional strike teams (GU-21.0-005, GU-21.1-003, GU-21.1-005). Accepting a faction mission can draw an enemy team that lands near the player and hunts them.
+    public static final String STRIKE_TEAM_OBJVAR = "gcw.strike_team";
+    public static final String STRIKE_TEAM_TARGET = STRIKE_TEAM_OBJVAR + ".target";
+    public static final String STRIKE_TEAM_FACTION = STRIKE_TEAM_OBJVAR + ".faction";
+    public static final String STRIKE_TEAM_LEADER = STRIKE_TEAM_OBJVAR + ".leader";
+    public static final String STRIKE_TEAM_PENDING = "gcw.strike_team.pending";
+    public static final String SCRIPT_STRIKE_TEAM_SHUTTLE = "systems.gcw.gcw_strike_team_shuttle";
+    public static final String SCRIPT_STRIKE_TEAM_MEMBER = "systems.gcw.gcw_strike_team_member";
+    public static final String TEMPLATE_YT2400 = "object/creature/npc/theme_park/must_yt2400.iff";
+    // OWNER DECISION: the patch notes give no spawn chance, arrival delay, landing distance, team size or troop types.
+    // These are placeholders, each overridable by the GameServer setting named in its comment.
+    public static final int STRIKE_TEAM_CHANCE = 10;                  // gcwStrikeTeamChance: percent per accepted faction mission
+    public static final int STRIKE_TEAM_DELAY = 120;                  // gcwStrikeTeamDelay: seconds from accepting to arrival
+    public static final int STRIKE_TEAM_LANDING_DISTANCE = 40;        // gcwStrikeTeamLandingDistance: meters from the target
+    public static final int STRIKE_TEAM_TROOPERS = 4;                 // gcwStrikeTeamTroopers: troopers besides the leader
+    public static final String STRIKE_TEAM_TROOPER_IMPERIAL = "gcw_city_imperial_black";
+    public static final String STRIKE_TEAM_TROOPER_REBEL = "gcw_city_rebel_commando_assault";
+    public static final String STRIKE_TEAM_LEADER_IMPERIAL = "gcw_city_imperial_black_sgt";
+    public static final String STRIKE_TEAM_LEADER_REBEL = "gcw_city_rebel_specforce_assault";
+    public static int getStrikeTeamSetting(String name, int defaultValue) throws InterruptedException
+    {
+        int value = utils.stringToInt(getConfigSetting("GameServer", name));
+        return value < 0 ? defaultValue : value;
+    }
+    public static String getStrikeTeamFaction(String missionFaction) throws InterruptedException
+    {
+        missionFaction = utils.getFactionSubString(missionFaction);
+        if (factions.FACTION_IMPERIAL.equals(missionFaction))
+        {
+            return "rebel";
+        }
+        if (factions.FACTION_REBEL.equals(missionFaction))
+        {
+            return "imperial";
+        }
+        return null;
+    }
+    public static void checkForStrikeTeam(obj_id player, obj_id missionData) throws InterruptedException
+    {
+        if (!isIdValid(player) || !isIdValid(missionData) || utils.hasScriptVar(player, STRIKE_TEAM_PENDING))
+        {
+            return;
+        }
+        if (!hasObjVar(missionData, "strFaction"))
+        {
+            return;
+        }
+        String strikeFaction = getStrikeTeamFaction(getStringObjVar(missionData, "strFaction"));
+        if (strikeFaction == null || rand(1, 100) > getStrikeTeamSetting("gcwStrikeTeamChance", STRIKE_TEAM_CHANCE))
+        {
+            return;
+        }
+        utils.setScriptVar(player, STRIKE_TEAM_PENDING, strikeFaction);
+        dictionary params = new dictionary();
+        params.put("strikeFaction", strikeFaction);
+        messageTo(player, "callGcwStrikeTeam", params, getStrikeTeamSetting("gcwStrikeTeamDelay", STRIKE_TEAM_DELAY), false);
+    }
+    public static boolean callStrikeTeam(obj_id player, String strikeFaction) throws InterruptedException
+    {
+        utils.removeScriptVar(player, STRIKE_TEAM_PENDING);
+        if (!isIdValid(player) || !exists(player) || strikeFaction == null || isSpaceScene() || isDead(player) || isIncapacitated(player))
+        {
+            return false;
+        }
+        location here = getLocation(player);
+        if (isIdValid(here.cell))
+        {
+            return false;
+        }
+        if (strikeFaction.equals("imperial") ? !factions.isRebel(player) : !factions.isImperial(player))
+        {
+            return false;
+        }
+        float distance = getStrikeTeamSetting("gcwStrikeTeamLandingDistance", STRIKE_TEAM_LANDING_DISTANCE);
+        location landing = utils.getRandomLocationInRing(here, distance, distance);
+        location clear = locations.getGoodLocationAroundLocation(landing, 16.0f, 16.0f, 32.0f, 32.0f);
+        if (clear != null)
+        {
+            landing = clear;
+        }
+        boolean imperial = strikeFaction.equals("imperial");
+        obj_id shuttle = create.object(imperial ? TEMPLATE_LAMBDA_SHUTTLE : TEMPLATE_YT2400, landing);
+        if (!isIdValid(shuttle))
+        {
+            return false;
+        }
+        detachScript(shuttle, "ai.ai");
+        detachScript(shuttle, "ai.creature_combat");
+        detachScript(shuttle, "skeleton.humanoid");
+        detachScript(shuttle, "systems.combat.combat_actions");
+        detachScript(shuttle, "systems.combat.credit_for_kills");
+        detachScript(shuttle, "player.species_innate");
+        stop(shuttle);
+        if (!imperial)
+        {
+            setPosture(shuttle, POSTURE_PRONE);
+        }
+        setObjVar(shuttle, STRIKE_TEAM_TARGET, player);
+        setObjVar(shuttle, STRIKE_TEAM_FACTION, strikeFaction);
+        attachScript(shuttle, SCRIPT_STRIKE_TEAM_SHUTTLE);
+        messageTo(shuttle, "landStrikeTeamShuttle", null, 1, false);
+        return true;
+    }
+    public static void spawnStrikeTeam(obj_id shuttle) throws InterruptedException
+    {
+        obj_id target = getObjIdObjVar(shuttle, STRIKE_TEAM_TARGET);
+        String strikeFaction = getStringObjVar(shuttle, STRIKE_TEAM_FACTION);
+        if (!isIdValid(target) || !exists(target) || strikeFaction == null)
+        {
+            return;
+        }
+        boolean imperial = strikeFaction.equals("imperial");
+        int level = getLevel(target);
+        spawnStrikeTeamMember(shuttle, target, strikeFaction, imperial ? STRIKE_TEAM_LEADER_IMPERIAL : STRIKE_TEAM_LEADER_REBEL, level, true);
+        int troopers = getStrikeTeamSetting("gcwStrikeTeamTroopers", STRIKE_TEAM_TROOPERS);
+        for (int i = 0; i < troopers; i++)
+        {
+            spawnStrikeTeamMember(shuttle, target, strikeFaction, imperial ? STRIKE_TEAM_TROOPER_IMPERIAL : STRIKE_TEAM_TROOPER_REBEL, level, false);
+        }
+    }
+    public static obj_id spawnStrikeTeamMember(obj_id shuttle, obj_id target, String strikeFaction, String creatureName, int level, boolean leader) throws InterruptedException
+    {
+        obj_id member = create.object(creatureName, utils.getRandomLocationInRing(getLocation(shuttle), 2.0f, 6.0f), level);
+        if (!isIdValid(member))
+        {
+            return null;
+        }
+        setObjVar(member, STRIKE_TEAM_TARGET, target);
+        setObjVar(member, STRIKE_TEAM_FACTION, strikeFaction);
+        if (leader)
+        {
+            setObjVar(member, STRIKE_TEAM_LEADER, 1);
+        }
+        attachScript(member, SCRIPT_STRIKE_TEAM_MEMBER);
+        return member;
+    }
 }
