@@ -327,10 +327,13 @@ public class fishing_leaderboard extends script.base_script
         {
             return;
         }
-        setObjVar(player, once, end);
         String counter = board.equals(PLAYER) ? "fishing_leaderboard_win" : "fishing_leaderboard_" + board + "_win";
         String badgeName = board.equals(PLAYER) ? "bdg_fishing_leaderboard_winner" : "bdg_fishing_leaderboard_" + board + "_winner";
-        modifyCollectionSlotValue(player, counter + "_total", 1);
+        if (!modifyCollectionSlotValue(player, counter + "_total", 1))
+        {
+            return;
+        }
+        setObjVar(player, once, end);
         modifyCollectionSlotValue(player, counter + "_rank1", 1);
         if (!badge.hasBadge(player, badgeName + "_rank1"))
         {
