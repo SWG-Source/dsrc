@@ -21,3 +21,21 @@ item_lifeday_09_lamp_02		30							0	1	1	1	1
 item_lifeday_09_painting		50							0	1	1	1	1
 item_lifeday_costume_lifeday_monkeylizard		15							0	1	1	1	1
 item_costume_kit_holiday		2							0	1	1	1	1
+item_event_imperial_cookies_01_01	100								0	0	0	1	1	GU22 2011 cross-event imports from Empire Day and Love Day, at the 100 credits observed in Dearic.
+item_event_imperial_chocolate_01_01	100								0	0	0	1	1
+item_event_rebel_decorative_candy_01_01	100								0	0	0	1	1
+item_empire_day_imperial_fireworks	100								0	0	0	1	1
+item_empire_day_imperial_sandtrooper_backpack	100								0	0	0	1	1
+item_empire_day_imperial_standing_sign_02_01	100								0	0	0	1	1
+item_empire_day_imperial_hanging_sign_02_01	100								0	0	0	1	1
+item_empire_day_imperial_banner_01_01	100								0	0	0	1	1
+item_empire_day_poster_rebel_resistance	100								0	0	0	1	1
+object/tangible/deed/vehicle_deed/landspeeder_tantive4_deed.iff	100								0	0	0	1	1
+item_deed_atst_walker	100								0	0	0	1	1
+item_empire_day_2011_furniture_stand	100								0	0	0	1	1
+item_empire_day_model_havoc	100								0	0	0	1	1
+item_empire_day_model_tiedefender	100								0	0	0	1	1
+item_tcg_loot_reward_series7_embroidered_sash	100								0	0	0	1	1
+item_event_ewok_berry_01_01	100								0	0	0	1	1
+item_event_loveday_decorative_berry	100								0	0	0	1	1
+item_event_loveday_decorative_berry_chocolate	100								0	0	0	1	1
