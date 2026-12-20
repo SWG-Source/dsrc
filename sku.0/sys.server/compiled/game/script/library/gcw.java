@@ -3114,6 +3114,20 @@ public class gcw extends script.base_script
     public static final String STRIKE_TEAM_AUGMENTATION_TABLE = "datatables/loot/loot_items/crafting_loot/weapon_components.iff";
     public static final String STRIKE_TEAM_AUGMENTATION_MATCH = "_slot_one_";
     public static final int STRIKE_TEAM_LEADER_LOOT_CHANCE = 25;      // gcwStrikeTeamLeaderLootChance: percent; OWNER DECISION, the notes give no rate
+    // GU-21.2-015: a strike team member that is still alive and out of combat 30 minutes after landing leaves.
+    public static final int STRIKE_TEAM_LIFETIME = 1800;
+    public static final int STRIKE_TEAM_DESPAWN_RECHECK = 30;         // seconds between checks while still in combat; not in the notes
+    public static final int STRIKE_TEAM_DESPAWN_NOW = 0;
+    public static final int STRIKE_TEAM_DESPAWN_NEVER = -1;
+    // Seconds until the next despawn check once the lifetime is up: never for the dead (their corpse cleans up as usual), later while fighting, otherwise now.
+    public static int getStrikeTeamDespawnDelay(boolean dead, boolean inCombat) throws InterruptedException
+    {
+        if (dead)
+        {
+            return STRIKE_TEAM_DESPAWN_NEVER;
+        }
+        return inCombat ? STRIKE_TEAM_DESPAWN_RECHECK : STRIKE_TEAM_DESPAWN_NOW;
+    }
     public static int getStrikeTeamSetting(String name, int defaultValue) throws InterruptedException
     {
         int value = utils.stringToInt(getConfigSetting("GameServer", name));

@@ -23,6 +23,20 @@ public class gcw_strike_team_member extends script.base_script
     public int OnAttach(obj_id self) throws InterruptedException
     {
         messageTo(self, "strikeTeamHunt", null, 1, false);
+        messageTo(self, "strikeTeamDespawnCheck", null, gcw.STRIKE_TEAM_LIFETIME, false);
+        return SCRIPT_CONTINUE;
+    }
+    public int strikeTeamDespawnCheck(obj_id self, dictionary params) throws InterruptedException
+    {
+        int delay = gcw.getStrikeTeamDespawnDelay(ai_lib.isAiDead(self), ai_lib.isInCombat(self));
+        if (delay == gcw.STRIKE_TEAM_DESPAWN_NOW)
+        {
+            destroyObject(self);
+        }
+        else if (delay > 0)
+        {
+            messageTo(self, "strikeTeamDespawnCheck", null, delay, false);
+        }
         return SCRIPT_CONTINUE;
     }
     // After landing the troops do not hold at the shuttle. They spread out and close on the target, and attack when it is in reach.
