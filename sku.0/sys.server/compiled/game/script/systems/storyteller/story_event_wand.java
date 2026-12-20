@@ -2,6 +2,7 @@ package script.systems.storyteller;
 
 import script.*;
 import script.library.holiday;
+import script.library.static_item;
 import script.library.storyteller;
 import script.library.utils;
 
@@ -71,10 +72,15 @@ public class story_event_wand extends script.base_script
         String device = getStaticItemName(self);
         boolean lifeDay = "item_st_persist_lifeday_2010".equals(device);
         boolean empireDay = "item_st_persist_ed_2011".equals(device);
+        boolean loveDay = "item_st_persist_efol_2011".equals(device);
         boolean active;
         if (lifeDay)
         {
             active = holiday.isLifeDayYear(2010) || holiday.isLifeDayYear(2011);
+        }
+        else if (loveDay)
+        {
+            active = holiday.isLoveDayYear(2011);
         }
         else
         {
@@ -113,6 +119,10 @@ public class story_event_wand extends script.base_script
             return SCRIPT_CONTINUE;
         }
         String event = empireDay ? prop_controller.EMPIRE_DAY : prop_controller.MOON_FESTIVAL;
+        if (loveDay)
+        {
+            event = prop_controller.LOVE_DAY;
+        }
         String treeSlot = null;
         if (lifeDay)
         {
@@ -157,6 +167,11 @@ public class story_event_wand extends script.base_script
             messageTo(target, "checkMoonFestivalDecoration", null, 600, false);
         }
         sendSystemMessage(player, new string_id("storyteller", "prop_made_persistant"));
+        if (loveDay)
+        {
+            // GU19.6: the Festival of Love device marks 10 props; its count is set from master_item charges.
+            static_item.decrementStaticItem(self);
+        }
         return SCRIPT_CONTINUE;
     }
 }

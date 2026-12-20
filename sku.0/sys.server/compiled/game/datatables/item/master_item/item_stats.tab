@@ -4917,6 +4917,7 @@ item_schematic_spider_pheromone			string:loot_schematic.schematic=object/draft_s
 item_schematic_bat_pheromone			string:loot_schematic.schematic=object/draft_schematic/item/theme_park/item_bat_pheromone.iff,int:loot_schematic.uses=1
 item_st_persist_ed_2011
 item_st_persist_lifeday_2010
+item_st_persist_efol_2011
 item_storyteller_persist_wand
 item_efol_hanging_sign_01	special_sign_efol_hanging=1
 item_efol_standing_sign_01	special_sign_efol_standing=1
