@@ -2337,11 +2337,11 @@ public class holiday extends script.base_script
         return getPlanetByName("tatooine");
     }
 
-    // 0 when no replay is in progress, else ENDGAME_STAGE_SCORE_FREEZE or ENDGAME_STAGE_RESTART.
+    // 0 when the setting is off or no replay is in progress, else ENDGAME_STAGE_SCORE_FREEZE or ENDGAME_STAGE_RESTART.
     public static int getEndgameStage()
     {
         obj_id state = getEndgameStateObject();
-        if (!isIdValid(state) || !hasObjVar(state, ENDGAME_STAGE_OBJVAR))
+        if (!isEndgameEnabled() || !isIdValid(state) || !hasObjVar(state, ENDGAME_STAGE_OBJVAR))
         {
             return 0;
         }

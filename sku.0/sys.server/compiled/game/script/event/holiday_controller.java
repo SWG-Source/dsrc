@@ -290,8 +290,20 @@ public class holiday_controller extends script.base_script
         stopUniverseWideEvent(holidayName);
     }
     // Stopping the endgame holiday also clears its stage, so a replay starts again at the score freeze.
+    // src PlanetObject::removeUniverseEvent throws or garbles the list when it removes one of several
+    // events, so the endgame event is only removed while it is the only universe event.
     private void stopEndgameEvent(obj_id speaker) throws InterruptedException
     {
+        String events = getCurrentUniverseWideEvents();
+        if (holiday.isUniverseEventRunning(holiday.ENDGAME_EVENT) && events != null && !events.equals(holiday.ENDGAME_EVENT))
+        {
+            CustomerServiceLog("holidayEvent", "holiday_controller.stopEndgameEvent not stopped: other universe events are running: " + events);
+            if (isIdValid(speaker))
+            {
+                sendSystemMessageTestingOnly(speaker, holiday.ENDGAME_EVENT + " was not stopped because other universe events are running (" + events + "). The engine cannot remove one of several events; stop the others first.");
+            }
+            return;
+        }
         holiday.clearEndgameState();
         if (holiday.isUniverseEventRunning(holiday.ENDGAME_EVENT))
         {
