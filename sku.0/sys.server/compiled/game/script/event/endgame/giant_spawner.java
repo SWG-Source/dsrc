@@ -64,6 +64,12 @@ public class giant_spawner extends script.base_script
             // Hold the plaza while idle. Normal pursuit and combat still apply.
             ai_lib.setDefaultCalmBehavior(giant, ai_lib.BEHAVIOR_SENTINEL);
         }
+        if ("megawok".equals(profile))
+        {
+            setRangedIntCustomVarValue(giant, "/private/index_texture_1", 0);
+            setRangedIntCustomVarValue(giant, "/private/index_color_1", 128);
+            setRangedIntCustomVarValue(giant, "/private/index_color_2", 15);
+        }
         if (hasObjVar(self, "giantWarning"))
         {
             sendSystemMessageGalaxy(new string_id("eow", getStringObjVar(self, "giantWarning")));
