@@ -4,7 +4,7 @@
 
 @class object_template 10
 
-objectName = "static_item_n" "rare_loot_chest_1"
+objectName = "static_item_n" "rare_loot_chest_quality_1"
 
 detailedDescription = "static_item_d" "rare_loot_chest_1"
 
