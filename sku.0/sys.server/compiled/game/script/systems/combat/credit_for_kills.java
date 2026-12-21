@@ -3,6 +3,7 @@ package script.systems.combat;
 import script.deltadictionary;
 import script.dictionary;
 import script.library.bounty_hunter;
+import script.library.utils;
 import script.library.xp;
 import script.obj_id;
 
@@ -50,6 +51,12 @@ public class credit_for_kills extends script.base_script
             obj_id healer = params.getObjId("healer");
             if (isIdValid(healer))
             {
+                // Ignore a remote heal whose original pull has ended.
+                if (params.containsKey("remoteRareLootHeal") && utils.hasScriptVar(self, xp.VAR_COMBAT_TIMESTAMP)
+                        && utils.getIntScriptVar(self, xp.VAR_COMBAT_TIMESTAMP) <= params.getInt("remoteRareLootHeal"))
+                {
+                    xp.recordRareLootPlayer(self, healer);
+                }
                 deltadictionary scriptVars = self.getScriptVars();
                 Vector healers = scriptVars.getResizeableObjIdArray("healers");
                 if (healers == null)

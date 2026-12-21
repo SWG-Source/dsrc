@@ -106,6 +106,8 @@ public class xp extends script.base_script
     public static final string_id PROSE_GRANT_XP1 = new string_id("base_player", "prose_grant_xp1");
     public static final string_id PROSE_REVOKE_XP1 = new string_id("base_player", "prose_revoke_xp1");
     public static final String VAR_CREDIT_FOR_KILLS = "creditForKills";
+    public static final String VAR_RARE_LOOT_PLAYERS = VAR_CREDIT_FOR_KILLS + ".rareLoot.players";
+    public static final String VAR_RARE_LOOT_WINNERS = VAR_CREDIT_FOR_KILLS + ".rareLoot.winners";
     public static final String VAR_NPC_DAMAGE = VAR_CREDIT_FOR_KILLS + ".npcDamage";
     public static final String VAR_ATTACKER_LIST = VAR_CREDIT_FOR_KILLS + ".attackerList";
     public static final String VAR_DAMAGE_TALLY = VAR_CREDIT_FOR_KILLS + ".damageTally";
@@ -652,6 +654,31 @@ public class xp extends script.base_script
         }
         updateCombatXpList(target, attacker, xp_type, dam);
     }
+    // Keep the encounter's player credit independent of XP deductions and
+    // the lifetime of summoned creatures. Credit cleanup also clears this set.
+    public static void recordRareLootPlayer(obj_id target, obj_id actor) throws InterruptedException
+    {
+        obj_id player = actor;
+        if (!isPlayer(actor))
+        {
+            if (!pet_lib.isPet(actor) && !beast_lib.isBeast(actor))
+            {
+                return;
+            }
+            player = getMaster(actor);
+            if (!isIdValid(player) || !isPlayer(player))
+            {
+                return;
+            }
+        }
+
+        Vector players = utils.getResizeableObjIdBatchScriptVar(target, VAR_RARE_LOOT_PLAYERS);
+        if (players == null || !players.contains(player))
+        {
+            utils.setBatchScriptVar(target, VAR_RARE_LOOT_PLAYERS, utils.addElement(players, player));
+        }
+    }
+
     public static void updateCombatXpList(obj_id target, obj_id attacker, String xp_type, int dam) throws InterruptedException
     {
         if (!isIdValid(target) || !isIdValid(attacker) || xp_type == null || xp_type.equals(""))
@@ -693,6 +720,10 @@ public class xp extends script.base_script
             }
             String basePath = VAR_ATTACKER_LIST + "." + attacker;
             String damPath = basePath + ".damage";
+            if (!utils.hasScriptVar(target, damPath))
+            {
+                recordRareLootPlayer(target, attacker);
+            }
             int totalDamage = dam + utils.getIntScriptVar(target, damPath);
             utils.setScriptVar(target, damPath, totalDamage);
             String xpListBasePath = basePath + ".xp";
@@ -868,6 +899,9 @@ public class xp extends script.base_script
             }
         }
         setObjVar(target, scenario.VAR_PRIMARY_KILLERS, primaryKillers);
+        // Use the final winning side, not every tied group or a later roster.
+        obj_id[] winners = group.isGroupObject(winner) ? utils.getLocalGroupMemberIds(winner) : new obj_id[]{winner};
+        utils.setBatchScriptVar(target, VAR_RARE_LOOT_WINNERS, winners);
     }
     public static obj_id[] getPlayersFromKillerList(obj_id[] killerList) throws InterruptedException
     {

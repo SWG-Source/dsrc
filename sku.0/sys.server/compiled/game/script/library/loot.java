@@ -2488,30 +2488,75 @@ public class loot extends script.base_script
         }
         return true;
     }
+    private static obj_id getRareLootPlayer(obj_id target) throws InterruptedException
+    {
+        obj_id[] players = utils.getObjIdBatchScriptVar(target, xp.VAR_RARE_LOOT_PLAYERS);
+        obj_id[] winners = utils.getObjIdBatchScriptVar(target, xp.VAR_RARE_LOOT_WINNERS);
+        if (players == null || winners == null)
+        {
+            return null;
+        }
+
+        int levelsBelow;
+        int levelsAbove;
+        try
+        {
+            String lb = getConfigSetting("GameServer", "rlsMaxLevelsBelowPlayerLevel");
+            String la = getConfigSetting("GameServer", "rlsMaxLevelsAbovePlayerLevel");
+            levelsBelow = lb == null ? 6 : Math.abs(Integer.parseInt(lb));
+            levelsAbove = la == null ? 6 : Math.abs(Integer.parseInt(la));
+        }
+        catch (NumberFormatException invalidLevelRange)
+        {
+            // A malformed RLS range must not interrupt ordinary corpse processing.
+            return null;
+        }
+        int mobLevel = getLevel(target);
+        int now = getGameTime();
+        obj_id[] candidates = new obj_id[players.length];
+        int count = 0;
+        for (obj_id player : players)
+        {
+            // A missing or inactive participant still counts against the kill.
+            if (!isIdValid(player) || !exists(player) || !isPlayerActive(player) || isAwayFromKeyBoard(player))
+            {
+                return null;
+            }
+            int playerLevel = getLevel(player);
+            if (mobLevel < playerLevel - levelsBelow || mobLevel > playerLevel + levelsAbove)
+            {
+                return null;
+            }
+            if (!utils.hasScriptVar(player, "rareLoot.movementTime"))
+            {
+                return null;
+            }
+            int elapsed = now - utils.getIntScriptVar(player, "rareLoot.movementTime");
+            if (elapsed < 0 || elapsed > 300)
+            {
+                return null;
+            }
+            if (utils.getElementPositionInArray(winners, player) >= 0)
+            {
+                candidates[count++] = player;
+            }
+        }
+
+        // Select once. The recipient's existing award cooldowns still apply.
+        return count == 0 ? null : candidates[rand(0, count - 1)];
+    }
+
     public static boolean addRareLoot(obj_id target) throws InterruptedException
     {
-        // get the attacker who did the most damage.
-        obj_id player = getObjIdObjVar(target, xp.VAR_TOP_GROUP);
-
-        // VAR_TOP_GROUP stores a group object when the top damage dealer is grouped.
-        // Pick a random member of that group to receive the RLS chest.
-        if (group.isGroupObject(player)) {
-            obj_id[] members = utils.getLocalGroupMemberIds(player);
-            if (members == null || members.length == 0) return false;
-            player = members[rand(0, members.length - 1)];
-        }
-
-        // make sure the attacker is a player.
-        if(!isValidId(player) || !isPlayer(player)){
+        if (!Boolean.parseBoolean(getConfigSetting("GameServer", "rlsEnabled")))
+        {
             return false;
         }
-
-        // if they're AFK then skip to the next.
-        if(isAwayFromKeyBoard(player)) return false;
-
-        // get custom settings from the configuration
-        boolean rlsEnabled = Boolean.parseBoolean(getConfigSetting("GameServer", "rlsEnabled"));
-        if (!rlsEnabled) return false;
+        obj_id player = getRareLootPlayer(target);
+        if (!isIdValid(player))
+        {
+            return false;
+        }
 
         // get RLS Chance - default: 1%
         String rlsc = getConfigSetting("GameServer", "rlsDropChance");
@@ -2530,10 +2575,6 @@ public class loot extends script.base_script
         }
         LOG("rare_loot", "Player (" + player + ") qualified for an RLS chest (chance: " + rlsChance + " roll: " + rollValue + ")");
 
-        String lb = getConfigSetting("GameServer", "rlsMaxLevelsBelowPlayerLevel");
-        int levelsBelow = lb == null ? 6 : Math.abs(Integer.parseInt(lb));
-        String la = getConfigSetting("GameServer", "rlsMaxLevelsAbovePlayerLevel");
-        int levelsAbove = la == null ? 6 : Math.abs(Integer.parseInt(la));
         String rdc = getConfigSetting("GameServer", "rlsRareDropChance");
         int rareDropChance = rdc == null ? 70 : Math.abs(Integer.parseInt(rdc));
         String edc = getConfigSetting("GameServer", "rlsExceptionalDropChance");
@@ -2578,10 +2619,6 @@ public class loot extends script.base_script
         // make sure the level range is appropriate for this attacker.
         int playerLevel = getLevel(player);
         int mobLevel = getLevel(target);
-        int mobMinLevel = playerLevel - levelsBelow;
-        int mobMaxLevel = playerLevel + levelsAbove;
-        if(mobLevel < mobMinLevel || mobLevel > mobMaxLevel) return false;
-
         int bonus = 0;
         // make sure the player has an extremely more difficult time to loot a chest if they're still going through the tutorial
         if (hasObjVar(player, "npe")) {

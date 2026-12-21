@@ -2850,6 +2850,16 @@ public class healing extends script.base_script
                     {
                         dictionary params = new dictionary();
                         params.put("healer", medic);
+                        // Capture local support in the same encounter as the heal.
+                        // A deferred message can arrive after a kill or a tether reset.
+                        if (combatTarget.isAuthoritative())
+                        {
+                            xp.recordRareLootPlayer(combatTarget, medic);
+                        }
+                        else
+                        {
+                            params.put("remoteRareLootHeal", getGameTime());
+                        }
                         messageTo(combatTarget, "addEnemyHealer", params, 0.0f, false);
                     }
                 }
