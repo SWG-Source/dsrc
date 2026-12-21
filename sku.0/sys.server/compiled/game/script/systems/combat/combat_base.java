@@ -1416,7 +1416,6 @@ public class combat_base extends script.base_script
                 {
                     minDamage *= 0.35f;
                     maxDamage *= 0.35f;
-                    weaponData.elementalValue *= 0.35f;
                     hitData[i].critDamage = 1;
                     string_id critSpam = new string_id("combat_effects", "glancing_blow");
                     prose_package ppc = new prose_package();
@@ -2285,6 +2284,10 @@ public class combat_base extends script.base_script
         hitData.rawDamage = hitData.damage;
         // The same weapon data is passed to every defender of this attack.
         int elementalDamage = weaponData.elementalValue;
+        if (hitData.glancing)
+        {
+            elementalDamage *= 0.35f;
+        }
         String dotType = actionData.dotType;
         if (utils.hasScriptVar(defender, "elemental_vulnerability.type_heat"))
         {
