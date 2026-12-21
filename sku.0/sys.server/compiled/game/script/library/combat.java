@@ -1166,8 +1166,11 @@ public class combat extends script.base_script
     }
     public static int applyArmorProtection(obj_id attacker, obj_id defender, weapon_data weaponData, hit_result hitData, float bypassArmor, float expertiseDamageBonus) throws InterruptedException
     {
+        return applyArmorProtection(attacker, defender, weaponData, hitData, bypassArmor, expertiseDamageBonus, weaponData.elementalValue);
+    }
+    public static int applyArmorProtection(obj_id attacker, obj_id defender, weapon_data weaponData, hit_result hitData, float bypassArmor, float expertiseDamageBonus, float elementalDamage) throws InterruptedException
+    {
         float baseDamage = hitData.damage;
-        float elementalDamage = weaponData.elementalValue;
         float baseProtection = 0.0f;
         float elementalProtection = 0.0f;
         float basePsgProtection = 0.0f;

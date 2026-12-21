@@ -2361,6 +2361,7 @@ public class combat_base extends script.base_script
         {
             hitData.rawDamage = hitData.rawDamage - (int)(hitData.rawDamage * (beast_lib.getBeastModDamageReduction(defender) / 100.0f));
         }
+        int elementalDamage = weaponData.elementalValue;
         int evadeReduction = 0;
         if (hitData.evadeResult)
         {
@@ -2368,7 +2369,7 @@ public class combat_base extends script.base_script
             if (evadeValue == -1)
             {
                 hitData.rawDamage = 0;
-                weaponData.elementalValue = 0;
+                elementalDamage = 0;
                 hitData.evadeAmmount = 100.0f;
                 dotType = null;
             }
@@ -2377,7 +2378,7 @@ public class combat_base extends script.base_script
                 float baseRoll = rand(evadeValue / 2.0f, evadeValue);
                 float percentReduction = Math.min(99.0f, baseRoll + getEnhancedSkillStatisticModifierUncapped(defender, "expertise_evasion_value"));
                 evadeReduction = (int)(hitData.rawDamage * (percentReduction / 100.0f));
-                weaponData.elementalValue = (int)(weaponData.elementalValue * (baseRoll / 100.0f));
+                elementalDamage = (int)(elementalDamage * (baseRoll / 100.0f));
                 hitData.rawDamage -= evadeReduction;
                 hitData.evadeAmmount = percentReduction;
             }
@@ -2533,7 +2534,7 @@ public class combat_base extends script.base_script
         {
             session.logActivity(attacker, isPlayer(defender) ? session.ACTIVITY_PVP : session.ACTIVITY_PVE);
         }
-        hitData.blockedDamage += combat.applyArmorProtection(attacker, defender, weaponData, hitData, armorBypass, expertiseDamageBonus);
+        hitData.blockedDamage += combat.applyArmorProtection(attacker, defender, weaponData, hitData, armorBypass, expertiseDamageBonus, elementalDamage);
         if (hitData.damage < 0)
         {
             hitData.damage = 0;
