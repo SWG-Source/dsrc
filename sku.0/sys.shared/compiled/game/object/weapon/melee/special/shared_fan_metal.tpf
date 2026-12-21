@@ -9,7 +9,7 @@
 @class object_template 5
 
 
-objectName = "weapon_name" "fan_metal_n"
+objectName = "static_item_n" "item_metal_fan_knuckler_n"
 
 detailedDescription = "weapon_name" "fan_metal_d"
 

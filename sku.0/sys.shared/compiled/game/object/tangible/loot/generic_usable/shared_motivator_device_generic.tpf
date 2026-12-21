@@ -6,7 +6,7 @@
 
 @class object_template 5
 
-objectName = "" "motivator_device_generic_n"
+objectName = "item_n" "motivator_device_generic_usable"
 detailedDescription = "" "motivator_device_generic_d"
 appearanceFilename = "appearance/eqp_motor_small_s02.apt"
 
