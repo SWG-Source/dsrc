@@ -287,26 +287,13 @@ public class holiday_controller extends script.base_script
         }
         stopHolidayEvent(speaker, holidayName, holidayRunning, holidayStatus);
     }
-    // src PlanetObject::removeUniverseEvent garbles the list or throws out_of_range when it removes one of
-    // several events, so a dated holiday is only removed while it is the only universe event. The list is
-    // not persisted, so a restart rebuilds it from the server config.
     private boolean stopHolidayUniverseEvent(obj_id speaker, String holidayName) throws InterruptedException
     {
-        String events = getCurrentUniverseWideEvents();
         if (!holiday.isUniverseEventRunning(holidayName))
         {
             if (isIdValid(speaker))
             {
                 sendSystemMessageTestingOnly(speaker, holidayName + " is not running.");
-            }
-            return false;
-        }
-        if (!holidayName.equals(events))
-        {
-            CustomerServiceLog("holidayEvent", "holiday_controller.stopHolidayUniverseEvent " + holidayName + " not stopped: other universe events are running: " + events);
-            if (isIdValid(speaker))
-            {
-                sendSystemMessageTestingOnly(speaker, holidayName + " was not stopped because other universe events are running (" + events + "). The engine cannot remove one of several events; with it off in the server config, a restart rebuilds the list without it.");
             }
             return false;
         }
@@ -318,33 +305,10 @@ public class holiday_controller extends script.base_script
         return true;
     }
     // Stopping the endgame holiday also clears its stage, so a replay starts again at the score freeze.
-    // src PlanetObject::removeUniverseEvent throws or garbles the list when it removes one of several
-    // events, so the endgame event is only removed while it is the only universe event.
     private void stopEndgameEvent(obj_id speaker) throws InterruptedException
     {
-        String events = getCurrentUniverseWideEvents();
-        if (holiday.isUniverseEventRunning(holiday.ENDGAME_EVENT) && events != null && !events.equals(holiday.ENDGAME_EVENT))
-        {
-            CustomerServiceLog("holidayEvent", "holiday_controller.stopEndgameEvent not stopped: other universe events are running: " + events);
-            if (isIdValid(speaker))
-            {
-                sendSystemMessageTestingOnly(speaker, holiday.ENDGAME_EVENT + " was not stopped because other universe events are running (" + events + "). The engine cannot remove one of several events; stop the others first.");
-            }
-            return;
-        }
         holiday.clearEndgameState();
-        if (holiday.isUniverseEventRunning(holiday.ENDGAME_EVENT))
-        {
-            stopUniverseWideEvent(holiday.ENDGAME_EVENT);
-            if (isIdValid(speaker))
-            {
-                sendSystemMessageTestingOnly(speaker, holiday.ENDGAME_EVENT + " stopped.");
-            }
-        }
-        else if (isIdValid(speaker))
-        {
-            sendSystemMessageTestingOnly(speaker, holiday.ENDGAME_EVENT + " is not running.");
-        }
+        stopHolidayUniverseEvent(speaker, holiday.ENDGAME_EVENT);
     }
     // A new replay begins at the score-freeze stage. A replay already in progress, including one resumed
     // after a restart, keeps its stage. Called right after starting the universe event, which may reach the

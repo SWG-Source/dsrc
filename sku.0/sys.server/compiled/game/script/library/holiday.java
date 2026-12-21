@@ -2299,8 +2299,7 @@ public class holiday extends script.base_script
 
     // End-of-war replay (SWG-27). The GameServer "endgame" boolean enables it. The holiday controller runs the
     // universe event "endgame" for event content and keeps the replay stage under the "endgame" objvar on the
-    // Tatooine planet object, beside the universe event list, so a restart resumes the same stage. The stage is
-    // not a second universe event: PlanetObject::removeUniverseEvent cannot remove the last of several events.
+    // Tatooine planet object, beside the universe event list, so a restart resumes the same stage.
     public static final String ENDGAME_EVENT = "endgame";
     public static final String ENDGAME_OBJVAR = "endgame";
     public static final String ENDGAME_STAGE_OBJVAR = "endgame.stage";
