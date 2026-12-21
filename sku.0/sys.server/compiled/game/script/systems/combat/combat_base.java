@@ -2283,7 +2283,8 @@ public class combat_base extends script.base_script
         float armorBypass = actionData.bypassArmor;
         float siphonLife = actionData.convertDamageToHealth;
         hitData.rawDamage = hitData.damage;
-        int maxDamage = hitData.rawDamage + weaponData.elementalValue;
+        // The same weapon data is passed to every defender of this attack.
+        int elementalDamage = weaponData.elementalValue;
         String dotType = actionData.dotType;
         if (utils.hasScriptVar(defender, "elemental_vulnerability.type_heat"))
         {
@@ -2292,15 +2293,14 @@ public class combat_base extends script.base_script
             if (exclusive)
             {
                 hitData.rawDamage = 0;
-                maxDamage = 0;
             }
             if (weaponData.elementalType == DAMAGE_ELEMENTAL_HEAT)
             {
-                weaponData.elementalValue *= value;
+                elementalDamage *= value;
             }
             else if (exclusive)
             {
-                weaponData.elementalValue *= 0.0f;
+                elementalDamage = 0;
             }
         }
         if (utils.hasScriptVar(defender, "elemental_vulnerability.type_electrical"))
@@ -2310,15 +2310,14 @@ public class combat_base extends script.base_script
             if (exclusive)
             {
                 hitData.rawDamage = 0;
-                maxDamage = 0;
             }
             if (weaponData.elementalType == DAMAGE_ELEMENTAL_ELECTRICAL)
             {
-                weaponData.elementalValue *= value;
+                elementalDamage *= value;
             }
             else if (exclusive)
             {
-                weaponData.elementalValue *= 0.0f;
+                elementalDamage = 0;
             }
         }
         if (utils.hasScriptVar(defender, "elemental_vulnerability.type_cold"))
@@ -2328,15 +2327,14 @@ public class combat_base extends script.base_script
             if (exclusive)
             {
                 hitData.rawDamage = 0;
-                maxDamage = 0;
             }
             if (weaponData.elementalType == DAMAGE_ELEMENTAL_COLD)
             {
-                weaponData.elementalValue *= value;
+                elementalDamage *= value;
             }
             else if (exclusive)
             {
-                weaponData.elementalValue *= 0.0f;
+                elementalDamage = 0;
             }
         }
         if (utils.hasScriptVar(defender, "elemental_vulnerability.type_acid"))
@@ -2346,22 +2344,20 @@ public class combat_base extends script.base_script
             if (exclusive)
             {
                 hitData.rawDamage = 0;
-                maxDamage = 0;
             }
             if (weaponData.elementalType == DAMAGE_ELEMENTAL_ACID)
             {
-                weaponData.elementalValue *= value;
+                elementalDamage *= value;
             }
             else if (exclusive)
             {
-                weaponData.elementalValue *= 0.0f;
+                elementalDamage = 0;
             }
         }
         if (beast_lib.isBeastMaster(defender) || beast_lib.isBeast(defender))
         {
             hitData.rawDamage = hitData.rawDamage - (int)(hitData.rawDamage * (beast_lib.getBeastModDamageReduction(defender) / 100.0f));
         }
-        int elementalDamage = weaponData.elementalValue;
         int evadeReduction = 0;
         if (hitData.evadeResult)
         {
