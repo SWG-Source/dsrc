@@ -2654,6 +2654,29 @@ public class player_building extends script.base_script
         skill.grantAllPoliticianSkills(self);
         return SCRIPT_CONTINUE;
     }
+    private void excludeYt1300LiftControls(obj_id structure, obj_id[] contents) throws InterruptedException
+    {
+        // Ignore the house's own No Trade lift controls, never player-placed copies.
+        obj_id[] fixtures = player_structure.getStructureBaseObjects(structure);
+        if (fixtures == null)
+        {
+            return;
+        }
+        for (obj_id fixture : fixtures)
+        {
+            int index = utils.getElementPositionInArray(contents, fixture);
+            if (index < 0 || !isIdValid(fixture))
+            {
+                continue;
+            }
+            String template = getTemplateName(fixture);
+            if ("object/tangible/terminal/terminal_elevator_up.iff".equals(template) ||
+                "object/tangible/terminal/terminal_elevator_down.iff".equals(template))
+            {
+                contents[index] = obj_id.NULL_ID;
+            }
+        }
+    }
     public int transferStructure(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
     {
         obj_id structure = player_structure.getStructure(self);
@@ -2767,7 +2790,12 @@ public class player_building extends script.base_script
                 sendSystemMessage(self, SID_CONTENTS_NOT_LOADED);
                 return SCRIPT_CONTINUE;
             }
-            notradeItem = utils.findNoTradeItemNotVendor(player_structure.getObjectsInBuilding(structure), false);
+            obj_id[] contents = player_structure.getObjectsInBuilding(structure);
+            if ("object/building/player/player_house_yt1300.iff".equals(structureTemplateName))
+            {
+                excludeYt1300LiftControls(structure, contents);
+            }
+            notradeItem = utils.findNoTradeItemNotVendor(contents, false);
         }
         else 
         {
