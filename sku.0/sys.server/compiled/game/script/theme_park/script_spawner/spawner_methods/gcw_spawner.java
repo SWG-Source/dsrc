@@ -11,6 +11,8 @@ public class gcw_spawner extends script.base_script
     {
     }
     public static final int MAX_SPAWN_TRIES = 5;
+    private static final String ACTIVE_ROSTER = "gcwActiveRoster";
+    private static final String RETIRING_GUARDS = "gcwRetiringGuards";
     public int OnAttach(obj_id self) throws InterruptedException
     {
         messageTo(self, "beginSetup", null, 1, false);
@@ -95,6 +97,14 @@ public class gcw_spawner extends script.base_script
         setObjVar(self, "spawn_table_rebel", tableToSet + "_rebel.iff");
         return true;
     }
+    private String rosterTable(obj_id self, String faction) throws InterruptedException
+    {
+        // A score can reach a tie without a change-of-control notification.
+        // Finish retries and normal deaths on the original list until retirement.
+        String active = utils.getStringScriptVar(self, ACTIVE_ROSTER);
+        return active == null || active.isEmpty() ? getStringObjVar(self, "spawn_table_" + faction) : active;
+    }
+
     public int beginSpawn(obj_id self, dictionary params) throws InterruptedException
     {
         dictionary webster = getSpawnFactionData(self);
@@ -104,7 +114,7 @@ public class gcw_spawner extends script.base_script
         {
             return SCRIPT_CONTINUE;
         }
-        String datatable = getStringObjVar(self, "spawn_table_" + faction);
+        String datatable = rosterTable(self, faction);
         if (datatable == null)
         {
             return SCRIPT_CONTINUE;
@@ -116,15 +126,42 @@ public class gcw_spawner extends script.base_script
         }
         int spawnedCount = utils.getIntScriptVar(self, "spawnCount");
         obj_id[] spawned = utils.getObjIdArrayScriptVar(self, "spawnList");
+        // The regional updater changes the score before it retires the roster.
+        if (hasMessageTo(self, "destroyChildren"))
+        {
+            return SCRIPT_CONTINUE;
+        }
+        if (spawned != null && spawned.length > 0 && spawned.length != numberOfCreaturesToSpawn)
+        {
+            return destroyChildren(self, params);
+        }
         if (spawned == null || spawned.length == 0)
         {
             spawned = new obj_id[numberOfCreaturesToSpawn];
         }
+        utils.setScriptVar(self, ACTIVE_ROSTER, datatable);
+
+        // Consume one reservation per occupied post. Some posts have two guards.
+        dictionary retiring = utils.getDictionaryScriptVar(self, RETIRING_GUARDS);
+        java.util.List<String> held = null;
+        if (retiring != null)
+        {
+            held = new java.util.ArrayList<String>();
+            for (Object actor : retiring.keySet())
+            {
+                held.add(retiring.getString(actor));
+            }
+        }
         boolean failed = false;
         for (int i = 0; i < spawned.length; ++i)
         {
-            if (!isIdValid(spawned[i]) || !exists(spawned[i]))
+            // A nonzero corpse ID reserves its slot until tellingMomIDied.
+            if (isIdNull(spawned[i]))
             {
+                if (held != null && !held.isEmpty() && held.remove(guardPost(datatable, i)))
+                {
+                    continue;
+                }
                 spawned[i] = spawnActor(datatable, i, hard);
                 if (!isIdValid(spawned[i]))
                 {
@@ -254,25 +291,33 @@ public class gcw_spawner extends script.base_script
         }
         int actorNum = params.getInt("spawnNumber");
         obj_id corpseObjId = params.getObjId("spawnMob");
-        String datatable = getStringObjVar(self, "spawn_table_" + faction);
+        String datatable = rosterTable(self, faction);
         obj_id[] spawned = utils.getObjIdArrayScriptVar(self, "spawnList");
-        if (datatable == null)
+        // A notification can be older than the roster, even for an index
+        // that still exists. Never look up a removed row or replace a new guard.
+        if (spawned == null || actorNum < 0 || actorNum >= spawned.length
+                || isIdNull(corpseObjId) || !corpseObjId.equals(spawned[actorNum]))
         {
             return SCRIPT_CONTINUE;
         }
-        obj_id actor = spawned[actorNum];
-        if (isIdValid(actor) && actor == corpseObjId)
+        if (hasMessageTo(self, "destroyChildren"))
         {
-            obj_id newActor = spawnActor(datatable, actorNum, hard);
-            if (isIdValid(newActor))
-            {
-                spawned[actorNum] = newActor;
-                utils.setScriptVar(self, "spawnList", spawned);
-            }
-            else 
-            {
-                messageTo(self, "tellingMomIDied", params, 3, false);
-            }
+            messageTo(self, "tellingMomIDied", params, 2, false);
+            return SCRIPT_CONTINUE;
+        }
+        if (datatable == null || actorNum >= dataTableGetNumRows(datatable))
+        {
+            return SCRIPT_CONTINUE;
+        }
+        obj_id newActor = spawnActor(datatable, actorNum, hard);
+        if (isIdValid(newActor))
+        {
+            spawned[actorNum] = newActor;
+            utils.setScriptVar(self, "spawnList", spawned);
+        }
+        else
+        {
+            messageTo(self, "tellingMomIDied", params, 3, false);
         }
         return SCRIPT_CONTINUE;
     }
@@ -329,19 +374,84 @@ public class gcw_spawner extends script.base_script
         webster.put("hard", hard);
         return webster;
     }
+    // Opposite factions can put the same post at different row numbers.
+    // Use the authored position, not the guard's location after a chase.
+    private String guardPost(String table, int row) throws InterruptedException
+    {
+        String room = dataTableGetString(table, row, "room");
+        int building = "world".equals(room) ? 0 : dataTableGetInt(table, row, "building_id");
+        return building + ":" + room + ":" + dataTableGetFloat(table, row, "loc_x")
+                + ":" + dataTableGetFloat(table, row, "loc_y") + ":" + dataTableGetFloat(table, row, "loc_z");
+    }
+
     public int destroyChildren(obj_id self, dictionary params) throws InterruptedException
     {
         obj_id[] spawned = utils.getObjIdArrayScriptVar(self, "spawnList");
-        if (spawned == null || spawned.length <= 0)
+        if (spawned == null || spawned.length == 0)
         {
             return SCRIPT_CONTINUE;
         }
-        for (obj_id obj_id : spawned) {
-            if (isIdValid(obj_id) && exists(obj_id)) {
-                destroyObject(obj_id);
+        String active = utils.getStringScriptVar(self, ACTIVE_ROSTER);
+        dictionary retiring = utils.getDictionaryScriptVar(self, RETIRING_GUARDS);
+        if (retiring == null)
+        {
+            retiring = new dictionary();
+        }
+        for (int i = 0; i < spawned.length; ++i)
+        {
+            obj_id actor = spawned[i];
+            if (isIdValid(actor) && exists(actor) && !destroyObject(actor)
+                    && active != null && i < dataTableGetNumRows(active))
+            {
+                // creature_combat owns the deferred destroy. Do not restart its timer.
+                retiring.put(actor, guardPost(active, i));
             }
         }
+        if (!retiring.isEmpty())
+        {
+            utils.setScriptVar(self, RETIRING_GUARDS, retiring);
+            if (!hasMessageTo(self, "checkRetiringGuards"))
+            {
+                messageTo(self, "checkRetiringGuards", null, 1, false);
+            }
+        }
+        utils.removeScriptVar(self, "spawnList");
+        utils.removeScriptVar(self, "spawnCount");
+        utils.removeScriptVar(self, ACTIVE_ROSTER);
         messageTo(self, "beginSpawn", null, 1, false);
+        return SCRIPT_CONTINUE;
+    }
+
+    public int checkRetiringGuards(obj_id self, dictionary params) throws InterruptedException
+    {
+        dictionary retiring = utils.getDictionaryScriptVar(self, RETIRING_GUARDS);
+        if (retiring == null)
+        {
+            return SCRIPT_CONTINUE;
+        }
+        boolean released = false;
+        for (Object key : retiring.keySet().toArray())
+        {
+            obj_id actor = (obj_id)key;
+            if (!isIdValid(actor) || !exists(actor))
+            {
+                retiring.remove(key);
+                released = true;
+            }
+        }
+        if (retiring.isEmpty())
+        {
+            utils.removeScriptVar(self, RETIRING_GUARDS);
+        }
+        else
+        {
+            utils.setScriptVar(self, RETIRING_GUARDS, retiring);
+            messageTo(self, "checkRetiringGuards", null, 1, false);
+        }
+        if (released)
+        {
+            beginSpawn(self, null);
+        }
         return SCRIPT_CONTINUE;
     }
 }
