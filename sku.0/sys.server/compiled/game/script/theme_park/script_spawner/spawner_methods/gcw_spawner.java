@@ -152,6 +152,7 @@ public class gcw_spawner extends script.base_script
                 held.add(retiring.getString(actor));
             }
         }
+        java.util.Set<obj_id> unloaded = new java.util.HashSet<obj_id>();
         boolean failed = false;
         for (int i = 0; i < spawned.length; ++i)
         {
@@ -162,12 +163,36 @@ public class gcw_spawner extends script.base_script
                 {
                     continue;
                 }
+                // With partial planet loading, a city can be active before
+                // a different building containing some of its posts.
+                int buildingId = dataTableGetInt(datatable, i, "building_id");
+                if (buildingId > 0 && !"world".equals(dataTableGetString(datatable, i, "room")))
+                {
+                    obj_id building = obj_id.getObjId(buildingId);
+                    if (!exists(building))
+                    {
+                        unloaded.add(building);
+                        continue;
+                    }
+                }
                 spawned[i] = spawnActor(datatable, i, hard);
                 if (!isIdValid(spawned[i]))
                 {
                     failed = true;
                 }
             }
+        }
+        if (!unloaded.isEmpty())
+        {
+            utils.setScriptVar(self, "gcwUnloadedBuildings", unloaded.toArray(new obj_id[0]));
+            if (!hasMessageTo(self, "checkGuardBuildings"))
+            {
+                messageTo(self, "checkGuardBuildings", null, 5, false);
+            }
+        }
+        else
+        {
+            utils.removeScriptVar(self, "gcwUnloadedBuildings");
         }
         if (failed)
         {
@@ -181,6 +206,26 @@ public class gcw_spawner extends script.base_script
         utils.setScriptVar(self, "spawnCount", spawnedCount);
         return SCRIPT_CONTINUE;
     }
+    public int checkGuardBuildings(obj_id self, dictionary params) throws InterruptedException
+    {
+        obj_id[] pending = utils.getObjIdArrayScriptVar(self, "gcwUnloadedBuildings");
+        if (pending == null)
+        {
+            return SCRIPT_CONTINUE;
+        }
+        // Coalesce by building. A poll never attempts a spawn while all
+        // pending buildings are absent, or resets the normal retry budget.
+        for (obj_id building : pending)
+        {
+            if (exists(building))
+            {
+                return beginSpawn(self, null);
+            }
+        }
+        messageTo(self, "checkGuardBuildings", null, 5, false);
+        return SCRIPT_CONTINUE;
+    }
+
     public obj_id spawnActor(String datatable, int x, boolean hard) throws InterruptedException
     {
         obj_id self = getSelf();
@@ -418,6 +463,7 @@ public class gcw_spawner extends script.base_script
         utils.removeScriptVar(self, "spawnList");
         utils.removeScriptVar(self, "spawnCount");
         utils.removeScriptVar(self, ACTIVE_ROSTER);
+        utils.removeScriptVar(self, "gcwUnloadedBuildings");
         messageTo(self, "beginSpawn", null, 1, false);
         return SCRIPT_CONTINUE;
     }
