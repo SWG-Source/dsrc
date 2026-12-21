@@ -45,42 +45,9 @@ public class echo_base_launch extends script.base_script
     {
         return buff.hasBuff(player, "instance_launching") && factions.isImperial(npc) && factions.isImperial(player);
     }
-    public boolean echo_base_launch_condition_tooSmallGroup(obj_id player, obj_id npc) throws InterruptedException
+    public boolean echo_base_launch_condition_canUseVendor(obj_id player, obj_id npc) throws InterruptedException
     {
-        if (isGod(player) || hasObjVar(player, "testingHoth"))
-        {
-            return false;
-        }
-        if (group.isGrouped(player))
-        {
-            obj_id groupObj = getGroupObject(player);
-            if (isIdValid(groupObj))
-            {
-                int numGroupMembers = getGroupSize(groupObj);
-                if (numGroupMembers >= 4)
-                {
-                    obj_id[] groupies = getGroupMemberIds(groupObj);
-                    if (groupies != null && groupies.length > 0)
-                    {
-                        int playerCount = 0;
-                        for (obj_id groupie : groupies) {
-                            if (isPlayer(groupie)) {
-                                playerCount = playerCount + 1;
-                            }
-                        }
-                        if (playerCount >= 4)
-                        {
-                            return false;
-                        }
-                    }
-                }
-            }
-        }
-        return true;
-    }
-    public boolean echo_base_launch_condition_isNotCorrectLevel(obj_id player, obj_id npc) throws InterruptedException
-    {
-        return getLevel(player) < township.MIN_LEVEL;
+        return getLevel(player) >= township.MIN_LEVEL;
     }
     public void echo_base_launch_action_launchRebel(obj_id player, obj_id npc) throws InterruptedException
     {
@@ -120,13 +87,6 @@ public class echo_base_launch extends script.base_script
             if (echo_base_launch_condition_disableRebel(player, npc))
             {
                 string_id message = new string_id(c_stringFile, "s_45");
-                utils.removeScriptVar(player, "conversation.echo_base_launch.branchId");
-                npcEndConversationWithMessage(player, message);
-                return SCRIPT_CONTINUE;
-            }
-            if (echo_base_launch_condition_tooSmallGroup(player, npc))
-            {
-                string_id message = new string_id(c_stringFile, "s_53");
                 utils.removeScriptVar(player, "conversation.echo_base_launch.branchId");
                 npcEndConversationWithMessage(player, message);
                 return SCRIPT_CONTINUE;
@@ -176,7 +136,7 @@ public class echo_base_launch extends script.base_script
         }
         if (response.equals("s_20"))
         {
-            if (echo_base_launch_condition__defaultCondition(player, npc))
+            if (echo_base_launch_condition_canUseVendor(player, npc))
             {
                 echo_base_launch_action_showEchoBaseVendorSui(player, npc);
                 string_id message = new string_id(c_stringFile, "s_22");
@@ -221,13 +181,6 @@ public class echo_base_launch extends script.base_script
             if (echo_base_launch_condition_disableImperial(player, npc))
             {
                 string_id message = new string_id(c_stringFile, "s_46");
-                utils.removeScriptVar(player, "conversation.echo_base_launch.branchId");
-                npcEndConversationWithMessage(player, message);
-                return SCRIPT_CONTINUE;
-            }
-            if (echo_base_launch_condition_tooSmallGroup(player, npc))
-            {
-                string_id message = new string_id(c_stringFile, "s_55");
                 utils.removeScriptVar(player, "conversation.echo_base_launch.branchId");
                 npcEndConversationWithMessage(player, message);
                 return SCRIPT_CONTINUE;
@@ -277,7 +230,7 @@ public class echo_base_launch extends script.base_script
         }
         if (response.equals("s_51"))
         {
-            if (echo_base_launch_condition__defaultCondition(player, npc))
+            if (echo_base_launch_condition_canUseVendor(player, npc))
             {
                 echo_base_launch_action_showEchoBaseVendorSui(player, npc);
                 string_id message = new string_id(c_stringFile, "s_54");
@@ -356,12 +309,6 @@ public class echo_base_launch extends script.base_script
         {
             return SCRIPT_OVERRIDE;
         }
-        if (echo_base_launch_condition_isNotCorrectLevel(player, npc))
-        {
-            string_id message = new string_id(c_stringFile, "s_57");
-            chat.chat(npc, player, message);
-            return SCRIPT_CONTINUE;
-        }
         if (echo_base_launch_condition_Rebel_awaitingInstance(player, npc))
         {
             string_id message = new string_id(c_stringFile, "s_50");
@@ -388,7 +335,7 @@ public class echo_base_launch extends script.base_script
                 hasResponse0 = true;
             }
             boolean hasResponse1 = false;
-            if (echo_base_launch_condition__defaultCondition(player, npc))
+            if (echo_base_launch_condition_canUseVendor(player, npc))
             {
                 ++numberOfResponses;
                 hasResponse = true;
@@ -441,7 +388,7 @@ public class echo_base_launch extends script.base_script
                 hasResponse0 = true;
             }
             boolean hasResponse1 = false;
-            if (echo_base_launch_condition__defaultCondition(player, npc))
+            if (echo_base_launch_condition_canUseVendor(player, npc))
             {
                 ++numberOfResponses;
                 hasResponse = true;

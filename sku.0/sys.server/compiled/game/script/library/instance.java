@@ -709,6 +709,11 @@ public class instance extends script.base_script
             CustomerServiceLog(INSTANCE_DEBUG_LOG, "getLockoutData-player " + getFirstName(player) + "(" + player + ") does not have the objvar '" + PLAYER_INSTANCE + "." + instance_name + "'. Returning null.");
             return null;
         }
+        // A saved daily lockout must not redirect a new request after the timer is removed.
+        if (!isExclusiveInstance(instance_name))
+        {
+            return null;
+        }
         String lockoutString = getStringObjVar(player, PLAYER_INSTANCE + "." + instance_name);
         String[] parse = split(lockoutString, '_');
         if (parse.length < 4)

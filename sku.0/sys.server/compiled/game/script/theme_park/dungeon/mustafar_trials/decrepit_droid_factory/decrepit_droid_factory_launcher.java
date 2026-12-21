@@ -49,7 +49,7 @@ public class decrepit_droid_factory_launcher extends script.base_script
             instance.requestInstanceMovement(player, "working_droid_factory");
             return SCRIPT_CONTINUE;
         }
-        if (item == menu_info_types.ITEM_USE && hasCorrectQuests(player))
+        if (item == menu_info_types.ITEM_USE && (canEnterDecrepit(player) || canEnterWorking(player)))
         {
             sendSystemMessage(player, SID_MUST_CHOOSE);
             return SCRIPT_CONTINUE;
@@ -60,34 +60,29 @@ public class decrepit_droid_factory_launcher extends script.base_script
             return SCRIPT_CONTINUE;
         }
     }
-    public boolean hasCorrectQuests(obj_id player) throws InterruptedException
-    {
-        boolean hasCorrectQuests = false;
-        if (groundquests.isQuestActive(player, "som_story_arc_chapter_two_01") || groundquests.hasCompletedQuest(player, "som_story_arc_chapter_two_01"))
-        {
-            hasCorrectQuests = true;
-        }
-        if (groundquests.isTaskActive(player, "som_story_arc_chapter_three_01", "mustafar_droidfactory_two") || groundquests.isTaskActive(player, "som_story_arc_chapter_three_01", "mustafar_milo_report") || groundquests.hasCompletedQuest(player, "som_story_arc_chapter_three_01"))
-        {
-            hasCorrectQuests = true;
-        }
-        return hasCorrectQuests;
-    }
     public boolean canEnterDecrepit(obj_id player) throws InterruptedException
     {
-        return instance.isFlaggedForInstance(player, "decrepit_droid_factory") || groundquests.isQuestActive(player, "som_story_arc_chapter_two_01") || groundquests.hasCompletedQuest(player, "som_story_arc_chapter_two_01");
+        return instance.isFlaggedForInstance(player, "decrepit_droid_factory") || hasDecrepitQuest(player);
+    }
+    private boolean hasDecrepitQuest(obj_id player) throws InterruptedException
+    {
+        return groundquests.isQuestActive(player, "som_story_arc_chapter_two_01") || groundquests.hasCompletedQuest(player, "som_story_arc_chapter_two_01");
     }
     public boolean canEnterWorking(obj_id player) throws InterruptedException
     {
-        return instance.isFlaggedForInstance(player, "working_droid_factory") || groundquests.isTaskActive(player, "som_story_arc_chapter_three_01", "mustafar_droidfactory_two") || groundquests.isTaskActive(player, "som_story_arc_chapter_three_01", "mustafar_milo_report") || groundquests.hasCompletedQuest(player, "som_story_arc_chapter_three_01");
+        return instance.isFlaggedForInstance(player, "working_droid_factory") || hasWorkingQuest(player);
+    }
+    private boolean hasWorkingQuest(obj_id player) throws InterruptedException
+    {
+        return groundquests.isTaskActive(player, "som_story_arc_chapter_three_01", "mustafar_droidfactory_two") || groundquests.isTaskActive(player, "som_story_arc_chapter_three_01", "mustafar_milo_report") || groundquests.hasCompletedQuest(player, "som_story_arc_chapter_three_01");
     }
     public void doBackflagging(obj_id player) throws InterruptedException
     {
-        if (canEnterDecrepit(player))
+        if (hasDecrepitQuest(player))
         {
             instance.flagPlayerForInstance(player, "decrepit_droid_factory");
         }
-        if (canEnterWorking(player))
+        if (hasWorkingQuest(player))
         {
             instance.flagPlayerForInstance(player, "working_droid_factory");
         }
