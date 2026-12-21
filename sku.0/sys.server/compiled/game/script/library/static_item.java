@@ -172,11 +172,21 @@ public class static_item extends script.base_script
         {
             setName(object, "");
         }
+        // The Prologue clan jar IDs put the clan after the reward, but the English keys put it before.
+        String textKey = itemName;
+        if (itemName.equals("item_wod_pro_herb_reward_jar_sm"))
+        {
+            textKey = "item_wod_pro_sm_herb_reward_jar";
+        }
+        else if (itemName.equals("item_wod_pro_herb_reward_jar_ns"))
+        {
+            textKey = "item_wod_pro_ns_herb_reward_jar";
+        }
         if (exists(object) && !hasObjVar(object, "playerQuest"))
         {
-            setName(object, new string_id("static_item_n", itemName));
+            setName(object, new string_id("static_item_n", textKey));
         }
-        setDescriptionStringId(object, new string_id("static_item_d", itemName));
+        setDescriptionStringId(object, new string_id("static_item_d", textKey));
         LOG("npe", "MAKING THING");
         switch (itemData.getInt("type"))
         {
