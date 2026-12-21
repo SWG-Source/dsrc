@@ -1216,6 +1216,16 @@ public class groundquests extends script.base_script
             for (int i = 0; i < weaponCount; ++i)
             {
                 obj_id newWeapon = weapons.createWeaponOverloaded(weapon, playerInv, weaponSpeed, weaponDamage, weaponEfficiency, weaponElementalValue);
+                // These quest rewards have a different base range from other copies of the same templates.
+                boolean bladestick = weapon.equals("object/weapon/melee/polearm/lance_kashyyk.iff")
+                        && questCrc == getQuestIdFromString("ep3_kachirho_missing_son");
+                boolean knuckles = weapon.equals("object/weapon/melee/special/ep3/wookiee_knuckler.iff")
+                        && questCrc == getQuestIdFromString("ep3_rryatt_krepauk_defeat_katarn");
+                if (isIdValid(newWeapon) && (bladestick || knuckles))
+                {
+                    setObjVar(newWeapon, "weapon.original_max_range", 5.0f);
+                    weapons.adjustWeaponRangeForExpertise(null, newWeapon, false);
+                }
                 sendPlacedInInventorySystemMessage(player, newWeapon, weapon);
                 CustomerServiceLog("QUEST_REWARD", player + " received reward " + weapon + " (" + newWeapon + ")");
             }
