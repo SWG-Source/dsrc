@@ -3899,8 +3899,9 @@ public class player_structure extends script.base_script
                 setObjVar(deed, VAR_DEED_MAX_HOPPER, maxHopperAmount);
             }
             int reclaimCost = getRedeedCost(structure);
-            transferBankCreditsToNamedAccount(structure, money.ACCT_DEED_RECLAIM, reclaimCost, "noHandler", "noHandler", new dictionary());
+            // The reclaim transfer debits the live balance. Compute the deed surplus before that debit.
             int surplus = getBankBalance(structure) - reclaimCost;
+            transferBankCreditsToNamedAccount(structure, money.ACCT_DEED_RECLAIM, reclaimCost, "noHandler", "noHandler", new dictionary());
             if (surplus > 0)
             {
                 setObjVar(deed, VAR_DEED_SURPLUS_MAINTENANCE, surplus);
