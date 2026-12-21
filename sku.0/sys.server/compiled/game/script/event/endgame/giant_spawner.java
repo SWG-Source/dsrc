@@ -7,6 +7,7 @@ import script.library.holiday;
 import script.library.utils;
 import script.location;
 import script.obj_id;
+import script.string_id;
 
 public class giant_spawner extends script.base_script
 {
@@ -57,6 +58,10 @@ public class giant_spawner extends script.base_script
         if ("eow_heroic_echo_wampa_hostile".equals(profile))
         {
             patrolDoaba(giant, here);
+        }
+        if (hasObjVar(self, "giantWarning"))
+        {
+            sendSystemMessageGalaxy(new string_id("eow", getStringObjVar(self, "giantWarning")));
         }
         return SCRIPT_OVERRIDE;
     }
