@@ -49,7 +49,7 @@ public class eisley_victory extends script.base_script
         {
             return SCRIPT_CONTINUE;
         }
-        obj_id[] members = new obj_id[MARCHERS];
+        obj_id[] members = new obj_id[imperial ? MARCHERS + 2 : MARCHERS];
         for (int i = 0; i < MARCHERS; ++i)
         {
             boolean east = i < SQUAD;
@@ -63,6 +63,15 @@ public class eisley_victory extends script.base_script
                 setBaseWalkSpeed(members[i], 1.8f);
             }
         }
+        if (imperial)
+        {
+            // The two officers stand on the south side of the parade route.
+            members[MARCHERS] = place("dressed_gcw_imperial_captain", "eow_imperial_captain",
+                    ground(3532.9f, -4807.15f), -32, "pistol/pistol_dx2");
+            members[MARCHERS + 1] = place("dressed_imperial_officer_m_6", "eow_imperial_leader",
+                    ground(3521.05f, -4812.2f), 32, null);
+        }
+
         utils.setScriptVar(self, MEMBERS, members);
         for (obj_id member : members)
         {
