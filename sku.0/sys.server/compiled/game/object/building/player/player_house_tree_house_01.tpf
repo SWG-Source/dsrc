@@ -10,3 +10,5 @@
 
 
 sharedTemplate = "object/building/player/shared_player_house_tree_house_01.iff"
+
+objvars =+["structure.capacity_override"=200]
