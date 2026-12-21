@@ -106,6 +106,10 @@ public class player_structure extends script.base_script
     public static final String VAR_TEMP_ROTATION = "player_structure.construction.rotation";
     public static final String VAR_TEMP_PLACEMENT_HEIGHT = "player_structure.construction.placementHeight";
     public static final String VAR_LOTS_USED = "player_structure.lotsUsed";
+    public static final String YT1300_HOUSE = "object/building/player/player_house_yt1300.iff";
+    public static final String YT1300_RESERVATION = "yt1300Reservation";
+    private static final String YT1300_LOTS = "player_structure.yt1300Lots.";
+    private static final int LEGACY_YT1300_LOTS = 2;
     public static final String VAR_RESIDENCE_BUILDING = "player_structure.residence.building";
     public static final String VAR_RESIDENCE_CAN_DECLARE = "player_structure.residence.canDeclare";
     public static final String VAR_CONFIRM_DESTROY = "player_structure.confirmDestroy";
@@ -715,6 +719,10 @@ public class player_structure extends script.base_script
         new_params.put("structure_name", localize(getNameStringId(structure)));
         new_params.put("structure_loc", getLocation(structure));
         new_params.put("template", template);
+        if (deed_info.containsKey(YT1300_RESERVATION))
+        {
+            new_params.put(YT1300_RESERVATION, deed_info.getObjId(YT1300_RESERVATION));
+        }
         messageTo(owner, "OnAddStructure", new_params, 0, true);
         dictionary params = new dictionary();
         int time_stamp = getGameTime();
@@ -835,7 +843,12 @@ public class player_structure extends script.base_script
                         setObjVar(player, "lotOverlimit.violation_time", getCalendarTime());
                     }
                 }
-                adjustLotCount(getPlayerObject(player), struct_lots);
+                boolean charged = adjustLotCount(getPlayerObject(player), struct_lots);
+                if (YT1300_HOUSE.equals(template))
+                {
+                    // Removal may reach the owner after the structure has been destroyed.
+                    setObjVar(player, YT1300_LOTS + structure, charged ? struct_lots : 0);
+                }
             }
         }
         if (struct_loaded)
@@ -862,6 +875,17 @@ public class player_structure extends script.base_script
                 true,
                 true
         );
+    }
+    private static int getYt1300Lots(obj_id player, obj_id structure) throws InterruptedException
+    {
+        String key = YT1300_LOTS + structure;
+        return hasObjVar(player, key) ? getIntObjVar(player, key) : LEGACY_YT1300_LOTS;
+    }
+    public static void finishYt1300Reservation(obj_id player, obj_id marker, obj_id house) throws InterruptedException
+    {
+        // Construction already charged the owner. Change only the ID used for a later refund.
+        setObjVar(player, YT1300_LOTS + house, getYt1300Lots(player, marker));
+        removeObjVar(player, YT1300_LOTS + marker);
     }
     public static boolean removeStructure(obj_id structure, String template, obj_id player, String player_name, boolean struct_loaded, boolean player_loaded) throws InterruptedException
     {
@@ -893,7 +917,12 @@ public class player_structure extends script.base_script
                     struct_lots = 1;
                 }
                 CustomerServiceLog("playerStructure", "Structure " + template + " " + structure + "(" + ") REMOVED by " + player + " at location " + getLocation(player));
-                adjustLotCount(getPlayerObject(player), -struct_lots);
+                boolean yt1300 = YT1300_HOUSE.equals(template);
+                int refund = yt1300 ? getYt1300Lots(player, structure) : struct_lots;
+                if (adjustLotCount(getPlayerObject(player), -refund) && yt1300)
+                {
+                    removeObjVar(player, YT1300_LOTS + structure);
+                }
                 int current_lots = getAccountNumLots(getPlayerObject(player));
                 if (current_lots < 0)
                 {

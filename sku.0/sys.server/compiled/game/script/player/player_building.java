@@ -4882,7 +4882,12 @@ public class player_building extends script.base_script
         String structure_name = params.getString("structure_name");
         location structure_loc = params.getLocation("structure_loc");
         LOG("LOG_CHANNEL", "structure_name ->" + structure_name);
-        player_structure.addStructure(structure, template, structure_name, structure_loc, self, getFirstName(self), false, true);
+        boolean reserved = player_structure.YT1300_HOUSE.equals(template) && params.containsKey(player_structure.YT1300_RESERVATION);
+        if (reserved)
+        {
+            player_structure.finishYt1300Reservation(self, params.getObjId(player_structure.YT1300_RESERVATION), structure);
+        }
+        player_structure.addStructure(structure, template, structure_name, structure_loc, self, getFirstName(self), false, !reserved);
         if (structure_loc != null)
         {
             player_structure.addStructureWaypoint(self, structure_loc, structure_name, structure);

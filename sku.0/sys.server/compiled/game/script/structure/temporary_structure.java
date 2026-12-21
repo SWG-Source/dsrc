@@ -35,7 +35,17 @@ public class temporary_structure extends script.base_script
         try
         {
             destroyObject(self);
-            player_structure.createPlayerStructure(template, owner, loc, rot, deed_info);
+            boolean yt1300 = player_structure.YT1300_HOUSE.equals(template);
+            if (yt1300)
+            {
+                deed_info.put(player_structure.YT1300_RESERVATION, self);
+            }
+            obj_id house = player_structure.createPlayerStructure(template, owner, loc, rot, deed_info);
+            if (yt1300 && isIdValid(house))
+            {
+                // OnAddStructure will carry the charge forward. Only refund a failed build.
+                return SCRIPT_CONTINUE;
+            }
         }
         finally
         {
