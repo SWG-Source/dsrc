@@ -42,14 +42,12 @@ public class vehicle_garage extends script.base_script
         {
             return;
         }
-        obj_id owner = getOwner(ride);
-        if (!isIdValid(owner))
+        obj_id owner = getMaster(ride);
+        if (isIdValid(owner))
         {
-            return;
+            sendSystemMessage(owner, new string_id(STF_PET, "garage_proximity"));
         }
-        obj_id self = getSelf();
-        sendSystemMessage(owner, new string_id(STF_PET, "garage_proximity"));
-        utils.setScriptVar(ride, "inRepairZone", self);
+        utils.setScriptVar(ride, "inRepairZone", getSelf());
     }
     public int OnTriggerVolumeExited(obj_id self, String volName, obj_id who) throws InterruptedException
     {
