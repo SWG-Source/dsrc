@@ -1,7 +1,5 @@
 package script.theme_park.meatlump.hideout;
 
-import script.library.groundquests;
-import script.library.utils;
 import script.*;
 
 public class mtp_hideout_entrance_ladder extends script.base_script
@@ -27,35 +25,25 @@ public class mtp_hideout_entrance_ladder extends script.base_script
         }
         if (item == menu_info_types.ITEM_USE)
         {
-            if (groundquests.hasCompletedQuest(player, "mtp_hideout_access_07") || groundquests.hasCompletedQuest(player, "mtp_hideout_access_high_07") || isGod(player))
+            location hideoutLoc = new location(-516.0f, -10.0f, -4448.0f, "corellia", null);
+            String hideoutTemplate = "object/building/content/meatlump/meatlump_hideout_main.iff";
+            obj_id hideout = getFirstObjectWithTemplate(hideoutLoc, 4.0f, hideoutTemplate);
+            if (isIdValid(hideout))
             {
-                if (utils.hasScriptVar(player, "being_scanned"))
+                obj_id targetCell = getCellId(hideout, "rightguardroom");
+                if (isIdValid(targetCell))
                 {
+                    playClientEffectObj(player, "clienteffect/elevator_descend.cef", player, null);
+                    warpPlayer(player, "corellia", -577.3f, -46.0f, -4337.4f, targetCell, -60.6f, -36.0f, 111.5f, "nullCallback", false);
                 }
-                location hideoutLoc = new location(-516.0f, -10.0f, -4448.0f, "corellia", null);
-                String hideoutTemplate = "object/building/content/meatlump/meatlump_hideout_main.iff";
-                obj_id hideout = getFirstObjectWithTemplate(hideoutLoc, 4.0f, hideoutTemplate);
-                if (isIdValid(hideout))
+                else
                 {
-                    obj_id targetCell = getCellId(hideout, "rightguardroom");
-                    if (isIdValid(targetCell))
-                    {
-                        playClientEffectObj(player, "clienteffect/elevator_descend.cef", player, null);
-                        warpPlayer(player, "corellia", -577.3f, -46.0f, -4337.4f, targetCell, -60.6f, -36.0f, 111.5f, "nullCallback", false);
-                    }
-                    else 
-                    {
-                        sendSystemMessage(player, new string_id(STF_FILE, "mtp_no_target_cell"));
-                    }
-                }
-                else 
-                {
-                    sendSystemMessage(player, new string_id(STF_FILE, "mtp_no_hideout"));
+                    sendSystemMessage(player, new string_id(STF_FILE, "mtp_no_target_cell"));
                 }
             }
-            else 
+            else
             {
-                sendSystemMessage(player, new string_id(STF_FILE, "mtp_unable_to_descend"));
+                sendSystemMessage(player, new string_id(STF_FILE, "mtp_no_hideout"));
             }
         }
         return SCRIPT_CONTINUE;
