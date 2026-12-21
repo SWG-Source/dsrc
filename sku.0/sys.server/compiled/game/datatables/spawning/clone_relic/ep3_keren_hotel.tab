@@ -3,3 +3,4 @@ s	s	s	f	f	f	f	s	s	s	i	s	s	s	s	s	s
 clone_relics_morkov		r10	-23.5	1.6	-2.8	179	theme_park.dungeon.generic_death		npc_sitting_chair	600
 clone_relics_morkov_super_battle_droid		r10	-21.6	1.6	-4.2	-169	theme_park.dungeon.generic_death			600
 clone_relics_morkov_super_battle_droid		r10	-25.3	1.6	-3.6	149	theme_park.dungeon.generic_death			600
+object/mobile/dressed_commoner_naboo_twilek_female_01.iff		r10	-23.95	1.60	-4.12	179	npe.make_invulnerable									
