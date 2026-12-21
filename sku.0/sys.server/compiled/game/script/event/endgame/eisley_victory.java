@@ -49,7 +49,7 @@ public class eisley_victory extends script.base_script
         {
             return SCRIPT_CONTINUE;
         }
-        obj_id[] members = new obj_id[imperial ? MARCHERS + 2 : MARCHERS];
+        obj_id[] members = new obj_id[imperial ? MARCHERS + 5 : MARCHERS];
         for (int i = 0; i < MARCHERS; ++i)
         {
             boolean east = i < SQUAD;
@@ -70,8 +70,19 @@ public class eisley_victory extends script.base_script
                     ground(3532.9f, -4807.15f), -32, "pistol/pistol_dx2");
             members[MARCHERS + 1] = place("dressed_imperial_officer_m_6", "eow_imperial_leader",
                     ground(3521.05f, -4812.2f), 32, null);
-        }
+            members[MARCHERS + 2] = place("atst", "eow_gcw_city_at_st_2",
+                    ground(3528.9f, -4812.25f), 26, null);
+            members[MARCHERS + 3] = place("dressed_scout_trooper_white_white", "eow_scout_trooper",
+                    ground(3531.3f, -4807.6f), -20, null);
+            obj_id darkTrooper = place("dark_trooper", "eow_dark_trooper",
+                    ground(3525.6f, -4808.4f), 15, "carbine/carbine_dxr6");
+            if (isIdValid(darkTrooper))
+            {
+                setScale(darkTrooper, 1.32f);
+            }
+            members[MARCHERS + 4] = darkTrooper;
 
+        }
         utils.setScriptVar(self, MEMBERS, members);
         for (obj_id member : members)
         {
