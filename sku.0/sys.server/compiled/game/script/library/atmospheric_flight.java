@@ -28,7 +28,7 @@ public class atmospheric_flight extends script.base_script
     // Rat practice and turret checks retain their own speed requirement.
     public static final float MINIMUM_SHIP_TO_GROUND_SPEED = 7.0f;
     public static final String GROUND_ATTACK_SPEED_WARNING = "atmosphericFlight.groundAttackSpeedWarning";
-    public static final float DEFAULT_LAUNCH_ALTITUDE = 100.0f;
+    public static final float DEFAULT_LAUNCH_ALTITUDE = 15.0f;
     public static final float ENTER_SPACE_ALTITUDE = 6000.0f;
     public static final float ENTER_SPACE_VERIFY_DELAY = 8.0f;
     public static final float DESTRUCTION_VERIFY_DELAY = 8.0f;
@@ -652,7 +652,6 @@ public class atmospheric_flight extends script.base_script
 
         location launchLocation = new location(unpackLocation);
         launchLocation.cell = null;
-        launchLocation.y += getLaunchAltitude();
 
         // Mark the ship active before unpacking it.  Unpack creates the ground
         // network observation volume, and nearby non-god clients must pass the
@@ -668,6 +667,7 @@ public class atmospheric_flight extends script.base_script
         }
 
         restorePvpStatus(ship);
+        launchLocation.y += Math.max(getLaunchAltitude(), getObjectCollisionRadius(ship));
         setLocation(ship, launchLocation);
         boardPobPassengers(player, ship, passengers, unpackLocation, launchLocation);
         CustomerServiceLog("atmospheric_flight", "LAUNCH|PLAYER:" + player + "|SHIP:" + ship + "|PASSENGERS:" + passengers.size() + "|LOCATION:" + launchLocation);
