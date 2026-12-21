@@ -281,7 +281,7 @@ public class mission_bounty extends script.systems.missions.base.mission_dynamic
         {
             location locSpawnLocation = getLocationObjVar(self, "locSpawnLocation");
             fltDistance = getDistance(locPlayerLocation, locSpawnLocation);
-            if (locPlayerLocation.area != locSpawnLocation.area)
+            if (!locPlayerLocation.area.equals(locSpawnLocation.area))
             {
                 fltDistance = fltDistance + 8000;
             }
