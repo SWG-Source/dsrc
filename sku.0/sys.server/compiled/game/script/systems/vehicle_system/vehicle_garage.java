@@ -71,15 +71,15 @@ public class vehicle_garage extends script.base_script
             return SCRIPT_CONTINUE;
         }
         obj_id vid = utils.getObjIdScriptVar(player, "vehicleRepair.vehicle");
-        if (!isGarageInRange(vid))
-        {
-            sendSystemMessage(player, new string_id(STF_PET, "garage_out_of_range"));
-            return SCRIPT_CONTINUE;
-        }
         int cost = utils.getIntScriptVar(player, "vehicleRepair.cost");
         if (!isIdValid(vid) || !vid.isLoaded() || cost < 1)
         {
             sendSystemMessage(player, new string_id(STF_PET, "err_repair_data"));
+            return SCRIPT_CONTINUE;
+        }
+        if (!isInTriggerVolume(self, VOL_GARAGE, vid))
+        {
+            sendSystemMessage(player, new string_id(STF_PET, "garage_out_of_range"));
             return SCRIPT_CONTINUE;
         }
         int bp = sui.getIntButtonPressed(params);
@@ -161,18 +161,5 @@ public class vehicle_garage extends script.base_script
         transferBankCreditsToNamedAccount(self, money.ACCT_VEHICLE_REPAIRS, cost, "noHandler", "noHandler", new dictionary());
         utils.moneyOutMetric(self, money.ACCT_VEHICLE_REPAIRS, base_cost);
         return SCRIPT_CONTINUE;
-    }
-    public boolean isGarageInRange(obj_id vehicle) throws InterruptedException
-    {
-        location loc = getLocation(vehicle);
-        float range = 64.0f;
-        obj_id localGarage = null;
-        String script = "systems.vehicle_system.vehicle_garage";
-        localGarage = getFirstObjectWithScript(loc, range, script);
-        if (!isIdValid(localGarage))
-        {
-            return false;
-        }
-        return true;
     }
 }
