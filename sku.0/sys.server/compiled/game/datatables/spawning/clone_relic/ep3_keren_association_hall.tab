@@ -7,3 +7,4 @@ clone_relics_major_raev		mainhall	-10.6	1.7	-8.9	-10		npc_angry
 imperial_corporal		mainhall	-10.6	1.7	-6.6	179		nervous								
 stormtrooper		mainhall	-7.3	2.3	5.9	-179		npc_imperial								
 stormtrooper		mainhall	7.3	2.3	5.9	-179		npc_imperial								
+gungan_scout		mainhall	-4.60	1.1544	-3.70	109	npe.make_invulnerable									
