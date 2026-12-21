@@ -1,0 +1,175 @@
+package script.event.endgame;
+
+import script.dictionary;
+import script.library.ai_lib;
+import script.library.create;
+import script.library.holiday;
+import script.library.utils;
+import script.location;
+import script.obj_id;
+import script.string_id;
+
+public class eisley_victory extends script.base_script
+{
+    private static final String MEMBERS = "endgame.eisleyVictory";
+    private static final int SQUAD = 8;
+    private static final int MARCHERS = 2 * SQUAD;
+    private static final String[] REBELS = {
+        "dressed_rebel_trooper_human_male_01", "dressed_rebel_trooper_twk_female_01",
+        "dressed_rebel_trooper_sullustan_male_01", "dressed_rebel_trooper_human_female_01",
+        "dressed_rebel_trooper_bith_m_01", "dressed_rebel_trooper_twk_male_01"
+    };
+
+    public int OnInitialize(obj_id self) throws InterruptedException
+    {
+        if (!utils.hasScriptVar(self, MEMBERS) && !hasMessageTo(self, "updateScene"))
+        {
+            messageTo(self, "updateScene", null, 1, false);
+        }
+        return SCRIPT_CONTINUE;
+    }
+
+    // The holiday loads this marker at score freeze. The parade waits for the restart.
+    public int updateScene(obj_id self, dictionary params) throws InterruptedException
+    {
+        if (utils.hasScriptVar(self, MEMBERS) || !holiday.isEndgameActive())
+        {
+            return SCRIPT_CONTINUE;
+        }
+        String result = holiday.getEndgameResult();
+        if (!holiday.isEndgameRestartStage() || result == null)
+        {
+            messageTo(self, "updateScene", null, 5, false);
+            return SCRIPT_CONTINUE;
+        }
+
+        // A tie uses the Imperial display here only. Never rewrite the galaxy result.
+        boolean imperial = "imperial".equals(result) || "neutral".equals(result);
+        if (!imperial && !"rebel".equals(result))
+        {
+            return SCRIPT_CONTINUE;
+        }
+        obj_id[] members = new obj_id[MARCHERS];
+        for (int i = 0; i < MARCHERS; ++i)
+        {
+            boolean east = i < SQUAD;
+            String model = imperial ? "dressed_stormtrooper_m" : REBELS[i % REBELS.length];
+            String name = imperial ? "eow_stormtrooper" : "rebel_troop_city_eow_01";
+            String weapon = imperial ? "carbine/carbine_e11" : "carbine/carbine_dh17";
+            members[i] = place(model, name, station(i, !east), east ? 90 : -90, weapon);
+            if (isIdValid(members[i]))
+            {
+                // A raw dressed template defaults to 5.5 m/s, faster than a marching file.
+                setBaseWalkSpeed(members[i], 1.8f);
+            }
+        }
+        utils.setScriptVar(self, MEMBERS, members);
+        for (obj_id member : members)
+        {
+            if (!isIdValid(member))
+            {
+                clearScene(self);
+                messageTo(self, "updateScene", null, 10, false);
+                return SCRIPT_CONTINUE;
+            }
+        }
+        // Start the second unit later so one formation can halt while the other marches.
+        nextLeg(self, 0, true, 2);
+        nextLeg(self, SQUAD, false, 8);
+        return SCRIPT_CONTINUE;
+    }
+
+    private location ground(float x, float z) throws InterruptedException
+    {
+        return new location(x, getHeightAtLocation(x, z), z, "tatooine");
+    }
+
+    private location station(int index, boolean east) throws InterruptedException
+    {
+        // Two files of four on each side of the open lane to the starport.
+        int slot = index % SQUAD;
+        float x = (east ? 3527.25f : 3507.25f) + (slot / 2) * 2.10f;
+        float z = (index < SQUAD ? -4805.1f : -4799.8f) + (slot % 2) * 1.45f;
+        return ground(x, z);
+    }
+
+    private obj_id place(String model, String name, location at, float yaw, String weapon) throws InterruptedException
+    {
+        // Use the dressed appearance without the ordinary mission, combat or vendor scripts.
+        obj_id actor = create.object("object/mobile/" + model + ".iff", at);
+        if (isIdValid(actor))
+        {
+            setName(actor, "");
+            setName(actor, new string_id("mob/creature_names", name));
+            setInvulnerable(actor, true);
+            ai_lib.setDefaultCalmBehavior(actor, ai_lib.BEHAVIOR_SENTINEL);
+            setYaw(actor, yaw);
+            if (weapon != null)
+            {
+                createObject("object/weapon/ranged/" + weapon + ".iff", actor, "hold_r");
+            }
+        }
+        return actor;
+    }
+
+    private void nextLeg(obj_id self, int first, boolean east, float delay) throws InterruptedException
+    {
+        dictionary orders = new dictionary();
+        orders.put("first", first);
+        orders.put("east", east);
+        messageTo(self, "march", orders, delay, false);
+    }
+
+    public int march(obj_id self, dictionary orders) throws InterruptedException
+    {
+        obj_id[] members = utils.getObjIdArrayScriptVar(self, MEMBERS);
+        if (members == null || !holiday.isEndgameRestartStage())
+        {
+            return clearScene(self);
+        }
+        int first = orders.getInt("first");
+        boolean east = orders.getBoolean("east");
+        for (int i = first; i < first + SQUAD; ++i)
+        {
+            obj_id soldier = members[i];
+            if (isIdValid(soldier) && exists(soldier))
+            {
+                location target = station(i, east);
+                setHomeLocation(soldier, target);
+                setMovementWalk(soldier);
+                pathTo(soldier, target);
+            }
+        }
+        // A 20 m leg at walking pace leaves a short halt before the reversal.
+        nextLeg(self, first, !east, 15);
+        return SCRIPT_CONTINUE;
+    }
+
+    public int OnUnloadedFromMemory(obj_id self) throws InterruptedException
+    {
+        return clearScene(self);
+    }
+
+    public int OnDestroy(obj_id self) throws InterruptedException
+    {
+        return clearScene(self);
+    }
+
+    private int clearScene(obj_id self) throws InterruptedException
+    {
+        obj_id[] members = utils.getObjIdArrayScriptVar(self, MEMBERS);
+        if (members != null)
+        {
+            utils.removeScriptVar(self, MEMBERS);
+            for (obj_id actor : members)
+            {
+                if (isIdValid(actor) && exists(actor))
+                {
+                    destroyObject(actor);
+                }
+            }
+        }
+        return SCRIPT_CONTINUE;
+    }
+}
+
