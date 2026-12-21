@@ -2548,8 +2548,16 @@ public class loot extends script.base_script
         location targetLocation = getLocation(target);
         if(minDistanceFromLast > 0 && hasObjVar(player, "loot.rls.lastLootedLocation")){
             location last = getLocationObjVar(player, "loot.rls.lastLootedLocation");
+            // getDistance returns -1 both across scenes and on errors. Only a
+            // known change of planet can bypass the same-camp distance check.
+            if (last == null || targetLocation == null || last.area == null || targetLocation.area == null)
+            {
+                return false;
+            }
+            boolean differentPlanets = !last.area.equals(targetLocation.area)
+                    && isIdValid(getPlanetByName(last.area)) && isIdValid(getPlanetByName(targetLocation.area));
             float distanceFromLast = getDistance(last, targetLocation);
-            if(distanceFromLast <= minDistanceFromLast){
+            if (!differentPlanets && distanceFromLast <= minDistanceFromLast) {
                 LOG("rare_loot", "Player (" + player + ") last looted a chest only " + distanceFromLast + " meters away - which is too close to this current location.");
                 return false;
             }
