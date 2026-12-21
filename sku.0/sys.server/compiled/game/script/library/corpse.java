@@ -582,8 +582,13 @@ public class corpse extends script.base_script
         {
             return false;
         }
+        corpseContents = loot.distributableLoot(corpseContents);
+        if (corpseContents.length == 0)
+        {
+            return false;
+        }
         int moved = moveObjects(corpseContents, pInv);
-        obj_id[] leftContents = getContents(cInv);
+        obj_id[] leftContents = loot.distributableLoot(getContents(cInv));
         if (grouped)
         {
             obj_id gid = getGroupObject(player);

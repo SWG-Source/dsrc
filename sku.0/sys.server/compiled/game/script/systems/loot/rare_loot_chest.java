@@ -29,6 +29,10 @@ public class rare_loot_chest extends script.base_script {
         {
             return SCRIPT_CONTINUE;
         }
+        if (utils.hasScriptVar(self, loot.RESERVED_CHEST_PLAYER))
+        {
+            return SCRIPT_OVERRIDE;
+        }
         sendDirtyObjectMenuNotification(self);
         if (item == menu_info_types.ITEM_USE)
         {

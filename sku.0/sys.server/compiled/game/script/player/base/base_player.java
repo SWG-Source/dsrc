@@ -4055,6 +4055,10 @@ public class base_player extends script.base_script
         }
         if (isMob(target) && !isPlayer(target))
         {
+            if (loot.claimReservedChest(self, target))
+            {
+                return SCRIPT_CONTINUE;
+            }
             if (group.isGrouped(self))
             {
                 obj_id team = getGroupObject(self);

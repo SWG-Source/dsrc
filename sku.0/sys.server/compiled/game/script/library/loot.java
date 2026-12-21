@@ -797,6 +797,66 @@ public class loot extends script.base_script
         }
         return false;
     }
+    public static final String RESERVED_CHEST_PLAYER = "loot.reservedChestPlayer";
+
+    // Keep a reserved chest in the physical contents for corpse lifetime checks.
+    // Never include it in a random, bulk or lottery distribution.
+    public static obj_id[] distributableLoot(obj_id[] items) throws InterruptedException
+    {
+        if (items == null)
+        {
+            return null;
+        }
+        int count = 0;
+        for (obj_id item : items)
+        {
+            if (!utils.hasScriptVar(item, RESERVED_CHEST_PLAYER))
+            {
+                items[count++] = item;
+            }
+        }
+        return count == items.length ? items : java.util.Arrays.copyOf(items, count);
+    }
+
+    // Resolve the actual requester's chest before group rules can change the
+    // looter or refuse a non-master access. Return true if nothing else remains.
+    public static boolean claimReservedChest(obj_id player, obj_id corpseId) throws InterruptedException
+    {
+        if (!hasObjVar(corpseId, "readyToLoot"))
+        {
+            return false;
+        }
+        obj_id inventory = utils.getInventoryContainer(corpseId);
+        obj_id[] items = getContents(inventory);
+        if (items == null || items.length == 0)
+        {
+            return false;
+        }
+        int reserved = 0;
+        for (obj_id item : items)
+        {
+            if (!utils.hasScriptVar(item, RESERVED_CHEST_PLAYER))
+            {
+                continue;
+            }
+            ++reserved;
+            if (!player.equals(utils.getObjIdScriptVar(item, RESERVED_CHEST_PLAYER))
+                    || !corpse.hasLootPermissions(corpseId, player))
+            {
+                continue;
+            }
+            if (!putIn(item, utils.getInventoryContainer(player)))
+            {
+                sendSystemMessageProse(player, prose.getPackage(corpse.PROSE_INCOMPLETE_LOOT, null, corpseId, 1));
+            }
+            else
+            {
+                messageTo(corpseId, corpse.HANDLER_CORPSE_EMPTY, null, 1, false);
+            }
+        }
+        return reserved == items.length;
+    }
+
     public static boolean doGroupLooting(obj_id corpseId, obj_id transferer, obj_id item) throws InterruptedException
     {
         obj_id leader = group.getLeader(transferer);
@@ -804,7 +864,7 @@ public class loot extends script.base_script
         int groupLootType = getGroupLootRule(team);
         obj_id[] objMembersWhoExist = utils.getLocalGroupMemberIds(team);
         obj_id corpseInv = utils.getInventoryContainer(corpseId);
-        obj_id[] contents = getContents(corpseInv);
+        obj_id[] contents = distributableLoot(getContents(corpseInv));
         int numContents = contents.length;
         if (objMembersWhoExist == null)
         {
@@ -894,7 +954,7 @@ public class loot extends script.base_script
             {
                 return false;
             }
-            obj_id[] contents = getContents(corpseInv);
+            obj_id[] contents = distributableLoot(getContents(corpseInv));
             if (contents == null)
             {
                 return false;
@@ -2674,6 +2734,11 @@ public class loot extends script.base_script
         LOG("rare_loot", "Player (" + player + ") just qualified for a " + type + " RLS chest!");
 
         obj_id chest = createRareLootChest(target, lootType);
+        if (!isIdValid(chest))
+        {
+            return false;
+        }
+        utils.setScriptVar(chest, RESERVED_CHEST_PLAYER, player);
 
         setObjVar(player, "loot.rls.lastChestAwardTime", getGameTime());
         setObjVar(player, "loot.rls.lastLootedChest", chest);

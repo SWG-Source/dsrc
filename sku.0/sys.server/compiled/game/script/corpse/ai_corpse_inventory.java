@@ -22,6 +22,26 @@ public class ai_corpse_inventory extends script.base_script
     }
     public int OnAboutToLoseItem(obj_id self, obj_id destContainer, obj_id transferer, obj_id item) throws InterruptedException
     {
+        if (utils.hasScriptVar(item, loot.RESERVED_CHEST_PLAYER))
+        {
+            obj_id recipient = utils.getObjIdScriptVar(item, loot.RESERVED_CHEST_PLAYER);
+            // Server transfers may have no actor. Always check the destination,
+            // including bags, and the original player for direct transfers.
+            if (isIdValid(recipient) && (isIdNull(transferer) || recipient.equals(transferer))
+                    && corpse.hasLootPermissions(getContainedBy(self), recipient))
+            {
+                obj_id inventory = utils.getInventoryContainer(recipient);
+                if (isIdValid(inventory) && (inventory.equals(destContainer) || utils.isNestedWithin(destContainer, inventory)))
+                {
+                    return SCRIPT_CONTINUE;
+                }
+            }
+            if (isIdValid(transferer) && isPlayer(transferer))
+            {
+                sendSystemMessage(transferer, new string_id(group.GROUP_STF, "no_loot_permission"));
+            }
+            return SCRIPT_OVERRIDE;
+        }
         obj_id lootingPlayer = transferer;
         if (!isIdValid(lootingPlayer) || !isPlayer(lootingPlayer))
         {
@@ -98,6 +118,11 @@ public class ai_corpse_inventory extends script.base_script
     }
     public int OnLostItem(obj_id self, obj_id destContainer, obj_id transferer, obj_id item) throws InterruptedException
     {
+        if (isIdValid(item) && utils.hasScriptVar(item, loot.RESERVED_CHEST_PLAYER))
+        {
+            transferer = utils.getObjIdScriptVar(item, loot.RESERVED_CHEST_PLAYER);
+            utils.removeScriptVar(item, loot.RESERVED_CHEST_PLAYER);
+        }
         if (!isIdValid(transferer))
         {
             return SCRIPT_CONTINUE;

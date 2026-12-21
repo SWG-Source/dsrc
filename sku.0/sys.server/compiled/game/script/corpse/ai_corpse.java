@@ -161,6 +161,11 @@ public class ai_corpse extends script.base_script
                     {
                         obj_id team = getGroupObject(player);
                         int lootRule = getGroupLootRule(team);
+                        if ((lootRule == group.MASTER_LOOTER || lootRule == group.LOTTERY)
+                                && loot.claimReservedChest(player, self))
+                        {
+                            return SCRIPT_CONTINUE;
+                        }
                         if (lootRule == group.MASTER_LOOTER)
                         {
                             if (!loot.doGroupLootAllCheck(player, self))
@@ -340,6 +345,12 @@ public class ai_corpse extends script.base_script
         numWindowsOpen = numWindowsOpen - 1;
         setObjVar(self, "numWindowsOpen", numWindowsOpen);
         for (obj_id thisObject : selection_ids) {
+            // A selection can arrive after the owner has taken the chest.
+            if (!isIdValid(thisObject) || !selfInv.equals(getContainedBy(thisObject))
+                    || utils.hasScriptVar(thisObject, loot.RESERVED_CHEST_PLAYER))
+            {
+                continue;
+            }
             if (!hasObjVar(thisObject, "numLotteryPlayers")) {
                 setObjVar(thisObject, "numLotteryPlayers", 1);
                 setObjVar(thisObject, "lotteryPlayer1", player);
@@ -367,7 +378,7 @@ public class ai_corpse extends script.base_script
         if (numTimesFired > 18 || numWindowsOpen <= 0)
         {
             boolean allTransfersComplete = true;
-            obj_id[] corpseContents = getContents(corpseInv);
+            obj_id[] corpseContents = loot.distributableLoot(getContents(corpseInv));
             for (obj_id item : corpseContents) {
                 int numLotteryPlayers = getIntObjVar(item, "numLotteryPlayers");
                 int lotteryNumber = rand(1, numLotteryPlayers);
