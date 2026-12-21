@@ -68,8 +68,14 @@ public class vehicle_garage extends script.base_script
         {
             return SCRIPT_CONTINUE;
         }
-        obj_id vid = utils.getObjIdScriptVar(player, "vehicleRepair.vehicle");
-        int cost = utils.getIntScriptVar(player, "vehicleRepair.cost");
+        dictionary quote = utils.getDictionaryScriptVar(player, "vehicleRepair.quote");
+        if (quote == null || params.getInt("pageId") != utils.getIntScriptVar(player, "vehicleRepair.pid"))
+        {
+            return SCRIPT_CONTINUE;
+        }
+        utils.removeScriptVarTree(player, "vehicleRepair");
+        obj_id vid = quote.getObjId("vehicle");
+        int cost = quote.getInt("cost");
         if (!isIdValid(vid) || !vid.isLoaded() || cost < 1)
         {
             sendSystemMessage(player, new string_id(STF_PET, "err_repair_data"));
@@ -85,11 +91,8 @@ public class vehicle_garage extends script.base_script
         {
             return SCRIPT_CONTINUE;
         }
-        dictionary d = new dictionary();
-        d.put("player", player);
-        d.put("vehicle", vid);
-        d.put("cost", cost);
-        money.requestPayment(player, self, cost, "handleRepairPayment", d, false);
+        quote.put("player", player);
+        money.requestPayment(player, self, cost, "handleRepairPayment", quote, false);
         return SCRIPT_CONTINUE;
     }
     public int handleRepairPayment(obj_id self, dictionary params) throws InterruptedException
@@ -112,26 +115,26 @@ public class vehicle_garage extends script.base_script
             sui.msgbox(player, prompt);
             return SCRIPT_CONTINUE;
         }
-        int current_cost = vehicle.getVehicleRepairCost(vid);
-        if (current_cost > cost)
+        int cur_hp = getHitpoints(vid);
+        int damage = getMaxHitpoints(vid) - cur_hp;
+        int quoted = params.getInt("repairDamage");
+        if (damage > quoted)
         {
             prose_package ppConditionChanged = prose.getPackage(new string_id(STF_PET, "repair_condition_changed"), cost);
             sendSystemMessageProse(player, ppConditionChanged);
         }
-        int city_take = (int)utils.getFloatScriptVar(vid, "vehicleRepair.city_tax");
-        int base_cost = cost - city_take;
-        obj_id cityId = utils.getObjIdScriptVar(vid, "vehicleRepair.city_id");
-        float repair_rate = vehicle.getVehicleRepairRate(vid);
-        int toHeal = Math.round(base_cost / repair_rate);
-        int cur_hp = getHitpoints(vid);
-        int max_hp = getMaxHitpoints(vid);
-        int cur_dam = max_hp - cur_hp;
-        int target_hp = cur_hp + toHeal;
-        if (cur_dam < toHeal)
+        if (damage < quoted)
         {
-            target_hp = max_hp;
-            int dam_delta = toHeal - cur_dam;
-            int refund = Math.round(dam_delta * repair_rate);
+            // Reprice only work that is still needed, using the original rates.
+            vehicle.priceVehicleRepair(params, damage);
+        }
+        int target_hp = cur_hp + params.getInt("repairDamage");
+        obj_id cityId = params.getObjId("repairHall");
+        int city_take = params.getInt("repairFee");
+        int base_cost = params.getInt("cost") - city_take;
+        int refund = cost - params.getInt("cost");
+        if (refund > 0)
+        {
             prose_package ppProcOverpay = prose.getPackage(SID_PROCESSING_OVERPAYMENT);
             prose.setDI(ppProcOverpay, refund);
             sendSystemMessageProse(player, ppProcOverpay);
@@ -152,7 +155,7 @@ public class vehicle_garage extends script.base_script
         {
             sendSystemMessage(player, SID_REPAIRS_COMPLETE);
         }
-        if (isIdValid(cityId))
+        if (isIdValid(cityId) && city_take > 0)
         {
             transferBankCreditsFromNamedAccount(money.ACCT_VEHICLE_REPAIRS, cityId, city_take, "noHandler", "noHandler", new dictionary());
         }

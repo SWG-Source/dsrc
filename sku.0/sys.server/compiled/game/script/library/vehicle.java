@@ -319,7 +319,8 @@ public class vehicle extends script.base_script
             sui.closeSUI(player, oldpid);
             utils.removeScriptVarTree(player, "vehicleRepair");
         }
-        int cost = getVehicleRepairCost(vehicle);
+        dictionary quote = getVehicleRepairQuote(vehicle);
+        int cost = quote.getInt("cost");
         if (cost == 0)
         {
             sendSystemMessage(player, new string_id("pet/pet_menu", "undamaged_vehicle"));
@@ -347,8 +348,7 @@ public class vehicle extends script.base_script
         if (pid > -1)
         {
             utils.setScriptVar(player, "vehicleRepair.pid", pid);
-            utils.setScriptVar(player, "vehicleRepair.vehicle", vehicle);
-            utils.setScriptVar(player, "vehicleRepair.cost", cost);
+            utils.setScriptVar(player, "vehicleRepair.quote", quote);
             return true;
         }
         return false;
@@ -359,30 +359,39 @@ public class vehicle extends script.base_script
         {
             return -1;
         }
-        int toHeal = getMaxHitpoints(vehicle) - getHitpoints(vehicle);
-        float repair_rate = getVehicleRepairRate(vehicle);
-        float city_base = 100.0f;
-        float city_add = 0.0f;
-        int city_id = getCityAtLocation(getLocation(vehicle), 0);
-        obj_id city = cityGetCityHall(city_id);
-        if (isIdValid(city))
+        return getVehicleRepairQuote(vehicle).getInt("cost");
+    }
+    private static dictionary getVehicleRepairQuote(obj_id vehicle) throws InterruptedException
+    {
+        int damage = getMaxHitpoints(vehicle) - getHitpoints(vehicle);
+        float rate = getVehicleRepairRate(vehicle);
+        int cityId = getCityAtLocation(getLocation(vehicle), 0);
+        obj_id hall = cityGetCityHall(cityId);
+        int percent = 0;
+        if (isIdValid(hall))
         {
-            String cityName = cityGetName(city_id);
-            String cityGarage = cityName + ".garageFee";
-            if (hasObjVar(city, cityGarage))
+            String fee = cityGetName(cityId) + ".garageFee";
+            if (hasObjVar(hall, fee))
             {
-                city_add = getIntObjVar(city, cityGarage);
+                percent = getIntObjVar(hall, fee);
             }
         }
-        if (!isIdValid(city))
-        {
-            city = obj_id.NULL_ID;
-        }
-        utils.setScriptVar(vehicle, "vehicleRepair.city_id", city);
-        float city_tax = ((city_base + city_add) / 100.0f);
-        float city_cut = (((toHeal * repair_rate) * city_tax) - (toHeal * repair_rate));
-        utils.setScriptVar(vehicle, "vehicleRepair.city_tax", city_cut);
-        return Math.round((toHeal * repair_rate) * city_tax);
+        dictionary quote = new dictionary();
+        quote.put("vehicle", vehicle);
+        quote.put("repairHall", isIdValid(hall) ? hall : obj_id.NULL_ID);
+        quote.put("repairRate", rate);
+        quote.put("repairPercent", percent);
+        priceVehicleRepair(quote, damage);
+        return quote;
+    }
+    // Keep HP in the quote. Rounded credits cannot be converted back to damage.
+    public static void priceVehicleRepair(dictionary quote, int damage)
+    {
+        int base = Math.round(damage * quote.getFloat("repairRate"));
+        int fee = (int)Math.ceil(base * (double)quote.getInt("repairPercent") / 100.0);
+        quote.put("repairDamage", damage);
+        quote.put("repairFee", fee);
+        quote.put("cost", base + fee);
     }
     public static float getVehicleRepairRate(obj_id vehicle) throws InterruptedException
     {
