@@ -188,6 +188,7 @@ public class spawner_area extends script.base_script
         spawning.incrementSpawnCount(self);
         spawning.addToSpawnDebugList(self, objTemplate);
         setObjVar(objTemplate, "objParent", self);
+        spawning.trackLifeDayChild(self, objTemplate);
         setObjVar(objTemplate, "fltRespawnTime", fltRespawnTime);
         attachScript(objTemplate, "systems.spawning.spawned_tracker");
         setYaw(objTemplate, getYaw(self));
@@ -297,6 +298,11 @@ public class spawner_area extends script.base_script
 		return spawnerName.startsWith("vendor_tcg_") && spawns.startsWith("vendor_tcg_");
 	}	
 
+    public int OnUnloadedFromMemory(obj_id self) throws InterruptedException
+    {
+        spawning.removeLifeDayChildren(self);
+        return SCRIPT_CONTINUE;
+    }
     public int OnDestroy(obj_id self) throws InterruptedException
     {
         if (utils.hasScriptVar(self, "debugSpawnList"))

@@ -241,6 +241,15 @@ public class figrin_dan_band_spawner extends script.base_script
         }
         return;
     }
+    public int OnUnloadedFromMemory(obj_id self) throws InterruptedException
+    {
+        if (hasObjVar(self, DATATABLE_OBJVAR) && "figrin_dan_lifeday".equals(getStringObjVar(self, DATATABLE_OBJVAR))
+                && !holiday.isUniverseEventRunning("lifeday"))
+        {
+            destroyTheBand(self);
+        }
+        return SCRIPT_CONTINUE;
+    }
     public int OnDestroy(obj_id self) throws InterruptedException
     {
         destroyTheBand(self);

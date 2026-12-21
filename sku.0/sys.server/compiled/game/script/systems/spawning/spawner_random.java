@@ -220,6 +220,7 @@ public class spawner_random extends script.base_script
             spawning.incrementSpawnCount(self);
             spawning.addToSpawnDebugList(self, objTemplate);
             setObjVar(objTemplate, "objParent", self);
+            spawning.trackLifeDayChild(self, objTemplate);
             setObjVar(objTemplate, "fltRespawnTime", fltRespawnTime);
             utils.setScriptVar(self, "spawnedObjectList.spawnLoc" + locLocation, objTemplate);
             utils.setScriptVar(objTemplate, "deathTracker", locLocation);
@@ -247,6 +248,7 @@ public class spawner_random extends script.base_script
             spawning.incrementSpawnCount(self);
             spawning.addToSpawnDebugList(self, objMob);
             setObjVar(objMob, "objParent", self);
+            spawning.trackLifeDayChild(self, objMob);
             setObjVar(objMob, "fltRespawnTime", fltRespawnTime);
             utils.setScriptVar(self, "spawnedObjectList.spawnLoc" + locLocation, objMob);
             utils.setScriptVar(objMob, "deathTracker", locLocation);
@@ -286,6 +288,11 @@ public class spawner_random extends script.base_script
     public boolean canSpawnByConfigSetting() throws InterruptedException {
         String disableSpawners = getConfigSetting("GameServer", "disableAreaSpawners");
         return disableSpawners == null || !(disableSpawners.equals("true") || disableSpawners.equals("1"));
+    }
+    public int OnUnloadedFromMemory(obj_id self) throws InterruptedException
+    {
+        spawning.removeLifeDayChildren(self);
+        return SCRIPT_CONTINUE;
     }
     public int OnDestroy(obj_id self) throws InterruptedException
     {

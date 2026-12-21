@@ -61,6 +61,46 @@ public class spawning extends script.base_script
             utils.setScriptVar(self, "intCurrentSpawnCount", intCurrentSpawnCount);
         }
     }
+    private static final String LIFE_DAY_CHILDREN = "spawning.lifeDayChildren";
+    // Event buildouts unload instead of being destroyed. Track only children of Life Day rows.
+    public static void trackLifeDayChild(obj_id parent, obj_id child) throws InterruptedException
+    {
+        if (!isIdValid(parent) || !isIdValid(child) || !hasObjVar(parent, "eventRequired")
+                || !"life_day".equals(getStringObjVar(parent, "eventRequired")))
+        {
+            return;
+        }
+        Vector<obj_id> current = new Vector<>();
+        if (utils.hasScriptVar(parent, LIFE_DAY_CHILDREN))
+        {
+            for (obj_id previous : utils.getObjIdArrayScriptVar(parent, LIFE_DAY_CHILDREN))
+            {
+                if (exists(previous) && !child.equals(previous))
+                {
+                    current.add(previous);
+                }
+            }
+        }
+        current.add(child);
+        utils.setScriptVar(parent, LIFE_DAY_CHILDREN, current.toArray(new obj_id[0]));
+    }
+    public static void removeLifeDayChildren(obj_id parent) throws InterruptedException
+    {
+        if (!utils.hasScriptVar(parent, LIFE_DAY_CHILDREN) || holiday.isUniverseEventRunning("lifeday"))
+        {
+            return;
+        }
+        for (obj_id child : utils.getObjIdArrayScriptVar(parent, LIFE_DAY_CHILDREN))
+        {
+            if (exists(child) && parent.equals(getObjIdObjVar(child, "objParent")))
+            {
+                // The next replay can reuse the same spawner ID. Do not schedule a replacement.
+                setObjVar(child, "dontCountDeath", 1);
+                destroyObject(child);
+            }
+        }
+        utils.removeScriptVar(parent, LIFE_DAY_CHILDREN);
+    }
     public static void addToSpawnDebugList(obj_id self, obj_id spawned) throws InterruptedException
     {
         if(!utils.inDebugMode()) return;

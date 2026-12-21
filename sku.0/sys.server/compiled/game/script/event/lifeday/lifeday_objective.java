@@ -232,6 +232,7 @@ public class lifeday_objective extends script.base_script
                     obj_id dressedTree = createObject(TREE_DRESSED, loc);
                     setObjVar(self, "dontCountDeath", 1);
                     setObjVar(dressedTree, "objParent", getObjIdObjVar(self, "objParent"));
+                    spawning.trackLifeDayChild(getObjIdObjVar(self, "objParent"), dressedTree);
                     setObjVar(dressedTree, "fltRespawnTime", getFloatObjVar(self, "fltRespawnTime"));
                     utils.setScriptVar(dressedTree, "deathTracker", loc);
                     setYaw(dressedTree, getYaw(self));
@@ -275,6 +276,7 @@ public class lifeday_objective extends script.base_script
                 obj_id stompedPresents = createObject(PRESENTS_STOMPED, loc);
                 setObjVar(self, "dontCountDeath", 1);
                 setObjVar(stompedPresents, "objParent", getObjIdObjVar(self, "objParent"));
+                spawning.trackLifeDayChild(getObjIdObjVar(self, "objParent"), stompedPresents);
                 setObjVar(stompedPresents, "fltRespawnTime", getFloatObjVar(self, "fltRespawnTime"));
                 utils.setScriptVar(stompedPresents, "deathTracker", loc);
                 setYaw(stompedPresents, getYaw(self));
