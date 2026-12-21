@@ -44,6 +44,8 @@ public class incubator extends script.base_script
     public static final int MUTATION_PALETTE_LENGTH = 20;
     public static final int GUI_TIME_TO_REFRESH = 10800;
     public static final float TEMP_SCALE_CONVERSION_TO_PERCENT = 0.1f;
+    private static final float MIN_EXTRACTED_DNA_QUALITY = 30.0f;
+    private static final int MIN_LYASE_SKILLS = 3;
     public static final float MIN_QUALITY_RANGE = 10.0f;
     public static final float MAX_QUALITY_RANGE = 90.0f;
     public static final float STATION_QUALITY_MIN = -12.0f;
@@ -551,7 +553,8 @@ public class incubator extends script.base_script
                 {
                     int statIndex = rand(0, statListMinusOne);
                     String freeStatName = STAT_LIST[statIndex];
-                    int numRandomStats = rand(0, maxRandomWithKnown);
+                    // The named attribute contributes one skill to the total.
+                    int numRandomStats = rand(MIN_LYASE_SKILLS - 1, maxRandomWithKnown);
                     blog("BEAST_ENZYME", "numRandomStats = " + numRandomStats);
                     blog("BEAST_ENZYME", "freeStatName = " + freeStatName);
                     setObjVar(enzyme, ENZYME_RANDOM_STATS_OBJVAR, numRandomStats);
@@ -563,7 +566,7 @@ public class incubator extends script.base_script
                     {
                         removeObjVar(enzyme, ENZYME_FREE_STAT_OBJVAR);
                     }
-                    int numRandomStats = rand(1, statListMinusOne);
+                    int numRandomStats = rand(MIN_LYASE_SKILLS, statListMinusOne);
                     blog("BEAST_ENZYME", "numRandomStats = " + numRandomStats);
                     setObjVar(enzyme, ENZYME_RANDOM_STATS_OBJVAR, numRandomStats);
                 }
@@ -795,7 +798,7 @@ public class incubator extends script.base_script
             blog("BEAST_DNA", "expertiseQualityBonus " + expertiseQualityBonus);
             float modifiedExpertiseBonus = (expertiseQualityBonus * 0.01f) * 50;
             blog("BEAST_DNA", "modifiedExpertiseBonus " + modifiedExpertiseBonus);
-            float min_range = MIN_QUALITY_RANGE + modifiedExpertiseBonus;
+            float min_range = Math.min(MAX_QUALITY_RANGE, MIN_EXTRACTED_DNA_QUALITY + modifiedExpertiseBonus);
             blog("BEAST_DNA", "min_range " + min_range);
             float quality = rand(min_range, MAX_QUALITY_RANGE);
             blog("BEAST_DNA", "quality " + quality);
