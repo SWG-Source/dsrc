@@ -45,7 +45,7 @@ crackdown_rebel_command_security_guard		world	-3588	86	3176	theme_park.script_sp
 crackdown_rebel_guardsman		world	-3600	86	3167	theme_park.script_spawner.spawner_methods.ss_setup				69		180	spawn_objvar	static	spawn_objvar2	customs
 crackdown_rebel_guardsman		world	-3582	86	3143	theme_park.script_spawner.spawner_methods.ss_setup				-27		180	spawn_objvar	static		
 crackdown_rebel_command_security_guard		world	-3603	86	3110	theme_park.script_spawner.spawner_methods.ss_setup				-91		180	spawn_objvar	city_wander		
-crackdown_rebel_guardsman		world	3607	86	3114	theme_park.script_spawner.spawner_methods.ss_setup				-160		180	spawn_objvar	city_wander		
+crackdown_rebel_guardsman		world	-3607	86	3114	theme_park.script_spawner.spawner_methods.ss_setup				-160		180	spawn_objvar	city_wander		
 crackdown_rebel_guardsman		world	-3640	86	3138	theme_park.script_spawner.spawner_methods.ss_setup				-173		180	spawn_objvar	city_wander	spawn_objvar2	customs						
 crackdown_rebel_rifleman		world	-3646	86	3137	theme_park.script_spawner.spawner_methods.ss_setup				159		180	spawn_objvar	city_wander								
 crackdown_rebel_guard_captain		world	-3677	86	3102	theme_park.script_spawner.spawner_methods.ss_setup				72		180	spawn_objvar	default								
