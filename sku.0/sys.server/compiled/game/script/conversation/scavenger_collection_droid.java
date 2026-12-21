@@ -101,8 +101,7 @@ public class scavenger_collection_droid extends script.base_script
         return utils.playerHasStaticItemInBankOrInventory(player, HUNT_BAG) || hasDisk(player, true) || hasDisk(player, false)
                 || hasCompletedCollectionSlot(player, REBEL_DISK_BADGE) || hasCompletedCollectionSlot(player, IMPERIAL_DISK_BADGE);
     }
-    // The disk #3 static items need an object template that no source gives yet, so they are not registered.
-    // Until both are, the bag trade is not offered and the bag stays with the player.
+    // A hand-in needs both faction items. Keep the bag if either registration is missing.
     public boolean disksRegistered() throws InterruptedException
     {
         return static_item.isStaticItem(REBEL_DISK_3) && static_item.isStaticItem(IMPERIAL_DISK_3);
