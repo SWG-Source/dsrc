@@ -12,12 +12,19 @@ import script.string_id;
 public class eisley_victory extends script.base_script
 {
     private static final String MEMBERS = "endgame.eisleyVictory";
+    private static final String FORECOURT = "forecourt";
     private static final int SQUAD = 8;
-    private static final int MARCHERS = 2 * SQUAD;
     private static final String[] REBELS = {
         "dressed_rebel_trooper_human_male_01", "dressed_rebel_trooper_twk_female_01",
         "dressed_rebel_trooper_sullustan_male_01", "dressed_rebel_trooper_human_female_01",
         "dressed_rebel_trooper_bith_m_01", "dressed_rebel_trooper_twk_male_01"
+    };
+
+    // Bareheaded uniforms for the Bria group. Only the models are used, without officer roles.
+    private static final String[] FORECOURT_REBELS = {
+        "dressed_rebel_brigadier_general_moncal_female", "dressed_rebel_brigadier_general_rodian_female_01",
+        "dressed_rebel_brigadier_general_human_female_01", "dressed_rebel_brigadier_general_sullustan_male",
+        "dressed_rebel_brigadier_general_bith_male", "dressed_rebel_brigadier_general_bith_male"
     };
 
     public int OnInitialize(obj_id self) throws InterruptedException
@@ -49,30 +56,33 @@ public class eisley_victory extends script.base_script
         {
             return SCRIPT_CONTINUE;
         }
-        obj_id[] members = new obj_id[imperial ? MARCHERS + 5 : MARCHERS];
-        for (int i = 0; i < MARCHERS; ++i)
+        boolean forecourt = hasObjVar(self, FORECOURT);
+        int marchers = 2 * SQUAD;
+        String[] rebels = forecourt ? FORECOURT_REBELS : REBELS;
+        obj_id[] members = new obj_id[imperial && !forecourt ? marchers + 5 : marchers];
+        for (int i = 0; i < marchers; ++i)
         {
             boolean east = i < SQUAD;
-            String model = imperial ? "dressed_stormtrooper_m" : REBELS[i % REBELS.length];
+            String model = imperial ? "dressed_stormtrooper_m" : rebels[i % rebels.length];
             String name = imperial ? "eow_stormtrooper" : "rebel_troop_city_eow_01";
             String weapon = imperial ? "carbine/carbine_e11" : "carbine/carbine_dh17";
-            members[i] = place(model, name, station(i, !east), east ? 90 : -90, weapon);
+            members[i] = place(model, name, station(i, !east, forecourt), east ? 90 : -90, weapon);
             if (isIdValid(members[i]))
             {
                 // A raw dressed template defaults to 5.5 m/s, faster than a marching file.
                 setBaseWalkSpeed(members[i], 1.8f);
             }
         }
-        if (imperial)
+        if (imperial && !forecourt)
         {
             // The two officers stand on the south side of the parade route.
-            members[MARCHERS] = place("dressed_gcw_imperial_captain", "eow_imperial_captain",
+            members[marchers] = place("dressed_gcw_imperial_captain", "eow_imperial_captain",
                     ground(3532.9f, -4807.15f), -32, "pistol/pistol_dx2");
-            members[MARCHERS + 1] = place("dressed_imperial_officer_m_6", "eow_imperial_leader",
+            members[marchers + 1] = place("dressed_imperial_officer_m_6", "eow_imperial_leader",
                     ground(3521.05f, -4812.2f), 32, null);
-            members[MARCHERS + 2] = place("atst", "eow_gcw_city_at_st_2",
+            members[marchers + 2] = place("atst", "eow_gcw_city_at_st_2",
                     ground(3528.9f, -4812.25f), 26, null);
-            members[MARCHERS + 3] = place("dressed_scout_trooper_white_white", "eow_scout_trooper",
+            members[marchers + 3] = place("dressed_scout_trooper_white_white", "eow_scout_trooper",
                     ground(3531.3f, -4807.6f), -20, null);
             obj_id darkTrooper = place("dark_trooper", "eow_dark_trooper",
                     ground(3525.6f, -4808.4f), 15, "carbine/carbine_dxr6");
@@ -80,7 +90,7 @@ public class eisley_victory extends script.base_script
             {
                 setScale(darkTrooper, 1.32f);
             }
-            members[MARCHERS + 4] = darkTrooper;
+            members[marchers + 4] = darkTrooper;
 
         }
         utils.setScriptVar(self, MEMBERS, members);
@@ -104,8 +114,16 @@ public class eisley_victory extends script.base_script
         return new location(x, getHeightAtLocation(x, z), z, "tatooine");
     }
 
-    private location station(int index, boolean east) throws InterruptedException
+    private location station(int index, boolean east, boolean forecourt) throws InterruptedException
     {
+        if (forecourt)
+        {
+            // Across the open ground between the Lucky Despot and the south arch.
+            int slot = index % SQUAD;
+            float x = (east ? 3395.0f : 3380.75f) + (slot / 2) * 1.65f;
+            float z = (index < SQUAD ? -4666.9f : -4661.6f) + (slot % 2) * 1.30f;
+            return ground(x, z);
+        }
         // Two files of four on each side of the open lane to the starport.
         int slot = index % SQUAD;
         float x = (east ? 3527.25f : 3507.25f) + (slot / 2) * 2.10f;
@@ -147,6 +165,7 @@ public class eisley_victory extends script.base_script
         {
             return clearScene(self);
         }
+        boolean forecourt = hasObjVar(self, FORECOURT);
         int first = orders.getInt("first");
         boolean east = orders.getBoolean("east");
         for (int i = first; i < first + SQUAD; ++i)
@@ -154,13 +173,13 @@ public class eisley_victory extends script.base_script
             obj_id soldier = members[i];
             if (isIdValid(soldier) && exists(soldier))
             {
-                location target = station(i, east);
+                location target = station(i, east, forecourt);
                 setHomeLocation(soldier, target);
                 setMovementWalk(soldier);
                 pathTo(soldier, target);
             }
         }
-        // A 20 m leg at walking pace leaves a short halt before the reversal.
+        // Both routes leave time for a halt before the reversal.
         nextLeg(self, first, !east, 15);
         return SCRIPT_CONTINUE;
     }
