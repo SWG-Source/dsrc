@@ -59,6 +59,11 @@ public class giant_spawner extends script.base_script
         {
             patrolDoaba(giant, here);
         }
+        else
+        {
+            // Hold the plaza while idle. Normal pursuit and combat still apply.
+            ai_lib.setDefaultCalmBehavior(giant, ai_lib.BEHAVIOR_SENTINEL);
+        }
         if (hasObjVar(self, "giantWarning"))
         {
             sendSystemMessageGalaxy(new string_id("eow", getStringObjVar(self, "giantWarning")));

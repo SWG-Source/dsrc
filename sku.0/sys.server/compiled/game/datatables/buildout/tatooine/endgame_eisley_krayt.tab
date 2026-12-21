@@ -1,0 +1,3 @@
+objid	container	server_template_crc	cell_index	px	py	pz	qw	qx	qy	qz	scripts	objvars
+i	i	h	i	f	f	f	f	f	f	f	s	p
+-1094000001	0	object/tangible/ground_spawning/area_spawner.iff	0	1748.6	5	1318.1	0.537299608	0	-0.843391446	0	event.endgame.giant_spawner	giantProfile|4|mega_krayt_dragon|giantStart|4|endgameKraytDragon|$|
