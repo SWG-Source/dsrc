@@ -1,0 +1,31 @@
+@base object/draft_schematic/base/shared_base_draft_schematic.iff
+
+@class draft_schematic_object_template 3
+
+attributes = [
+	[name = "crafting" "complexity", experiment = "" "", value = 30..30],
+	[name = "crafting" "xp", experiment = "" "", value = 140..140],
+	[name = "crafting" "eow_crafting_1", experiment = "crafting" "eow_temp_1", value = -50..50],
+	[name = "crafting" "eow_crafting_2", experiment = "crafting" "eow_temp_2", value = -50..50],
+	[name = "crafting" "eow_crafting_3", experiment = "crafting" "eow_temp_3", value = -50..50],
+	[name = "crafting" "eow_crafting_4", experiment = "crafting" "eow_temp_4", value = -50..50]]
+
+slots = [
+	[name = "craft_item_ingredients_n" "frame", hardpoint = ""],
+	[name = "craft_item_ingredients_n" "power_source", hardpoint = ""],
+	[name = "craft_item_ingredients_n" "mechanics", hardpoint = ""],
+	[name = "craft_item_ingredients_n" "disk", hardpoint = ""]]
+
+craftedSharedTemplate = "object/tangible/content/eow/shared_final_data_disk.iff"
+
+@class intangible_object_template 0
+
+@class object_template 10
+
+snapToTerrain = false
+containerType = CT_none
+tintPalette = ""
+slotDescriptorFilename = ""
+arrangementDescriptorFilename = "abstract/slot/arrangement/arrangement_datapad.iff"
+portalLayoutFilename = ""
+clientDataFile = ""
