@@ -640,6 +640,12 @@ public class bounty_hunter extends script.base_script
         }
         return points;
     }
+    public static boolean isBountyDroidTargetOnline(obj_id target) throws InterruptedException
+    {
+        dictionary record = requestJedi(target);
+        // A zone transfer can leave the bounty record offline until its next position update.
+        return record != null && (record.getBoolean("online") || isPlayerConnected(target));
+    }
     public static boolean canLaunchBountyDroid(obj_id player, obj_id mission) throws InterruptedException
     {
         if (!isSpaceScene())
@@ -685,25 +691,10 @@ public class bounty_hunter extends script.base_script
         if (hasObjVar(objMission, "objTarget"))
         {
             obj_id objTarget = getObjIdObjVar(objMission, "objTarget");
-            if (isIdValid(objTarget))
+            if (isIdValid(objTarget) && !isBountyDroidTargetOnline(objTarget))
             {
-                dictionary dctJediInfo = requestJedi(objTarget);
-                if (dctJediInfo == null)
-                {
-                    string_id strSpam = new string_id("mission/mission_generic", "jedi_not_online");
-                    sendSystemMessage(player, strSpam);
-                    return;
-                }
-                else 
-                {
-                    boolean boolOnline = dctJediInfo.getBoolean("online");
-                    if (!boolOnline)
-                    {
-                        string_id strSpam = new string_id("mission/mission_generic", "jedi_not_online");
-                        sendSystemMessage(player, strSpam);
-                        return;
-                    }
-                }
+                sendSystemMessage(player, new string_id("mission/mission_generic", "jedi_not_online"));
+                return;
             }
         }
         setObjVar(droid, "objPlayer", player);

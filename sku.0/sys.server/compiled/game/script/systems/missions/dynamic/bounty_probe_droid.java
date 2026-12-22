@@ -95,25 +95,10 @@ public class bounty_probe_droid extends script.systems.missions.base.mission_dyn
         if (hasObjVar(objMission, "objTarget"))
         {
             obj_id objTarget = getObjIdObjVar(objMission, "objTarget");
-            if (objTarget != null)
+            if (objTarget != null && !bounty_hunter.isBountyDroidTargetOnline(objTarget))
             {
-                dictionary dctJediInfo = requestJedi(objTarget);
-                if (dctJediInfo == null)
-                {
-                    string_id strSpam = new string_id("mission/mission_generic", "jedi_not_online");
-                    sendSystemMessage(player, strSpam);
-                    return SCRIPT_CONTINUE;
-                }
-                else 
-                {
-                    boolean boolOnline = dctJediInfo.getBoolean("online");
-                    if (!boolOnline)
-                    {
-                        string_id strSpam = new string_id("mission/mission_generic", "jedi_not_online");
-                        sendSystemMessage(player, strSpam);
-                        return SCRIPT_CONTINUE;
-                    }
-                }
+                sendSystemMessage(player, new string_id("mission/mission_generic", "jedi_not_online"));
+                return SCRIPT_CONTINUE;
             }
         }
         dictionary dctParams = new dictionary();
