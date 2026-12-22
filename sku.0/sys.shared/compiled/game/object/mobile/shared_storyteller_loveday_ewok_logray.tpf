@@ -13,7 +13,7 @@ species = SP_ewok
 
 
 objectName = "npc_name"  "st_fn_loveday_ewok_logray"
-detailedDescription = "" ""
+detailedDescription = "npc_name"  "st_fn_loveday_ewok_logray"
 lookAtText = "npc_lookat"  "st_fn_loveday_ewok_logray"
 
 

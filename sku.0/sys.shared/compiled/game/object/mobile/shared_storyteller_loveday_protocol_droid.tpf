@@ -13,7 +13,7 @@ species = SP_protocolDroid
 
 
 objectName = "npc_name"  "storyteller_loveday_protocol_droid"
-detailedDescription = "" ""
+detailedDescription = "npc_name"  "storyteller_loveday_protocol_droid"
 lookAtText = "npc_lookat"  "storyteller_loveday_protocol_droid"
 
 

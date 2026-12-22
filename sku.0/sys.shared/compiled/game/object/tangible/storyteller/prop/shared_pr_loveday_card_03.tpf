@@ -9,7 +9,7 @@
 
 objectName = "item_n" "pr_loveday_card_03"
 
-detailedDescription = "item_d" "pr_loveday_card_03"
+detailedDescription = "item_n" "pr_loveday_card_03"
 
 appearanceFilename = "appearance/ewok_loveday_card03.apt"
 

@@ -9,7 +9,7 @@
 
 objectName = "item_n" "pr_loveday_flowers"
 
-detailedDescription = "item_d" "pr_loveday_flowers"
+detailedDescription = "item_n" "pr_loveday_flowers"
 
 appearanceFilename = "appearance/flow_iceplantflowers_s02.apt"
 
