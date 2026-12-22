@@ -461,6 +461,11 @@ public class bounty_hunter extends script.base_script
             if (name != null && !name.isEmpty())
             {
                 prose.setTT(pp, name);
+                if (BOUNTY_SUCCESS_HUNTER.equals(pp.stringId) || BOUNTY_FAILED_TARGET.equals(pp.stringId))
+                {
+                    // The two victory messages use %TO for the opponent's possessive name.
+                    prose.setTO(pp, name + "\u2019s");
+                }
                 return;
             }
         }
@@ -510,6 +515,7 @@ public class bounty_hunter extends script.base_script
         setBountyOpponent(pp, target, space);
         pp = prose.setDI(pp, bountyValue);
         sendSystemMessageProse(hunter, pp);
+        pp = prose.setDI(new prose_package(), bountyValue);
         pp = prose.setStringId(pp, new string_id("bounty_hunter", "bounty_success_target"));
         setBountyOpponent(pp, hunter, space);
         sendSystemMessageProse(target, pp);
