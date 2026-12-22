@@ -67,22 +67,22 @@ public class wod_ns_vendor extends script.base_script
     }
     public int wod_ns_vendor_handleBranch3(obj_id player, obj_id npc, string_id response) throws InterruptedException
     {
-        if (response.equals("s_11"))
+        if (response.equals("s_8"))
         {
             wod_ns_vendor_action_wod_ns_vendor_action_showTokenVendorUI(player, npc);
             if (wod_ns_vendor_condition__defaultCondition(player, npc))
             {
-                string_id message = new string_id(c_stringFile, "s_13");
+                string_id message = new string_id(c_stringFile, "s_10");
                 utils.removeScriptVar(player, "conversation.wod_ns_vendor.branchId");
                 npcEndConversationWithMessage(player, message);
                 return SCRIPT_CONTINUE;
             }
         }
-        if (response.equals("s_15"))
+        if (response.equals("s_12"))
         {
             if (wod_ns_vendor_condition__defaultCondition(player, npc))
             {
-                string_id message = new string_id(c_stringFile, "s_18");
+                string_id message = new string_id(c_stringFile, "s_16");
                 utils.removeScriptVar(player, "conversation.wod_ns_vendor.branchId");
                 npcEndConversationWithMessage(player, message);
                 return SCRIPT_CONTINUE;
@@ -133,19 +133,19 @@ public class wod_ns_vendor extends script.base_script
         }
         if (wod_ns_vendor_condition_IsSM(player, npc))
         {
-            string_id message = new string_id(c_stringFile, "s_5");
+            string_id message = new string_id(c_stringFile, "s_13");
             chat.chat(npc, player, message);
             return SCRIPT_CONTINUE;
         }
         if (wod_ns_vendor_condition_IsIndifferent(player, npc))
         {
-            string_id message = new string_id(c_stringFile, "s_7");
+            string_id message = new string_id(c_stringFile, "s_14");
             chat.chat(npc, player, message);
             return SCRIPT_CONTINUE;
         }
         if (wod_ns_vendor_condition_hasPreqComplete(player, npc))
         {
-            string_id message = new string_id(c_stringFile, "s_9");
+            string_id message = new string_id(c_stringFile, "s_6");
             int numberOfResponses = 0;
             boolean hasResponse = false;
             boolean hasResponse0 = false;
@@ -168,11 +168,11 @@ public class wod_ns_vendor extends script.base_script
                 string_id responses[] = new string_id[numberOfResponses];
                 if (hasResponse0)
                 {
-                    responses[responseIndex++] = new string_id(c_stringFile, "s_11");
+                    responses[responseIndex++] = new string_id(c_stringFile, "s_8");
                 }
                 if (hasResponse1)
                 {
-                    responses[responseIndex++] = new string_id(c_stringFile, "s_15");
+                    responses[responseIndex++] = new string_id(c_stringFile, "s_12");
                 }
                 utils.setScriptVar(player, "conversation.wod_ns_vendor.branchId", 3);
                 npcStartConversation(player, npc, "wod_ns_vendor", message, responses);
@@ -185,7 +185,7 @@ public class wod_ns_vendor extends script.base_script
         }
         if (wod_ns_vendor_condition__defaultCondition(player, npc))
         {
-            string_id message = new string_id(c_stringFile, "s_17");
+            string_id message = new string_id(c_stringFile, "s_14");
             chat.chat(npc, player, message);
             return SCRIPT_CONTINUE;
         }
