@@ -515,10 +515,16 @@ public class mission_bounty extends script.systems.missions.base.mission_dynamic
             {
                 sendSystemMessage(objPlayer, new string_id("mission/mission_generic", "player_target_inactive"));
             }
-            if (report.getBoolean("building") && bountyDroidEntryDenied(objPlayer, report.getBoolean("public"),
-                    report.getBoolean("allowFlagged"), report.getStringArray("entries")))
+            if (report.getBoolean("building"))
             {
-                sendSystemMessage(objPlayer, new string_id("mission/mission_generic", "player_target_inaccessible"));
+                // CellObject::isAllowed checks combat flags before exempting the owner from the access list.
+                boolean owner = objPlayer.equals(report.getObjId("buildingOwner"));
+                boolean isPublic = owner || report.getBoolean("public");
+                String[] entries = owner ? null : report.getStringArray("entries");
+                if (bountyDroidEntryDenied(objPlayer, isPublic, report.getBoolean("allowFlagged"), entries))
+                {
+                    sendSystemMessage(objPlayer, new string_id("mission/mission_generic", "player_target_inaccessible"));
+                }
             }
         }
         if (intDroidType == DROID_PROBOT)

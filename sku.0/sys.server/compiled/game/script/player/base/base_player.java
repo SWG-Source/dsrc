@@ -11815,6 +11815,11 @@ public class base_player extends script.base_script
             // Keep the relevant list on the servers. Only the warning goes to the client.
             boolean isPublic = permissionsIsPublic(top);
             request.put("building", true);
+            obj_id owner = getOwner(top);
+            if (isIdValid(owner))
+            {
+                request.put("buildingOwner", owner);
+            }
             request.put("public", isPublic);
             request.put("allowFlagged", permitsFlaggedPlayers(top));
             String[] entries = isPublic ? permissionsGetBanned(top) : permissionsGetAllowed(top);
