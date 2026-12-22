@@ -238,3 +238,7 @@ costume_4lom	snare	60
 costume_droid_8t88	snare	60				
 death_troopers_afflicted_konk	stun					
 gcw_stim_burst_run_01	boost	75				CityGcw burst run stim
+wod_poison_root	root		1	0	0	
+wod_stun	stun		1	0	0	
+wod_force_run	boost	125	1	0	0	
+wod_cripple	snare	25	1	0	0	

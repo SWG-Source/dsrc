@@ -38,6 +38,18 @@ public class movement extends script.base_script
         }
         return result;
     }
+    // The Witch effects are on foot only. The stun state is evaluated separately
+    // from movement speed, including when the target mounts during the buff.
+    private static boolean canUseWitchMovement(obj_id target, String name) throws InterruptedException
+    {
+        if (!"wod_poison_root".equals(name) && !"wod_stun".equals(name) &&
+            !"wod_force_run".equals(name) && !"wod_cripple".equals(name))
+        {
+            return true;
+        }
+        return !isIdValid(getMountId(target)) && !isIdValid(getRiderId(target)) &&
+            !vehicle.isVehicle(target) && !pet_lib.isMount(target);
+    }
     public static boolean canApplyMovementModifier(obj_id target, String name) throws InterruptedException
     {
         if (!isIdValid(target))
@@ -52,7 +64,7 @@ public class movement extends script.base_script
         {
             return false;
         }
-        if (!isPlayer(target) && !canAffectOnFoot(name))
+        if ((!isPlayer(target) && !canAffectOnFoot(name)) || !canUseWitchMovement(target, name))
         {
             return false;
         }
@@ -292,7 +304,7 @@ public class movement extends script.base_script
             return false;
         }
         for (String movementMod : movementMods) {
-            if (isStunEffect(movementMod)) {
+            if (isStunEffect(movementMod) && canUseWitchMovement(target, movementMod)) {
                 return true;
             }
         }
@@ -308,7 +320,7 @@ public class movement extends script.base_script
         Vector effectList = new Vector();
         effectList.setSize(0);
         for (String movementMod : movementMods) {
-            if (isStunEffect(movementMod)) {
+            if (isStunEffect(movementMod) && canUseWitchMovement(target, movementMod)) {
                 effectList.add(movementMod);
             }
         }
