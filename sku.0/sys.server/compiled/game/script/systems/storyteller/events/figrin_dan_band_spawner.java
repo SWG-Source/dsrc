@@ -241,10 +241,19 @@ public class figrin_dan_band_spawner extends script.base_script
         }
         return;
     }
+    private boolean isStoppedFestivalFountain(obj_id self) throws InterruptedException
+    {
+        return hasObjVar(self, DATATABLE_OBJVAR)
+                && "ewok_loveday".equals(getStringObjVar(self, DATATABLE_OBJVAR))
+                && hasScript(self, "event.ewok_festival.fountain")
+                && !storyteller.isStorytellerObject(self) && !hasObjVar(self, "storytellerTokenName")
+                && !holiday.isUniverseEventRunning("loveday");
+    }
     public int OnUnloadedFromMemory(obj_id self) throws InterruptedException
     {
-        if (hasObjVar(self, DATATABLE_OBJVAR) && "figrin_dan_lifeday".equals(getStringObjVar(self, DATATABLE_OBJVAR))
-                && !holiday.isUniverseEventRunning("lifeday"))
+        if (isStoppedFestivalFountain(self)
+                || (hasObjVar(self, DATATABLE_OBJVAR) && "figrin_dan_lifeday".equals(getStringObjVar(self, DATATABLE_OBJVAR))
+                && !holiday.isUniverseEventRunning("lifeday")))
         {
             destroyTheBand(self);
         }
@@ -257,6 +266,10 @@ public class figrin_dan_band_spawner extends script.base_script
     }
     public int spawnFigrinDanBand(obj_id self, dictionary params) throws InterruptedException
     {
+        if (isStoppedFestivalFountain(self))
+        {
+            return SCRIPT_CONTINUE;
+        }
         createTriggerVolume("figrin_dan_band_badge", 10.0f, true);
         destroyTheBand(self);
         spawnEveryone(self);
