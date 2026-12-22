@@ -2,3 +2,4 @@ spawns	name	room	loc_x	loc_y	loc_z	yaw	script	mood	animation_mood	respawn_time	s
 s	s	s	f	f	f	f	s	s	s	i	s	s	s	s	s	s
 shaki_hamachil	Shaki Hamachil	world	-101	18	-1542.3	126	npc.static_quest.quest_convo				string:quest_table=shaki_hamachil					
 shibb_nisshil	Shibb Nisshil	world	-71.1	18	-1639.2	-40	npc.static_quest.quest_convo				string:quest_table=shibb_nisshil					
+r2		world	-82.6	18	-1603	-145	theme_park.dathomir.science_outpost_astromech									
