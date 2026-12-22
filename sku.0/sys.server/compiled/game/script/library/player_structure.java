@@ -4815,6 +4815,22 @@ public class player_structure extends script.base_script
                             z += 0.3f;
                         }
                     }
+                    if (structureTemplate.equals("object/building/player/player_pgc_merchant_tent_s01.iff"))
+                    {
+                        // Seat the hanging brackets against the sloped wall, clear of the corner pole.
+                        boolean crescent = signTemplate.equals("object/tangible/sign/player/house_address_halloween_sign.iff");
+                        if (crescent || signTemplate.equals("object/tangible/tcg/series3/house_sign_tcg_s01.iff")
+                                || signTemplate.equals("object/tangible/tcg/series5/house_sign_tcg_hanging.iff")
+                                || signTemplate.equals("object/tangible/sign/player/imperial_empire_day_2009_sign_hanging.iff")
+                                || signTemplate.equals("object/tangible/sign/player/rebel_remembrance_day_2009_sign_hanging.iff"))
+                        {
+                            x -= crescent ? 0.11f : 0.40f;
+                            z -= crescent ? 0.08f : 0.24f;
+                            there.x = here.x + x;
+                            there.z = here.z + z;
+                            heading += 105.0f;
+                        }
+                    }
                     if (structureTemplate.startsWith("object/building/player/player_house_tcg_commando_bunker.iff"))
                     {
                         if (signTemplate.startsWith("object/tangible/tcg/series3/house_sign_tcg_s01.iff") || signTemplate.startsWith("object/tangible/sign/player/house_address_halloween_sign.iff") || signTemplate.startsWith("object/tangible/sign/player/imperial_empire_day_2009_sign_hanging.iff") || signTemplate.startsWith("object/tangible/sign/player/rebel_remembrance_day_2009_sign_hanging.iff") || signTemplate.startsWith("object/tangible/tcg/series5/house_sign_tcg_hanging.iff") || signTemplate.startsWith("object/tangible/sign/player/pgc_sign_hanging.iff"))
