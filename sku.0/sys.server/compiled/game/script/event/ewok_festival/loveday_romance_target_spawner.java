@@ -8,6 +8,7 @@ import script.library.utils;
 import script.location;
 import script.obj_id;
 
+import java.util.ArrayList;
 import java.util.Vector;
 
 public class loveday_romance_target_spawner extends script.base_script
@@ -27,7 +28,7 @@ public class loveday_romance_target_spawner extends script.base_script
     }
     public int spawnRomanceTargetNpcs(obj_id self, dictionary params) throws InterruptedException
     {
-        if (!utils.hasScriptVar(self, "spawnedRomanceTargetNpcs"))
+        if (holiday.isUniverseEventRunning("loveday") && !utils.hasScriptVar(self, "spawnedRomanceTargetNpcs"))
         {
             String planet = getLocation(self).area;
             spawnRomanceTargets("datatables/spawning/holiday/love_day_romance_target_male_" + planet + ".iff", self, planet, "loveday_romance_target_male");
@@ -56,6 +57,19 @@ public class loveday_romance_target_spawner extends script.base_script
             utils.addElement(traitSets, j);
         }
         int numRows = dataTableGetNumRows(datatable);
+        // A test dispatch can replace the row IDs while the previous guests are still present.
+        String key = spawnName + "_guests";
+        ArrayList<obj_id> guests = new ArrayList<>();
+        if (utils.hasScriptVar(self, key))
+        {
+            for (obj_id guest : utils.getObjIdArrayScriptVar(self, key))
+            {
+                if (exists(guest))
+                {
+                    guests.add(guest);
+                }
+            }
+        }
         dictionary cupidData;
         obj_id target;
         for (int i = 0; i < numRows; i++)
@@ -79,8 +93,39 @@ public class loveday_romance_target_spawner extends script.base_script
                 holiday.setRomanticTraits(target, traitSet);
                 utils.removeElementAt(traitSets, traitSetIndex);
                 utils.setScriptVar(self, spawnName + "_" + i, target);
+                guests.add(target);
             }
         }
+        if (!guests.isEmpty())
+        {
+            utils.setScriptVar(self, key, guests.toArray(new obj_id[0]));
+        }
+    }
+    public int OnUnloadedFromMemory(obj_id self) throws InterruptedException
+    {
+        if (!holiday.isUniverseEventRunning("loveday"))
+        {
+            removeTargets(self, "loveday_romance_target_male");
+            removeTargets(self, "loveday_romance_target_female");
+        }
+        return SCRIPT_CONTINUE;
+    }
+    private void removeTargets(obj_id self, String spawnName) throws InterruptedException
+    {
+        String key = spawnName + "_guests";
+        if (!utils.hasScriptVar(self, key))
+        {
+            return;
+        }
+        for (obj_id target : utils.getObjIdArrayScriptVar(self, key))
+        {
+            if (isIdValid(target) && exists(target) && spawnName.equals(getCreatureName(target))
+                    && utils.hasScriptVar(target, "spawnedBy") && self.equals(utils.getObjIdScriptVar(target, "spawnedBy")))
+            {
+                destroyObject(target);
+            }
+        }
+        utils.removeScriptVar(self, key);
     }
     public int OnHearSpeech(obj_id self, obj_id speaker, String text) throws InterruptedException
     {
