@@ -34,8 +34,10 @@ public class terminal_travel_instant_one_use extends script.base_script
     {
         if (item == menu_info_types.ITEM_USE)
         {
-            sendSystemMessage(player, SID_CALLING_FOR_PICKUP);
-            spawnPickupCraft(player, 2);
+            if (isIdValid(spawnPickupCraft(player, 2)))
+            {
+                sendSystemMessage(player, SID_CALLING_FOR_PICKUP);
+            }
         }
         return SCRIPT_CONTINUE;
     }
@@ -76,6 +78,7 @@ public class terminal_travel_instant_one_use extends script.base_script
         debugLogging("//***// spawnPickupCraft", "////>>>> spawned the pickup craft. It was obj_id: " + pickupCraft);
         if (!isIdValid(pickupCraft))
         {
+            sendSystemMessage(player, "The ITV could not be dispatched. Please try again.", null);
             debugLogging("//***// spawnPickupCraft", "////>>>> Apparently, we DIDN'T SPAWN A SHIP!");
             return null;
         }

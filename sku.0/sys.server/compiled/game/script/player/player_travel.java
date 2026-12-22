@@ -25,7 +25,6 @@ public class player_travel extends script.base_script
     public static final string_id SID_LOCATION_INDOORS = new string_id("travel", "no_pickup_indoors");
     public static final string_id SID_ALREADY_OUT = new string_id("travel", "pickup_craft_already_out");
     public static final string_id SID_NO_PICKUP_IN_TOWN = new string_id("travel", "no_pickup_in_town");
-    public static final string_id SID_INVALID_PICKUP_LOC = new string_id("travel", "invalid_pickup_loc");
     public static final string_id SID_IN_COMBAT = new string_id("travel", "in_combat");
     public static final string_id SID_NO_PICKUP_IN_PVP = new string_id("travel", "no_pickup_in_pvp");
     public static final string_id SID_PICKUP_CANCEL = new string_id("travel", "pickup_cancel");
@@ -1025,15 +1024,15 @@ public class player_travel extends script.base_script
         }
     }
     public int doCFP(obj_id self, int itvType) throws InterruptedException {
-        if (travel.isTravelBlocked(self, false))
+        String reason = travel.getTravelBlockReason(self, false);
+        if (reason != null)
         {
+            sendSystemMessage(self, reason, null);
             return SCRIPT_CONTINUE;
         }
-        if (canCallForPickup(self))
+        if (canCallForPickup(self) && spawnPickupCraft(self, itvType))
         {
-            debugLogging("//***// commandHandler : callForPickup", "////>>>> player CAN call for pickup. Executing shuttle spawn sequence.");
             sendSystemMessage(self, SID_CALLING_FOR_PICKUP);
-            spawnPickupCraft(self, itvType);
         }
         return SCRIPT_CONTINUE;
     }
@@ -1094,11 +1093,12 @@ public class player_travel extends script.base_script
         }
         if (isSpaceScene())
         {
+            sendSystemMessage(player, "You cannot call for an ITV pickup in space. Land on a planet first.", null);
             return false;
         }
         if (space_dungeon.verifyPlayerSession(player))
         {
-            sendSystemMessage(player, SID_INVALID_PICKUP_LOC);
+            sendSystemMessage(player, "You cannot call for an ITV pickup inside this dungeon.", null);
             return false;
         }
         if (buff.hasBuff(player, ITV_PICKUP_BUFF))
@@ -1109,22 +1109,20 @@ public class player_travel extends script.base_script
         }
 
         location here = getLocation(player);
-		
-		boolean allowInstantTravelInCity = utils.checkConfigFlag("GameServer", "allowInstantTravelInCity");
-
-
-		if (!allowInstantTravelInCity && locations.isInCity(here))
-		{
-			 return false;
-		}
-		 
-		region geoCities[] = getRegionsWithGeographicalAtPoint(here, regions.GEO_CITY);
-		if (!allowInstantTravelInCity && geoCities != null && geoCities.length > 0)
-		{
-			return false;
-		}
-
-
+        if (!utils.checkConfigFlag("GameServer", "allowInstantTravelInCity"))
+        {
+            if (locations.isInCity(here))
+            {
+                sendSystemMessage(player, SID_NO_PICKUP_IN_TOWN);
+                return false;
+            }
+            region[] cities = getRegionsWithGeographicalAtPoint(here, regions.GEO_CITY);
+            if (cities != null && cities.length > 0)
+            {
+                sendSystemMessage(player, SID_NO_PICKUP_IN_TOWN);
+                return false;
+            }
+        }
         region[] regionList = getRegionsWithPvPAtPoint(here, regions.PVP_REGION_TYPE_ADVANCED);
         if (regionList != null && regionList.length > 0)
         {
@@ -1134,7 +1132,8 @@ public class player_travel extends script.base_script
         String planet = getCurrentSceneName();
         if (planet.startsWith("kashyyyk") || planet.equals("adventure1"))
         {
-            sendSystemMessage(player, SID_INVALID_PICKUP_LOC);
+            String area = planet.startsWith("kashyyyk") ? "on Kashyyyk" : "in this adventure area";
+            sendSystemMessage(player, "ITV pickup is unavailable " + area + ".", null);
             return false;
         }
         if (combat.isInCombat(player))
@@ -1202,6 +1201,7 @@ public class player_travel extends script.base_script
         obj_id pickupCraft = create.object(pickupCraftType, spawnLoc);
         if (!isIdValid(pickupCraft))
         {
+            sendSystemMessage(player, "The ITV could not be dispatched. Please try again.", null);
             return false;
         }
         utils.setScriptVar(player, "instantTravelShip.pickupCraft", pickupCraft);

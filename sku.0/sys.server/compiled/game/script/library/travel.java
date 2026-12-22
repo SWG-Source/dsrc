@@ -1362,24 +1362,25 @@ public class travel extends script.base_script
     }
     public static boolean isTravelBlocked(obj_id player, boolean isLaunch) throws InterruptedException
     {
-        boolean blocked = false;
-        if (utils.hasScriptVar(player, "travelBlock"))
+        if (getTravelBlockReason(player, isLaunch) == null)
         {
-            blocked = true;
+            return false;
         }
-        if (isLaunch && utils.getIntScriptVar(player, "travelBlock") == TRAVEL_BLOCK_ALLOW_LAUNCH)
+        sendSystemMessage(player, new string_id("travel", "blocked_by_authorities"));
+        return true;
+    }
+    public static String getTravelBlockReason(obj_id player, boolean isLaunch) throws InterruptedException
+    {
+        if (utils.hasScriptVar(player, "travelBlock")
+                && !(isLaunch && utils.getIntScriptVar(player, "travelBlock") == TRAVEL_BLOCK_ALLOW_LAUNCH))
         {
-            blocked = false;
+            return "Your current quest prevents travel. Complete the restricted objective first.";
         }
         if (instance.isInInstanceArea(player) && trial.getTop(player) == player)
         {
-            blocked = true;
+            return "Travel is unavailable inside this instance. Leave the instance first.";
         }
-        if (blocked)
-        {
-            sendSystemMessage(player, new string_id("travel", "blocked_by_authorities"));
-        }
-        return blocked;
+        return null;
     }
     public static void setTravelBlock(obj_id player, boolean allowLaunch) throws InterruptedException
     {
