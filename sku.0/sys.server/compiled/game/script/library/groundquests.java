@@ -785,7 +785,7 @@ public class groundquests extends script.base_script
                 String template = getTemplateName(o);
                 if (template != null && template.contains("building"))
                 {
-                    if (isDistantKashyyykTree(o, template, newLocation))
+                    if (isDistantKashyyykScenery(o, template, newLocation))
                     {
                         continue;
                     }
@@ -819,19 +819,33 @@ public class groundquests extends script.base_script
         }
         return null;
     }
-    private static boolean isDistantKashyyykTree(obj_id object, String template, location point) throws InterruptedException
+    private static boolean isDistantKashyyykScenery(obj_id object, String template, location point) throws InterruptedException
     {
-        // These three decorative trees have 162-315 m bounding spheres. Keep a
-        // conservative 64 m exclusion around their origins and fail closed.
-        if (!"kashyyyk_main".equals(point.area)
-                || !(template.equals("object/building/kashyyyk/decd_wroshyr_tree_tall08.iff")
-                || template.equals("object/building/kashyyyk/decd_wroshyr_tree_tall09.iff")
-                || template.equals("object/building/kashyyyk/mun_kash_tree_lg_s01.iff")))
+        if (!"kashyyyk_main".equals(point.area))
+        {
+            return false;
+        }
+        if (template.equals("object/building/kashyyyk/poi_kash_all_treewall_lg_s01.iff")
+                || template.equals("object/building/kashyyyk/poi_kash_all_treewall_med_s01.iff")
+                || template.equals("object/building/kashyyyk/poi_kash_all_treewall_sm_s01.iff"))
+        {
+            // The walls span up to 204 m along local X, but only -24.03 to
+            // +21.74 m along Z. Keep at least 2 m clear on either side.
+            transform wall = getTransform_o2w(object);
+            return wall != null && Math.abs(wall.rotateTranslate_p2l(new vector(point.x, point.y, point.z)).z) > 27f;
+        }
+        // The medium tree's collision floor extends to 89 m around the trunk,
+        // well inside its 236 m appearance sphere.
+        boolean mediumTree = template.equals("object/building/kashyyyk/mun_kash_tree_med_s01.iff");
+        if (!mediumTree && !template.equals("object/building/kashyyyk/decd_wroshyr_tree_tall08.iff")
+                && !template.equals("object/building/kashyyyk/decd_wroshyr_tree_tall09.iff")
+                && !template.equals("object/building/kashyyyk/mun_kash_tree_lg_s01.iff"))
         {
             return false;
         }
         location tree = getLocation(object);
-        return tree != null && point.area.equals(tree.area) && Math.hypot(tree.x - point.x, tree.z - point.z) > 64;
+        return tree != null && point.area.equals(tree.area)
+                && Math.hypot(tree.x - point.x, tree.z - point.z) > (mediumTree ? 96 : 64);
     }
     public static location getRandom2DLocationInRing(location startLocation, float minimumRadius, float maximumRadius) throws InterruptedException
     {
