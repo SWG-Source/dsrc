@@ -8,6 +8,7 @@ import script.library.utils;
 import script.location;
 import script.obj_id;
 
+import java.util.ArrayList;
 import java.util.Vector;
 
 public class loveday_cupid_spawner extends script.base_script
@@ -16,6 +17,7 @@ public class loveday_cupid_spawner extends script.base_script
     {
     }
     public static final int CUPID_APPEARANCE_LENGTH = 900;
+    private static final String DEPARTING = "departingCupids";
     public int OnAttach(obj_id self) throws InterruptedException
     {
         messageTo(self, "registerLovedayCupidSpawner", null, 4, false);
@@ -57,7 +59,7 @@ public class loveday_cupid_spawner extends script.base_script
     }
     public int spawnHourlyCupidNPCs(obj_id self, dictionary params) throws InterruptedException
     {
-        if (hasObjVar(self, holiday.LOVEDAY_CUPID_SPAWNER_CITY_VAR))
+        if (holiday.isUniverseEventRunning("loveday") && hasObjVar(self, holiday.LOVEDAY_CUPID_SPAWNER_CITY_VAR))
         {
             String lovedayLoc = getStringObjVar(self, holiday.LOVEDAY_CUPID_SPAWNER_CITY_VAR);
             Vector theSpawned = new Vector();
@@ -104,6 +106,31 @@ public class loveday_cupid_spawner extends script.base_script
         }
         return SCRIPT_CONTINUE;
     }
+    public int OnUnloadedFromMemory(obj_id self) throws InterruptedException
+    {
+        if (!holiday.isUniverseEventRunning("loveday"))
+        {
+            removeGuests(self, "cupidSpawned");
+            removeGuests(self, DEPARTING);
+        }
+        return SCRIPT_CONTINUE;
+    }
+    private void removeGuests(obj_id self, String key) throws InterruptedException
+    {
+        if (!utils.hasScriptVar(self, key))
+        {
+            return;
+        }
+        for (obj_id guest : utils.getObjIdArrayScriptVar(self, key))
+        {
+            if (isIdValid(guest) && exists(guest) && utils.hasScriptVar(guest, "spawnedBy")
+                    && self.equals(utils.getObjIdScriptVar(guest, "spawnedBy")))
+            {
+                destroyObject(guest);
+            }
+        }
+        utils.removeScriptVar(self, key);
+    }
     public int despawnHourlyCupidNPCs(obj_id self, dictionary params) throws InterruptedException
     {
         if (utils.hasScriptVar(self, "cupidSpawned"))
@@ -111,12 +138,33 @@ public class loveday_cupid_spawner extends script.base_script
             Vector theSpawned = utils.getResizeableObjIdArrayScriptVar(self, "cupidSpawned");
             if (theSpawned != null && theSpawned.size() > 0)
             {
+                // Cupid can remain for three minutes after the hourly slot becomes free.
+                ArrayList<obj_id> departing = new ArrayList<>();
+                if (utils.hasScriptVar(self, DEPARTING))
+                {
+                    for (obj_id guest : utils.getObjIdArrayScriptVar(self, DEPARTING))
+                    {
+                        if (exists(guest))
+                        {
+                            departing.add(guest);
+                        }
+                    }
+                }
                 obj_id spawnedNpc;
                 for (Object spawnedItem : theSpawned) {
                     spawnedNpc = ((obj_id) spawnedItem);
                     if (isIdValid(spawnedNpc) && exists(spawnedNpc)) {
+                        departing.add(spawnedNpc);
                         messageTo(spawnedNpc, "prepareForDespawn", null, 1, false);
                     }
+                }
+                if (!departing.isEmpty())
+                {
+                    utils.setScriptVar(self, DEPARTING, departing.toArray(new obj_id[0]));
+                }
+                else
+                {
+                    utils.removeScriptVar(self, DEPARTING);
                 }
             }
             utils.removeScriptVar(self, "cupidSpawned");
