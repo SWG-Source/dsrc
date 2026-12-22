@@ -62,7 +62,57 @@ public class spawning extends script.base_script
         }
     }
     private static final String LIFE_DAY_CHILDREN = "spawning.lifeDayChildren";
-    // Event buildouts unload instead of being destroyed. Track only children of Life Day rows.
+    private static final String LOVE_DAY_CHILDREN = "spawning.loveDayChildren";
+
+    // Area visitors have named spawners in the three festival buildouts but no eventRequired.
+    private static boolean isLoveDayChild(obj_id parent, obj_id child) throws InterruptedException
+    {
+        if (!hasObjVar(parent, "strName"))
+        {
+            return false;
+        }
+        String name = getStringObjVar(parent, "strName");
+        if ("lovedayCardsSpawner".equals(name))
+        {
+            return "loveday".equals(getStringObjVar(parent, "eventRequired"))
+                    && hasObjVar(child, "lovedayCardType") && hasScript(child, "event.ewok_festival.loveday_card_spawner");
+        }
+        if (name == null || !(name.startsWith("loveday_endor_") || name.startsWith("loveday_kaadara_") || name.startsWith("loveday_tyrena_")))
+        {
+            return false;
+        }
+        String role = getStringObjVar(parent, "strSpawns");
+        if (role == null || !role.equals(getCreatureName(child)))
+        {
+            return false;
+        }
+        switch (role)
+        {
+            case "loveday_ewok_cardless_child":
+                return name.endsWith("_cardless_child");
+            case "loveday_reward_vendor":
+                return name.endsWith("_reward_vendor");
+            case "loveday_ewok_disillusion_herald":
+                return name.endsWith("_disillusion_giver");
+            case "loveday_matchmaker_droid":
+                return "loveday_tyrena_love_droid".equals(name) || "loveday_kaadara_love_droid".equals(name);
+            default:
+                return false;
+        }
+    }
+
+    public static void trackEventChild(obj_id parent, obj_id child) throws InterruptedException
+    {
+        if (isIdValid(parent) && isIdValid(child) && isLoveDayChild(parent, child))
+        {
+            trackChild(parent, child, LOVE_DAY_CHILDREN);
+        }
+        else
+        {
+            trackLifeDayChild(parent, child);
+        }
+    }
+
     public static void trackLifeDayChild(obj_id parent, obj_id child) throws InterruptedException
     {
         if (!isIdValid(parent) || !isIdValid(child) || !hasObjVar(parent, "eventRequired")
@@ -70,10 +120,15 @@ public class spawning extends script.base_script
         {
             return;
         }
+        trackChild(parent, child, LIFE_DAY_CHILDREN);
+    }
+
+    private static void trackChild(obj_id parent, obj_id child, String key) throws InterruptedException
+    {
         Vector<obj_id> current = new Vector<>();
-        if (utils.hasScriptVar(parent, LIFE_DAY_CHILDREN))
+        if (utils.hasScriptVar(parent, key))
         {
-            for (obj_id previous : utils.getObjIdArrayScriptVar(parent, LIFE_DAY_CHILDREN))
+            for (obj_id previous : utils.getObjIdArrayScriptVar(parent, key))
             {
                 if (exists(previous) && !child.equals(previous))
                 {
@@ -82,24 +137,38 @@ public class spawning extends script.base_script
             }
         }
         current.add(child);
-        utils.setScriptVar(parent, LIFE_DAY_CHILDREN, current.toArray(new obj_id[0]));
+        utils.setScriptVar(parent, key, current.toArray(new obj_id[0]));
     }
-    public static void removeLifeDayChildren(obj_id parent) throws InterruptedException
+
+    public static void removeEventChildren(obj_id parent) throws InterruptedException
     {
-        if (!utils.hasScriptVar(parent, LIFE_DAY_CHILDREN) || holiday.isUniverseEventRunning("lifeday"))
+        if (utils.hasScriptVar(parent, LIFE_DAY_CHILDREN) && !holiday.isUniverseEventRunning("lifeday"))
         {
-            return;
+            removeChildren(parent, LIFE_DAY_CHILDREN);
         }
-        for (obj_id child : utils.getObjIdArrayScriptVar(parent, LIFE_DAY_CHILDREN))
+        if (utils.hasScriptVar(parent, LOVE_DAY_CHILDREN) && !holiday.isUniverseEventRunning("loveday"))
         {
-            if (exists(child) && parent.equals(getObjIdObjVar(child, "objParent")))
+            removeChildren(parent, LOVE_DAY_CHILDREN);
+        }
+    }
+
+    private static void removeChildren(obj_id parent, String key) throws InterruptedException
+    {
+        for (obj_id child : utils.getObjIdArrayScriptVar(parent, key))
+        {
+            if (!exists(child) || !parent.equals(getObjIdObjVar(child, "objParent")))
             {
-                // The next replay can reuse the same spawner ID. Do not schedule a replacement.
-                setObjVar(child, "dontCountDeath", 1);
-                destroyObject(child);
+                continue;
             }
+            if (LOVE_DAY_CHILDREN.equals(key) && (isIdValid(getContainedBy(child)) || !isLoveDayChild(parent, child)))
+            {
+                continue;
+            }
+            // The next replay can reuse the same spawner ID. Do not schedule a replacement.
+            setObjVar(child, "dontCountDeath", 1);
+            destroyObject(child);
         }
-        utils.removeScriptVar(parent, LIFE_DAY_CHILDREN);
+        utils.removeScriptVar(parent, key);
     }
     public static void addToSpawnDebugList(obj_id self, obj_id spawned) throws InterruptedException
     {

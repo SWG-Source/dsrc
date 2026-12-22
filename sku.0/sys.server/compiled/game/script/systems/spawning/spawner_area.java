@@ -188,7 +188,7 @@ public class spawner_area extends script.base_script
         spawning.incrementSpawnCount(self);
         spawning.addToSpawnDebugList(self, objTemplate);
         setObjVar(objTemplate, "objParent", self);
-        spawning.trackLifeDayChild(self, objTemplate);
+        spawning.trackEventChild(self, objTemplate);
         setObjVar(objTemplate, "fltRespawnTime", fltRespawnTime);
         attachScript(objTemplate, "systems.spawning.spawned_tracker");
         setYaw(objTemplate, getYaw(self));
@@ -300,7 +300,7 @@ public class spawner_area extends script.base_script
 
     public int OnUnloadedFromMemory(obj_id self) throws InterruptedException
     {
-        spawning.removeLifeDayChildren(self);
+        spawning.removeEventChildren(self);
         return SCRIPT_CONTINUE;
     }
     public int OnDestroy(obj_id self) throws InterruptedException
