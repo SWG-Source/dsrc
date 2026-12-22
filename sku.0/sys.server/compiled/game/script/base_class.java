@@ -25613,6 +25613,12 @@ public class base_class
         _notifyShipDamage(getLongWithNull(victimId), getLongWithNull(attackerId), totalDamage);
     }
 
+    private static native void _beginShipRecoveryProtection(long shipId);
+    public static void beginShipRecoveryProtection(obj_id shipId)
+    {
+        _beginShipRecoveryProtection(getLongWithNull(shipId));
+    }
+
     /**
     * @param severity zero is the baseline and should be the common.  1.0 causes the ship to break into the most pieces
     */

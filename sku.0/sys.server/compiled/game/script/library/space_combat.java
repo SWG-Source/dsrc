@@ -1657,6 +1657,14 @@ public class space_combat extends script.base_script
         }
         return false;
     }
+    private static void warpRecoveredShip(obj_id ship, String area, float x, float y, float z) throws InterruptedException
+    {
+        if (isSpaceScene() && getCurrentSceneName().equals(area))
+        {
+            beginShipRecoveryProtection(ship);
+        }
+        warpPlayer(ship, area, x, y, z, null, x, y, z, null, true);
+    }
     public static void killSpacePlayer(obj_id objShip) throws InterruptedException
     {
         LOG("space", "Killing " + objShip);
@@ -1703,12 +1711,12 @@ public class space_combat extends script.base_script
                 locTest.x = 0;
                 locTest.y = 0;
                 locTest.z = 0;
-                warpPlayer(objShip, locTest.area, locTest.x, locTest.y, locTest.z, null, locTest.x, locTest.y, locTest.z, null, true);
+                warpRecoveredShip(objShip, locTest.area, locTest.x, locTest.y, locTest.z);
             }
             else 
             {
                 removeObjVar(objShip, "battlefield.locRespawnLocation");
-                warpPlayer(objShip, locTest.area, locTest.x, locTest.y, locTest.z, null, locTest.x, locTest.y, locTest.z, null, true);
+                warpRecoveredShip(objShip, locTest.area, locTest.x, locTest.y, locTest.z);
             }
         }
         else 
@@ -1728,7 +1736,7 @@ public class space_combat extends script.base_script
                 locTest.x = 0;
                 locTest.y = 0;
                 locTest.z = 0;
-                warpPlayer(objShip, locTest.area, locTest.x, locTest.y, locTest.z, null, locTest.x, locTest.y, locTest.z, null, true);
+                warpRecoveredShip(objShip, locTest.area, locTest.x, locTest.y, locTest.z);
             }
             else 
             {
@@ -1738,7 +1746,7 @@ public class space_combat extends script.base_script
                 transform trFinalTransform = space_utils.faceTransformToVector(trTest, vctTest);
                 location locTest = getLocation(objShip);
                 space_utils.openCommChannelAfterLoad(objShip, objClosestStation);
-                warpPlayer(objShip, locTest.area, vctTest.x, vctTest.y, vctTest.z, null, vctTest.x, vctTest.y, vctTest.z, null, true);
+                warpRecoveredShip(objShip, locTest.area, vctTest.x, vctTest.y, vctTest.z);
                 setTransform_o2p(objShip, trFinalTransform);
             }
         }
