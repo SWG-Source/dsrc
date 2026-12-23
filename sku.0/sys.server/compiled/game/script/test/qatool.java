@@ -105,6 +105,7 @@ public class qatool extends script.base_script
         "* (command driven tool) qabag -- Creates the QA bag into your inventory ",
         " qange -- Allows the tester to receive a respec token.",
         " frog -- Allows the tester to spawn character builder terminals directly into the tester inventory.",
+        " paged -- Opens the navigation prototype with test.qa_tools attached (admin level 50+).",
         " wodfrog -- Allows the tester to spawn only the WOD testing terminal.",
         " craftfrog -- Issues the standalone admin-only Crafting QA Frog.",
         " qaquest -- QA version of a quest tool.  Should provide tester with a list of current quests that are yet to be completed. Allows tester to complete ground and space quests.",
@@ -957,6 +958,16 @@ public class qatool extends script.base_script
         if (st.hasMoreTokens())
         {
             command = st.nextToken();
+        }
+        if ("paged".equalsIgnoreCase(command))
+        {
+            if (getGodLevel(self) < 50 || !hasScript(self, "test.qa_tools"))
+            {
+                sendSystemMessageTestingOnly(self, "Paged QA requires admin level 50 and test.qa_tools attached.");
+                return SCRIPT_CONTINUE;
+            }
+            messageTo(self, "openQaToolsPrototype", null, 0, false);
+            return SCRIPT_CONTINUE;
         }
         utils.setScriptVar(self, SCRIPT_VAR + ".toolMainMenu", QATOOL_MAIN_MENU);
         utils.setScriptVar(self, SCRIPT_VAR + ".title", TITLE);
