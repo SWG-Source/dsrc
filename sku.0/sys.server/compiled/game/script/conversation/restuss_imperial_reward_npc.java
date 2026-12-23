@@ -12055,11 +12055,11 @@ public class restuss_imperial_reward_npc extends script.base_script
                 }
                 if (hasResponse1)
                 {
-                    responses[responseIndex++] = new string_id(c_stringFile, "s_199");
+                    responses[responseIndex++] = new string_id(c_stringFile, "s_213");
                 }
                 if (hasResponse2)
                 {
-                    responses[responseIndex++] = new string_id(c_stringFile, "s_205");
+                    responses[responseIndex++] = new string_id(c_stringFile, "s_221");
                 }
                 utils.setScriptVar(player, "conversation.restuss_imperial_reward_npc.branchId", 3);
                 npcStartConversation(player, npc, "restuss_imperial_reward_npc", message, responses);
