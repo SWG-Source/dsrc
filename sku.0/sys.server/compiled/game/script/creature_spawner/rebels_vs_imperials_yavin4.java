@@ -68,11 +68,51 @@ public class rebels_vs_imperials_yavin4 extends script.base_script
         create.addDestroyMessage(npc, message, 10, self);
         return npc;
     }
-    private obj_id[] spawnRebelGroup(location loc, String[] types, String message, obj_id self) throws InterruptedException{
+    private static final int WATER_START = 1;
+
+    private obj_id spawnRebel(int start, location loc, String type, obj_id self) throws InterruptedException
+    {
+        // The distant formation starts over water, well below the other two formations.
+        if (start == WATER_START)
+        {
+            loc.y = getHeightAtLocation(loc.x, loc.z);
+        }
+        obj_id rebel = spawnNpc(loc, type, "rebelDied", self);
+        if (start == WATER_START)
+        {
+            stopFloating(rebel);
+        }
+        setMovementRun(rebel);
+        return rebel;
+    }
+
+    private void orderAdvance(obj_id member, location destination, boolean fromWater) throws InterruptedException
+    {
+        if (!fromWater || !hasCondition(member, CONDITION_HIBERNATING))
+        {
+            ai_lib.aiPathTo(member, destination);
+            return;
+        }
+
+        // Nobody near the battle can see this start. Wake only for the order.
+        // The pending path keeps the actor active until it reaches the fight.
+        setHibernationDelay(member, 1.0f);
+        try
+        {
+            ai_lib.aiPathTo(member, destination);
+        }
+        finally
+        {
+            setHibernationDelay(member, 0.0f);
+        }
+    }
+
+    private void deployRebelGroup(int start, String[] types, String offset, obj_id self) throws InterruptedException
+    {
+        location loc = getRebelStart(start);
         obj_id[] members = new obj_id[types.length];
         for(int i=0; i < types.length; i++){
-            members[i] = spawnNpc(loc, types[i], message, self);
-            setMovementRun(members[i]);
+            members[i] = spawnRebel(start, loc, types[i], self);
             if(i % 2 == 0){
                 loc.z -= 2;
             }
@@ -80,11 +120,16 @@ public class rebels_vs_imperials_yavin4 extends script.base_script
                 loc.x += 5;
             }
         }
-        return members;
+        moveGroup(getConflictPoint(start), members, offset, start == WATER_START);
     }
     private void moveGroup(location loc, obj_id[] members, String offset) throws InterruptedException{
+        moveGroup(loc, members, offset, false);
+    }
+
+    private void moveGroup(location loc, obj_id[] members, String offset, boolean fromWater) throws InterruptedException
+    {
         for (obj_id member : members){
-            ai_lib.aiPathTo(member, loc);
+            orderAdvance(member, loc, fromWater);
             if(offset.equals("x")) {
                 loc.x++;
             }
@@ -99,14 +144,11 @@ public class rebels_vs_imperials_yavin4 extends script.base_script
         String[] rebel2 = {"rebel_commando", "rebel_trooper", "rebel_major_general", "rebel_general"};
 
         // spawn the rebel troops - 3 sets, 2 of the sets use the same types.
-        obj_id[] group = spawnRebelGroup(getRebelStart(0), rebel1, "rebelDied", self);
-        moveGroup(getConflictPoint(0), group, "x");
+        deployRebelGroup(0, rebel1, "x", self);
 
-        group = spawnRebelGroup(getRebelStart(1), rebel2, "rebelDied", self);
-        moveGroup(getConflictPoint(1), group, "z");
+        deployRebelGroup(WATER_START, rebel2, "z", self);
 
-        group = spawnRebelGroup(getRebelStart(2), rebel2, "rebelDied", self);
-        moveGroup(getConflictPoint(2), group, "x");
+        deployRebelGroup(2, rebel2, "x", self);
 
         // spawn the imperial troops - all are spread out so each troop has its own
         // starting location to be spawned at, but will be grouped together to head
@@ -154,9 +196,9 @@ public class rebels_vs_imperials_yavin4 extends script.base_script
     {
         if (getIntObjVar(self, "rebels") < 12)
         {
-            obj_id rebel = spawnNpc(getRebelStart(), getRebel(), "rebelDied", self);
-            setMovementRun(rebel);
-            ai_lib.aiPathTo(rebel, getConflictPoint());
+            int start = rand(0, rebelStartPoints.length - 1);
+            obj_id rebel = spawnRebel(start, getRebelStart(start), getRebel(), self);
+            orderAdvance(rebel, getConflictPoint(), start == WATER_START);
         }
         setObjVar(self, "imperialPoints", getIntObjVar(self, "imperialPoints") + 1);
         destroyObject(params.getObjId("object"));
