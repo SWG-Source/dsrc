@@ -3,7 +3,7 @@
 @class building_object_template 1
 
 interiorLayoutFileName = "interiorlayout/wod_kwi_temple.ilf"
-terrainModificationFileName = "terrain/poi_kwitemple.lay"
+terrainModificationFileName = ""
 
 @class tangible_object_template 10
 
