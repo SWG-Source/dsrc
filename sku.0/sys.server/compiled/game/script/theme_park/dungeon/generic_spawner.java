@@ -195,6 +195,21 @@ public class generic_spawner extends script.base_script
             passThrough++;
         }
     }
+    private boolean usesOutdoorRespawnTable(String datatable, String spawn)
+    {
+        switch (datatable)
+        {
+            case "datatables/spawning/dungeon/nightsister_fortress.iff":
+                return "nightsister_initiate".equals(spawn);
+            case "datatables/spawning/poi_spawner/endor/ewok_lake_village_1.iff":
+            case "datatables/spawning/poi_spawner/endor/ewok_lake_village_2.iff":
+            case "datatables/spawning/poi_spawner/endor/ewok_tree_village_1.iff":
+            case "datatables/spawning/poi_spawner/endor/ewok_tree_village_2.iff":
+                return true;
+            default:
+                return false;
+        }
+    }
     public void spawnCreatures(int x, String datatable, obj_id self) throws InterruptedException
     {
         String spawn = dataTableGetString(datatable, x, "spawns");
@@ -276,8 +291,7 @@ public class generic_spawner extends script.base_script
         setObjVar(spawnedCreature, "spawn_number", x);
         setObjVar(spawnedCreature, "mom", self);
         // Outdoor actors are their own top container when generic_death reads the respawn row.
-        if ("world".equals(spawnRoom) && "datatables/spawning/dungeon/nightsister_fortress.iff".equals(datatable)
-                && "nightsister_initiate".equals(spawn))
+        if ("world".equals(spawnRoom) && usesOutdoorRespawnTable(datatable, spawn))
         {
             setObjVar(spawnedCreature, "spawn_table", datatable);
         }
