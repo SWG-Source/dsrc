@@ -275,6 +275,12 @@ public class generic_spawner extends script.base_script
         }
         setObjVar(spawnedCreature, "spawn_number", x);
         setObjVar(spawnedCreature, "mom", self);
+        // Outdoor actors are their own top container when generic_death reads the respawn row.
+        if ("world".equals(spawnRoom) && "datatables/spawning/dungeon/nightsister_fortress.iff".equals(datatable)
+                && "nightsister_initiate".equals(spawn))
+        {
+            setObjVar(spawnedCreature, "spawn_table", datatable);
+        }
         setObjVar(self, SPAWNED + x, spawnedCreature);
         trial.markAsTempObject(spawnedCreature, false);
         if (dataTableHasColumn(datatable, "script"))
