@@ -8757,3 +8757,9 @@ item_deco_holo_triangle_inert	object/tangible/furniture/all/frn_all_holocron_tri
 item_deco_holo_cube_color	object/tangible/furniture/all/frn_all_holocron_color_cube.iff	item						4
 item_deco_holo_dode_color	object/tangible/furniture/all/frn_all_holocron_color_dode.iff	item						4
 item_deco_holo_triangle_color	object/tangible/furniture/all/frn_all_holocron_color_triangle.iff	item						4
+st_fn_loveday_protocol_droid	object/tangible/storyteller/story_token_flavor_npc.iff	storyteller					1	1		object.autostack	2	0	Loveday Protocol Droid	This item will spawn the storyteller version of a Loveday Protocol Droid.	
+st_fn_loveday_ewok_herald	object/tangible/storyteller/story_token_flavor_npc.iff	storyteller					1	1		object.autostack	2	0	Ewok Herald	This item will spawn the storyteller version of an Ewok Herald.	
+st_cn_loveday_mister_hate	object/tangible/storyteller/story_token_combat_npc.iff	storyteller					1	1		object.autostack	2	0	Mister Hate	This item will spawn the Mister Hate npc.	
+st_fn_loveday_mister_love	object/tangible/storyteller/story_token_flavor_npc.iff	storyteller					1	1		object.autostack	2	0	Mister Love	This item will spawn the Mister Love npc.	
+st_fn_loveday_ewok_chief	object/tangible/storyteller/story_token_flavor_npc.iff	storyteller					1	1		object.autostack	2	0	Chief Chirpa	This item will spawn the storyteller version of Chief Chirpa.	
+st_fn_loveday_ewok_logray	object/tangible/storyteller/story_token_flavor_npc.iff	storyteller					1	1		object.autostack	2	0	Logray	This item will spawn the storyteller version of Logray.	
