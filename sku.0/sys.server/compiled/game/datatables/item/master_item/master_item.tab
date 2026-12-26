@@ -8763,3 +8763,13 @@ st_cn_loveday_mister_hate	object/tangible/storyteller/story_token_combat_npc.iff
 st_fn_loveday_mister_love	object/tangible/storyteller/story_token_flavor_npc.iff	storyteller					1	1		object.autostack	2	0	Mister Love	This item will spawn the Mister Love npc.	
 st_fn_loveday_ewok_chief	object/tangible/storyteller/story_token_flavor_npc.iff	storyteller					1	1		object.autostack	2	0	Chief Chirpa	This item will spawn the storyteller version of Chief Chirpa.	
 st_fn_loveday_ewok_logray	object/tangible/storyteller/story_token_flavor_npc.iff	storyteller					1	1		object.autostack	2	0	Logray	This item will spawn the storyteller version of Logray.	
+st_pr_eqp_loveday_card_01	object/tangible/storyteller/story_token_prop.iff	storyteller					1	1		object.autostack	2	0	First Ewok Festival of Love Card	This item will create an Ewok Festival of Love Card.	
+st_pr_eqp_loveday_card_02	object/tangible/storyteller/story_token_prop.iff	storyteller					1	1		object.autostack	2	0	Second Ewok Festival of Love Card	This item will create an Ewok Festival of Love Card.	
+st_pr_eqp_loveday_card_03	object/tangible/storyteller/story_token_prop.iff	storyteller					1	1		object.autostack	2	0	Third Ewok Festival of Love Card	This item will create an Ewok Festival of Love Card.	
+st_pr_eqp_loveday_card_04	object/tangible/storyteller/story_token_prop.iff	storyteller					1	1		object.autostack	2	0	Fourth Ewok Festival of Love Card	This item will create an Ewok Festival of Love Card.	
+st_pr_eqp_loveday_card_05	object/tangible/storyteller/story_token_prop.iff	storyteller					1	1		object.autostack	2	0	Fifth Ewok Festival of Love Card	This item will create an Ewok Festival of Love Card.	
+st_pr_eqp_loveday_card_06	object/tangible/storyteller/story_token_prop.iff	storyteller					1	1		object.autostack	2	0	Sixth Ewok Festival of Love Card	This item will create an Ewok Festival of Love Card.	
+st_pr_eqp_loveday_card_07	object/tangible/storyteller/story_token_prop.iff	storyteller					1	1		object.autostack	2	0	Seventh Ewok Festival of Love Card	This item will create an Ewok Festival of Love Card.	
+st_pr_eqp_loveday_ewok_fountain	object/tangible/storyteller/story_token_prop.iff	storyteller					1	1		object.autostack	2	0	Ewok Chocolate Fountain	This item will create an Ewok Festival of Love Chocolate Fountain.	
+st_pr_eqp_loveday_flowers	object/tangible/storyteller/story_token_prop.iff	storyteller					1	1		object.autostack	2	0	Ewok Festival of Love Flowers	This item will create Ewok Festival of Love Flowers.	
+st_pr_eqp_loveday_bouquet	object/tangible/storyteller/story_token_prop.iff	storyteller					1	1		object.autostack	2	0	Ewok Festival of Love Bouquet	This item will create an Ewok Festival of Love Bouquet.	

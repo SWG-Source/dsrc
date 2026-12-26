@@ -1749,3 +1749,13 @@ st_cn_loveday_mister_hate	storyteller_loveday_mister_hate	combat_npc	-1		0	2.0		
 st_fn_loveday_mister_love	storyteller_loveday_mister_love	flavor_npc	-1		0	2.0						0	0
 st_fn_loveday_ewok_chief	storyteller_loveday_ewok_chief	flavor_npc	-1		0	2.0						0	0
 st_fn_loveday_ewok_logray	storyteller_loveday_ewok_logray	flavor_npc	-1		0	2.0						0	0
+st_pr_eqp_loveday_card_01	object/tangible/storyteller/prop/pr_loveday_card_01.iff	prop	-1		0	2.0						0	0
+st_pr_eqp_loveday_card_02	object/tangible/storyteller/prop/pr_loveday_card_02.iff	prop	-1		0	2.0						0	0
+st_pr_eqp_loveday_card_03	object/tangible/storyteller/prop/pr_loveday_card_03.iff	prop	-1		0	2.0						0	0
+st_pr_eqp_loveday_card_04	object/tangible/storyteller/prop/pr_loveday_card_04.iff	prop	-1		0	2.0						0	0
+st_pr_eqp_loveday_card_05	object/tangible/storyteller/prop/pr_loveday_card_05.iff	prop	-1		0	2.0						0	0
+st_pr_eqp_loveday_card_06	object/tangible/storyteller/prop/pr_loveday_card_06.iff	prop	-1		0	2.0						0	0
+st_pr_eqp_loveday_card_07	object/tangible/storyteller/prop/pr_loveday_card_07.iff	prop	-1		0	2.0						0	0
+st_pr_eqp_loveday_ewok_fountain	object/tangible/storyteller/prop/pr_loveday_fountain.iff	prop	-1		0	2.0						0	0
+st_pr_eqp_loveday_flowers	object/tangible/storyteller/prop/pr_loveday_flowers.iff	prop	-1		0	2.0						0	0
+st_pr_eqp_loveday_bouquet	object/tangible/storyteller/prop/pr_loveday_bouquet.iff	prop	-1		0	2.0						0	0
