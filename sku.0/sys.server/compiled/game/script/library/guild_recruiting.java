@@ -15,7 +15,9 @@ public class guild_recruiting extends script.base_script
     private static final String[] PROMPTS = {"prompt_desc_message", "prompt_playstyle_message", "prompt_website_message"};
     private static final String[] FLAGS = {"recruiting_new_members", "newbie_friendly", "no_rebel",
             "no_imperial", "no_neutral", "no_free_trial_account"};
-    private static final String[] MINIMUMS = {"min_level", "min_character_age", "min_account_age", "min_badge_count"};
+    private static final String[] MINIMUMS = {"min_level", "min_character_age", "min_account_age", "min_badge_count",
+            "min_lifetime_pvp_kill", "min_current_rebel_rank", "min_highest_rebel_rank",
+            "min_current_imperial_rank", "min_highest_imperial_rank"};
 
     private static String profile(int id)
     {
@@ -275,18 +277,33 @@ public class guild_recruiting extends script.base_script
             return;
         }
         int days = account == null ? 0 : account.getInt("total_entitled_time");
+        int kills = pvpGetLifetimePvpKills(player);
+        int currentRank = pvpGetCurrentGcwRank(player);
+        int rebelRank = pvpGetMaxGcwRebelRank(player);
+        int imperialRank = pvpGetMaxGcwImperialRank(player);
+        // Rank minimums bind only a requester of the same faction. A neutral requester has none to meet.
+        boolean rankTooLow = false;
+        if (alignment == FACTION_HASH_REBEL)
+            rankTooLow = currentRank < getIntObjVar(master, root + "min_current_rebel_rank") ||
+                    rebelRank < getIntObjVar(master, root + "min_highest_rebel_rank");
+        else if (alignment == FACTION_HASH_IMPERIAL)
+            rankTooLow = currentRank < getIntObjVar(master, root + "min_current_imperial_rank") ||
+                    imperialRank < getIntObjVar(master, root + "min_highest_imperial_rank");
         if (getIntObjVar(master, root + excluded) != 0 ||
                 (getIntObjVar(master, root + "no_free_trial_account") != 0 && isFreeTrialAccount(player)) ||
                 level < getIntObjVar(master, root + "min_level") ||
                 age < getIntObjVar(master, root + "min_character_age") ||
                 days < minimumDays ||
-                count < getIntObjVar(master, root + "min_badge_count"))
+                count < getIntObjVar(master, root + "min_badge_count") ||
+                kills < getIntObjVar(master, root + "min_lifetime_pvp_kill") || rankTooLow)
         {
             sendSystemMessageTestingOnly(player, "You do not meet the guild's recruiting requirements.");
             return;
         }
         String body = getName(player) + " requests membership in " + guildGetName(id) + ".\nFaction: " +
-                faction(alignment) + "\nLevel: " + level + "\nBadges: " + count;
+                faction(alignment) + "\nLevel: " + level + "\nBadges: " + count +
+                "\nLifetime PvP Kills: " + kills + "\nCurrent GCW Rank: " + currentRank +
+                "\nHighest GCW Rebel Rank: " + rebelRank + "\nHighest GCW Imperial Rank: " + imperialRank;
         obj_id leader = guildGetLeader(id);
         boolean sent = sendRequest(id, leader, body);
         obj_id[] sponsors = guildGetMemberIdsWithPermissions(id, guild.GUILD_PERMISSION_SPONSOR);
