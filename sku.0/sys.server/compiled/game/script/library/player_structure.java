@@ -4442,6 +4442,82 @@ public class player_structure extends script.base_script
                     return null;
             }
         }
+        if (signTemplate.equals("object/tangible/sign/player/imperial_empire_day_2009_sign_hanging.iff"))
+        {
+            switch (building)
+            {
+                case "player_guildhall_tatooine_style_02.iff":
+                    return new float[]{0.0f, 16.21f, 180.0f};
+                case "player_house_corellia_large_style_01.iff":
+                    return new float[]{6.0f, 13.43f, 180.0f};
+                case "player_house_corellia_large_style_02.iff":
+                    return new float[]{-6.35f, 15.52f, 180.0f};
+                case "player_house_corellia_medium_style_01.iff":
+                    return new float[]{5.13f, 7.97f, 180.0f};
+                case "player_house_corellia_small_style_01.iff":
+                case "player_house_corellia_small_style_01_floorplan_02.iff":
+                    return new float[]{-4.05f, 8.32f, 180.0f};
+                case "player_house_corellia_small_style_02.iff":
+                case "player_house_corellia_small_style_02_floorplan_02.iff":
+                    return new float[]{2.5f, 8.32f, 180.0f};
+                case "player_house_generic_large_style_01.iff":
+                    return new float[]{11.94f, 14.8f, 180.0f};
+                case "player_house_generic_small_window_style_03.iff":
+                    return new float[]{-2.5f, 6.45f, 180.0f};
+                case "player_house_mustafar_lg.iff":
+                    return new float[]{3.2f, 12.11f, 180.0f};
+                case "city/theater_corellia.iff":
+                    return new float[]{11.13f, -14.0f, -90.0f};
+                case "player_house_jedi_meditation_room.iff":
+                    return new float[]{0.0f, 6.42f, 180.0f};
+                case "player_house_sandcrawler.iff":
+                    return new float[]{-8.81f, 2.0f, 90.0f};
+                case "player_house_tcg_commando_bunker.iff":
+                    return new float[]{3.4f, 6.12f, 180.0f};
+                case "player_house_tcg_vehicle_garage.iff":
+                    return new float[]{-15.1f, 15.57f, 180.0f};
+                default:
+                    return null;
+            }
+        }
+        if (signTemplate.equals("object/tangible/sign/player/rebel_remembrance_day_2009_sign_hanging.iff"))
+        {
+            switch (building)
+            {
+                case "player_guildhall_tatooine_style_02.iff":
+                    return new float[]{0.0f, 16.22f, 180.0f};
+                case "player_house_corellia_large_style_01.iff":
+                    return new float[]{6.0f, 13.44f, 180.0f};
+                case "player_house_corellia_large_style_02.iff":
+                    return new float[]{-6.35f, 15.52f, 180.0f};
+                case "player_house_corellia_medium_style_01.iff":
+                    return new float[]{5.13f, 7.98f, 180.0f};
+                case "player_house_corellia_small_style_01.iff":
+                case "player_house_corellia_small_style_01_floorplan_02.iff":
+                    return new float[]{-4.05f, 8.33f, 180.0f};
+                case "player_house_corellia_small_style_02.iff":
+                case "player_house_corellia_small_style_02_floorplan_02.iff":
+                    return new float[]{2.5f, 8.33f, 180.0f};
+                case "player_house_generic_large_style_01.iff":
+                    return new float[]{11.94f, 14.81f, 180.0f};
+                case "player_house_generic_small_window_style_03.iff":
+                    return new float[]{-2.5f, 6.45f, 180.0f};
+                case "player_house_mustafar_lg.iff":
+                    return new float[]{3.2f, 12.12f, 180.0f};
+                case "city/theater_corellia.iff":
+                    return new float[]{11.14f, -14.0f, -90.0f};
+                case "player_house_jedi_meditation_room.iff":
+                    return new float[]{0.0f, 6.43f, 180.0f};
+                case "player_house_sandcrawler.iff":
+                    return new float[]{-8.82f, 2.0f, 90.0f};
+                case "player_house_tcg_commando_bunker.iff":
+                    return new float[]{3.4f, 6.12f, 180.0f};
+                case "player_house_tcg_vehicle_garage.iff":
+                    return new float[]{-15.1f, 15.58f, 180.0f};
+                default:
+                    return null;
+            }
+        }
         return null;
     }
     public static obj_id createStructureSign(obj_id structure, float sYaw) throws InterruptedException
