@@ -1,0 +1,19 @@
+@base object/ship/base/shared_ship_capital_base.iff
+
+@class ship_object_template 4
+
+@class tangible_object_template 10
+
+@class object_template 10
+
+objectName = "" "eow_star_destroyer_n"
+
+detailedDescription = "" "eow_star_destroyer_d"
+
+lookAtText = "" "xwing swg-se test"
+
+gameObjectType = GOT_ship_station
+
+appearanceFilename = "appearance/star_destroyer_space.apt"
+
+clientDataFile = "clientData/ship/client_shared_star_destroyer.cdf"

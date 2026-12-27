@@ -1,0 +1,15 @@
+@base object/ship/base/shared_ship_transport_base.iff
+
+@class ship_object_template 4
+
+@class tangible_object_template 10
+
+@class object_template 10
+
+objectName = "" "eow_rebel_transport_n"
+
+detailedDescription = "" "eow_rebel_transport_d"
+
+lookAtText = "" ""
+
+appearanceFilename = "appearance/shuttle_rebel_lg.apt"
