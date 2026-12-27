@@ -13,7 +13,7 @@
 appearanceFilename = "appearance/wp_mle_2h_sword_lightsaber_blade_gen5.lsb"
 
 objectName = "weapon_name" "sword_lightsaber_two_handed_gen5_sith"
-detailedDescription = "weapon_detail" "sword_lightsaber_two_handed_gen5_sith"
+detailedDescription = "weapon_name" "sword_lightsaber_two_handed_gen5_sith"
 lookAtText = "weapon_lookat" "sword_lightsaber_gen5_2h"
 
 //clientDataFile = "clientdata/weapon/client_melee_lightsaber_quigon.cdf"
