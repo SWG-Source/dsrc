@@ -1733,6 +1733,7 @@ public class gcw extends script.base_script
         }
         return 0;
     }
+    public static final int BASE_DESTRUCTION_FULL_SHARES = 8;
     public static void grantBaseDestructionPoints(obj_id base) throws InterruptedException
     {
         obj_id[] interiorPlayers = trial.getPlayersInDungeon(base);
@@ -1846,6 +1847,11 @@ public class gcw extends script.base_script
         {
             CustomerServiceLog("GCW_points_player_base_busting", "There are no valid players in the filtered list");
             return;
+        }
+        // GU20.0: up to eight eligible players each earn the full value; more share eight full values.
+        if (filteredList.size() > BASE_DESTRUCTION_FULL_SHARES)
+        {
+            value = value * BASE_DESTRUCTION_FULL_SHARES / filteredList.size();
         }
         for (Object o : filteredList) {
             grantModifiedGcwPoints(((obj_id) o), value, gcw.GCW_POINT_TYPE_BASE_BUSTING, template);
