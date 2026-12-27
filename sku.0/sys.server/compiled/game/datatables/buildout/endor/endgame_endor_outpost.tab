@@ -1,0 +1,5 @@
+objid	container	server_template_crc	cell_index	px	py	pz	qw	qx	qy	qz	scripts	objvars
+i	i	h	i	f	f	f	f	f	f	f	s	p
+-1185000001	0	object/tangible/ground_spawning/area_spawner.iff	0	1145.5	24	633.5	1	0	0	0	event.endgame.restart_actor	actor|4|at_st|actorLevel|0|90|patrolX|2|-3.75|$|
+-1185000002	0	object/tangible/ground_spawning/area_spawner.iff	0	1148.5	24	630	1	0	0	0	event.endgame.restart_actor	actor|4|dark_trooper|$|
+-1185000003	0	object/tangible/ground_spawning/area_spawner.iff	0	1153	24	630	1	0	0	0	event.endgame.restart_actor	actor|4|scout_trooper|$|
