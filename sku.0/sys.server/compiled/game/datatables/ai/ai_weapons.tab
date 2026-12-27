@@ -21,6 +21,8 @@ imperial_pistol	object/weapon/ranged/pistol/pistol_dx2.iff	object/weapon/ranged/
 imperial_sword	object/weapon/melee/baton/baton_stun.iff	object/weapon/melee/knife/knife_survival.iff	object/weapon/melee/knife/knife_vibroblade.iff	
 imperial_polearm	object/weapon/melee/polearm/lance_controllerfp.iff	object/weapon/melee/polearm/lance_staff_metal.iff	object/weapon/melee/polearm/lance_vibrolance.iff	object/weapon/melee/polearm/polearm_vibro_axe.iff
 imperial_unarmed	unarmed			
+gcw_general_rebel_rifle	object/weapon/ranged/rifle/rifle_laser.iff	object/weapon/ranged/rifle/rifle_t21.iff		
+gcw_general_imperial_rifle	object/weapon/ranged/rifle/rifle_t21.iff			
 general_rifle	object/weapon/ranged/rifle/rifle_dlt20a.iff	object/weapon/ranged/rifle/rifle_e11.iff	object/weapon/ranged/rifle/rifle_sg82.iff	object/weapon/ranged/rifle/rifle_t21.iff
 general_carbine	object/weapon/ranged/carbine/carbine_laser.iff	object/weapon/ranged/carbine/carbine_ee3.iff	object/weapon/ranged/carbine/carbine_dxr6.iff	object/weapon/ranged/carbine/carbine_e11.iff
 general_pistol	object/weapon/ranged/pistol/pistol_d18.iff	object/weapon/ranged/pistol/pistol_dl44_metal.iff	object/weapon/ranged/pistol/pistol_power5.iff	object/weapon/ranged/pistol/pistol_striker.iff
