@@ -1614,7 +1614,7 @@ i	i	h	i	f	f	f	f	f	f	f	s	p
 -7028402	0	object/tangible/ground_spawning/area_spawner.iff	0	4424.16	18.7607	4547.73	0.183983	0	0.982929	0	systems.spawning.spawner_area	fltMaxSpawnTime|2|240.000000|fltMinSpawnTime|2|120.000000|fltRadius|2|20.000000|intDefaultBehavior|0|2|intGoodLocationSpawner|0|0|intSpawnCount|0|3|intSpawnSystem|0|1|registerWithController|0|1|strName|4|kachirho_uller_central_01|strSpawnerType|4|area|strSpawns|4|kashyyyk/kash_kachirho_uller|$|
 -7028401	0	object/tangible/spawning/ep3/quest_npc/kachiro_kerssoc.iff	0	4673.3	23.9216	3456.77	0.9463	0	-0.323289	0	npc.celebrity.celebrity_spawner	npc_name|4||spawns|4|ep3_etyyy_kerssoc|$|
 -7028400	0	object/tangible/spawning/ep3/quest_npc/kachiro_chrilooc.iff	0	3394.94	17.127	4107.24	-0.131679	0	0.991292	0	npc.celebrity.celebrity_spawner	npc_name|4||spawns|4|ep3_etyyy_chrilooc|$|
--7028399	0	object/tangible/spawning/ep3/quest_npc/kachiro_wrelaac.iff	0	3588.5	179.535	3983.84	0.952797	0	0.303608	0	npc.celebrity.celebrity_spawner	npc_name|4||spawns|4|ep3_etyyy_wrelaac|$|
+-7028399	0	object/tangible/spawning/ep3/quest_npc/kachiro_wrelaac.iff	0	3588.5	179.535	3983.84	0.952797	0	0.303608	0	npc.celebrity.celebrity_spawner	npc_name|4||spawns|4|ep3_etyyy_wrelaac|spawn.useGroundTransform|0|1|$|
 -7028398	0	object/tangible/spawning/ep3/quest_npc/kachiro_mada_johnson.iff	0	3617.59	211.338	4003.26	0.642134	0	0.766592	0	npc.celebrity.celebrity_spawner	npc_name|4||spawns|4|ep3_etyyy_mada_johnson|$|
 -7028397	0	object/tangible/spawning/ep3/quest_npc/kachiro_harwakokok.iff	0	3676.9	179.386	4007.22	-0.540302	0	0.841471	0	npc.celebrity.celebrity_spawner	npc_name|4||spawns|4|ep3_harwakokok_mighty|$|
 -7028396	0	object/tangible/spawning/ep3/quest_npc/kachiro_cmd_richards.iff	0	3460.05	22.8335	3976.37	0.799102	0	0.601196	0	npc.celebrity.celebrity_spawner	npc_name|4||spawns|4|ep3_cmd_richards|$|
@@ -1636,7 +1636,7 @@ i	i	h	i	f	f	f	f	f	f	f	s	p
 -7028380	0	object/tangible/spawning/ep3/quest_npc/kachiro_ssiksik.iff	0	4304.81	26.7459	4205.15	0.286715	0	0.958016	0	npc.celebrity.celebrity_spawner	npc_name|4||spawns|4|ep3_ssiksik|$|
 -7028378	0	object/tangible/spawning/ep3/quest_npc/kachiro_ortha_ledox.iff	0	4649.86	24.7059	3441.21	1	0	0	0	npc.celebrity.celebrity_spawner	npc_name|4||spawns|4|ep3_ortha_ledox|$|
 -7028377	0	object/tangible/spawning/ep3/quest_npc/kachiro_clone_relics_wookiee_prisoner.iff	0	4642.26	30.9634	4559.49	-0.228753	0	0.973485	0	npc.celebrity.celebrity_spawner	npc_name|4||spawns|4|ep3_clone_relics_wookiee_prisoner_04|$|
--7028376	0	object/tangible/spawning/ep3/quest_npc/kachiro_dr_farnsworth.iff	0	3591.73	179.411	3997.09	0.251475	0	0.967864	0	npc.celebrity.celebrity_spawner	npc_name|4||spawns|4|ep3_dr_farnsworth|$|
+-7028376	0	object/tangible/spawning/ep3/quest_npc/kachiro_dr_farnsworth.iff	0	3591.73	179.411	3997.09	0.251475	0	0.967864	0	npc.celebrity.celebrity_spawner	npc_name|4||spawns|4|ep3_dr_farnsworth|spawn.useGroundTransform|0|1|$|
 -7028375	0	object/tangible/spawning/ep3/quest_npc/kachiro_unluto.iff	0	3630.56	158.143	4076.54	-0.387069	0	0.922051	0	npc.celebrity.celebrity_spawner	npc_name|4||spawns|4|ep3_unluto_bartender|$|
 -7028374	0	object/tangible/spawning/ep3/quest_npc/kachiro_col_gurnst.iff	0	3638.35	158.415	4069.1	0.805071	0	-0.593179	0	npc.celebrity.celebrity_spawner	npc_name|4||spawns|4|ep3_col_gurnst|$|
 -7028373	0	object/tangible/spawning/ep3/quest_npc/kachiro_orooroo_betrayer.iff	0	4641.23	24.7059	4498.08	0.889293	0	-0.457338	0	npc.celebrity.celebrity_spawner	npc_name|4||spawns|4|ep3_orooroo_betrayer|$|
@@ -1648,7 +1648,7 @@ i	i	h	i	f	f	f	f	f	f	f	s	p
 -7028367	0	object/tangible/spawning/ep3/quest_npc/kachiro_belga_daeri.iff	0	3654.59	158.434	4032.23	-0.53186	0	0.846833	0	npc.celebrity.celebrity_spawner	npc_name|4||spawns|4|ep3_belga_daeri|$|
 -7028366	0	object/tangible/spawning/ep3/quest_npc/kachiro_cheyerooto.iff	0	3663.63	179.608	3999.43	0.924909	0	0.380188	0	npc.celebrity.celebrity_spawner	npc_name|4||spawns|4|ep3_cheyerooto|$|
 -7028365	0	object/tangible/spawning/ep3/quest_npc/kachiro_gursan_bryes.iff	0	3539.99	19.8111	4024.77	-0.296289	0	0.955098	0	npc.celebrity.celebrity_spawner	npc_name|4||spawns|4|ep3_gursan_bryes|$|
--7028364	0	object/tangible/spawning/ep3/quest_npc/kachiro_rroow.iff	0	3594.23	179.43	3982.98	1	0	0	0	npc.celebrity.celebrity_spawner	npc_name|4||spawns|4|ep3_rroow|$|
+-7028364	0	object/tangible/spawning/ep3/quest_npc/kachiro_rroow.iff	0	3594.23	179.43	3982.98	1	0	0	0	npc.celebrity.celebrity_spawner	npc_name|4||spawns|4|ep3_rroow|spawn.useGroundTransform|0|1|$|
 -7028361	0	object/tangible/spawning/ep3/quest_npc/kachiro_sera_jossi.iff	0	3859.82	6.45832	4155.79	-0.105601	0	0.994409	0	npc.celebrity.celebrity_spawner	npc_name|4||spawns|4|ep3_sera_jossi|$|
 -7028360	0	object/tangible/spawning/ep3/quest_npc/kachiro_wke_merchant_03.iff	0	3547.96	19.2773	3987.74	1	0	0	0	npc.celebrity.celebrity_spawner	npc_name|4||spawns|4|ep3_wke_merchant_03|$|
 -7028359	0	object/tangible/spawning/ep3/quest_npc/kachiro_wke_merchant_03.iff	0	3583.51	17.8367	4026.01	-0.153593	0	0.988134	0	npc.celebrity.celebrity_spawner	npc_name|4||spawns|4|ep3_wke_merchant_03|$|
