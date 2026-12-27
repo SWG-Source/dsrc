@@ -4360,7 +4360,7 @@ public class player_structure extends script.base_script
     }
     // Local {x, z, heading} that brings the mounting end of a hanging sign to the wall. Null keeps the placement already worked out.
     // The values are measured from the building and sign meshes. They are not recovered SOE offsets.
-    public static float[] getHangingSignSeat(String structureTemplate, String signTemplate) throws InterruptedException
+    public static float[] getHangingSignSeat(String structureTemplate, String signTemplate, boolean defaultSign) throws InterruptedException
     {
         String prefix = "object/building/player/";
         if (signTemplate == null || !structureTemplate.startsWith(prefix))
@@ -4408,6 +4408,36 @@ public class player_structure extends script.base_script
                     return new float[]{2.8f, 0.36f, 0.0f};
                 case "player_house_wod_sm_hut.iff":
                     return new float[]{1.49f, 5.55f, 180.0f};
+                default:
+                    return null;
+            }
+        }
+        if (defaultSign && (signTemplate.equals("object/tangible/sign/player/house_address.iff") || signTemplate.equals("object/tangible/sign/municipal/municipal_sign_hanging_capitol.iff")))
+        {
+            switch (building)
+            {
+                case "player_house_generic_medium_windowed_s02.iff":
+                    return new float[]{5.13f, 7.68f, 180.0f};
+                case "player_house_generic_small_window_style_03.iff":
+                    return new float[]{-2.5f, 6.47f, 180.0f};
+                case "city/cityhall_corellia.iff":
+                    return new float[]{8.0f, 26.1f, 180.0f};
+                case "player_house_jedi_meditation_room.iff":
+                    return new float[]{0.0f, 6.44f, 180.0f};
+                default:
+                    return null;
+            }
+        }
+        if (defaultSign && signTemplate.equals("object/tangible/sign/player/house_address_corellia.iff"))
+        {
+            switch (building)
+            {
+                case "player_house_corellia_medium_style_02.iff":
+                    return new float[]{2.55f, 8.23f, 90.0f};
+                case "player_house_sandcrawler.iff":
+                    return new float[]{-9.37f, 2.0f, 0.0f};
+                case "player_house_tcg_commando_bunker.iff":
+                    return new float[]{3.4f, 6.69f, 90.0f};
                 default:
                     return null;
             }
@@ -4899,7 +4929,7 @@ public class player_structure extends script.base_script
                 }
                 if (!hasObjVar(structure, MODIFIED_HOUSE_SIGN))
                 {
-                    float[] seat = getHangingSignSeat(structureTemplate, signTemplate);
+                    float[] seat = getHangingSignSeat(structureTemplate, signTemplate, signType == 0 && !hasObjVar(structure, SPECIAL_SIGN));
                     if (seat != null)
                     {
                         x = seat[0];
