@@ -4358,6 +4358,62 @@ public class player_structure extends script.base_script
         obj_id container = getContainedBy(structure);
         return isIdValid(container) && getTemplateName(container).equals("object/intangible/house/generic_house_control_device.iff");
     }
+    // Local {x, z, heading} that brings the mounting end of a hanging sign to the wall. Null keeps the placement already worked out.
+    // The values are measured from the building and sign meshes. They are not recovered SOE offsets.
+    public static float[] getHangingSignSeat(String structureTemplate, String signTemplate) throws InterruptedException
+    {
+        String prefix = "object/building/player/";
+        if (signTemplate == null || !structureTemplate.startsWith(prefix))
+        {
+            return null;
+        }
+        String building = structureTemplate.substring(prefix.length());
+        if (signTemplate.equals("object/tangible/sign/player/wod_sm_hanging_sign_01.iff"))
+        {
+            switch (building)
+            {
+                case "player_guildhall_corellia_style_01.iff":
+                    return new float[]{4.15f, 21.74f, 180.0f};
+                case "player_guildhall_tatooine_style_02.iff":
+                    return new float[]{0.0f, 16.23f, 180.0f};
+                case "player_house_corellia_large_style_01.iff":
+                    return new float[]{6.0f, 13.54f, 180.0f};
+                case "player_house_corellia_medium_style_01.iff":
+                    return new float[]{5.13f, 7.99f, 180.0f};
+                case "player_house_corellia_small_style_02.iff":
+                case "player_house_corellia_small_style_02_floorplan_02.iff":
+                    return new float[]{2.5f, 8.34f, 180.0f};
+                case "player_house_generic_medium_windowed_s02.iff":
+                    return new float[]{5.13f, 7.69f, 180.0f};
+                case "player_house_naboo_large_style_01.iff":
+                    return new float[]{-6.06f, -15.59f, 0.0f};
+                case "player_house_tatooine_large_style_01.iff":
+                    return new float[]{-0.8f, 16.09f, 180.0f};
+                case "player_house_tatooine_small_style_02.iff":
+                    return new float[]{4.2f, 7.7f, 180.0f};
+                case "player_house_mustafar_lg.iff":
+                    return new float[]{3.2f, 12.13f, 180.0f};
+                case "city/theater_tatooine.iff":
+                case "city/theater_corellia.iff":
+                    return new float[]{11.15f, -14.0f, -90.0f};
+                case "player_house_jedi_meditation_room.iff":
+                    return new float[]{0.0f, 6.44f, 180.0f};
+                case "player_house_sandcrawler.iff":
+                    return new float[]{-8.84f, 2.0f, 90.0f};
+                case "player_house_tcg_commando_bunker.iff":
+                    return new float[]{3.4f, 6.59f, 180.0f};
+                case "player_house_tcg_vehicle_garage.iff":
+                    return new float[]{-15.1f, 15.59f, 180.0f};
+                case "player_house_tcg_vip_bunker.iff":
+                    return new float[]{2.8f, 0.36f, 0.0f};
+                case "player_house_wod_sm_hut.iff":
+                    return new float[]{1.49f, 5.55f, 180.0f};
+                default:
+                    return null;
+            }
+        }
+        return null;
+    }
     public static obj_id createStructureSign(obj_id structure, float sYaw) throws InterruptedException
     {
         if (!isIdValid(structure))
@@ -4839,6 +4895,18 @@ public class player_structure extends script.base_script
                             there.z -= 0.6f;
                             z -= 0.6f;
                         }
+                    }
+                }
+                if (!hasObjVar(structure, MODIFIED_HOUSE_SIGN))
+                {
+                    float[] seat = getHangingSignSeat(structureTemplate, signTemplate);
+                    if (seat != null)
+                    {
+                        x = seat[0];
+                        z = seat[1];
+                        heading = seat[2];
+                        there.x = here.x + x;
+                        there.z = here.z + z;
                     }
                 }
                 location spawn = (location)there.clone();
