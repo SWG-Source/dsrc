@@ -2,7 +2,10 @@ package script.event;
 
 import script.dictionary;
 import script.library.holiday;
+import script.library.utils;
 import script.obj_id;
+
+import java.util.Vector;
 
 public class planet_event_handler extends script.base_script
 {
@@ -281,5 +284,32 @@ public class planet_event_handler extends script.base_script
             }
         }
         return true;
+    }
+    public int registerEndgamePlayer(obj_id self, dictionary params) throws InterruptedException
+    {
+        obj_id player = params.getObjId("player");
+        Vector players = utils.getResizeableObjIdArrayScriptVar(self, holiday.ENDGAME_PLAYERS_SCRIPTVAR);
+        if (isIdValid(player) && !utils.isElementInArray(players, player))
+        {
+            players = utils.addElement(players, player);
+            utils.setScriptVar(self, holiday.ENDGAME_PLAYERS_SCRIPTVAR, players);
+        }
+        return SCRIPT_CONTINUE;
+    }
+    public int announceEndgameImperialWin(obj_id self, dictionary params) throws InterruptedException
+    {
+        Vector players = utils.getResizeableObjIdArrayScriptVar(self, holiday.ENDGAME_PLAYERS_SCRIPTVAR);
+        if (players == null || !holiday.isEndgameImperialWin(params))
+        {
+            return SCRIPT_CONTINUE;
+        }
+        for (Object player : players)
+        {
+            if (isPlayerConnected((obj_id) player))
+            {
+                messageTo((obj_id) player, "receiveEndgameImperialWin", params, 0.0f, false);
+            }
+        }
+        return SCRIPT_CONTINUE;
     }
 }

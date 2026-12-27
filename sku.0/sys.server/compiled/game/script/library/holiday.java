@@ -2387,6 +2387,12 @@ public class holiday extends script.base_script
     public static final String ENDGAME_RESULT_GROUP = "galaxy";
     public static final String ENDGAME_RESULT_OBJVAR = "endgame.result";
     public static final String ENDGAME_IMPERIAL_PERCENTILE_OBJVAR = "endgame.imperialPercentile";
+    // Identifies one score freeze, so messages still pending from a stopped replay are ignored.
+    public static final String ENDGAME_FREEZE_TIME_OBJVAR = "endgame.freezeTime";
+    public static final String ENDGAME_PLAYERS_SCRIPTVAR = "endgamePlayers";
+    public static final String ENDGAME_COMM_VADER = "object/mobile/darth_vader_eow.iff";
+    // Part 81 shows the second Vader comm 14 seconds after the first (19:07 and 19:21).
+    public static final float ENDGAME_SECOND_COMM_DELAY = 14.0f;
 
     public static String getEndgameResultForPercentile(int imperial)
     {
@@ -2424,9 +2430,50 @@ public class holiday extends script.base_script
         String result = getEndgameResultForPercentile(imperial);
         setObjVar(state, ENDGAME_IMPERIAL_PERCENTILE_OBJVAR, imperial);
         setObjVar(state, ENDGAME_RESULT_OBJVAR, result);
+        int freezeTime = getGameTime();
+        setObjVar(state, ENDGAME_FREEZE_TIME_OBJVAR, freezeTime);
         CustomerServiceLog("holidayEvent", "holiday.freezeEndgameResult GCW score frozen. galaxy imperial percentile: " + imperial + " result: " + result);
-        sendSystemMessageGalaxy(new string_id("eow", result + "_winner"));
+        if (result.equals("imperial"))
+        {
+            // Online Imperials get this text as a comm, so it goes to each player instead of the whole galaxy.
+            dictionary params = new dictionary();
+            params.put("freezeTime", freezeTime);
+            messageTo(state, "announceEndgameImperialWin", params, 1.0f, false);
+        }
+        else
+        {
+            sendSystemMessageGalaxy(new string_id("eow", result + "_winner"));
+        }
         return true;
+    }
+
+    // Planet objects share one game server and messageToPlayersOnPlanet reaches one planet, so the Tatooine planet
+    // object keeps a list of the players who logged in while the setting is on. planet_event_handler fills it.
+    public static void registerEndgamePlayer(obj_id player) throws InterruptedException
+    {
+        obj_id state = getEndgameStateObject();
+        if (!isEndgameEnabled() || !isIdValid(state) || !isIdValid(player))
+        {
+            return;
+        }
+        dictionary params = new dictionary();
+        params.put("player", player);
+        messageTo(state, "registerEndgamePlayer", params, 0.0f, false);
+    }
+
+    // True while the Imperial result of the score freeze named in params is the recorded one.
+    public static boolean isEndgameImperialWin(dictionary params) throws InterruptedException
+    {
+        if (params == null || getEndgameStage() != ENDGAME_STAGE_SCORE_FREEZE || !"imperial".equals(getEndgameResult()))
+        {
+            return false;
+        }
+        return params.getInt("freezeTime") == getIntObjVar(getEndgameStateObject(), ENDGAME_FREEZE_TIME_OBJVAR);
+    }
+
+    public static void sendEndgameComm(obj_id player, String message, String speaker) throws InterruptedException
+    {
+        utils.messagePlayer(player, player, new string_id("eow", message), speaker);
     }
 
     // Players logging in during the score-freeze stage get the result and the message for their own side.

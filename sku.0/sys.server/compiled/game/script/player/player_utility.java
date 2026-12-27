@@ -81,7 +81,31 @@ public class player_utility extends script.base_script
                 buff.applyBuff(self, "tcg_series3_hands_of_seduction");
             }
         }
+        holiday.registerEndgamePlayer(self);
         holiday.sendEndgameResult(self);
+        return SCRIPT_CONTINUE;
+    }
+    public int receiveEndgameImperialWin(obj_id self, dictionary params) throws InterruptedException
+    {
+        if (!holiday.isEndgameImperialWin(params))
+        {
+            return SCRIPT_CONTINUE;
+        }
+        if (!factions.isImperial(self))
+        {
+            sendSystemMessage(self, new string_id("eow", "imperial_winner"));
+            return SCRIPT_CONTINUE;
+        }
+        holiday.sendEndgameComm(self, "imperial_winner", holiday.ENDGAME_COMM_VADER);
+        messageTo(self, "receiveEndgameImperialFollowUp", params, holiday.ENDGAME_SECOND_COMM_DELAY, false);
+        return SCRIPT_CONTINUE;
+    }
+    public int receiveEndgameImperialFollowUp(obj_id self, dictionary params) throws InterruptedException
+    {
+        if (holiday.isEndgameImperialWin(params) && factions.isImperial(self))
+        {
+            holiday.sendEndgameComm(self, "imperial_winner_imp", holiday.ENDGAME_COMM_VADER);
+        }
         return SCRIPT_CONTINUE;
     }
     public int OnIncapacitated(obj_id self, obj_id killer) throws InterruptedException
