@@ -2391,6 +2391,7 @@ public class holiday extends script.base_script
     public static final String ENDGAME_FREEZE_TIME_OBJVAR = "endgame.freezeTime";
     public static final String ENDGAME_PLAYERS_SCRIPTVAR = "endgamePlayers";
     public static final String ENDGAME_COMM_VADER = "object/mobile/darth_vader_eow.iff";
+    public static final String ENDGAME_COMM_LEIA = "object/mobile/rebel_emperorsday_leia.iff";
     // Part 81 shows the second Vader comm 14 seconds after the first (19:07 and 19:21).
     public static final float ENDGAME_SECOND_COMM_DELAY = 14.0f;
 
@@ -2478,15 +2479,20 @@ public class holiday extends script.base_script
 
     // Players logging in during the score-freeze stage get the result and the message for their own side.
     // This reads the persisted stage, so logins in the minutes after a restart, before the controller lists
-    // the universe event again, still get it.
+    // the universe event again, still get it. In the restart stage a Rebel win is announced by Leia's comm.
     public static void sendEndgameResult(obj_id player) throws InterruptedException
     {
-        if (!isIdValid(player) || getEndgameStage() != ENDGAME_STAGE_SCORE_FREEZE)
+        int stage = getEndgameStage();
+        String result = getEndgameResult();
+        if (!isIdValid(player) || result == null)
         {
             return;
         }
-        String result = getEndgameResult();
-        if (result == null)
+        if (stage == ENDGAME_STAGE_RESTART && result.equals("rebel"))
+        {
+            sendEndgameComm(player, "rebel_winner", ENDGAME_COMM_LEIA);
+        }
+        if (stage != ENDGAME_STAGE_SCORE_FREEZE)
         {
             return;
         }
