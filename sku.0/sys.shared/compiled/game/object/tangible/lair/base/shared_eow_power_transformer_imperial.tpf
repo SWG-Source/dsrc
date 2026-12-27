@@ -1,0 +1,15 @@
+@base object/tangible/lair/base/shared_lair_base.iff
+
+@class tangible_object_template 6
+
+@class object_template 10
+
+objectName = "lair_n"  "eow_power_transformer_imperial"
+
+detailedDescription = "lair_d"  "eow_power_transformer_imperial"
+
+appearanceFilename = "appearance/thm_corl_power_transformer_s02.apt"
+
+portalLayoutFilename = ""
+
+clientDataFile = "clientdata/lair/shared_objective_power_generator.cdf"

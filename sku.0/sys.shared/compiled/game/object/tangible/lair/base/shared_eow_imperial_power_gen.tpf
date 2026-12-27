@@ -1,0 +1,15 @@
+@base object/tangible/lair/base/shared_lair_base.iff
+
+@class tangible_object_template 6
+
+@class object_template 10
+
+objectName = "lair_n"  "eow_imperial_power_gen"
+
+detailedDescription = "lair_d"  "eow_imperial_power_gen"
+
+appearanceFilename = "appearance/ins_all_pow_fusion_ion_u0.apt"
+
+portalLayoutFilename = ""
+
+clientDataFile = "clientdata/installation/client_shared_power_generator_fusion_style_1.cdf"
