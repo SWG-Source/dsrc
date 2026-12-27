@@ -13,5 +13,5 @@ detailedDescription = "item_d" "loveday_fountain"
 
 appearanceFilename = "appearance/mun_all_imprv_fountain_chocolate.apt"
 
-//clientDataFile = "clientdata/"
+clientDataFile = "clientdata/storyteller/loveday_fountain_storyteller.cdf"
 
