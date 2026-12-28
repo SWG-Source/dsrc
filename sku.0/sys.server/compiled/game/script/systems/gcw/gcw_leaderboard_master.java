@@ -19,9 +19,10 @@ public class gcw_leaderboard_master extends script.base_script
     }
     public int handleGcwLeaderboardInit(obj_id self, dictionary params) throws InterruptedException
     {
-        // a galaxy that was down at the period end closes the period now
-        closePeriods(self);
+        // Arm before reading the current period. If startup crosses Thursday 19:00 GMT,
+        // either this check or the pending alarm will still close the week.
         armPeriodEnd(self);
+        closePeriods(self);
         return SCRIPT_CONTINUE;
     }
     public int handleGcwLeaderboardPeriodEnd(obj_id self, dictionary params) throws InterruptedException
