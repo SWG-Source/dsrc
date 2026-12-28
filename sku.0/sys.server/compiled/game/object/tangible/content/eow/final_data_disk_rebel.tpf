@@ -5,3 +5,4 @@
 
 sharedTemplate = "object/tangible/content/eow/shared_final_data_disk_rebel.iff"
 
+scripts = +[ "event.endgame.encrypted_battleplan" ]
