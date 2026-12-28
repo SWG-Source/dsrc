@@ -579,9 +579,20 @@ public class gcw_leaderboard extends script.base_script
         pp.actor.set(winner);
         pp.target.set(standings);
         pp.other.set(leaderboard_notice.periodEnd(getPeriodEndTime(period)));
-        utils.sendMail(new string_id("gcw", "gcw_war_terminal_leaderboard_menu"), pp, recipient, "system");
+        string_id subject = new string_id("gcw", "gcw_war_terminal_leaderboard_menu");
+        // Packed standings can exceed the 1000-byte persisted messageTo limit for unloaded players.
+        // Resolve the current chat recipient by ID, never by the name saved on the leaderboard.
+        String firstName = getPlayerName(recipient);
+        if (firstName != null && recipient.equals(getPlayerIdFromFirstName(firstName)))
+        {
+            utils.sendMail(subject, pp, firstName, "system");
+        }
+        else
+        {
+            utils.sendMail(subject, pp, recipient, "system");
+        }
     }
-    // Sends each character on a faction's winners list its result; the message waits for offline characters.
+    // Sends each character on a faction's winners list its result.
     public static void sendPlayerWinners(dictionary ended) throws InterruptedException
     {
         int period = ended.getInt("period");
