@@ -379,6 +379,7 @@ i	i	h	i	f	f	f	f	f	f	f	s	p
 -1012637307	0	object/static/structure/nobuild/noflora_5.iff	0	688.946	24.2283	1335.03	1	0	0	0		$|
 -1010146115	0	object/static/item/eqp_camping_cot_s2.iff	0	115.663	68.8326	658.287	1	0	0	0		$|
 -1007512549	0	object/tangible/ground_spawning/patrol_waypoint.iff	0	57.7749	63.0212	630.531	1	0	0	0	systems.spawning.patrol_point_setup	ignoreInBuildoutArray|0|1|pointName|4|selonian_smuggler_guard_elite_10361102_6|registerWithController|0|1|$|
+-983000001	0	object/tangible/ground_spawning/area_spawner.iff	0	434.5	2	1397.325	1	0	0	0	city.frontage_patrol	frontage|4|nashal|$|
 -979049694	0	object/tangible/ground_spawning/patrol_waypoint.iff	0	223.091	49.4398	663.662	1	0	0	0	systems.spawning.patrol_point_setup	ignoreInBuildoutArray|0|1|pointName|4|selonian_smuggler_10052698_1|registerWithController|0|1|$|
 -976601340	0	object/tangible/ground_spawning/patrol_waypoint.iff	0	159.639	48.9585	603.268	1	0	0	0	systems.spawning.patrol_point_setup	ignoreInBuildoutArray|0|1|pointName|4|selonian_elite_guard_10360870_6|registerWithController|0|1|$|
 -974795427	0	object/static/structure/general/allum_mine_bucket_s01.iff	0	221.499	49.2899	605.804	0.979061	0	-0.203567	0		$|
