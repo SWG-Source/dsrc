@@ -159,8 +159,39 @@ public class loot extends script.base_script
             }
             hasLoot |= addBeastEnzymes(target);
         }
+        hasLoot |= addScavengerHuntLoot(target, inv, mobType);
         return hasLoot;
     }
+
+    // Roll separately on corpse creation. The ordinary collection table also serves theft.
+    private static boolean addScavengerHuntLoot(obj_id target, obj_id inv, String mobType) throws InterruptedException
+    {
+        switch (mobType)
+        {
+            case "ep3_slaver_blackscale_enforcer":
+                return "kashyyyk_rryatt_trail".equals(getCurrentSceneName())
+                        && rollScavengerPart(target, inv, "scavengerHuntBlackscaleChance", "eow_scavenger_collection_blackscale");
+            default:
+                return false;
+        }
+    }
+
+    private static boolean rollScavengerPart(obj_id target, obj_id inv, String setting, String item) throws InterruptedException
+    {
+        if (!holiday.isEndgameActive() || hasObjVar(target, "storytellerid"))
+        {
+            return false;
+        }
+        // Missing, invalid and out-of-range percentages leave this drop disabled.
+        float chance = utils.stringToFloat(getConfigSetting("GameServer", setting));
+        if (!(chance > 0 && chance <= 100) || (chance < 100 && rand() * 100 >= chance))
+        {
+            return false;
+        }
+        obj_id part = static_item.createNewItemFunction(item, inv);
+        return isIdValid(part) && exists(part);
+    }
+
     public static int getCashForLevel(String mobType, int level) throws InterruptedException
     {
         if (mobType == null || mobType.equals("") || level < 1)

@@ -2,6 +2,7 @@ package script.systems.collections;
 
 import script.*;
 import script.library.collection;
+import script.library.holiday;
 import script.library.sui;
 import script.library.utils;
 
@@ -20,10 +21,17 @@ public class consume_loot extends script.base_script
     public static final string_id SID_ALREADY_FINISHED_COLLECTION = new string_id("collection", "already_finished_collection");
     public static final string_id STR_COLLECTION_LIST_PROMPT = new string_id("collection", "collection_list_prompt");
     public static final string_id STR_COLLECTION_LIST_TITLE = new string_id("collection", "collection_list_title");
+
+    private boolean isInactiveHuntPart(obj_id item) throws InterruptedException
+    {
+        String slots = getStringObjVar(item, collection.OBJVAR_SLOT_NAME);
+        return slots != null && slots.startsWith(collection.SCAVENGER_HUNT_COLLECTION + ":") && !holiday.isEndgameActive();
+    }
+
     public int OnObjectMenuRequest(obj_id self, obj_id player, menu_info mi) throws InterruptedException
     {
         obj_id collectionItem = self;
-        if (utils.isNestedWithinAPlayer(collectionItem))
+        if (utils.isNestedWithinAPlayer(collectionItem) && !isInactiveHuntPart(collectionItem))
         {
             mi.addRootMenu(menu_info_types.SERVER_MENU3, SID_CONSUME_ITEM);
         }
@@ -33,7 +41,7 @@ public class consume_loot extends script.base_script
     {
         sendDirtyObjectMenuNotification(self);
         obj_id collectionItem = self;
-        if (item == menu_info_types.SERVER_MENU3 && utils.isNestedWithinAPlayer(collectionItem))
+        if (item == menu_info_types.SERVER_MENU3 && utils.isNestedWithinAPlayer(collectionItem) && !isInactiveHuntPart(collectionItem))
         {
             if (sui.hasPid(player, PID_NAME))
             {
@@ -111,6 +119,11 @@ public class consume_loot extends script.base_script
         }
         if (!sui.hasPid(player, PID_NAME))
         {
+            return SCRIPT_CONTINUE;
+        }
+        if (isInactiveHuntPart(self))
+        {
+            sui.removePid(player, PID_NAME);
             return SCRIPT_CONTINUE;
         }
         if (!utils.isNestedWithin(self, player))
@@ -204,6 +217,11 @@ public class consume_loot extends script.base_script
         }
         if (!sui.hasPid(player, PID_NAME))
         {
+            return SCRIPT_CONTINUE;
+        }
+        if (isInactiveHuntPart(self))
+        {
+            sui.removePid(player, PID_NAME);
             return SCRIPT_CONTINUE;
         }
         if (!utils.isNestedWithin(self, player))
