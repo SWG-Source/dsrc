@@ -1,0 +1,37 @@
+objid	container	server_template_crc	cell_index	px	py	pz	qw	qx	qy	qz	scripts	objvars
+i	i	h	i	f	f	f	f	f	f	f	s	p
+-2105280022	0	object/static/structure/military/military_column_strong_imperial_style_01.iff	0	638.554016	5.63601017	1469.93005	1	0	0	0		$|
+-2041845666	0	object/static/structure/military/military_wall_strong_imperial_32_style_01.iff	0	668.708984	10.4111004	1539.84998	0.953680992	-0.000445887999	0.300655007	0.00998985954		$|
+-1987677515	0	object/static/structure/military/military_wall_strong_imperial_32_style_01.iff	0	649.487	8.88418961	1560.12	0.993349016	0	-0.115144998	0		$|
+-1911800575	0	object/static/structure/military/military_column_strong_imperial_style_01.iff	0	629.203003	7.06418991	1482.23999	1	0	0	0		$|
+-1691024863	0	object/static/structure/military/military_wall_strong_imperial_32_style_01.iff	0	708.812012	10.6365995	1494	0.531524003	0	0.847042978	0		$|
+-1534334578	0	object/static/structure/military/military_column_strong_imperial_style_01.iff	0	644.677979	5.31520987	1467.73999	1	0	0	0		$|
+-1330932287	0	object/static/structure/military/military_wall_strong_imperial_32_style_01.iff	0	622.557983	9.02212048	1502.26001	-0.513792992	0	0.857913971	0		$|
+-1304076086	0	object/building/military/military_outpost_guard_house_imperial.iff	0	712.736023	9.5021801	1504.28003	0.520901978	-0.0153689003	0.853464007	0.00498264004		$|
+-697127601	-1304076086	object/cell/cell.iff	1	0	0	0	1	0	0	0		$|
+-2110471779	-1304076086	object/cell/cell.iff	2	0	0	0	1	0	0	0		$|
+-1213917057	0	object/static/structure/military/military_column_strong_imperial_style_01.iff	0	632.432007	6.52280998	1476.93005	1	0	0	0		$|
+-1165067516	0	object/static/structure/military/military_wall_strong_imperial_32_style_01.iff	0	702.502991	10.5743999	1526.06995	0.857505023	0	0.514476001	0		$|
+-818066549	0	object/building/military/eow_imperial_endor_base.iff	0	660.879028	8.67356014	1510.53003	1	0	0	0		$|
+-707493294	0	object/building/military/military_outpost_guard_tower_1.iff	0	642.505981	5.98693991	1474.70996	0.882332981	0	-0.470625997	0		$|
+-643910250	0	object/static/structure/military/military_wall_strong_imperial_32_style_01.iff	0	675.481995	8.69777966	1468.25	0.114353999	0	0.993439972	0		$|
+-586249718	0	object/static/structure/military/military_column_strong_imperial_style_01.iff	0	656.257996	6.44008017	1462.68994	1	0	0	0		$|
+-567595117	0	object/static/structure/military/military_column_strong_imperial_style_01.iff	0	650.698975	5.87056017	1465.07996	1	0	0	0		$|
+-475107385	0	object/static/structure/military/military_column_strong_imperial_style_01.iff	0	626.090027	7.54192019	1488.28003	1	0	0	0		$|
+-227025763	0	object/building/military/military_outpost_guard_house_imperial.iff	0	612.531006	7.56590986	1524.08997	0.853048027	0.00499525014	-0.521582007	0.0153649999		$|
+-956730735	-227025763	object/cell/cell.iff	1	0	0	0	1	0	0	0		$|
+-1243863613	-227025763	object/cell/cell.iff	2	0	0	0	1	0	0	0		$|
+-203762560	0	object/static/structure/military/military_wall_strong_imperial_32_style_01.iff	0	617.664001	7.34895992	1535.91003	0.846620023	0	-0.532198012	0		$|
+-168654661	0	object/building/military/military_outpost_guard_house_imperial.iff	0	696.315002	8.82818031	1473.75	-0.229908004	-0.0144298002	0.973078012	-0.00726627978		$|
+-1833337538	-168654661	object/cell/cell.iff	1	0	0	0	1	0	0	0		$|
+-1692516976	-168654661	object/cell/cell.iff	2	0	0	0	1	0	0	0		$|
+-131736155	0	object/building/military/military_outpost_guard_house_imperial.iff	0	629.422974	6.86792994	1554.43005	0.979695976	-0.0068182298	0.199836001	0.0146468999		$|
+-447777615	-131736155	object/cell/cell.iff	1	0	0	0	1	0	0	0		$|
+-1220923999	-131736155	object/cell/cell.iff	2	0	0	0	1	0	0	0		$|
+-11971076	0	object/static/structure/military/military_wall_med_imperial_16_style_01.iff	0	652.078003	7.01792002	1468.51001	0.979061007	0	0.203566998	0		$|
+-1059321523	0	object/building/military/eow_imperial_endor_base.iff	0	660.879028	8.67356014	1510.53003	1	0	0	0		$|
+-1939617456	0	object/static/structure/military/military_wall_strong_imperial_32_style_01.iff	0	680.994019	9.7245903	1516.60999	0.953680992	-0.000445999991	0.300655007	0.00998998992		$|
+-1774837489	0	object/static/structure/military/military_wall_strong_imperial_32_style_01.iff	0	649.776001	8.91716003	1528.12	0.953680992	-0.000445999991	0.300655007	0.00998998992		$|
+-1427391061	0	object/static/structure/military/military_wall_med_imperial_16_style_01.iff	0	634.072021	7.66125011	1482.43994	0.904752016	0	0.425940007	0		$|
+-1294561782	0	object/static/structure/military/military_wall_strong_imperial_32_style_01.iff	0	671.276001	9.33889961	1500.64001	0.953680992	-0.000445999991	0.300655007	0.00998998992		$|
+-1919322850	0	object/static/structure/military/military_wall_strong_imperial_32_style_01.iff	0	649.786011	7.88035011	1482.33997	-0.300655007	-0.00999000017	0.953679979	-0.000445999991		$|

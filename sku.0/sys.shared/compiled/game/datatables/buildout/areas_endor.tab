@@ -131,3 +131,4 @@ endor_8_7_ws	6144	4096	8192	6144
 endor_8_8_ws	6144	6144	8192	8192																					
 endgame_endor_outpost	2048	-4096	4096	-2048																				endgame	
 endgame_endor_fort	0	-6144	2048	-4096																				endgame	
+eow_endor_restart_layout	0	-6144	2048	-4096																				eow_restart_layout	
