@@ -4,6 +4,8 @@ import script.library.holiday;
 import script.library.player_structure;
 import script.obj_id;
 
+import java.util.LinkedHashSet;
+
 public class restart_guardhouse extends script.base_script
 {
     // The event manager unloads the building before its two cells. Return
@@ -14,15 +16,38 @@ public class restart_guardhouse extends script.base_script
         {
             return SCRIPT_CONTINUE;
         }
-        obj_id[] players = player_structure.getPlayersInBuilding(self);
-        if (players != null)
+        if (!isIdValid(self) || !player_structure.isBuilding(self))
         {
-            for (obj_id player : players)
+            return SCRIPT_CONTINUE;
+        }
+        obj_id[] cells = getCellIds(self);
+        if (cells == null)
+        {
+            return SCRIPT_CONTINUE;
+        }
+        // A listed cell can already be unavailable. Snapshot the other rooms
+        // before moving anyone, counting each occupant only once.
+        LinkedHashSet<obj_id> players = new LinkedHashSet<>();
+        for (obj_id cell : cells)
+        {
+            obj_id[] occupants = isIdValid(cell) ? getContents(cell) : null;
+            if (occupants == null)
             {
-                if (player.isAuthoritative() && self.equals(getTopMostContainer(player)))
+                continue;
+            }
+            for (obj_id occupant : occupants)
+            {
+                if (isIdValid(occupant) && isPlayer(occupant))
                 {
-                    expelFromBuilding(player);
+                    players.add(occupant);
                 }
+            }
+        }
+        for (obj_id player : players)
+        {
+            if (isIdValid(player) && player.isAuthoritative() && self.equals(getTopMostContainer(player)))
+            {
+                expelFromBuilding(player);
             }
         }
         return SCRIPT_CONTINUE;
