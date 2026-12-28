@@ -135,15 +135,27 @@ public final class guild_war_endings extends script.base_script
         if (action == OFFER && pending == null)
         {
             if (setObjVar(self, key(OFFERS, id, enemy), new int[]{id, enemy, getCalendarTime()}))
+            {
                 guild.GuildLog(id, "offerTruce", actor, null, "Offered truce to " + enemy);
+                notifyGuilds(id, enemy, guildGetName(id) + " offered a truce to " + guildGetName(enemy) + ".");
+            }
         }
         else if (action == ACCEPT && pending != null && pending.length == 3 && pending[0] == enemy && pending[1] == id)
-            end(self, enemy, id, guildGetName(enemy) + " offered truce - accepted");
+            end(self, enemy, id, guildGetName(enemy) + " offered truce - accepted",
+                    guildGetName(id) + " accepted the truce offered by " + guildGetName(enemy) + ".");
         else if (action == SURRENDER)
-            end(self, id, enemy, guildGetName(id) + " surrendered");
+            end(self, id, enemy, guildGetName(id) + " surrendered",
+                    guildGetName(id) + " surrendered to " + guildGetName(enemy) + ".");
     }
 
-    private static void end(obj_id self, int a, int b, String status) throws InterruptedException
+    private static void notifyGuilds(int a, int b, String message) throws InterruptedException
+    {
+        String prefix = getGameChatCode() + "." + getGalaxyName() + ".guild.";
+        chatSendToRoom(prefix + a + ".GuildWar", message, null);
+        chatSendToRoom(prefix + b + ".GuildWar", message, null);
+    }
+
+    private static void end(obj_id self, int a, int b, String status, String notice) throws InterruptedException
     {
         if (!active(a, b) || hasObjVar(self, key(CLOSING, a, b)) ||
                 !setObjVar(self, key(CLOSING, a, b), new int[]{a, b}))
@@ -154,6 +166,8 @@ public final class guild_war_endings extends script.base_script
         // Removing the reverse edge in the same frame duplicates history and can restore old counts.
         guildRemoveEnemy(a, b);
         guild_war_tables.remember(self, row, index);
+        if (notice != null)
+            notifyGuilds(a, b, notice);
         removeObjVar(self, key(OFFERS, a, b));
         dictionary cleanup = new dictionary();
         cleanup.put("id", a);
@@ -194,6 +208,7 @@ public final class guild_war_endings extends script.base_script
                 continue;
             guild_war_tables.remember(master, guild_war_tables.snapshot(id, enemy, guildGetName(id) + " disbanded"),
                     guild_war_tables.nativeIndex(master));
+            notifyGuilds(id, enemy, guildGetName(id) + " disbanded, ending its war with " + guildGetName(enemy) + ".");
             removeObjVar(master, key(OFFERS, id, enemy));
         }
     }
@@ -226,7 +241,7 @@ public final class guild_war_endings extends script.base_script
             if (!active(item[0], item[1]))
                 removeObjVar(self, path);
             else if ((long)now - item[2] >= WEEK)
-                end(self, item[0], item[1], guildGetName(item[0]) + " offered truce - expired");
+                end(self, item[0], item[1], guildGetName(item[0]) + " offered truce - expired", null);
         }
     }
 
