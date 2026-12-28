@@ -1065,13 +1065,19 @@ public class atmospheric_flight extends script.base_script
         {
             return false;
         }
-        if (!isAtmosphericShip(ship) || getOwner(ship) != player || getPilotId(ship) != player ||
-                space_utils.isShipWithInterior(ship) || !space_utils.getGunnersInShip(ship).isEmpty())
+        if (!isAtmosphericShip(ship) || getOwner(ship) != player || getPilotId(ship) != player)
         {
             return landImmediately(player, ship);
         }
-        if (hasObjVar(ship, OBJVAR_DESTRUCTION_PENDING) ||
-                (utils.hasScriptVar(ship, LANDING_DEADLINE) && utils.getIntScriptVar(ship, LANDING_DEADLINE) >= getGameTime()))
+        boolean countdownPending = utils.hasScriptVar(ship, LANDING_DEADLINE) &&
+                utils.getIntScriptVar(ship, LANDING_DEADLINE) >= getGameTime();
+        // A repeat request after a gunner boards must not skip an existing POB countdown.
+        boolean pobCountdownPending = countdownPending && space_utils.isShipWithInterior(ship);
+        if (!pobCountdownPending && !space_utils.getGunnersInShip(ship).isEmpty())
+        {
+            return landImmediately(player, ship);
+        }
+        if (hasObjVar(ship, OBJVAR_DESTRUCTION_PENDING) || countdownPending)
         {
             return false;
         }
@@ -1112,7 +1118,7 @@ public class atmospheric_flight extends script.base_script
             return;
         }
         obj_id device = getObjIdObjVar(ship, "shipControlDevice");
-        // Recheck position and declaration after the solo countdown. Keep logout cleanup separate.
+        // Recheck position and declaration after the countdown. Keep logout cleanup separate.
         if (!canLandInRestuss(player, ship))
         {
             utils.removeScriptVar(ship, LANDING_DEADLINE);
