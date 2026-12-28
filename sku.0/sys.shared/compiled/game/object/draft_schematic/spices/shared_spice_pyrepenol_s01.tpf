@@ -4,14 +4,12 @@
 attributes = [
     [name = "crafting" "complexity", experiment = "" "", value = 11..11],
     [name = "crafting" "xp", experiment = "" "", value = 115..115],
-    [name = "crafting" "hitPoints", experiment = "crafting" "exp_nutrition", value = 1000..1000]
-]
+    [name = "crafting" "hitPoints", experiment = "crafting" "exp_nutrition", value = 1000..1000] ]
 slots = [
     [name = "craft_food_ingredients_n" "thinner_01", hardpoint = ""],
     [name = "craft_food_ingredients_n" "pyrepenol_01", hardpoint = ""],
     [name = "craft_food_ingredients_n" "pyrepenol_filter_01", hardpoint = ""],
-    [name = "craft_food_ingredients_n" "additive", hardpoint = ""]
-]
+    [name = "craft_food_ingredients_n" "additive", hardpoint = ""] ]
 craftedSharedTemplate = "object/tangible/food/spice/shared_spice_pyrepenol_01.iff"
 
 @class intangible_object_template 0

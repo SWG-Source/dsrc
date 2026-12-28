@@ -4,14 +4,12 @@
 attributes = [
     [name = "crafting" "complexity", experiment = "" "", value = 12..12],
     [name = "crafting" "xp", experiment = "" "", value = 175..175],
-    [name = "crafting" "hitPoints", experiment = "crafting" "exp_nutrition", value = 1000..1000]
-]
+    [name = "crafting" "hitPoints", experiment = "crafting" "exp_nutrition", value = 1000..1000] ]
 slots = [
     [name = "craft_food_ingredients_n" "antianxiolytic_01", hardpoint = ""],
     [name = "craft_food_ingredients_n" "hyperemetic_01", hardpoint = ""],
     [name = "craft_food_ingredients_n" "synaptic_accelerant_01", hardpoint = ""],
-    [name = "craft_food_ingredients_n" "additive", hardpoint = ""]
-]
+    [name = "craft_food_ingredients_n" "additive", hardpoint = ""] ]
 craftedSharedTemplate = "object/tangible/food/spice/shared_spice_thruster_head_01.iff"
 
 @class intangible_object_template 0

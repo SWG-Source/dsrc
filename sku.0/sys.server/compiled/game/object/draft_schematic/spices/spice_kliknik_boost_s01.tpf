@@ -12,8 +12,7 @@ slots = [
                 complexity = 0, skillCommand = "unskilled"]],
         optionalSkillCommand = "",
         complexity = 0,
-        appearance = ""
-    ],
+        appearance = "" ],
     [
         optional = false,
         name = "craft_food_ingredients_n" "milk",
@@ -23,8 +22,7 @@ slots = [
                 complexity = 0, skillCommand = "unskilled"]],
         optionalSkillCommand = "",
         complexity = 0,
-        appearance = ""
-    ],
+        appearance = "" ],
     [
         optional = false,
         name = "craft_food_ingredients_n" "dough",
@@ -34,8 +32,7 @@ slots = [
                 complexity = 0, skillCommand = "unskilled"]],
         optionalSkillCommand = "",
         complexity = 0,
-        appearance = ""
-    ],
+        appearance = "" ],
     [
         optional = false,
         name = "craft_food_ingredients_n" "additive",
@@ -45,9 +42,7 @@ slots = [
                 complexity = 0, skillCommand = "unskilled"]],
         optionalSkillCommand = "",
         complexity = 0,
-        appearance = ""
-    ]
-]
+        appearance = "" ] ]
 skillCommands = ["unskilled"]
 manufactureScripts = ["systems.crafting.spice.crafting_smuggler_buff"]
 

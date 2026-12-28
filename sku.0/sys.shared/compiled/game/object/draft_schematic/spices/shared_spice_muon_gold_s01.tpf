@@ -4,14 +4,12 @@
 attributes = [
     [name = "crafting" "complexity", experiment = "" "", value = 13..13],
     [name = "crafting" "xp", experiment = "" "", value = 240..240],
-    [name = "crafting" "hitPoints", experiment = "crafting" "exp_nutrition", value = 1000..1000]
-]
+    [name = "crafting" "hitPoints", experiment = "crafting" "exp_nutrition", value = 1000..1000] ]
 slots = [
     [name = "craft_food_ingredients_n" "suspension_liquid", hardpoint = ""],
     [name = "craft_food_ingredients_n" "muon_source_01", hardpoint = ""],
     [name = "craft_food_ingredients_n" "lepton_agitator_01", hardpoint = ""],
-    [name = "craft_food_ingredients_n" "additive", hardpoint = ""]
-]
+    [name = "craft_food_ingredients_n" "additive", hardpoint = ""] ]
 craftedSharedTemplate = "object/tangible/food/spice/shared_spice_muon_gold_01.iff"
 
 @class intangible_object_template 0
