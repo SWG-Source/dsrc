@@ -7,6 +7,7 @@ import script.library.guild_recruiting;
 import script.library.objvar_mangle;
 import script.library.utils;
 import script.library.waypoint_registry;
+import script.library.waypoint_travel;
 import script.library.guild_war_endings;
 import script.obj_var_list;
 import script.obj_id;
@@ -56,9 +57,20 @@ public class master_guild_object extends script.base_script
         waypoint_registry.handle(self, false, params);
         return SCRIPT_CONTINUE;
     }
+    public int refreshWaypointTravel(obj_id self, dictionary params) throws InterruptedException
+    {
+        waypoint_travel.refresh(self, false);
+        return SCRIPT_CONTINUE;
+    }
+    public int receiveWaypointTravel(obj_id self, dictionary params) throws InterruptedException
+    {
+        waypoint_travel.receive(self, false, params);
+        return SCRIPT_CONTINUE;
+    }
     public int OnInitialize(obj_id self) throws InterruptedException
     {
         messageTo(self, "pruneWaypointRegistries", null, 0, false);
+        messageTo(self, waypoint_travel.REFRESH, null, 0, false);
         messageTo(self, "onGuildUpdatePulse", null, getGuildProcessInterval(), false);
         messageTo(self, "snapshotRecruitingActivity", null, 0, false);
         messageTo(self, "initializeGuildWars", null, 0, false);

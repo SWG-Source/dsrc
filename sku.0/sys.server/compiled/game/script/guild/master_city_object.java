@@ -41,9 +41,20 @@ public class master_city_object extends script.base_script
         waypoint_registry.handle(self, true, params);
         return SCRIPT_CONTINUE;
     }
+    public int refreshWaypointTravel(obj_id self, dictionary params) throws InterruptedException
+    {
+        waypoint_travel.refresh(self, true);
+        return SCRIPT_CONTINUE;
+    }
+    public int receiveWaypointTravel(obj_id self, dictionary params) throws InterruptedException
+    {
+        waypoint_travel.receive(self, true, params);
+        return SCRIPT_CONTINUE;
+    }
     public int OnInitialize(obj_id self) throws InterruptedException
     {
         messageTo(self, "pruneWaypointRegistries", null, 0, false);
+        messageTo(self, waypoint_travel.REFRESH, null, 0, false);
         messageTo(self, "onCityUpdatePulse", null, CITY_PROCESS_INTERVAL, false);
         return SCRIPT_CONTINUE;
     }

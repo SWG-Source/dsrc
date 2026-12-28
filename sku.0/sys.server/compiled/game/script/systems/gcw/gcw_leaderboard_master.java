@@ -2,6 +2,7 @@ package script.systems.gcw;
 
 import script.dictionary;
 import script.library.gcw_leaderboard;
+import script.library.waypoint_travel;
 import script.obj_id;
 
 // Attached to the Tatooine planet object by planet.planet_base. Holds the galaxy's GCW leaderboards
@@ -48,6 +49,12 @@ public class gcw_leaderboard_master extends script.base_script
         messageTo(player, gcw_leaderboard.HANDLER_DISPLAY, d, 0, false);
         return SCRIPT_CONTINUE;
     }
+    public int requestWaypointTravel(obj_id self, dictionary params) throws InterruptedException
+    {
+        closePeriods(self);
+        waypoint_travel.collectGcw(self, params);
+        return SCRIPT_CONTINUE;
+    }
     public void armPeriodEnd(obj_id self) throws InterruptedException
     {
         if (!hasMessageTo(self, gcw_leaderboard.HANDLER_PERIOD_END))
@@ -58,6 +65,7 @@ public class gcw_leaderboard_master extends script.base_script
     public void closePeriods(obj_id self) throws InterruptedException
     {
         dictionary ended = gcw_leaderboard.closeEndedPeriods(self);
+        waypoint_travel.sampleControl(self);
         if (ended != null)
         {
             handlePeriodResults(self, ended);

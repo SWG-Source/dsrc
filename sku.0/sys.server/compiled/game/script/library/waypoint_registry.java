@@ -17,6 +17,8 @@ public class waypoint_registry extends script.base_script
     private static final String ADD = "add";
     private static final String REMOVE = "remove";
     private static final String COPY = "copy";
+    private static final String ACTIVATE = "activate";
+    private static final String DEACTIVATE = "deactivate";
 
     private static int registryId(obj_id player, boolean cityList) throws InterruptedException
     {
@@ -100,6 +102,57 @@ public class waypoint_registry extends script.base_script
         messageTo(master(cityList), "requestWaypointRegistry", request, 0, false);
     }
 
+    // Active serials stay in waypoint creation order. Element zero is
+    // reserved for registry-wide state, never a waypoint serial.
+    private static int[] travelState(obj_id self, String root) throws InterruptedException
+    {
+        int[] state = getIntArrayObjVar(self, root + "travel");
+        return state == null || state.length == 0 ? new int[] {0} : state;
+    }
+
+    private static boolean active(int[] state, int serial)
+    {
+        return Arrays.binarySearch(state, 1, state.length, serial) >= 0;
+    }
+
+    private static boolean saveTravel(obj_id self, String root, int[] order, int[] state,
+                                      int serial, boolean enable, int limit) throws InterruptedException
+    {
+        boolean[] flags = new boolean[order.length];
+        for (int i = 0; i < order.length; ++i)
+            flags[i] = order[i] == serial ? enable : active(state, order[i]);
+        if (limit >= 0)
+            waypoint_registry_rules.deactivateExcessTravelPoints(flags, limit);
+        int[] next = new int[order.length + 1];
+        next[0] = state[0];
+        int count = 1;
+        for (int i = 0; i < order.length; ++i)
+            if (flags[i])
+                next[count++] = order[i];
+        return setObjVar(self, root + "travel", Arrays.copyOf(next, count));
+    }
+
+    // Prune active flags even if nobody opens a registry during a losing week.
+    // Keep the actual waypoints, their creation order and all other perks.
+    static void reconcile(obj_id self) throws InterruptedException
+    {
+        obj_var_list registries = getObjVarList(self, ROOT);
+        if (registries == null)
+            return;
+        for (int i = registries.getNumItems() - 1; i >= 0; --i)
+        {
+            int id = utils.stringToInt(registries.getObjVar(i).getName());
+            String root = ROOT + "." + id + ".";
+            int[] state = travelState(self, root);
+            int limit = waypoint_travel.allowance(self, id);
+            if (limit < 0 || state.length - 1 <= limit)
+                continue;
+            int[] order = getIntArrayObjVar(self, root + "order");
+            if (order != null)
+                saveTravel(self, root, order, state, 0, false, limit);
+        }
+    }
+
     // Only the authoritative master writes the list. Keep creation order and
     // stable row IDs so a stale page cannot operate on a replacement entry.
     public static void handle(obj_id self, boolean cityList, dictionary request) throws InterruptedException
@@ -112,6 +165,16 @@ public class waypoint_registry extends script.base_script
         int[] order = getIntArrayObjVar(self, root + "order");
         if (order == null)
             order = new int[0];
+        int limit = waypoint_travel.allowance(self, id);
+        if (limit < 0 && !hasMessageTo(self, waypoint_travel.REFRESH))
+            waypoint_travel.refresh(self, cityList);
+        int[] state = travelState(self, root);
+        if (limit >= 0 && state.length - 1 > limit)
+        {
+            if (!saveTravel(self, root, order, state, 0, false, limit))
+                return;
+            state = travelState(self, root);
+        }
         String action = request.getString("action");
         dictionary reply = new dictionary();
         reply.put("registry", id);
@@ -119,6 +182,8 @@ public class waypoint_registry extends script.base_script
         reply.put("action", action);
         if (LIST.equals(action))
         {
+            reply.put("limit", limit);
+            reply.put("travel", state);
             if (order.length > 0)
             {
                 String[] rows = new String[order.length];
@@ -129,7 +194,8 @@ public class waypoint_registry extends script.base_script
                     String name = getStringObjVar(self, path + ".name");
                     if (loc == null || name == null)
                         return;
-                    rows[i] = name + " (" + loc.area + ", " + (int)loc.x + ", " + (int)loc.z + ")";
+                    rows[i] = (active(state, order[i]) ? "[Travel] " : "") +
+                            name + " (" + loc.area + ", " + (int)loc.x + ", " + (int)loc.z + ")";
                 }
                 reply.put("rows", rows);
                 reply.put("order", order);
@@ -175,8 +241,11 @@ public class waypoint_registry extends script.base_script
             if (name == null)
                 return;
             reply.put("name", name);
+            boolean enabled = active(state, serial);
             if (REMOVE.equals(action) && admin(actor, id, cityList))
             {
+                if (enabled && !saveTravel(self, root, order, state, serial, false, -1))
+                    return;
                 int[] next = Arrays.copyOf(order, order.length - 1);
                 System.arraycopy(order, index + 1, next, index, next.length - index);
                 if (next.length == 0)
@@ -184,6 +253,20 @@ public class waypoint_registry extends script.base_script
                 else if (!setObjVar(self, root + "order", next))
                     return;
                 removeObjVar(self, path);
+            }
+            else if (ACTIVATE.equals(action) || DEACTIVATE.equals(action))
+            {
+                if (!admin(actor, id, cityList))
+                    return;
+                boolean enable = ACTIVATE.equals(action);
+                if (enable == enabled)
+                    reply.put("error", "The travel point has already changed. Reopen the registry.");
+                else if (enable && limit < 0)
+                    reply.put("error", "Travel privileges are being updated. Try again shortly.");
+                else if (enable && state.length - 1 >= limit)
+                    reply.put("error", "No travel points are available.");
+                else if (!saveTravel(self, root, order, state, serial, enable, -1))
+                    return;
             }
             else if (COPY.equals(action))
             {
@@ -205,29 +288,37 @@ public class waypoint_registry extends script.base_script
         if (!member(player, id, cityList) || registryId(player, cityList) != id)
             return;
         String action = reply.getString("action");
+        if (reply.containsKey("error"))
+        {
+            sendSystemMessageTestingOnly(player, reply.getString("error"));
+            return;
+        }
         String kind = cityList ? "city" : "guild";
         String group = cityList ? cityGetName(id) : guildGetName(id);
         if (LIST.equals(action))
         {
             String title = cityList ? "City Waypoints" : "Guild Waypoints";
             int[] order = reply.getIntArray("order");
+            int[] travel = reply.getIntArray("travel");
+            int limit = reply.getInt("limit");
+            String status = limit < 0 ? "Travel privileges updating" :
+                    "Travel points " + (travel.length - 1) + "/" + limit;
             if (order == null || order.length == 0)
             {
-                sui.emptylistbox(player, player, group + " (0/25)", sui.OK_ONLY, title, "onRegistrySelection", true);
+                sui.emptylistbox(player, player, group + " (0/25)   " + status, sui.OK_ONLY, title, "onRegistrySelection", true);
                 return;
             }
-            int page = sui.listbox(player, player, group + " (" + order.length + "/25)", sui.OK_CANCEL,
+            int page = sui.listbox(player, player, group + " (" + order.length + "/25)   " + status, sui.OK_CANCEL,
                     title, reply.getStringArray("rows"), "onRegistrySelection", false);
             if (page < 0)
                 return;
-            setSUIProperty(page, sui.LISTBOX_BTN_OK, sui.PROP_TEXT, "Download");
-            if (admin(player, id, cityList))
+            boolean manage = admin(player, id, cityList);
+            boolean options = manage && (travel.length > 1 || limit > 0);
+            setSUIProperty(page, sui.LISTBOX_BTN_OK, sui.PROP_TEXT, options ? "Options" : "Download");
+            if (manage)
                 sui.listboxUseOtherButton(page, "Remove");
-            dictionary state = new dictionary();
-            state.put("registry", id);
-            state.put("cityList", cityList);
-            state.put("order", order);
-            utils.setScriptVar(player, PAGES + "." + page, state);
+            reply.put("options", options);
+            utils.setScriptVar(player, PAGES + "." + page, reply);
             showSUIPage(page);
             return;
         }
@@ -249,6 +340,8 @@ public class waypoint_registry extends script.base_script
             setWaypointName(point, name);
             confirmation = "add_" + kind + "_waypoint_to_datapad_confirmation";
         }
+        else if (ACTIVATE.equals(action) || DEACTIVATE.equals(action))
+            confirmation = action + "_" + kind + "_travelpoint_confirmation";
         else
             confirmation = (ADD.equals(action) ? "create_" : "destroy_") + kind + "_waypoint_confirmation";
         string_id sid = new string_id(cityList ? "city/city" : "guild", confirmation);
@@ -263,21 +356,52 @@ public class waypoint_registry extends script.base_script
         int button = sui.getIntButtonPressed(params);
         if (state == null || (button != sui.BP_OK && button != sui.BP_REVERT))
             return;
-        int[] order = state.getIntArray("order");
         int row = sui.getListboxSelectedRow(params);
-        if (order == null || row < 0 || row >= order.length)
-            return;
         boolean cityList = state.getBoolean("cityList");
         int id = state.getInt("registry");
         if (!member(player, id, cityList) || registryId(player, cityList) != id)
             return;
-        if (button == sui.BP_REVERT && !admin(player, id, cityList))
+        boolean manage = admin(player, id, cityList);
+        int serial;
+        String action;
+        String[] actions = state.getStringArray("actions");
+        if (actions != null)
+        {
+            if (button != sui.BP_OK || row < 0 || row >= actions.length)
+                return;
+            action = actions[row];
+            serial = state.getInt("serial");
+        }
+        else
+        {
+            int[] order = state.getIntArray("order");
+            if (order == null || row < 0 || row >= order.length)
+                return;
+            serial = order[row];
+            boolean enabled = active(state.getIntArray("travel"), serial);
+            if (button == sui.BP_OK && state.getBoolean("options") && manage)
+            {
+                String[] choices = {COPY, enabled ? DEACTIVATE : ACTIVATE};
+                String[] labels = {"Download", enabled ? "Deactivate travel point" : "Activate travel point"};
+                int page = sui.listbox(player, player, state.getStringArray("rows")[row], sui.OK_CANCEL,
+                        cityList ? "City Waypoint" : "Guild Waypoint", labels, "onRegistrySelection", false);
+                if (page < 0)
+                    return;
+                state.put("actions", choices);
+                state.put("serial", serial);
+                utils.setScriptVar(player, PAGES + "." + page, state);
+                showSUIPage(page);
+                return;
+            }
+            action = button == sui.BP_REVERT ? REMOVE : COPY;
+        }
+        if (!COPY.equals(action) && !manage)
             return;
         dictionary request = new dictionary();
         request.put("actor", player);
         request.put("registry", id);
-        request.put("action", button == sui.BP_REVERT ? REMOVE : COPY);
-        request.put("serial", order[row]);
+        request.put("action", action);
+        request.put("serial", serial);
         messageTo(master(cityList), "requestWaypointRegistry", request, 0, false);
     }
 
