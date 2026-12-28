@@ -111,20 +111,57 @@ public class tier7_duty extends script.base_script
             default: return null;
         }
         // Use the battle roster for names and craft only. Duty owns every target's death.
-        String hero = roster[rand(0, roster.length - 1)];
-        int row = dataTableSearchColumnForString(hero, 0, HERO_TABLE);
-        dictionary pilot = row < 0 ? null : dataTableGetRow(HERO_TABLE, row);
-        if (pilot == null || !bossType.equals("ace_" + pilot.getString("faction")))
+        ArrayList<dictionary> candidates = new ArrayList<>();
+        for (String hero : roster)
         {
-            return null;
+            int row = dataTableSearchColumnForString(hero, 0, HERO_TABLE);
+            dictionary pilot = row < 0 ? null : dataTableGetRow(HERO_TABLE, row);
+            if (pilot != null && hero.equals(pilot.getString("hero_name")) && validAce(pilot, bossType))
+            {
+                candidates.add(pilot);
+            }
         }
-        obj_id ship = space_create.createShipHyperspace(pilot.getString("ship_template"), position);
-        if (!isIdValid(ship) || !isGameObjectTypeOf(getGameObjectType(ship), GOT_ship))
+        // A failed spawn must never occupy a mission slot. Draw again without replacement.
+        while (!candidates.isEmpty())
         {
-            return null;
+            dictionary pilot = candidates.remove(rand(0, candidates.size() - 1));
+            obj_id ship = space_create.createShipHyperspace(pilot.getString("ship_template"), position);
+            if (!isIdValid(ship))
+            {
+                continue;
+            }
+            if (!isGameObjectTypeOf(getGameObjectType(ship), GOT_ship))
+            {
+                destroyObject(ship);
+                continue;
+            }
+            setName(ship, new string_id("space/ship_names", pilot.getString("ship_name")));
+            setObjVar(ship, "ace_name", pilot.getString("hero_name"));
+            return ship;
         }
-        setName(ship, new string_id("space/ship_names", pilot.getString("ship_name")));
-        setObjVar(ship, "ace_name", hero);
-        return ship;
+        // The duty script clears the incomplete wave and aborts without paying for it.
+        return null;
+    }
+
+    private static boolean validAce(dictionary pilot, String bossType) throws InterruptedException
+    {
+        String side = pilot.getString("faction");
+        String name = pilot.getString("ship_name");
+        String key = pilot.getString("ship_template");
+        if (!bossType.equals("ace_" + side) || name == null || !name.startsWith(bossType + "_")
+                || key == null || key.isEmpty())
+        {
+            return false;
+        }
+        // All approved duty Aces have an exact mobile and hull key. Neutral craft fly as pirates.
+        dictionary mobile = dataTableGetRow(space_create.SHIP_DATATABLE, key);
+        String faction = "neutral".equals(side) ? "pirate" : side;
+        if (mobile == null || !key.equals(mobile.getString("strIndex")) || !key.equals(mobile.getString("strShip"))
+                || !faction.equals(mobile.getString("space_faction")))
+        {
+            return false;
+        }
+        String ai = mobile.getString("strPilot");
+        return ai != null && !ai.isEmpty() && dataTableSearchColumnForString(ai, 0, "datatables/ship/pilottype.iff") >= 0;
     }
 }
