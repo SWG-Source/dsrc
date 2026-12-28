@@ -72,6 +72,10 @@ public class party_guest extends script.base_script
             {
                 attachScript(guest, "conversation.eow_jabba");
             }
+            else if ("bib_fortuna".equals(name))
+            {
+                attachScript(guest, "conversation.eow_bib");
+            }
             else if ("oola".equals(name))
             {
                 setAnimationMood(guest, "themepark_oola");
