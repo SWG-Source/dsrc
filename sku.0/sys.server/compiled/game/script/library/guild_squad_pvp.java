@@ -141,10 +141,12 @@ public class guild_squad_pvp extends script.base_script
         return false;
     }
 
-    public static void onClone(obj_id player, int guildId)
+    public static void onClone(obj_id player, int guildId) throws InterruptedException
     {
         int squads = squadMask(guildId, player);
-        if (squads != 0 && participates(squads, enabledPairs(guildId)))
+        // The master toggle received for ship PvP applies to the same six ground pairings.
+        // Use it at clone time even if the local guild record is still one update behind.
+        if (squads != 0 && participates(squads, spacePairs(player, guildId, null)))
             setObjVar(player, "guild.squadReadyAt", getCalendarTime() + 60);
     }
 
