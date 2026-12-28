@@ -8,7 +8,7 @@
 
 @class tangible_object_template 5
 
-@class object_template 5
+@class object_template 10
 
 
 objectName = "gcw"  "eow_rebel_transport"
@@ -16,6 +16,10 @@ objectName = "gcw"  "eow_rebel_transport"
 detailedDescription = "gcw"  "eow_rebel_transport"
 
 lookAtText = "building_lookat"  "eow_imperial_endor_base"
+
+clearFloraRadius = 65
+
+snapToTerrain = false
 
 appearanceFilename = "appearance/shuttle_rebel.apt"
 

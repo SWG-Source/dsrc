@@ -17,6 +17,8 @@ detailedDescription = "gcw"  "eow_imperial_endor_base"
 lookAtText = "building_lookat"  "eow_imperial_endor_base"
 
 
+clearFloraRadius = 95
+
 appearanceFilename = ""
 
 clientDataFile = "clientdata/building/shared_eow_imp_base.cdf"
