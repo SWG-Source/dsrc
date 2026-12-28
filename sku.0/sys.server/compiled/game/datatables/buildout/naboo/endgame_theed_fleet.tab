@@ -1,0 +1,7 @@
+objid	container	server_template_crc	cell_index	px	py	pz	qw	qx	qy	qz	scripts	objvars
+i	i	h	i	f	f	f	f	f	f	f	s	p
+-1047000001	0	object/tangible/ground_spawning/area_spawner.iff	0	1204	6	324	0.00000000	0	1.00000000	0	event.endgame.restart_ship	shipKey|4|eow_nebulon_frigate|shipAltitude|0|510|$|
+-1047000002	0	object/tangible/ground_spawning/area_spawner.iff	0	984	6	344	0.00000000	0	1.00000000	0	event.endgame.restart_ship	shipKey|4|eow_corvette|shipAltitude|0|445|$|
+-1047000003	0	object/tangible/ground_spawning/area_spawner.iff	0	1434	6	379	0.00000000	0	1.00000000	0	event.endgame.restart_ship	shipKey|4|eow_corvette|shipAltitude|0|555|$|
+-1047000004	0	object/tangible/ground_spawning/area_spawner.iff	0	834	6	574	0.00000000	0	1.00000000	0	event.endgame.restart_ship	shipKey|4|eow_corvette|shipAltitude|0|720|$|
+-1047000005	0	object/tangible/ground_spawning/area_spawner.iff	0	1314	6	64	0.00000000	0	1.00000000	0	event.endgame.restart_ship	shipKey|4|eow_corvette|shipAltitude|0|805|$|

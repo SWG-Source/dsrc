@@ -3,7 +3,7 @@
 
 @class ship_object_template 1
 
-shipType = "nebulon_frigate"
+shipType = "eow_nebulon_frigate"
 
 @class tangible_object_template 0
 

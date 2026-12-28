@@ -3,7 +3,7 @@
 
 @class ship_object_template 1
 
-shipType = "corvette"
+shipType = "eow_corvette"
 
 @class tangible_object_template 0
 
