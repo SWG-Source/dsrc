@@ -2392,9 +2392,35 @@ public class combat_ship_player extends script.base_script
         }
         return SCRIPT_CONTINUE;
     }
+    public int inviteAboardShip(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
+    {
+        if (params != null && !params.trim().isEmpty())
+        {
+            target = getPlayerIdFromFirstName(params.trim().toLowerCase(java.util.Locale.ROOT));
+        }
+        else if (!isIdValid(target))
+        {
+            target = getLookAtTarget(self);
+        }
+        atmospheric_flight.inviteCrew(self, target);
+        return SCRIPT_CONTINUE;
+    }
+    public int onAtmosphericShipInvitation(obj_id self, dictionary params) throws InterruptedException
+    {
+        atmospheric_flight.answerCrewInvitation(self, params);
+        return SCRIPT_CONTINUE;
+    }
     public int escapePod(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
     {
-        if (!(params.equals("yes")))
+        obj_id objShip = space_transition.getContainingShip(self);
+        boolean inSpace = isSpaceScene();
+        if (!inSpace && (!atmospheric_flight.isAtmosphericShip(objShip) || getOwner(objShip) == self ||
+                getPilotId(objShip) == self || hasObjVar(objShip, atmospheric_flight.OBJVAR_DESTRUCTION_PENDING) ||
+                getObjIdObjVar(self, "space.launch.ship") != objShip || !hasObjVar(self, "space.launch.worldLoc")))
+        {
+            return SCRIPT_CONTINUE;
+        }
+        if (!"yes".equals(params))
         {
             string_id strSpam = new string_id("space/space_interaction", "say_yes");
             sendSystemMessage(self, strSpam);
@@ -2402,8 +2428,7 @@ public class combat_ship_player extends script.base_script
         }
         else 
         {
-            obj_id objShip = space_transition.getContainingShip(self);
-            if (space_utils.isShipWithInterior(objShip))
+            if (inSpace && space_utils.isShipWithInterior(objShip))
             {
                 string_id strSpam = new string_id("space/space_interaction", "use_escape_hatch");
                 sendSystemMessage(self, strSpam);

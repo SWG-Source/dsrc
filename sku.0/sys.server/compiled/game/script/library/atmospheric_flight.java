@@ -609,7 +609,7 @@ public class atmospheric_flight extends script.base_script
         restorePvpStatus(ship);
         if (!space_utils.isShipWithInterior(ship))
         {
-            return player == owner;
+            return player == owner || (getContainedBy(player) == ship && space_utils.getGunnersInShip(ship).contains(player));
         }
 
         return player == owner || space_transition.getContainingShip(player) == ship;
@@ -670,6 +670,8 @@ public class atmospheric_flight extends script.base_script
         launchLocation.y += Math.max(getLaunchAltitude(), getObjectCollisionRadius(ship));
         setLocation(ship, launchLocation);
         boardPobPassengers(player, ship, passengers, unpackLocation, launchLocation);
+        // A reply from an earlier flight of the same hull must not board it again.
+        utils.setScriptVar(ship, FLIGHT_SEQUENCE, utils.getIntScriptVar(ship, FLIGHT_SEQUENCE) + 1);
         CustomerServiceLog("atmospheric_flight", "LAUNCH|PLAYER:" + player + "|SHIP:" + ship + "|PASSENGERS:" + passengers.size() + "|LOCATION:" + launchLocation);
         return true;
     }
@@ -784,6 +786,167 @@ public class atmospheric_flight extends script.base_script
             CustomerServiceLog("atmospheric_flight", "POB_PASSENGER_WARP_REQUESTED|PILOT:" + player + "|PASSENGER:" + passenger + "|SHIP:" + ship + "|START_INDEX:" + launchStartIndex);
             LOG("atmospheric_flight", "POB_PASSENGER_WARP_REQUESTED|PILOT:" + player + "|PASSENGER:" + passenger + "|SHIP:" + ship + "|START_INDEX:" + launchStartIndex);
         }
+    }
+
+    private static final double CREW_INVITATION_RANGE = 64.0;
+    private static final String INVITATION = "atmosphericFlight.invitation";
+    private static final String FLIGHT_SEQUENCE = "atmosphericFlight.flightSequence";
+
+    // Resolve the same eligibility at offer and acceptance. Save only the accepted ground position.
+    private static location eligibleCrewLocation(obj_id pilot, obj_id ship, obj_id guest) throws InterruptedException
+    {
+        if (!isEnabled() || isSpaceScene() || !isPlanetEnabled(getCurrentSceneName()) ||
+                !isIdValid(pilot) || !isIdValid(ship) || !isIdValid(guest) || guest == pilot ||
+                !ship.isAuthoritative() || !guest.isAuthoritative() || !pilot.isAuthoritative() ||
+                !isAtmosphericShip(ship) || !isSupportedAtmosphericShip(ship) ||
+                getOwner(ship) != pilot || getPilotId(ship) != pilot || !isPlayerActive(pilot) ||
+                utils.hasScriptVar(ship, LANDING_DEADLINE) || hasObjVar(ship, OBJVAR_POB_LANDING_PENDING) ||
+                hasObjVar(ship, OBJVAR_SPACE_TRANSITION_PENDING) || hasObjVar(ship, OBJVAR_DESTRUCTION_PENDING))
+        {
+            return null;
+        }
+        if (!isPlayer(guest) || !isPlayerActive(guest) || !features.isSpaceEdition(guest) ||
+                !isInWorld(guest) || !isInWorldCell(guest) || isIdValid(getContainedBy(guest)) ||
+                isDead(guest) || isIncapacitated(guest) || !isStationaryForLaunch(guest))
+        {
+            return null;
+        }
+        obj_id group = getGroupObject(pilot);
+        obj_id[] members = isIdValid(group) ? getGroupMemberIds(group) : null;
+        if (members == null || utils.getElementPositionInArray(members, guest) < 0)
+        {
+            return null;
+        }
+        location ground = getWorldLocation(guest);
+        location flight = getWorldLocation(ship);
+        if (ground == null || flight == null || !getCurrentSceneName().equals(ground.area) || !ground.area.equals(flight.area))
+        {
+            return null;
+        }
+        // World positions include the ship's altitude. Compare before rounding to a float.
+        double dx = (double)flight.x - ground.x;
+        double dy = (double)flight.y - ground.y;
+        double dz = (double)flight.z - ground.z;
+        return dx * dx + dy * dy + dz * dz <= CREW_INVITATION_RANGE * CREW_INVITATION_RANGE ? ground : null;
+    }
+
+    // Start locations already filter uninstalled weapons. Re-read on acceptance, without reserving a seat on offer.
+    private static int freeCrewStart(obj_id ship, obj_id pilot, Vector starts) throws InterruptedException
+    {
+        if (starts == null || starts.isEmpty())
+        {
+            return -1;
+        }
+        boolean interior = space_utils.isShipWithInterior(ship);
+        boolean[] occupied = new boolean[starts.size()];
+        if (interior)
+        {
+            Vector crew = space_transition.getContainedPlayers(ship);
+            if (crew == null || !crew.contains(pilot) || crew.size() - 1 >= getInteriorStartLocationCount(starts))
+            {
+                return -1;
+            }
+            for (Object entry : crew)
+            {
+                obj_id member = (obj_id)entry;
+                if (member != pilot)
+                {
+                    int index = getIntObjVar(member, "space.launch.startIndex") - 1;
+                    if (index >= 0 && index < occupied.length)
+                    {
+                        occupied[index] = true;
+                    }
+                }
+            }
+        }
+        for (int i = 0; i < starts.size(); i++)
+        {
+            location start = (location)starts.get(i);
+            if (start == null || occupied[i])
+            {
+                continue;
+            }
+            if (interior)
+            {
+                if (isIdValid(start.cell))
+                {
+                    return i;
+                }
+            }
+            else if (!isIdValid(start.cell))
+            {
+                int weapon = utils.getElementPositionInArray(space_utils.SHIP_GUNNER_SLOT_NAMES, start.area);
+                if (weapon >= 0 && !isShipComponentDisabled(ship, ship_chassis_slot_type.SCST_weapon_0 + weapon) &&
+                        !isIdValid(getObjectInSlot(ship, start.area)))
+                {
+                    return i;
+                }
+            }
+        }
+        return -1;
+    }
+
+    public static void inviteCrew(obj_id pilot, obj_id guest) throws InterruptedException
+    {
+        obj_id ship = getActiveShipForPlayer(pilot);
+        if (eligibleCrewLocation(pilot, ship, guest) == null ||
+                freeCrewStart(ship, pilot, space_transition.getShipStartLocations(ship)) < 0)
+        {
+            sendSystemMessage(pilot, "Unable to invite that player aboard.", null);
+            return;
+        }
+        dictionary old = utils.getDictionaryLocalVar(guest, INVITATION);
+        if (old != null)
+        {
+            utils.removeLocalVar(guest, INVITATION);
+            forceCloseSUIPage(old.getInt("pageId"));
+        }
+        String role = space_utils.isShipWithInterior(ship) ? "passenger" : "gunner";
+        int page = sui.msgbox(guest, guest, getName(pilot) + " invites you aboard as a " + role + ". Accept?",
+                sui.YES_NO, "Ship invitation", sui.MSG_QUESTION, "onAtmosphericShipInvitation");
+        if (page >= 0)
+        {
+            dictionary offer = new dictionary();
+            offer.put("pageId", page);
+            offer.put("pilot", pilot);
+            offer.put("ship", ship);
+            offer.put("flight", utils.getIntScriptVar(ship, FLIGHT_SEQUENCE));
+            utils.setLocalVar(guest, INVITATION, offer);
+        }
+    }
+
+    public static void answerCrewInvitation(obj_id guest, dictionary params) throws InterruptedException
+    {
+        dictionary offer = utils.getDictionaryLocalVar(guest, INVITATION);
+        if (offer == null || params == null || sui.getPlayerId(params) != guest ||
+                !params.containsKey("pageId") ||
+                params.getInt("pageId") != offer.getInt("pageId"))
+        {
+            return;
+        }
+        utils.removeLocalVar(guest, INVITATION);
+        if (sui.getIntButtonPressed(params) != sui.BP_OK)
+        {
+            return;
+        }
+        obj_id pilot = offer.getObjId("pilot");
+        obj_id ship = offer.getObjId("ship");
+        location ground = eligibleCrewLocation(pilot, ship, guest);
+        if (ground != null && utils.getIntScriptVar(ship, FLIGHT_SEQUENCE) == offer.getInt("flight"))
+        {
+            Vector starts = space_transition.getShipStartLocations(ship);
+            int index = freeCrewStart(ship, pilot, starts);
+            if (index >= 0)
+            {
+                location start = (location)starts.get(index);
+                if (isIdValid(start.cell) ? setLocation(guest, start) : equip(guest, ship, start.area))
+                {
+                    space_transition.setLaunchInfo(guest, ship, index + 1, ground);
+                    return;
+                }
+            }
+        }
+        sendSystemMessage(guest, "Unable to board that ship.", null);
     }
 
     private static void cancelPendingDeclaration(obj_id ship) throws InterruptedException

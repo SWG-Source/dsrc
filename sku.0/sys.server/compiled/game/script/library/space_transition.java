@@ -146,10 +146,15 @@ public class space_transition extends script.base_script
         }
         else
         {
-            removeObjVar(player, "space.launch");
+            boolean preserveFlight = isIdValid(containingShip) && atmospheric_flight.isValidAuthorityHandoff(player, containingShip);
+            // Both the hatch and /escapePod use the crew member's saved ground return point.
+            if (!preserveFlight || player == getOwner(containingShip) || getObjIdObjVar(player, "space.launch.ship") != containingShip)
+            {
+                removeObjVar(player, "space.launch");
+            }
             if (isIdValid(containingShip))
             {
-                if (atmospheric_flight.isValidAuthorityHandoff(player, containingShip))
+                if (preserveFlight)
                 {
                     CustomerServiceLog("atmospheric_flight", "AUTHORITY_HANDOFF_PRESERVED|PLAYER:" + player + "|SHIP:" + containingShip + "|SCENE:" + getCurrentSceneName() + "|LOCATION:" + getLocation(containingShip));
                     return;

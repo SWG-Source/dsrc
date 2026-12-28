@@ -13,6 +13,8 @@ createVendor		immediate	createVendor						1	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	
 offerRide		immediate	offerRide																									1	1																																						required					1				0										
 acceptRide		immediate	acceptRide																									1	1																																						none					1				0										
 declineRide		immediate	declineRide																									1	1																																						none					1				0										
+inviteShip		immediate	inviteAboardShip																																																																none																			
+escapePod		normal	escapePod																																																									1	0	0	1	1																	1	1				
 kickFromShip		normal			kickFromShip																																																							1	1	1	1	1			required				ship				ship											
 spacepvprebel		normal	cmdSpacepvprebel					spacepvprebel																																																				1	1	0	0	0			optional		2		ship				ship											
 spacepvpimperial		normal	cmdSpacepvpimperial					spacepvpimperial																																																				1	1	0	0	0			optional		2		ship				ship											
