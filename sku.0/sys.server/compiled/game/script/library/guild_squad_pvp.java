@@ -74,6 +74,46 @@ public class guild_squad_pvp extends script.base_script
         return state;
     }
 
+    // Rank slots 75-78. Slot 57 is the unrelated practice squad.
+    private static final String[] RANKS = {"gr_guild_squad_a", "gr_guild_squad_b", "gr_guild_squad_c", "gr_guild_squad_d"};
+
+    public static int squadMask(int guildId, obj_id player)
+    {
+        if (!isMember(guildId, player))
+            return 0;
+        int mask = 0;
+        for (int i = 0; i < RANKS.length; ++i)
+            if (guildHasMemberRank(guildId, player, RANKS[i]))
+                mask |= 1 << i;
+        return mask;
+    }
+
+    public static int enabledPairs(int guildId)
+    {
+        obj_id master = getMasterGuildObject();
+        if (guildId <= 0 || !isIdValid(master))
+            return 0;
+        int[] state = read(master, guildId);
+        return state == null ? 0 : state[ENABLED];
+    }
+
+    public static boolean participates(int squads, int enabled)
+    {
+        int pair = 1;
+        for (int left = 1; left < 8; left <<= 1)
+            for (int right = left << 1; right <= 8; right <<= 1, pair <<= 1)
+                if ((enabled & pair) != 0 && (squads & (left | right)) != 0)
+                    return true;
+        return false;
+    }
+
+    public static void onClone(obj_id player, int guildId)
+    {
+        int squads = squadMask(guildId, player);
+        if (squads != 0 && participates(squads, enabledPairs(guildId)))
+            setObjVar(player, "guild.squadReadyAt", getCalendarTime() + 60);
+    }
+
     private static void snapshot(dictionary reply, int[] state)
     {
         int[] enabled = new int[PAIRS], mode = new int[PAIRS], left = new int[PAIRS], right = new int[PAIRS];

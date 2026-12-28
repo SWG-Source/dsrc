@@ -3439,6 +3439,7 @@ public class base_player extends script.base_script
         int intGuildId = getGuildId(self);
         if (intGuildId != 0)
         {
+            guild_squad_pvp.onClone(self, intGuildId);
             int[] enemies_A_to_B = guildGetEnemies(intGuildId);
             if (enemies_A_to_B != null && enemies_A_to_B.length > 0)
             {
