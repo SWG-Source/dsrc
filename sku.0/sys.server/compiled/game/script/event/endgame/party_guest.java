@@ -48,6 +48,10 @@ public class party_guest extends script.base_script
             }
             guest = create.object(name, here);
         }
+        else if ("oola".equals(name) || "droopy_mccool".equals(name))
+        {
+            guest = create.staticObject(name, here);
+        }
         else
         {
             // The regular Jabba and Bib creature rows attach palace or city conversations.
@@ -66,6 +70,19 @@ public class party_guest extends script.base_script
             if ("jabba_the_hutt".equals(name))
             {
                 attachScript(guest, "conversation.eow_jabba");
+            }
+            else if ("oola".equals(name))
+            {
+                setAnimationMood(guest, "themepark_oola");
+            }
+            else if ("droopy_mccool".equals(name))
+            {
+                obj_id horn = createObject("object/tangible/instrument/kloo_horn.iff", guest, "");
+                if (isIdValid(horn))
+                {
+                    equip(horn, guest);
+                }
+                setAnimationMood(guest, "themepark_music_3");
             }
         }
         return SCRIPT_CONTINUE;

@@ -48,3 +48,7 @@ i	i	h	i	f	f	f	f	f	f	f	s	p
 -1016000012	0	object/static/flora/flora_tree_palm_sm.iff	0	1908.4	20	728	0.21643961	0	0.97629601	0		$|
 -1016000013	0	object/static/flora/flora_tree_palm_sm.iff	0	1910	20	737.3	0.42261826	0	-0.90630779	0		$|
 -1016000014	0	object/static/flora/flora_tree_palm_sm.iff	0	1925	20	741.8	0.95371695	0	-0.3007058	0		$|
+-1012000001	0	object/tangible/ground_spawning/area_spawner.iff	0	1963.5	20	716	0.56640624	0	-0.82412619	0	event.endgame.party_guest	guest|4|oola|$|
+-1012000002	0	object/tangible/furniture/modern/rug_sqr_m_s01.iff	0	1963.5	20	716	0.98325491	0	-0.18223553	0		$|
+-1012000003	0	object/tangible/ground_spawning/area_spawner.iff	0	1977	20	723.6	0.50452762	0	-0.86339555	0	event.endgame.party_guest	guest|4|droopy_mccool|$|
+-1012000004	0	object/tangible/instrument/nalargon.iff	0	1976.3	20	720.7	0.57214587	0	-0.82015188	0		$|
