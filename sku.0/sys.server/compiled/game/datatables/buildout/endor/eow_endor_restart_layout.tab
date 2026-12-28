@@ -7,7 +7,7 @@ i	i	h	i	f	f	f	f	f	f	f	s	p
 -1691024863	0	object/static/structure/military/military_wall_strong_imperial_32_style_01.iff	0	708.812012	10.6365995	1494	0.531524003	0	0.847042978	0		$|
 -1534334578	0	object/static/structure/military/military_column_strong_imperial_style_01.iff	0	644.677979	5.31520987	1467.73999	1	0	0	0		$|
 -1330932287	0	object/static/structure/military/military_wall_strong_imperial_32_style_01.iff	0	622.557983	9.02212048	1502.26001	-0.513792992	0	0.857913971	0		$|
--1304076086	0	object/building/military/military_outpost_guard_house_imperial.iff	0	712.736023	9.5021801	1504.28003	0.520901978	-0.0153689003	0.853464007	0.00498264004		$|
+-1304076086	0	object/building/military/military_outpost_guard_house_imperial.iff	0	712.736023	9.5021801	1504.28003	0.520901978	-0.0153689003	0.853464007	0.00498264004	event.endgame.restart_guardhouse	$|
 -697127601	-1304076086	object/cell/cell.iff	1	0	0	0	1	0	0	0		$|
 -2110471779	-1304076086	object/cell/cell.iff	2	0	0	0	1	0	0	0		$|
 -1213917057	0	object/static/structure/military/military_column_strong_imperial_style_01.iff	0	632.432007	6.52280998	1476.93005	1	0	0	0		$|
@@ -18,14 +18,14 @@ i	i	h	i	f	f	f	f	f	f	f	s	p
 -586249718	0	object/static/structure/military/military_column_strong_imperial_style_01.iff	0	656.257996	6.44008017	1462.68994	1	0	0	0		$|
 -567595117	0	object/static/structure/military/military_column_strong_imperial_style_01.iff	0	650.698975	5.87056017	1465.07996	1	0	0	0		$|
 -475107385	0	object/static/structure/military/military_column_strong_imperial_style_01.iff	0	626.090027	7.54192019	1488.28003	1	0	0	0		$|
--227025763	0	object/building/military/military_outpost_guard_house_imperial.iff	0	612.531006	7.56590986	1524.08997	0.853048027	0.00499525014	-0.521582007	0.0153649999		$|
+-227025763	0	object/building/military/military_outpost_guard_house_imperial.iff	0	612.531006	7.56590986	1524.08997	0.853048027	0.00499525014	-0.521582007	0.0153649999	event.endgame.restart_guardhouse	$|
 -956730735	-227025763	object/cell/cell.iff	1	0	0	0	1	0	0	0		$|
 -1243863613	-227025763	object/cell/cell.iff	2	0	0	0	1	0	0	0		$|
 -203762560	0	object/static/structure/military/military_wall_strong_imperial_32_style_01.iff	0	617.664001	7.34895992	1535.91003	0.846620023	0	-0.532198012	0		$|
--168654661	0	object/building/military/military_outpost_guard_house_imperial.iff	0	696.315002	8.82818031	1473.75	-0.229908004	-0.0144298002	0.973078012	-0.00726627978		$|
+-168654661	0	object/building/military/military_outpost_guard_house_imperial.iff	0	696.315002	8.82818031	1473.75	-0.229908004	-0.0144298002	0.973078012	-0.00726627978	event.endgame.restart_guardhouse	$|
 -1833337538	-168654661	object/cell/cell.iff	1	0	0	0	1	0	0	0		$|
 -1692516976	-168654661	object/cell/cell.iff	2	0	0	0	1	0	0	0		$|
--131736155	0	object/building/military/military_outpost_guard_house_imperial.iff	0	629.422974	6.86792994	1554.43005	0.979695976	-0.0068182298	0.199836001	0.0146468999		$|
+-131736155	0	object/building/military/military_outpost_guard_house_imperial.iff	0	629.422974	6.86792994	1554.43005	0.979695976	-0.0068182298	0.199836001	0.0146468999	event.endgame.restart_guardhouse	$|
 -447777615	-131736155	object/cell/cell.iff	1	0	0	0	1	0	0	0		$|
 -1220923999	-131736155	object/cell/cell.iff	2	0	0	0	1	0	0	0		$|
 -11971076	0	object/static/structure/military/military_wall_med_imperial_16_style_01.iff	0	652.078003	7.01792002	1468.51001	0.979061007	0	0.203566998	0		$|
