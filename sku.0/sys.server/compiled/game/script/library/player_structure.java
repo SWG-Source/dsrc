@@ -2140,6 +2140,22 @@ public class player_structure extends script.base_script
         messageTo(player, "callAirStrikePackAbandonedStructure", params, 0, false);
         CustomerServiceLog("housepackup", "Player " + getPlayerName(player) + " (" + player + ") is ABOUT to pack abandoned structure (" + structure + ",abandoned=" + true + "," + where.toString() + ") owned by player " + getPlayerName(structure_owner) + " (" + structure_owner + ")");
     }
+    public static boolean revalidateCityPackupInactivity(obj_id structure, obj_id owner, obj_id player) throws InterruptedException
+    {
+        if ((getCalendarTime() - getPlayerLastLoginTime(owner)) < cityGetInactivePackupInactiveTimeSeconds())
+        {
+            if (hasObjVar(player, "qa.city_packup"))
+            {
+                sendSystemMessageTestingOnly(player, "Packup Failed to confirm due to the owner not being in violation (has not been logged out long enough)");
+            }
+            LOG("sissynoid", "City Pack Up System - Player (" + player + ")" + getPlayerFullName(player) + " attempted to pack structure(" + structure + ") owned by Player(" + getOwner(structure) + ") - but owner is below the configured inactivity limit - Removing City Abandoned Flag.");
+            CustomerServiceLog("city_house_packup", "City Pack Up System - Player (" + player + ")" + getPlayerFullName(player) + " attempted to pack structure(" + structure + ") owned by Player(" + getOwner(structure) + ") - but owner is below the configured inactivity limit - Removing City Abandoned Flag.");
+            player_structure.removeCityAbandoned(structure);
+            sendSystemMessage(player, SID_NOT_CITY_ABANDONED);
+            return false;
+        }
+        return true;
+    }
     public static void confirmCityAbandonedAndPack(obj_id structure, obj_id player) throws InterruptedException
     {
         if (!isIdValid(player))
@@ -2186,16 +2202,8 @@ public class player_structure extends script.base_script
             sendSystemMessage(player, SID_GENERIC_CITY_PACKUP_ERROR);
             return;
         }
-        if ((getCalendarTime() - getPlayerLastLoginTime(owner)) < cityGetInactivePackupInactiveTimeSeconds())
+        if (!revalidateCityPackupInactivity(structure, owner, player))
         {
-            if (hasObjVar(player, "qa.city_packup"))
-            {
-                sendSystemMessageTestingOnly(player, "Packup Failed to confirm due to the owner not being in violation (has not been logged out long enough)");
-            }
-            LOG("sissynoid", "City Pack Up System - Player (" + player + ")" + getPlayerFullName(player) + " attempted to pack structure(" + structure + ") owned by Player(" + getOwner(structure) + ") - but owner has not been offline for 90 days - Removing City Abandoned Flag.");
-            CustomerServiceLog("city_house_packup", "City Pack Up System - Player (" + player + ")" + getPlayerFullName(player) + " attempted to pack structure(" + structure + ") owned by Player(" + getOwner(structure) + ") - but owner has not been offline for 90 days - Removing City Abandoned Flag.");
-            player_structure.removeCityAbandoned(structure);
-            sendSystemMessage(player, SID_NOT_CITY_ABANDONED);
             return;
         }
         int city_id = getCityAtLocation(getLocation(structure), 0);
@@ -2316,6 +2324,17 @@ public class player_structure extends script.base_script
         }
         location where = getLocation(structure);
         CustomerServiceLog("city_house_packup", "Player " + getPlayerName(player) + " (" + player + ") is ABOUT to pack abandoned structure (" + structure + ",abandoned=" + isCityAbandoned(structure) + "," + where.toString() + ") owned by player " + getPlayerName(structure_owner) + " (" + structure_owner + ")");
+        LOG("sissynoid", "checking for Null Value: PLAYER(" + player + "), STRUCTURE(" + structure + "), STRUCTURE_OWNER(" + structure_owner + ")");
+        dictionary params = new dictionary();
+        params.put("player", player);
+        params.put("structure", structure);
+        params.put("structure_owner", structure_owner);
+        messageTo(structure, "cityMoveStructureToSCD", params, 1.0f, false);
+        LOG("sissynoid", "Calling cityMoveStructureToSCD - Finally starting the packup procedure.");
+    }
+    public static void sendCityPackupMail(obj_id structure) throws InterruptedException
+    {
+        int city_id = getCityAtLocation(getLocation(structure), 0);
         if (cityExists(city_id))
         {
             LOG("sissynoid", "Mailing Mayor");
@@ -2330,13 +2349,6 @@ public class player_structure extends script.base_script
             prose.setTU(pp, structure_name);
             utils.sendMail(PACKUP_EMAIL_TITLE, pp, mayor, "Galactic Housing Authority");
         }
-        LOG("sissynoid", "checking for Null Value: PLAYER(" + player + "), STRUCTURE(" + structure + "), STRUCTURE_OWNER(" + structure_owner + ")");
-        dictionary params = new dictionary();
-        params.put("player", player);
-        params.put("structure", structure);
-        params.put("structure_owner", structure_owner);
-        messageTo(structure, "cityMoveStructureToSCD", params, 1.0f, false);
-        LOG("sissynoid", "Calling cityMoveStructureToSCD - Finally starting the packup procedure.");
     }
     public static int getPlayerPackUpMeritPoints(obj_id player) throws InterruptedException
     {

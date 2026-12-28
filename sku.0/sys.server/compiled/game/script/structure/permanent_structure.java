@@ -1273,6 +1273,16 @@ public class permanent_structure extends script.base_script
             CustomerServiceLog("city_house_packup", "'cityMoveStructureToSCD' - Structure (" + structure + ") could not be packed by player (" + getPlayerName(player) + ") player -" + " isLoaded(Player) = " + player.isLoaded() + " isAuthoritative(Player) = " + player.isAuthoritative() + " isLoaded(Structure) = " + structure.isLoaded() + " isAuthoritative(Structure) = " + structure.isAuthoritative());
             return SCRIPT_CONTINUE;
         }
+        // The owner can log in while the contents load or either packup message is queued.
+        if (!isCityAbandoned || !structure_owner.equals(getOwner(structure)) ||
+                !player_structure.revalidateCityPackupInactivity(structure, structure_owner, player))
+        {
+            if (hasObjVar(structure, "structure.player.pack") && player.equals(getObjIdObjVar(structure, "structure.player.pack")))
+            {
+                removeObjVar(structure, "structure.player.pack");
+            }
+            return SCRIPT_CONTINUE;
+        }
         obj_id scd = createObjectOverloaded("object/intangible/house/generic_house_control_device.iff", datapad);
         if (!isIdValid(scd))
         {
@@ -1280,6 +1290,7 @@ public class permanent_structure extends script.base_script
             CustomerServiceLog("city_house_packup", "Structure (" + structure + ") could not be packed by player (" + getPlayerName(player) + ") - scd was not valid");
             return SCRIPT_CONTINUE;
         }
+        player_structure.sendCityPackupMail(structure);
         attachScript(scd, "structure.house_control_device");
         setObjVar(scd, "abandoned.packer", player);
         setObjVar(scd, "abandoned.owner", structure_owner);
