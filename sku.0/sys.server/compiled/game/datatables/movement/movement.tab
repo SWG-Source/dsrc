@@ -183,6 +183,13 @@ sm_ae_dm_cc_melee_3	snare	60
 sm_ae_dm_cc_melee_4	snare	65
 sm_ae_dm_cc_melee_5	snare	70
 sm_ae_dm_cc_melee_6	snare	75
+of_cc_melee_1	snare	75	1	0	0	
+of_cc_melee_2	snare	75	1	0	0	
+of_cc_melee_3	snare	75	1	0	0	
+of_cc_melee_4	snare	75	1	0	0	
+of_cc_melee_5	snare	75	1	0	0	
+of_cc_melee_6	snare	75	1	0	0	
+of_cc_melee_7	snare	75	1	0	0	
 sm_dm_cc_melee_1	snare	75
 sm_dm_cc_melee_2	snare	75
 sm_dm_cc_melee_3	snare	75
