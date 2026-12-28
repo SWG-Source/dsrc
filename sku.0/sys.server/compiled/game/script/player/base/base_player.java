@@ -3549,6 +3549,11 @@ public class base_player extends script.base_script
         cloninglib.repairItems(self, repairList);
         return SCRIPT_CONTINUE;
     }
+    public int handleLeaderboardPosition(obj_id self, dictionary params) throws InterruptedException
+    {
+        leaderboard_notice.deliver(self, params);
+        return SCRIPT_CONTINUE;
+    }
     public int handleChatPersistentMessage(obj_id self, dictionary params) throws InterruptedException
     {
         if (params == null)
@@ -3565,12 +3570,13 @@ public class base_player extends script.base_script
         {
             return SCRIPT_OVERRIDE;
         }
+        // Mail built from a string id or prose package has no plain text, only the out of band body.
         String message = params.getString("message");
-        if (message == null)
+        String outOfBand = params.getString("outofband");
+        if (message == null && outOfBand == null)
         {
             return SCRIPT_OVERRIDE;
         }
-        String outOfBand = params.getString("outofband");
         String avatarName = getChatName(self);
         if (avatarName == null)
         {
