@@ -3,6 +3,9 @@ package script.item.weapon;
 import script.*;
 import script.library.*;
 
+import java.time.Instant;
+import java.time.format.DateTimeParseException;
+import java.util.Objects;
 import java.util.Vector;
 
 public class atmospheric_missile_launcher extends script.base_script
@@ -15,6 +18,7 @@ public class atmospheric_missile_launcher extends script.base_script
     public static final String DAMAGE_MAX = ROOT + ".damageMax";
     public static final String REFIRE = ROOT + ".refire";
     public static final String COOLDOWN = ROOT + ".cooldownUntil";
+    private static final String COOLDOWN_UTC = ROOT + ".cooldownUntilUtc";
     public static final String LOAD_LIST = ROOT + ".loadList";
     public static final String WARMUP = "atmosphericFlight.groundMissileWarmup";
     public static final float WARMUP_SECONDS = 2.5f;
@@ -51,7 +55,7 @@ public class atmospheric_missile_launcher extends script.base_script
             return SCRIPT_CONTINUE;
         }
         // ROOT is an integer marker, not a list: copying it does not copy its children.
-        String[] fields = { AMMO, AMMO_TYPE, DAMAGE_MIN, DAMAGE_MAX, REFIRE, COOLDOWN,
+        String[] fields = { AMMO, AMMO_TYPE, DAMAGE_MIN, DAMAGE_MAX, REFIRE, COOLDOWN, COOLDOWN_UTC,
             faction_perk.VAR_FACTION, faction_perk.VAR_DECLARED };
         for (String field : fields)
         {
@@ -73,6 +77,7 @@ public class atmospheric_missile_launcher extends script.base_script
             getFloatObjVar(replacement, DAMAGE_MAX) != getFloatObjVar(self, DAMAGE_MAX) ||
             getFloatObjVar(replacement, REFIRE) != getFloatObjVar(self, REFIRE) ||
             getIntObjVar(replacement, COOLDOWN) != getIntObjVar(self, COOLDOWN) ||
+            !Objects.equals(getStringObjVar(replacement, COOLDOWN_UTC), getStringObjVar(self, COOLDOWN_UTC)) ||
             !destroyObject(self))
         {
             destroyObject(replacement);
@@ -269,13 +274,14 @@ public class atmospheric_missile_launcher extends script.base_script
             sendSystemMessageTestingOnly(player, "A shoulder-fired missile is already warming up.");
             return;
         }
-        int now = getGameTime();
-        if (hasObjVar(self, COOLDOWN) && getIntObjVar(self, COOLDOWN) > now)
+        Instant now = Instant.now();
+        int gameTime = getGameTime();
+        if (isCooling(self, now, gameTime))
         {
             sendSystemMessageTestingOnly(player, "This launcher is still cooling down.");
             return;
         }
-        if (countCoolingLaunchers(player, now) >= 2)
+        if (countCoolingLaunchers(player, now, gameTime) >= 2)
         {
             sendSystemMessageTestingOnly(player, "Two missile launchers are already cooling down.");
             return;
@@ -316,15 +322,31 @@ public class atmospheric_missile_launcher extends script.base_script
             sendSystemMessageTestingOnly(player, "Missile launch cancelled: " + failure);
             return SCRIPT_CONTINUE;
         }
+        float refire = Math.max(0.1f, getFloatObjVar(self, REFIRE));
         int ammo = getAmmo(self) - 1;
-        setObjVar(self, AMMO, ammo);
+        if (!setObjVar(self, AMMO, ammo))
+        {
+            sendSystemMessageTestingOnly(player, "Missile launch cancelled: unable to consume ammunition.");
+            return SCRIPT_CONTINUE;
+        }
+        // Start at debit. Reloading an empty launcher cannot change this shot's expiry.
+        Instant firedAt = Instant.now();
+        // First representable instant at or after the full fractional interval.
+        Instant readyAt = firedAt.plusNanos((long)Math.ceil(refire * 1_000_000_000.0));
+        if (!setObjVar(self, COOLDOWN_UTC, readyAt.toString()))
+        {
+            setObjVar(self, AMMO, ammo + 1);
+            sendSystemMessageTestingOnly(player, "Missile launch cancelled: unable to save launcher cooldown.");
+            return SCRIPT_CONTINUE;
+        }
+        // Keep the whole-second field for older readers only.
+        int seconds = (int)(readyAt.getEpochSecond() - firedAt.getEpochSecond());
+        setObjVar(self, COOLDOWN, getGameTime() + seconds + (readyAt.getNano() == 0 ? 0 : 1));
         sendDirtyAttributesNotification(self);
         if (ammo == 0)
         {
             sendDirtyObjectMenuNotification(self);
         }
-        float refire = Math.max(0.1f, getFloatObjVar(self, REFIRE));
-        setObjVar(self, COOLDOWN, getGameTime() + (int)Math.ceil(refire));
         float damage = rand(getFloatObjVar(self, DAMAGE_MIN), getFloatObjVar(self, DAMAGE_MAX)) * OVERLOAD_MULTIPLIER;
         playClientEffectObj(player, "clienteffect/combat_rocket_1_muz_flash.cef", player, "");
         dictionary impact = new dictionary();
@@ -368,7 +390,30 @@ public class atmospheric_missile_launcher extends script.base_script
         return null;
     }
 
+    private boolean isCooling(obj_id item, Instant now, int gameTime) throws InterruptedException
+    {
+        String readyAt = getStringObjVar(item, COOLDOWN_UTC);
+        if (readyAt != null)
+        {
+            try
+            {
+                return now.isBefore(Instant.parse(readyAt));
+            }
+            catch (DateTimeParseException e)
+            {
+                // A damaged timestamp must not block the entire inventory scan.
+            }
+        }
+        // Items fired before this change have only the original game-time deadline.
+        return hasObjVar(item, COOLDOWN) && getIntObjVar(item, COOLDOWN) > gameTime;
+    }
+
     public int countCoolingLaunchers(obj_id player, int now) throws InterruptedException
+    {
+        return countCoolingLaunchers(player, Instant.now(), now);
+    }
+
+    private int countCoolingLaunchers(obj_id player, Instant now, int gameTime) throws InterruptedException
     {
         int count = 0;
         obj_id[] contents = getInventoryAndEquipment(player);
@@ -376,8 +421,7 @@ public class atmospheric_missile_launcher extends script.base_script
         {
             for (obj_id item : contents)
             {
-                if (hasObjVar(item, atmospheric_flight.OBJVAR_MISSILE_LAUNCHER) &&
-                    hasObjVar(item, COOLDOWN) && getIntObjVar(item, COOLDOWN) > now)
+                if (hasObjVar(item, atmospheric_flight.OBJVAR_MISSILE_LAUNCHER) && isCooling(item, now, gameTime))
                 {
                     ++count;
                 }
