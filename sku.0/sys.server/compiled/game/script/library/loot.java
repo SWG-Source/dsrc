@@ -181,6 +181,11 @@ public class loot extends script.base_script
                 location here = getLocation(target);
                 return "yavin4".equals(getCurrentSceneName()) && here != null && !isIdValid(here.cell)
                         && rollScavengerPart(target, inv, "scavengerHuntScannerChance", "eow_scavenger_collection_blacksun_scanner");
+            case "warren_huurton_hostile":
+                obj_id building = getTopMostContainer(target);
+                return "dantooine".equals(getCurrentSceneName()) && isIdValid(building)
+                        && "object/building/general/bunker_warren_01.iff".equals(getTemplateName(building))
+                        && rollScavengerPart(target, inv, "scavengerHuntHuurtonChance", "eow_scavenger_collection_huurton_tooth");
             default:
                 return false;
         }
