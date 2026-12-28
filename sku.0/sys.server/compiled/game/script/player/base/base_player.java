@@ -5033,8 +5033,19 @@ public class base_player extends script.base_script
         {
             return SCRIPT_CONTINUE;
         }
-        combat.sendCombatSpam(shooter, self, new string_id("space/space_interaction", "air_to_ground_gun_combat_spam_weapon_gun"),
-                hit, new string_id("space/space_interaction", "air_to_ground_gun_combat_spam_attack_name"), true, true, false);
+        // Combat spam must originate on the shooter's authoritative server.
+        if (shooter.isAuthoritative())
+        {
+            sendGroundGunFeedback(shooter, self, hit);
+        }
+        else
+        {
+            dictionary feedback = new dictionary();
+            feedback.put("defender", self);
+            feedback.put("rawDamage", hit.rawDamage);
+            feedback.put("blockedDamage", hit.blockedDamage);
+            messageTo(shooter, "msgGroundGunFeedback", feedback, 0, false);
+        }
         if (hit.damage == 0)
         {
             return SCRIPT_CONTINUE;
@@ -5045,6 +5056,30 @@ public class base_player extends script.base_script
         }
         startCombat(shooter, self);
         startCombat(self, shooter);
+        return SCRIPT_CONTINUE;
+    }
+    private void sendGroundGunFeedback(obj_id shooter, obj_id defender, hit_result hit) throws InterruptedException
+    {
+        combat.sendCombatSpam(shooter, defender, new string_id("space/space_interaction", "air_to_ground_gun_combat_spam_weapon_gun"),
+                hit, new string_id("space/space_interaction", "air_to_ground_gun_combat_spam_attack_name"), true, true, false);
+    }
+    public int msgGroundGunFeedback(obj_id self, dictionary params) throws InterruptedException
+    {
+        obj_id defender = params.getObjId("defender");
+        int raw = params.getInt("rawDamage");
+        int blocked = params.getInt("blockedDamage");
+        if (!isIdValid(defender) || defender == self || raw < 1 || blocked < 0 || blocked > raw)
+        {
+            return SCRIPT_CONTINUE;
+        }
+        // Relay the original hit without applying damage or sampling armor again.
+        hit_result hit = new hit_result();
+        hit.success = true;
+        hit.damageType = DAMAGE_ENERGY;
+        hit.rawDamage = raw;
+        hit.blockedDamage = blocked;
+        hit.damage = raw - blocked;
+        sendGroundGunFeedback(self, defender, hit);
         return SCRIPT_CONTINUE;
     }
     public int OnTargeted(obj_id self, obj_id attacker) throws InterruptedException
