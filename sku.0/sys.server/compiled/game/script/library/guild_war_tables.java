@@ -6,7 +6,12 @@ import script.obj_var_list;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Enumeration;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /** Preserve native statistics. Add the pending offers, ending reasons and wars with zero kills. */
 public final class guild_war_tables extends script.base_script
@@ -138,24 +143,74 @@ public final class guild_war_tables extends script.base_script
         return result;
     }
 
+    private static String pair(int a, int b)
+    {
+        return Math.min(a, b) + "_" + Math.max(a, b);
+    }
+
+    // Each native read copies a whole enemy array. Share it within one view only.
+    private static Set<Integer> enemies(Map<Integer, Set<Integer>> cache, int id)
+    {
+        return cache.computeIfAbsent(id, key -> {
+            int[] declared = guildGetEnemies(key);
+            if (declared == null || declared.length == 0)
+                return java.util.Collections.emptySet();
+            Set<Integer> result = new HashSet<>();
+            for (int enemy : declared)
+                result.add(enemy);
+            return result;
+        });
+    }
+
     // GuildInterface caches names until an enemy changes. A rename can leave the
     // old row in that snapshot, even after another guild has taken the old name.
     private static boolean currentSide(String[] row, int offset, int id, int enemy)
     {
-        return row[offset].equals(guildGetName(id)) && row[offset + 1].equals(guildGetAbbrev(id)) &&
+        return row[offset + 1].equals(guildGetAbbrev(id)) &&
                 row[offset + 2].equals(String.valueOf(guildGetGuildWarKillCount(id, enemy))) &&
                 row[offset + 3].equals(String.valueOf(guildGetCountMembersGuildWarPvPEnabled(id)));
     }
 
-    private static boolean stale(List<String[]> rows)
+    private static boolean stale(List<String[]> rows, int[] guilds, Map<String, String[]> scored)
     {
+        // findGuild scans all guilds and also matches abbreviations. Resolve only
+        // exact names from the scored rows in a single pass over current IDs.
+        Map<String, Integer> ids = new HashMap<>();
         for (String[] row : rows)
         {
-            int a = findGuild(row[0]), b = findGuild(row[4]);
+            ids.put(row[0], 0);
+            ids.put(row[4], 0);
+        }
+        if (guilds == null || guilds.length == 0)
+        {
+            // A lone war needs only two native lookups. Reject abbreviation
+            // matches before using the returned IDs for a truce.
+            for (Map.Entry<String, Integer> entry : ids.entrySet())
+            {
+                int id = findGuild(entry.getKey());
+                if (id <= 0 || !entry.getKey().equals(guildGetName(id)))
+                    return true;
+                entry.setValue(id);
+            }
+        }
+        else
+        {
+            for (int id : guilds)
+            {
+                String name = guildGetName(id);
+                if (ids.containsKey(name) && ids.put(name, id) != 0)
+                    return true;
+            }
+        }
+        for (String[] row : rows)
+        {
+            int a = ids.get(row[0]), b = ids.get(row[4]);
             if (a <= 0 || b <= 0 || !currentSide(row, 0, a, b) || !currentSide(row, 4, b, a))
                 return true;
             int latest = Math.max(guildGetGuildWarKillCountUpdateTime(a, b), guildGetGuildWarKillCountUpdateTime(b, a));
             if (latest > 0 && !row[8].equals(getCalendarTimeStringLocal_YYYYMMDDHHMMSS(latest)))
+                return true;
+            if (scored.put(pair(a, b), row) != null)
                 return true;
         }
         return false;
@@ -163,17 +218,16 @@ public final class guild_war_tables extends script.base_script
 
     // Rebuild only stale snapshots, using the same mutual-war and ordering rules
     // as GuildInterface. A zero-kill war is shown only when it has a pending offer.
-    private static List<String[]> currentWars() throws InterruptedException
+    private static List<String[]> currentWars(int[] guilds, Map<Integer, Set<Integer>> declarations,
+            Map<String, String[]> scored)
     {
+        scored.clear();
         List<int[]> wars = new ArrayList<>();
-        for (int a : getAllGuildIds())
+        for (int a : guilds)
         {
-            int[] enemies = guildGetEnemies(a);
-            if (enemies == null)
-                continue;
-            for (int b : enemies)
+            for (int b : enemies(declarations, a))
             {
-                if (a >= b || !guildExists(b) || !guild.hasDeclaredWarAgainst(b, a))
+                if (a >= b || !guildExists(b) || !enemies(declarations, b).contains(a))
                     continue;
                 int first = guildGetGuildWarKillCount(a, b), second = guildGetGuildWarKillCount(b, a);
                 if (first <= 0 && second <= 0)
@@ -191,10 +245,12 @@ public final class guild_war_tables extends script.base_script
         for (int[] war : wars)
         {
             int a = war[0], b = war[1];
-            rows.add(new String[]{guildGetName(a), guildGetAbbrev(a), String.valueOf(war[2]),
+            String[] row = {guildGetName(a), guildGetAbbrev(a), String.valueOf(war[2]),
                     String.valueOf(guildGetCountMembersGuildWarPvPEnabled(a)), guildGetName(b), guildGetAbbrev(b),
                     String.valueOf(war[3]), String.valueOf(guildGetCountMembersGuildWarPvPEnabled(b)),
-                    getCalendarTimeStringLocal_YYYYMMDDHHMMSS(war[4]), ""});
+                    getCalendarTimeStringLocal_YYYYMMDDHHMMSS(war[4]), ""};
+            rows.add(row);
+            scored.put(pair(a, b), row);
         }
         return rows;
     }
@@ -204,34 +260,46 @@ public final class guild_war_tables extends script.base_script
         List<String[]> rows = rows(data, ACTIVE.length);
         obj_id master = getMasterGuildObject();
         obj_var_list offers = isIdValid(master) ? guild_war_endings.offers(master) : null;
-        if (offers != null && offers.getNumItems() > 0 && stale(rows))
-            rows = currentWars();
-        if (offers != null)
-            for (int i = 0; i < offers.getNumItems(); ++i)
+        if (offers == null || offers.getNumItems() == 0)
+            return table(ACTIVE, rows);
+        Map<String, String[]> scored = new HashMap<>();
+        Map<Integer, Set<Integer>> declarations = new HashMap<>();
+        if (!rows.isEmpty())
+        {
+            int[] guilds = rows.size() == 1 ? null : getAllGuildIds();
+            if (stale(rows, guilds, scored))
             {
-                int[] offer = guild_war_endings.readOffer(master, offers.getObjVar(i).getName());
-                if (offer == null || offer.length != 3)
-                    continue;
-                int a = offer[0], b = offer[1];
-                if (!guildExists(a) || !guildExists(b) || !guild.hasDeclaredWarAgainst(a, b) ||
-                        !guild.hasDeclaredWarAgainst(b, a))
-                    continue;
-                String left = guildGetName(a), right = guildGetName(b);
-                String status = left + " offered truce";
-                boolean found = false;
-                for (String[] row : rows)
-                    if ((left.equals(row[0]) && right.equals(row[4])) || (right.equals(row[0]) && left.equals(row[4])))
-                    {
-                        row[9] = status;
-                        found = true;
-                        break;
-                    }
-                if (!found)
-                    rows.add(new String[]{left, guildGetAbbrev(a), String.valueOf(guildGetGuildWarKillCount(a, b)),
-                        String.valueOf(guildGetCountMembersGuildWarPvPEnabled(a)), right, guildGetAbbrev(b),
-                        String.valueOf(guildGetGuildWarKillCount(b, a)), String.valueOf(guildGetCountMembersGuildWarPvPEnabled(b)),
-                        "", status});
+                if (rows.size() == 1)
+                    guilds = getAllGuildIds();
+                if (guilds == null || guilds.length == 0)
+                    return table(ACTIVE, rows);
+                rows = currentWars(guilds, declarations, scored);
             }
+        }
+        // Indexed access starts a new traversal for each obj_var_list entry.
+        for (Enumeration<?> keys = offers.keys(); keys.hasMoreElements(); )
+        {
+            int[] offer = guild_war_endings.readOffer(master, (String) keys.nextElement());
+            if (offer == null || offer.length != 3)
+                continue;
+            int a = offer[0], b = offer[1];
+            if (!guildExists(a) || !guildExists(b) || !enemies(declarations, a).contains(b) ||
+                    !enemies(declarations, b).contains(a))
+                continue;
+            String key = pair(a, b);
+            String[] row = scored.get(key);
+            String left = guildGetName(a);
+            if (row == null)
+            {
+                row = new String[]{left, guildGetAbbrev(a), String.valueOf(guildGetGuildWarKillCount(a, b)),
+                        String.valueOf(guildGetCountMembersGuildWarPvPEnabled(a)), guildGetName(b), guildGetAbbrev(b),
+                        String.valueOf(guildGetGuildWarKillCount(b, a)), String.valueOf(guildGetCountMembersGuildWarPvPEnabled(b)),
+                        "", ""};
+                rows.add(row);
+                scored.put(key, row);
+            }
+            row[9] = left + " offered truce";
+        }
         return table(ACTIVE, rows);
     }
 
