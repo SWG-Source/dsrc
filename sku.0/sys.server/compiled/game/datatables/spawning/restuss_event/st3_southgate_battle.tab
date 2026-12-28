@@ -35,10 +35,6 @@ restuss_rebel_trooper_st3	10		literal	5403	80	5455	90	patrol_flip		int:path=2
 restuss_rebel_trooper_st3	10		literal	5403	80	5457	90	patrol_flip		int:path=2
 restuss_rebel_trooper_st3	10		literal	5403	80	5459	90	patrol_flip		int:path=2
 restuss_elite_rebel_commando	10		literal	5403	80	5461	90	patrol_flip		int:path=2
-clientfx:rebel_transport_touch_and_go.prt:forced_visability-150	1		literal	5396	82	5424	0			
-clientfx:imperial_transport_touch_and_go.prt:forced_visability-300	1		literal	5401	80	5678	0			
-clientfx:rebel_transport_touch_and_go.prt:forced_visability-150	45		literal	5396	82	5424	0			
-clientfx:imperial_transport_touch_and_go.prt:forced_visability-300	45		literal	5401	80	5678	0			
 clientfx:sky_battle_xwing_v_tie_east.cef:forced_visability-1000:10	45		literal	5342	80	5546	0			
 clientfx:sky_battle_xwing_v_tie_north.cef:forced_visability-1000:30	75		literal	5409	79.9	5488	0			
 clientfx:sky_battle_xwing_v_tie_west.cef:forced_visability-1000:10	120		literal	5350	80	5635	0			
@@ -101,8 +97,6 @@ restuss_rebel_trooper_st3	75		literal	5401	80	5455	90	patrol_flip		int:path=2
 restuss_rebel_trooper_st3	75		literal	5401	80	5457	90	patrol_flip		int:path=2
 restuss_rebel_trooper_st3	75		literal	5401	80	5459	90	patrol_flip		int:path=2
 restuss_elite_rebel_commando	75		literal	5401	80	5461	90	patrol_flip		int:path=2
-clientfx:rebel_transport_touch_and_go.prt:forced_visability-150	65		literal	5396	82	5424	0			
-clientfx:imperial_transport_touch_and_go.prt:forced_visability-300	65		literal	5401	80	5678	0			
 restuss_elite_dark_trooper	125		literal	5383	80	5655	-90	patrol_flip		int:path=0
 restuss_imperial_stormtrooper_st3	125		literal	5385	80	5655	-90	patrol_flip		int:path=0
 restuss_imperial_stormtrooper_st3	125		literal	5387	80	5655	-90	patrol_flip		int:path=0
@@ -131,6 +125,4 @@ restuss_rebel_trooper_st3	125		literal	5399	80	5455	90	patrol_flip		int:path=2
 restuss_rebel_trooper_st3	125		literal	5399	80	5457	90	patrol_flip		int:path=2
 restuss_rebel_trooper_st3	125		literal	5399	80	5459	90	patrol_flip		int:path=2
 restuss_elite_rebel_commando	125		literal	5399	80	5461	90	patrol_flip		int:path=2
-clientfx:rebel_transport_touch_and_go.prt:forced_visability-150	115		literal	5396	82	5424	0			
-clientfx:imperial_transport_touch_and_go.prt:forced_visability-300	115		literal	5401	80	5678	0			
 endOfLine	900									

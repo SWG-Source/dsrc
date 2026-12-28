@@ -57,7 +57,6 @@ object/tangible/ground_spawning/patrol_waypoint.iff	1		75.2	0	-117.8	0			string:
 object/tangible/ground_spawning/patrol_waypoint.iff	1		137.3	0	-12.2	0			string:wp_name=imperial_rt_02_fix
 object/tangible/ground_spawning/patrol_waypoint.iff	1		161.4	0	-21.7	0			string:wp_name=imperial_rt_atst_fix
 object/tangible/ground_spawning/patrol_waypoint.iff	1		-108	0	52	0			string:wp_name=rebel_rt_fix
-clientfx:rebel_transport_touch_and_go.prt:forced_visability-150	60		-429	-3.5	158	0			
 restuss_rebel_mandalorian	70		-417	-3.5	160	90	patrol_once		int:path=1
 restuss_rebel_commando	70		-420	-3.5	161	90	patrol_once		int:path=1
 restuss_rebel_commando	70		-423	-3.5	162	90	patrol_once		int:path=1
@@ -76,18 +75,10 @@ trigger:rebel_reinforcement:npc:20:-1:345:triggerId	1		556	0	-125	0
 trigger:rebel_reinforcement:npc:20:-1:1545:triggerId	1		556	0	-124	0			
 trigger:rebel_reinforcement:npc:20:-1:1845:triggerId	1		556	0	-123.5	0			
 trigger:rebel_reinforcement:npc:20:-1:2745:triggerId	1		556	0	-123	0			
-trigger:rebel_lander:npc:20:-1:335:triggerId	1		553	0	-124	0			
-trigger:rebel_lander:npc:20:-1:1535:triggerId	1		553	0	-123.5	0			
-trigger:rebel_lander:npc:20:-1:1835:triggerId	1		553	0	-123	0
-trigger:rebel_lander:npc:20:-1:2735:triggerId	1		553	0	-124.5	0
 trigger:imperial_reinforcement:npc:20:-1:305:triggerId	1		557	0	-125	0
 trigger:imperial_reinforcement:npc:20:-1:1500:triggerId	1		557	0	-124	0
 trigger:imperial_reinforcement:npc:20:-1:1800:triggerId	1		557	0	-123.5	0
 trigger:imperial_reinforcement:npc:20:-1:2700:triggerId	1		557	0	-123	0
-trigger:imperial_lander:npc:20:-1:295:triggerId	1		554	0	-124	0
-trigger:imperial_lander:npc:20:-1:1490:triggerId	1		554	0	-123.5	0
-trigger:imperial_lander:npc:20:-1:1790:triggerId	1		554	0	-123	0
-trigger:imperial_lander:npc:20:-1:2690:triggerId	1		554	0	-124.5	0
 trigger:sidebattle_01:npc:20:-1:900:triggerId	1		555	0	-125	0
 trigger:sidebattle_02:npc:20:-1:2400:triggerId	1		555	0	-124	0
 trigger:sidebattle_02:npc:20:-1:2250:triggerId	1		555	0	-123.5	0
@@ -107,7 +98,6 @@ clientfx:pt_restuss_explosion.prt:forced_visability-1000:10	3604		160.1	0	168.5
 clientfx:restuss_event_city_destruction.cef:forced_visability-1000:10	3604		0	0	0				string:kill_effect=restriction_npc-range_300
 clientfx:restuss_event_city_destruction.cef:forced_visability-1000:10	3601		0	0	0				
 clientfx:restuss_event_city_explosion_personnel.cef:player_visability-500	3602		0	0	0				
-clientfx:rebel_transport_touch_and_go.prt:forced_visability-300	45		-429	-3	118	0			
 restuss_rebel_mandalorian	55		-417	-3	120	90	patrol_once		int:path=1
 restuss_rebel_commando	55		-420	-3	121	90	patrol_once		int:path=1
 restuss_rebel_commando	55		-423	-3	122	90	patrol_once		int:path=1
@@ -122,7 +112,6 @@ restuss_rebel_commando	55		-426	-3	111	90	patrol_once		int:path=0
 restuss_rebel_commando	55		-429	-3	112	90	patrol_once		int:path=0
 restuss_rebel_commando	55		-432	-3	113	90	patrol_once		int:path=0
 restuss_rebel_commando	55		-435	-3	114	90	patrol_once		int:path=0
-clientfx:rebel_transport_touch_and_go.prt:forced_visability-300	80		-429	-3	198	0			
 restuss_rebel_mandalorian	90		-417	-3	200	90	patrol_once		int:path=1
 restuss_rebel_commando	90		-420	-3	201	90	patrol_once		int:path=1
 restuss_rebel_commando	90		-423	-3	202	90	patrol_once		int:path=1
@@ -137,7 +126,6 @@ restuss_rebel_commando	90		-426	-3	191	90	patrol_once		int:path=0
 restuss_rebel_commando	90		-429	-3	192	90	patrol_once		int:path=0
 restuss_rebel_commando	90		-432	-3	193	90	patrol_once		int:path=0
 restuss_rebel_commando	90		-435	-3	194	90	patrol_once		int:path=0
-clientfx:imperial_transport_touch_and_go.prt:forced_visability-300	1		571	-1	-123	0			
 restuss_imperial_mandalorian	12		555	-1	-120	-90	patrol_once		int:path=2
 restuss_stormtrooper	12		559	-1	-120	-90	patrol_once		int:path=2
 restuss_stormtrooper	12		563	-1	-120	-90	patrol_once		int:path=2
@@ -159,7 +147,6 @@ restuss_stormtrooper	12		571	-0.3	-57.1	-90	patrol_once		int:path=4
 restuss_stormtrooper	12		575	-0.9	-57.1	-90	patrol_once		int:path=4
 restuss_stormtrooper	12		579	-0.3	-57.1	-90	patrol_once		int:path=4
 restuss_stormtrooper	12		583	-0.3	-57.1	-90	patrol_once		int:path=4
-clientfx:imperial_transport_touch_and_go.prt:forced_visability-300	30		571	-1	-123	0			
 restuss_imperial_mandalorian	40		555	-1	-120	-90	patrol_once		int:path=2
 restuss_stormtrooper	40		559	-1	-120	-90	patrol_once		int:path=2
 restuss_stormtrooper	40		563	-1	-120	-90	patrol_once		int:path=2
@@ -181,7 +168,6 @@ restuss_stormtrooper	40		571	-0.3	-57.1	-90	patrol_once		int:path=4
 restuss_stormtrooper	40		575	-0.9	-57.1	-90	patrol_once		int:path=4
 restuss_stormtrooper	40		579	-0.3	-57.1	-90	patrol_once		int:path=4
 restuss_stormtrooper	40		583	-0.3	-57.1	-90	patrol_once		int:path=4
-clientfx:rebel_transport_touch_and_go.prt:forced_visability-300		rebel_lander	-429	-3.5	158	0			
 restuss_rebel_mandalorian		rebel_reinforcement	-417	-3.5	160	90	patrol_once		int:path=1
 restuss_rebel_commando		rebel_reinforcement	-420	-3.5	161	90	patrol_once		int:path=1
 restuss_rebel_commando		rebel_reinforcement	-423	-3.5	162	90	patrol_once		int:path=1
@@ -196,7 +182,6 @@ restuss_rebel_commando		rebel_reinforcement	-426	-3.5	151	90	patrol_once		int:pa
 restuss_rebel_commando		rebel_reinforcement	-429	-3.5	152	90	patrol_once		int:path=0
 restuss_rebel_commando		rebel_reinforcement	-432	-3.5	153	90	patrol_once		int:path=0
 restuss_rebel_commando		rebel_reinforcement	-435	-3.5	154	90	patrol_once		int:path=0
-clientfx:rebel_transport_touch_and_go.prt:forced_visability-300		rebel_lander	-429	-3	118	0			
 restuss_rebel_mandalorian		rebel_reinforcement	-417	-3	120	90	patrol_once		int:path=1
 restuss_rebel_commando		rebel_reinforcement	-420	-3	121	90	patrol_once		int:path=1
 restuss_rebel_commando		rebel_reinforcement	-423	-3	122	90	patrol_once		int:path=1
@@ -211,7 +196,6 @@ restuss_rebel_commando		rebel_reinforcement	-426	-3	111	90	patrol_once		int:path
 restuss_rebel_commando		rebel_reinforcement	-429	-3	112	90	patrol_once		int:path=0
 restuss_rebel_commando		rebel_reinforcement	-432	-3	113	90	patrol_once		int:path=0
 restuss_rebel_commando		rebel_reinforcement	-435	-3	114	90	patrol_once		int:path=0
-clientfx:rebel_transport_touch_and_go.prt:forced_visability-300		rebel_lander	-429	-3	198	0			
 restuss_rebel_mandalorian		rebel_reinforcement	-417	-3	200	90	patrol_once		int:path=1
 restuss_rebel_commando		rebel_reinforcement	-420	-3	201	90	patrol_once		int:path=1
 restuss_rebel_commando		rebel_reinforcement	-423	-3	202	90	patrol_once		int:path=1
@@ -226,7 +210,6 @@ restuss_rebel_commando		rebel_reinforcement	-426	-3	191	90	patrol_once		int:path
 restuss_rebel_commando		rebel_reinforcement	-429	-3	192	90	patrol_once		int:path=0
 restuss_rebel_commando		rebel_reinforcement	-432	-3	193	90	patrol_once		int:path=0
 restuss_rebel_commando		rebel_reinforcement	-435	-3	194	90	patrol_once		int:path=0
-clientfx:imperial_transport_touch_and_go.prt:forced_visability-300		imperial_lander	571	-1	-123	0			
 restuss_imperial_mandalorian		imperial_reinforcement	555	-1	-120	-90	patrol_once		int:path=2
 restuss_stormtrooper		imperial_reinforcement	559	-1	-120	-90	patrol_once		int:path=2
 restuss_stormtrooper		imperial_reinforcement	563	-1	-120	-90	patrol_once		int:path=2
@@ -248,7 +231,6 @@ restuss_stormtrooper		imperial_reinforcement	571	-0.3	-57.1	-90	patrol_once		int
 restuss_stormtrooper		imperial_reinforcement	575	-0.9	-57.1	-90	patrol_once		int:path=4
 restuss_stormtrooper		imperial_reinforcement	579	-0.3	-57.1	-90	patrol_once		int:path=4
 restuss_stormtrooper		imperial_reinforcement	583	-0.3	-57.1	-90	patrol_once		int:path=4
-clientfx:imperial_transport_touch_and_go.prt:forced_visability-300		imperial_lander	575	-1	-83	0			
 restuss_imperial_mandalorian		imperial_reinforcement	555	-1	-80	-90	patrol_once		int:path=2
 restuss_stormtrooper		imperial_reinforcement	559	-1	-80	-90	patrol_once		int:path=2
 restuss_stormtrooper		imperial_reinforcement	563	-1	-80	-90	patrol_once		int:path=2
@@ -416,24 +398,12 @@ trigger:rebel_reinforcement:npc:20:-1:845:triggerId	1		556	0	-124.5	0
 trigger:rebel_reinforcement:npc:20:-1:2045:triggerId	1		556	0	-124	0
 trigger:rebel_reinforcement:npc:20:-1:2145:triggerId	1		556	0	-123	0
 trigger:rebel_reinforcement:npc:20:-1:2545:triggerId	1		556.5	0	-124	0
-trigger:rebel_lander:npc:20:-1:135:triggerId	1		553	0	-125	0
-trigger:rebel_lander:npc:20:-1:735:triggerId	1		553	0	-124.5	0
-trigger:rebel_lander:npc:20:-1:835:triggerId	1		553	0	-124	0
-trigger:rebel_lander:npc:20:-1:2035:triggerId	1		553	0	-125.5	0
-trigger:rebel_lander:npc:20:-1:2135:triggerId	1		553	0	-126	0
-trigger:rebel_lander:npc:20:-1:2535:triggerId	1		553.5	0	-125.5	0
 trigger:imperial_reinforcement:npc:20:-1:105:triggerId	1		557	0	-126	0
 trigger:imperial_reinforcement:npc:20:-1:700:triggerId	1		557	0	-125	0
 trigger:imperial_reinforcement:npc:20:-1:800:triggerId	1		557	0	-124.5	0
 trigger:imperial_reinforcement:npc:20:-1:2000:triggerId	1		557	0	-124	0
 trigger:imperial_reinforcement:npc:20:-1:2100:triggerId	1		557	0	-123	0
 trigger:imperial_reinforcement:npc:20:-1:2500:triggerId	1		557.5	0	-123	0
-trigger:imperial_lander:npc:20:-1:95:triggerId	1		554	0	-125	0
-trigger:imperial_lander:npc:20:-1:690:triggerId	1		554	0	-124.5	0
-trigger:imperial_lander:npc:20:-1:790:triggerId	1		554	0	-124	0
-trigger:imperial_lander:npc:20:-1:1090:triggerId	1		554	0	-125.5	0
-trigger:imperial_lander:npc:20:-1:2090:triggerId	1		554	0	-126	0
-trigger:imperial_lander:npc:20:-1:2490:triggerId	1		554.5	0	-126	0
 trigger:sidebattle_01:npc:20:-1:400:triggerId	1		555	0	-126	0
 trigger:sidebattle_02:npc:20:-1:600:triggerId	1		555	0	-125	0
 trigger:sidebattle_02:npc:20:-1:1650:triggerId	1		555	0	-124.5	0
