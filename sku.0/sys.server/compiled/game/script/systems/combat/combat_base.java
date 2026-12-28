@@ -949,6 +949,11 @@ public class combat_base extends script.base_script
                 if (!isOffensive)
                 {
                     defenders = getCreaturesInRange(fromTrap ? weaponData.id : self, area);
+                    // validateDefenders prepends the selected target, even outside Bacta Burst's area.
+                    if ("me_hot_ae".equals(specialLine) && target != self && utils.getElementPositionInArray(defenders, target) < 0)
+                    {
+                        target = self;
+                    }
                 }
                 else 
                 {
