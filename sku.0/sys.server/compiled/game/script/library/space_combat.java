@@ -1129,7 +1129,53 @@ public class space_combat extends script.base_script
                 sendSystemMessageProse(objPilot, proseTest);
             }
         }
+        if (strColumns.length > 0)
+        {
+            rollExperimentalComponent(objDefender, objAttacker, objContainer);
+        }
     }
+
+    private static void rollExperimentalComponent(obj_id defender, obj_id winner, obj_id container) throws InterruptedException
+    {
+        if (space_utils.isPlayerControlledShip(defender) || ship_ai.isPlayerShip(defender))
+        {
+            return;
+        }
+        // A scripted ship can have a loot table but no ordinary rolls. A rolled count of zero is still eligible.
+        String shipName = getStringObjVar(defender, "ship.shipName");
+        if (shipName == null || shipName.isEmpty())
+        {
+            return;
+        }
+        int row = dataTableSearchColumnForString(shipName, 0, SHIP_DATATABLE);
+        if (row < 0 || dataTableGetInt(SHIP_DATATABLE, row, "intRolls") <= 0 ||
+                dataTableGetFloat(SHIP_DATATABLE, row, "fltItemChance") <= 0)
+        {
+            return;
+        }
+        // Ignore scripted labels such as convoy_3 before parsing the defeated ship's unclamped tier.
+        String difficulty = getShipDifficulty(defender);
+        if (difficulty == null || !difficulty.matches("(?i)(tier)?[0-9]+"))
+        {
+            return;
+        }
+        int targetTier = space_rare_loot.parseTier(difficulty);
+        if (targetTier <= 0)
+        {
+            return;
+        }
+        // GU20 baseline 0.20% combined. GU21.3 raises it to 0.40% for tier 3+.
+        int chancePerThousand = targetTier >= 3 ? 4 : 2;
+        int roll = rand(1, 1000);
+        if (roll <= chancePerThousand)
+        {
+            String component = roll <= chancePerThousand / 2
+                    ? "object/tangible/ship/components/shield_generator/shd_cygnus_experimental.iff"
+                    : "object/tangible/ship/components/weapon/wpn_incom_experimental.iff";
+            attemptToGrantLootItem(component, winner, container);
+        }
+    }
+
     public static void grantLootPermission(obj_id objWinner, obj_id objContainer) throws InterruptedException
     {
         Vector objWinners = new Vector();
