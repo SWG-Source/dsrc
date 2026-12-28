@@ -34,6 +34,11 @@ public class guild_squad_ui extends script.base_script
             guildId = 0;
         if (state != null && state.getInt("guildId") != guildId)
             clear(player);
+        // A pairing toggle also sends this refresh to the other members.
+        // Only replace a displayed page when the replicated settings have advanced.
+        else if (state != null && state.containsKey("pageId") &&
+            guild_squad_pvp.hasNewerSettings(guildId, state.getInt("revision")))
+            open(player);
         if (!cached || utils.getIntScriptVar(player, MENU_GUILD) == guildId)
             return;
         utils.removeScriptVar(player, MENU_GUILD);

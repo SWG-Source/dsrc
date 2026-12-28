@@ -97,6 +97,13 @@ public class guild_squad_pvp extends script.base_script
         return state == null ? 0 : state[ENABLED];
     }
 
+    public static boolean hasNewerSettings(int guildId, int revision)
+    {
+        obj_id master = getMasterGuildObject();
+        int[] state = isIdValid(master) ? read(master, guildId) : null;
+        return state != null && state[REVISION] > revision;
+    }
+
     public static boolean participates(int squads, int enabled)
     {
         int pair = 1;
