@@ -10,6 +10,7 @@ public class holiday_controller extends script.base_script
     public holiday_controller()
     {
     }
+    private static final String ENDGAME_START_PENDING = "endgameStartPending";
     private static final String ENDGAME_START_GENERATION = "endgameStartGeneration";
 
     private void scheduleEndgameStart(obj_id self, float delay) throws InterruptedException
@@ -179,8 +180,7 @@ public class holiday_controller extends script.base_script
                 if (holiday.isEndgameEnabled())
                 {
                     startHolidayEvent(speaker, holiday.ENDGAME_EVENT, endgameRunning, endgame);
-                    beginEndgameReplay();
-                    syncEndgameLayout(self, null);
+                    beginEndgameReplay(self);
                 }
                 else
                 {
@@ -201,8 +201,7 @@ public class holiday_controller extends script.base_script
                 if (holiday.isEndgameEnabled())
                 {
                     startHolidayEventForReals(speaker, holiday.ENDGAME_EVENT, endgameRunning);
-                    beginEndgameReplay();
-                    syncEndgameLayout(self, null);
+                    beginEndgameReplay(self);
                 }
                 return SCRIPT_OVERRIDE;
             case "endgameStopForReals":
@@ -322,6 +321,7 @@ public class holiday_controller extends script.base_script
         {
             utils.setScriptVar(self, ENDGAME_START_GENERATION, utils.getIntScriptVar(self, ENDGAME_START_GENERATION) + 1);
         }
+        utils.removeScriptVar(self, ENDGAME_START_PENDING);
         holiday.clearEndgameState();
         if (!stopHolidayUniverseEvent(speaker, holiday.ENDGAME_EVENT))
         {
@@ -332,12 +332,19 @@ public class holiday_controller extends script.base_script
     // A new replay begins at the score-freeze stage. A replay already in progress, including one resumed
     // after a restart, keeps its stage. Called right after starting the universe event, which may reach the
     // Tatooine planet object's authoritative server a moment later, so only the setting is checked here.
-    private void beginEndgameReplay() throws InterruptedException
+    private void beginEndgameReplay(obj_id self) throws InterruptedException
     {
         if (holiday.isEndgameEnabled() && holiday.beginEndgameReplay())
         {
             CustomerServiceLog("holidayEvent", "holiday_controller.beginEndgameReplay score-freeze stage started.");
             holiday.freezeEndgameResult();
+        }
+        syncEndgameLayout(self, null);
+        // Forwarding a start does not confirm delivery to the planet authority.
+        // Remember only our unacknowledged start, never an observed event.
+        if (holiday.getEndgameStage() == holiday.ENDGAME_STAGE_RESTART && !holiday.isUniverseEventRunning(holiday.ENDGAME_EVENT))
+        {
+            utils.setScriptVar(self, ENDGAME_START_PENDING, 1);
         }
     }
     private void startEndgameRestartStage(obj_id speaker) throws InterruptedException
@@ -486,6 +493,17 @@ public class holiday_controller extends script.base_script
     // forwarded start can lag the controller. Reconcile without restarting a replay.
     public int syncEndgameLayout(obj_id self, dictionary params) throws InterruptedException
     {
+        if (utils.hasScriptVar(self, ENDGAME_START_PENDING))
+        {
+            if (holiday.getEndgameStage() != holiday.ENDGAME_STAGE_RESTART || holiday.isUniverseEventRunning(holiday.ENDGAME_EVENT))
+            {
+                utils.removeScriptVar(self, ENDGAME_START_PENDING);
+            }
+            else
+            {
+                startUniverseWideEvent(holiday.ENDGAME_EVENT);
+            }
+        }
         boolean settled = holiday.syncEndgameRestartLayout();
         if ((!settled || holiday.isEndgameEnabled()) && !hasMessageTo(self, "syncEndgameLayout"))
         {
@@ -520,7 +538,8 @@ public class holiday_controller extends script.base_script
                     CustomerServiceLog("holidayEvent", "holiday_controller.endgameServerStart startUniverseWideEvent reports SUCCESS starting universe wide event.");
                 }
             }
-            beginEndgameReplay();
+            beginEndgameReplay(self);
+            return SCRIPT_CONTINUE;
         }
         return syncEndgameLayout(self, null);
     }
