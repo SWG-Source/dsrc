@@ -364,8 +364,10 @@ public class blueprint extends script.base_script
                 }
                 if (isValidId(blueprintObject))
                 {
-                    if (j == 0 && splitItemCreation)
+                    // A leading static effect has no object to host the remaining loaded tokens.
+                    if (splitItemCreation)
                     {
+                        splitItemCreation = false;
                         String[] splitBlueprintObjects = new String[blueprintObjects.length - storyteller.BLUEPRINT_CREATE_CYCLE_LOOP];
                         splitBlueprintObjects = utils.copyArrayOfRange(blueprintObjects, splitBlueprintObjects, storyteller.BLUEPRINT_CREATE_CYCLE_LOOP, blueprintObjects.length - 1);
                         utils.setBatchObjVar(blueprintObject, storyteller.BLUEPRINT_OBJECTS_OBJVAR, splitBlueprintObjects);
