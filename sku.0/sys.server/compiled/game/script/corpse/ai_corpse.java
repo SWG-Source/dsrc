@@ -381,8 +381,28 @@ public class ai_corpse extends script.base_script
             obj_id[] corpseContents = loot.distributableLoot(getContents(corpseInv));
             for (obj_id item : corpseContents) {
                 int numLotteryPlayers = getIntObjVar(item, "numLotteryPlayers");
+                if (utils.hasScriptVar(item, loot.MUSTAFAR_FRAGMENT_WINNER))
+                {
+                    // A failed transfer already has a winner. Leave it for pickup.
+                    allTransfersComplete = false;
+                    continue;
+                }
+                boolean fragment = hasObjVar(item, loot.PENDING_MUSTAFAR_FRAGMENT);
+                if (fragment && numLotteryPlayers < 1)
+                {
+                    destroyObject(item);
+                    continue;
+                }
                 int lotteryNumber = rand(1, numLotteryPlayers);
                 obj_id lottoWinner = getObjIdObjVar(item, "lotteryPlayer" + lotteryNumber);
+                if (fragment)
+                {
+                    item = loot.resolveMustafarFragment(item, lottoWinner);
+                    if (!isIdValid(item))
+                    {
+                        continue;
+                    }
+                }
                 if (numWindowsOpen > 0) {
                     setObjVar(item, "pickupable", lottoWinner);
                 }

@@ -22,9 +22,10 @@ public class ai_corpse_inventory extends script.base_script
     }
     public int OnAboutToLoseItem(obj_id self, obj_id destContainer, obj_id transferer, obj_id item) throws InterruptedException
     {
-        if (utils.hasScriptVar(item, loot.RESERVED_CHEST_PLAYER))
+        boolean fragmentWinner = utils.hasScriptVar(item, loot.MUSTAFAR_FRAGMENT_WINNER);
+        if (fragmentWinner || utils.hasScriptVar(item, loot.RESERVED_CHEST_PLAYER))
         {
-            obj_id recipient = utils.getObjIdScriptVar(item, loot.RESERVED_CHEST_PLAYER);
+            obj_id recipient = utils.getObjIdScriptVar(item, fragmentWinner ? loot.MUSTAFAR_FRAGMENT_WINNER : loot.RESERVED_CHEST_PLAYER);
             // Server transfers may have no actor. Always check the destination,
             // including bags, and the original player for direct transfers.
             if (isIdValid(recipient) && (isIdNull(transferer) || recipient.equals(transferer))
@@ -42,6 +43,13 @@ public class ai_corpse_inventory extends script.base_script
             }
             return SCRIPT_OVERRIDE;
         }
+        boolean pending = hasObjVar(item, loot.PENDING_MUSTAFAR_FRAGMENT);
+        if (pending && (!isIdValid(transferer) || !isPlayer(transferer)
+                || !isIdValid(destContainer) || hasObjVar(item, "pickupable")
+                || !transferer.equals(utils.getContainingPlayer(destContainer))))
+        {
+            return SCRIPT_OVERRIDE;
+        }
         obj_id lootingPlayer = transferer;
         if (!isIdValid(lootingPlayer) || !isPlayer(lootingPlayer))
         {
@@ -52,7 +60,7 @@ public class ai_corpse_inventory extends script.base_script
             obj_id corpseId = getContainedBy(self);
             if (corpseId == null)
             {
-                return SCRIPT_CONTINUE;
+                return pending ? SCRIPT_OVERRIDE : SCRIPT_CONTINUE;
             }
             if (hasObjVar(item, "pickupable"))
             {
@@ -95,7 +103,12 @@ public class ai_corpse_inventory extends script.base_script
                     }
                     if (loot.doGroupLooting(corpseId, lootingPlayer, item))
                     {
-                        if (canPutIn(item, utils.getInventoryContainer(lootingPlayer)) != 0)
+                        if (pending && lootRule == group.LOTTERY)
+                        {
+                            // Only the lottery pulse may settle this selection.
+                            return SCRIPT_OVERRIDE;
+                        }
+                        if (!pending && canPutIn(item, utils.getInventoryContainer(lootingPlayer)) != 0)
                         {
                             loot.sendGroupLootSystemMessage(item, lootingPlayer, group.GROUP_STF, "full_inventory");
                             return SCRIPT_OVERRIDE;
@@ -105,6 +118,20 @@ public class ai_corpse_inventory extends script.base_script
                     {
                         return SCRIPT_OVERRIDE;
                     }
+                }
+                if (pending)
+                {
+                    // Manual pickup reaches here only after the normal group rule.
+                    obj_id part = loot.resolveMustafarFragment(item, lootingPlayer);
+                    if (isIdValid(part))
+                    {
+                        obj_id destination = lootingPlayer.equals(transferer) ? destContainer : utils.getInventoryContainer(lootingPlayer);
+                        if (putIn(part, destination, lootingPlayer))
+                        {
+                            group.notifyItemLoot(getGroupObject(lootingPlayer), lootingPlayer, corpseId, part);
+                        }
+                    }
+                    return SCRIPT_OVERRIDE;
                 }
                 CustomerServiceLog("Loot", "(" + lootingPlayer + ") " + getName(lootingPlayer) + " is attempting to remove (" + item + ") " + getName(item) + " from (" + self + ")" + getName(self) + " to " + destContainer);
             }
@@ -118,6 +145,14 @@ public class ai_corpse_inventory extends script.base_script
     }
     public int OnLostItem(obj_id self, obj_id destContainer, obj_id transferer, obj_id item) throws InterruptedException
     {
+        if (isIdValid(item) && utils.hasScriptVar(item, loot.MUSTAFAR_FRAGMENT_WINNER))
+        {
+            utils.removeScriptVar(item, loot.MUSTAFAR_FRAGMENT_WINNER);
+            if (hasObjVar(item, "pickupable"))
+            {
+                removeObjVar(item, "pickupable");
+            }
+        }
         if (isIdValid(item) && utils.hasScriptVar(item, loot.RESERVED_CHEST_PLAYER))
         {
             transferer = utils.getObjIdScriptVar(item, loot.RESERVED_CHEST_PLAYER);

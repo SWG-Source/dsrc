@@ -168,7 +168,103 @@ public class loot extends script.base_script
             obj_id instructions = static_item.createNewItemFunction("item_seven_obi_wan_ghost_costume", inv);
             hasLoot |= isIdValid(instructions) && exists(instructions);
         }
+        hasLoot |= addMustafarFragment(target, inv);
         return hasLoot;
+    }
+
+    private static final String MUSTAFAR_FRAGMENT_ROLLED = "loot.mustafarFragmentRolled";
+    public static final String PENDING_MUSTAFAR_FRAGMENT = "loot.pendingMustafarFragment";
+    public static final String MUSTAFAR_FRAGMENT_WINNER = "loot.mustafarFragmentWinner";
+
+    private static boolean addMustafarFragment(obj_id target, obj_id inv) throws InterruptedException
+    {
+        if (!"mustafar".equals(getCurrentSceneName()) || !holiday.isEndgameActive()
+                || hasObjVar(target, "storytellerid") || !isIdValid(inv) || !hasObjVar(target, xp.VAR_TOP_GROUP)
+                || utils.hasScriptVar(target, MUSTAFAR_FRAGMENT_ROLLED))
+        {
+            return false;
+        }
+        obj_id credit = getObjIdObjVar(target, xp.VAR_TOP_GROUP);
+        boolean grouped = group.isGroupObject(credit);
+        if (!grouped && (!isIdValid(credit) || !exists(credit) || !isPlayer(credit)))
+        {
+            return false;
+        }
+        String family = grouped ? null : opposingFragmentFamily(credit);
+        if (!grouped && family == null)
+        {
+            return false;
+        }
+        utils.setScriptVar(target, MUSTAFAR_FRAGMENT_ROLLED, true);
+        if (rand(1, 100) > 10)
+        {
+            return false;
+        }
+        if (!grouped)
+        {
+            return isIdValid(createMustafarFragment(inv, family));
+        }
+        // A group needs one selectable loot entry before its recipient is known.
+        // The temporary disk never leaves the corpse or enters a cube recipe.
+        obj_id pending = createObject("object/tangible/loot/npc_loot/datadisk_generic.iff", inv, "");
+        if (!isIdValid(pending) || !exists(pending))
+        {
+            return false;
+        }
+        if (!setObjVar(pending, PENDING_MUSTAFAR_FRAGMENT, 1))
+        {
+            destroyObject(pending);
+            return false;
+        }
+        setName(pending, "Data Disk Fragment");
+        return true;
+    }
+
+    private static String opposingFragmentFamily(obj_id winner) throws InterruptedException
+    {
+        switch (factions.getFactionFlag(winner))
+        {
+            case factions.FACTION_FLAG_IMPERIAL:
+                return "reb";
+            case factions.FACTION_FLAG_REBEL:
+                return "imp";
+            default:
+                return null;
+        }
+    }
+
+    private static obj_id createMustafarFragment(obj_id inv, String family) throws InterruptedException
+    {
+        obj_id part = createObject("object/tangible/loot/mustafar/cube_loot/cube_loot_" + family + rand(1, 3) + ".iff", inv, "");
+        return isIdValid(part) && exists(part) ? part : null;
+    }
+
+    // Called only for the pending group entry, after ordinary loot has a winner.
+    // A neutral winner consumes the entry without a second chance or a substitute.
+    public static obj_id resolveMustafarFragment(obj_id pending, obj_id winner) throws InterruptedException
+    {
+        obj_id inv = getContainedBy(pending);
+        if (!isIdValid(inv) || !hasObjVar(pending, PENDING_MUSTAFAR_FRAGMENT) || !destroyObject(pending))
+        {
+            return null;
+        }
+        if (!holiday.isEndgameActive() || !isIdValid(winner) || !isPlayer(winner)
+                || !corpse.hasLootPermissions(getContainedBy(inv), winner))
+        {
+            return null;
+        }
+        String family = opposingFragmentFamily(winner);
+        if (family == null)
+        {
+            return null;
+        }
+        obj_id part = createMustafarFragment(inv, family);
+        if (isIdValid(part))
+        {
+            // A failed move must retain this exact item and winner for a retry.
+            utils.setScriptVar(part, MUSTAFAR_FRAGMENT_WINNER, winner);
+        }
+        return part;
     }
 
     // Roll separately on corpse creation. The ordinary collection table also serves theft.

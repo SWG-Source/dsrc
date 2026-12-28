@@ -587,6 +587,20 @@ public class corpse extends script.base_script
         {
             return false;
         }
+        // Loot All has already chosen its recipient, including random distribution.
+        for (int i = 0; i < corpseContents.length; ++i)
+        {
+            if (hasObjVar(corpseContents[i], loot.PENDING_MUSTAFAR_FRAGMENT))
+            {
+                corpseContents[i] = loot.resolveMustafarFragment(corpseContents[i], player);
+                if (!isIdValid(corpseContents[i]))
+                {
+                    System.arraycopy(corpseContents, i + 1, corpseContents, i, corpseContents.length - i - 1);
+                    corpseContents = java.util.Arrays.copyOf(corpseContents, corpseContents.length - 1);
+                }
+                break;
+            }
+        }
         int moved = moveObjects(corpseContents, pInv);
         obj_id[] leftContents = loot.distributableLoot(getContents(cInv));
         if (grouped)
