@@ -21,6 +21,7 @@ public class waypoint_registry extends script.base_script
     private static final String DEACTIVATE = "deactivate";
     private static final String TRAVEL = "travel";
     private static final int ACTIVATION_DELAY = 60;
+    private static final String REOPEN = "Travel privileges have changed. Reopen the registry.";
 
     // Numeric IDs can be reused after a restart. Stamp creation only, never
     // a rename, leadership change or first visit to an existing registry.
@@ -184,7 +185,7 @@ public class waypoint_registry extends script.base_script
         if (order == null)
             order = new int[0];
         String action = request.getString("action");
-        int end = LIST.equals(action) || TRAVEL.equals(action) ? waypoint_travel.boundary() : 0;
+        int end = waypoint_travel.boundary();
         int limit = waypoint_travel.allowance(self, id);
         if (limit < 0 && !hasMessageTo(self, waypoint_travel.REFRESH))
             waypoint_travel.refresh(self, cityList);
@@ -199,7 +200,14 @@ public class waypoint_registry extends script.base_script
         reply.put("registry", id);
         reply.put("cityList", cityList);
         reply.put("action", action);
-        if (LIST.equals(action))
+        // A choice sent before Thursday's cutoff can reach the master after
+        // the new awards arrive. Never apply the old choice to the new week.
+        if ((TRAVEL.equals(action) || ACTIVATE.equals(action) || DEACTIVATE.equals(action)) &&
+                request.getInt("end") != end)
+        {
+            reply.put("error", REOPEN);
+        }
+        else if (LIST.equals(action))
         {
             // Keep stored designations until both award sources have answered.
             // Pending points are not available for use in the current list.
@@ -397,7 +405,7 @@ public class waypoint_registry extends script.base_script
     {
         if (state.getInt("end") == waypoint_travel.boundary())
             return false;
-        sendSystemMessageTestingOnly(player, "Travel privileges have changed. Reopen the registry.");
+        sendSystemMessageTestingOnly(player, REOPEN);
         return true;
     }
 
@@ -470,6 +478,8 @@ public class waypoint_registry extends script.base_script
         request.put("registry", id);
         request.put("action", action);
         request.put("serial", serial);
+        if (TRAVEL.equals(action) || ACTIVATE.equals(action) || DEACTIVATE.equals(action))
+            request.put("end", state.getInt("end"));
         messageTo(master(cityList), "requestWaypointRegistry", request, 0, false);
     }
 
