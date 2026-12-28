@@ -544,7 +544,7 @@ public class create extends script.base_script
         }
         else 
         {
-            level = calcCreatureLevel(statLevel, dmgLevel, toHitLevel, armorLevel);
+            level = calcCreatureLevel(creatureDict, statLevel, dmgLevel, toHitLevel, armorLevel);
         }
         setObjVar(creature, "intCombatDifficulty", level);
         setLevel(creature, level);
@@ -810,6 +810,15 @@ public class create extends script.base_script
         if (armorLevel <= 0)
         {
             armorLevel = 1;
+        }
+        return calcCreatureLevel(creatureDict, statLevel, dmgLevel, toHitLevel, armorLevel);
+    }
+    private static int calcCreatureLevel(dictionary creatureDict, int statLevel, int dmgLevel, int toHitLevel, int armorLevel) throws InterruptedException
+    {
+        // The endgame Boba Fett profile tunes weapon damage separately from his combat level.
+        if ("eow_boba_fett_combat".equals(creatureDict.getString("creatureName")))
+        {
+            return creatureDict.getInt("BaseLevel");
         }
         return calcCreatureLevel(statLevel, dmgLevel, toHitLevel, armorLevel);
     }
