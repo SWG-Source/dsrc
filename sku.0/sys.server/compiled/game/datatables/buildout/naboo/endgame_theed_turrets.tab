@@ -1,0 +1,6 @@
+objid	container	server_template_crc	cell_index	px	py	pz	qw	qx	qy	qz	scripts	objvars
+i	i	h	i	f	f	f	f	f	f	f	s	p
+-1046000001	0	object/tangible/ground_spawning/area_spawner.iff	0	1126.5	6	127.5	0.21643961	0	0.97629601	0	event.endgame.restart_turret	turretFaction|4|Imperial|$|
+-1046000002	0	object/tangible/ground_spawning/area_spawner.iff	0	1133.5	6	127.5	0.21643961	0	0.97629601	0	event.endgame.restart_turret	turretFaction|4|Imperial|$|
+-1046000003	0	object/tangible/ground_spawning/area_spawner.iff	0	1143	6	127.5	0.21643961	0	0.97629601	0	event.endgame.restart_turret	turretFaction|4|Imperial|$|
+-1046000004	0	object/tangible/ground_spawning/area_spawner.iff	0	1150	6	127.5	0.21643961	0	0.97629601	0	event.endgame.restart_turret	turretFaction|4|Imperial|$|
