@@ -542,7 +542,14 @@ public class storyteller extends script.base_script
                     if (hasObjVar(token, STORYTELLER_DAILY_COUNT_OBJVAR))
                     {
                         removeObjVar(token, STORYTELLER_DAILY_COUNT_OBJVAR);
+                        if (isMoonFestivalToken(getStaticItemName(token)))
+                            sendDirtyAttributesNotification(token);
                     }
+                }
+                else if (isMoonFestivalToken(getStaticItemName(token)) && !hasMessageTo(token, "storytellerEffectTokenDailyAlarm"))
+                {
+                    // The saved deadline survives a reload, but the daily alarm does not.
+                    setTokenDailyCountResetTime(token);
                 }
             }
         }
