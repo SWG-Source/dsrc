@@ -331,7 +331,8 @@ public class blueprint extends script.base_script
                     creationAllowed = false;
                     break;
                 }
-                if (!storyteller.canDeployStorytellerToken(player, atLoc, tokenName)) {
+                // Check the entire blueprint here. Deferred batches run after all loaded tokens are spent.
+                if (storyteller.isEventTokenOutOfSeason(player, tokenName) || !storyteller.canDeployStorytellerToken(player, atLoc, tokenName)) {
                     creationAllowed = false;
                     if (isGod(player)) {
                         utils.setScriptVar(player, "storyteller.godModeStopOverrideMessages", true);
@@ -401,6 +402,11 @@ public class blueprint extends script.base_script
             return SCRIPT_OVERRIDE;
         }
         String tokenName = getStaticItemName(item);
+        // Loading a blueprint spends a use even before it is deployed.
+        if (storyteller.isEventTokenOutOfSeason(transferer, tokenName))
+        {
+            return SCRIPT_OVERRIDE;
+        }
         string_id message = new string_id("storyteller", "blueprint_token_unneeded");
         String tokenDisplayName = utils.packStringId(new string_id("static_item_n", tokenName));
         prose_package pp = prose.getPackage(message, transferer, transferer);

@@ -2,6 +2,7 @@ package script.library;
 
 import script.dictionary;
 import script.location;
+import script.npc.vendor.vendor;
 import script.obj_id;
 import script.string_id;
 
@@ -201,6 +202,15 @@ public class static_item extends script.base_script
             break;
             case 4:
             initializeStorytellerObject(object, itemName);
+            // The festival uses NPC sale previews. Reapply the marker when a saved preview reloads.
+            if (storyteller.isMoonFestivalToken(itemName))
+            {
+                obj_id container = getContainedBy(object);
+                if (isIdValid(container) && vendor.VENDOR_CONTAINER_TEMPLATE.equals(getTemplateName(container)))
+                {
+                    setName(object, storyteller.getMoonFestivalVendorLabel(itemName) + getString(new string_id("storyteller", "token_label")));
+                }
+            }
             break;
             case 5:
             break;

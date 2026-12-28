@@ -15,6 +15,7 @@ public class storyteller extends script.base_script
     public static final String THEATER_MODE = "theater_mode";
     public static final String EFFECT_TOKEN_NAME = "storytellerEffectName";
     public static final String EFFECT_ACTIVE_OBJVAR = "storytellerPersistedEffectActive";
+    public static final String MOON_FESTIVAL_VENDOR_DATATABLE = "datatables/item/vendor/halloween_vendor.iff";
     public static final String STORYTELLER_THEATER_CONTROL_SCRIPT = "systems.storyteller.theater_controller";
     public static final String STORYTELLER_PROP_CONTROL_SCRIPT = "systems.storyteller.prop_controller";
     public static final String STORYTELLER_NPC_CONTROL_SCRIPT = "systems.storyteller.npc_controller";
@@ -159,6 +160,26 @@ public class storyteller extends script.base_script
         destroyObject(token);
         return theater;
     }
+    // GU18.0: use the festival's actual stock, independent of the year the player bought the token.
+    public static boolean isMoonFestivalToken(String tokenName) throws InterruptedException
+    {
+        return tokenName != null && tokenName.startsWith("st_")
+                && dataTableSearchColumnForString(tokenName, "item", MOON_FESTIVAL_VENDOR_DATATABLE) >= 0;
+    }
+    public static String getMoonFestivalVendorLabel(String tokenName) throws InterruptedException
+    {
+        return "[" + getString(new string_id("obj_attr_n", "event_token")) + "] "
+                + getString(new string_id("static_item_n", tokenName));
+    }
+    public static boolean isEventTokenOutOfSeason(obj_id player, String tokenName) throws InterruptedException
+    {
+        if (!isMoonFestivalToken(tokenName) || isGod(player) || holiday.isMoonFestivalActive())
+        {
+            return false;
+        }
+        sendSystemMessage(player, new string_id("storyteller", "event_only"));
+        return true;
+    }
     public static obj_id createPropObject(obj_id token, boolean inBuildout) throws InterruptedException
     {
         obj_id player = utils.getContainingPlayer(token);
@@ -171,7 +192,7 @@ public class storyteller extends script.base_script
     public static obj_id createPropObject(obj_id token, obj_id player, boolean inBuildout, location createLoc, float yaw) throws InterruptedException
     {
         obj_id prop = null;
-        if (canDeployStorytellerToken(player, createLoc, token))
+        if (!isEventTokenOutOfSeason(player, getStaticItemName(token)) && canDeployStorytellerToken(player, createLoc, token))
         {
             String itemName = getStaticItemName(token);
             int row = dataTableSearchColumnForString(itemName, "name", STORYTELLER_DATATABLE);
@@ -1423,7 +1444,8 @@ public class storyteller extends script.base_script
             if (row != null && !row.isEmpty())
             {
                 int cost = row.getInt("cost");
-                String tokenName = utils.packStringId(new string_id("static_item_n", token));
+                String tokenName = isMoonFestivalToken(token) ? getMoonFestivalVendorLabel(token)
+                        : utils.packStringId(new string_id("static_item_n", token));
                 if (tokenType == COMBAT_NPC || tokenType == FLAVOR_NPC)
                 {
                     tokenName = tokenName + " (Cost: " + cost + " per npc)";
