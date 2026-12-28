@@ -197,6 +197,7 @@ sp_burst_shadows	permaboost	125				stealth speed increase
 sp_ploy_snare	snare	60				
 me_cranial_smash_1	snare	25				
 me_stasis_self_1	snare	90				
+en_sprint	boost	60	1	0	0	
 en_sweeping_pirouette_root	root		1	1	1	
 en_unhealthy_fixation_debuff	stun		1	1	1	
 en_spiral_kick_snare	snare	60				
