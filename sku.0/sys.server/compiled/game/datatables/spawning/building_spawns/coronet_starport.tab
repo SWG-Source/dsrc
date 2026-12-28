@@ -6,3 +6,4 @@ object/tangible/collection/col_jalopy_crate_04.iff		foyer4	-11.9	0.6	50.8	55
 object/tangible/spawning/spawn_egg.iff		arrivals1	37.3	0.6	40.9	-160	city.interior_2_convo								
 object/tangible/spawning/spawn_egg.iff		foyer4	-6.7	0.6	65.7	30	city.interior_2_convo								
 object/tangible/spawning/spawn_egg.iff		foyer1	7.2	0.6	75.5	179	city.interior_2_convo								
+cll8_binary_load_lifter		world	-161	28	-4745.8	-12					int:ai.defaultCalmBehavior=1,float:ai.yaw=-12
