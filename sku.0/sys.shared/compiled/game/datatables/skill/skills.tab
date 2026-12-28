@@ -78,20 +78,20 @@ class_smuggler_phase1_master	class_smuggler_phase1	oneByFour	0	1	0	0	100	0		clas
 class_smuggler_phase2	class	oneByFour	0	0	1	0	0	0						0											1	0
 class_smuggler_phase2_novice	class_smuggler_phase2	oneByFour	0	0	0	0	100	0		class_smuggler_phase1_master		combat_general	116200	205140							wear_all_armor,sm_ae_dm_cc_2,sm_ae_dm_cc_melee_2				1	0
 class_smuggler_phase2_02	class_smuggler_phase2	oneByFour	0	0	0	0	100	0		class_smuggler_phase2_novice		combat_general	157800	267540							sm_del_dm_cc_1,sm_dm_3,sm_dm_melee_3	expertise_sm_rank_range_buff=1,expertise_sm_rank_damage_buff=1			1	0
-class_smuggler_phase2_03	class_smuggler_phase2_02	oneByFour	0	0	0	0	100	0		class_smuggler_phase2_02		combat_general	205800	339690							sm_modify_pistol_1,sm_ae_dm_1,sm_ae_dm_melee_1,sm_dm_cc_3,sm_dm_cc_melee_3				1	0
+class_smuggler_phase2_03	class_smuggler_phase2_02	oneByFour	0	0	0	0	100	0		class_smuggler_phase2_02		combat_general	205800	339690							sm_modify_pistol_1,sm_ae_dm_1,sm_ae_dm_melee_1,sm_dm_cc_3,sm_dm_cc_melee_3		craftSmugglerSpiceNewA		1	0
 class_smuggler_phase2_04	class_smuggler_phase2_03	oneByFour	0	0	0	0	100	0		class_smuggler_phase2_03		combat_general	261300	423410							sm_sh_1,sm_ae_dm_cc_3,sm_ae_dm_cc_melee_3				1	0
 class_smuggler_phase2_05	class_smuggler_phase2_04	oneByFour	0	0	0	0	100	0		class_smuggler_phase2_04		combat_general	325700	519610							sm_del_dm_cc_2,sm_dm_4,sm_dm_cc_4,sm_dm_cc_melee_4,sm_dm_melee_4				1	0
 class_smuggler_phase2_master	class_smuggler_phase2	oneByFour	0	1	0	0	100	0		class_smuggler_phase2_05		combat_general	399700	629980							sm_ae_dm_2,sm_ae_dm_melee_2,sm_dm_dot_1,sm_dm_dot_melee_1	cybernetic_psychosis_resistance=2			1	0
 class_smuggler_phase3	class	oneByFour	0	0	1	0	0	0																	1	0
 class_smuggler_phase3_novice	class_smuggler_phase3	oneByFour	0	0	0	0	100	0		class_smuggler_phase2_master		combat_general	484600	756860							sm_ae_dm_cc_4,sm_ae_dm_cc_melee_4				1	0
-class_smuggler_phase3_02	class_smuggler_phase3	oneByFour	0	0	0	0	100	0		class_smuggler_phase3_novice		combat_general	582200	901160							sm_del_dm_cc_3,sm_dm_cc_5,sm_dm_cc_melee_5				1	0
+class_smuggler_phase3_02	class_smuggler_phase3	oneByFour	0	0	0	0	100	0		class_smuggler_phase3_novice		combat_general	582200	901160							sm_del_dm_cc_3,sm_dm_cc_5,sm_dm_cc_melee_5		craftSmugglerSpiceNewB		1	0
 class_smuggler_phase3_03	class_smuggler_phase3_02	oneByFour	0	0	0	0	100	0		class_smuggler_phase3_02		combat_general	693200	1065610							sm_ae_dm_3,sm_ae_dm_melee_3,sm_dm_5,sm_dm_melee_5				1	0
 class_smuggler_phase3_04	class_smuggler_phase3_03	oneByFour	0	0	0	0	100	0		class_smuggler_phase3_03		combat_general	819700	1252940							sm_sh_2,sm_modify_pistol_2,sm_ae_dm_cc_5,sm_ae_dm_cc_melee_5,sm_dm_dot_2,sm_dm_dot_melee_2				1	0
 class_smuggler_phase3_05	class_smuggler_phase3_04	oneByFour	0	0	0	0	100	0		class_smuggler_phase3_04		combat_general	963800	1466790							sm_dm_cc_6,sm_dm_cc_melee_6,				1	0
 class_smuggler_phase3_master	class_smuggler_phase3	oneByFour	0	1	0	0	100	0		class_smuggler_phase3_05		combat_general	1128300	1710540							sm_del_dm_cc_4,sm_ae_dm_4,sm_ae_dm_melee_4,sm_dm_6,sm_dm_melee_6	cybernetic_psychosis_resistance=2			1	0
 class_smuggler_phase4	class	oneByFour	0	0	1	0	0	0						0											1	0
 class_smuggler_phase4_novice	class_smuggler_phase4	oneByFour	0	0	0	0	100	0		class_smuggler_phase3_master		combat_general	1315800	1988090							sm_dm_dot_3,sm_dm_dot_melee_3				1	0
-class_smuggler_phase4_02	class_smuggler_phase4	oneByFour	0	0	0	0	100	0		class_smuggler_phase4_novice		combat_general	1529300	2304380							sm_ae_dm_5,sm_ae_dm_melee_5				1	0
+class_smuggler_phase4_02	class_smuggler_phase4	oneByFour	0	0	0	0	100	0		class_smuggler_phase4_novice		combat_general	1529300	2304380							sm_ae_dm_5,sm_ae_dm_melee_5		craftSmugglerSpiceNewC		1	0
 class_smuggler_phase4_03	class_smuggler_phase4_02	oneByFour	0	0	0	0	100	0		class_smuggler_phase4_02		combat_general	1772600	2664480							sm_del_dm_cc_5				1	0
 class_smuggler_phase4_04	class_smuggler_phase4_03	oneByFour	0	0	0	0	100	0		class_smuggler_phase4_03		combat_general	2049600	3074500							sm_sh_3,sm_dm_7,sm_dm_melee_7				1	0
 class_smuggler_phase4_05	class_smuggler_phase4_04	oneByFour	0	0	0	0	100	0		class_smuggler_phase4_04		combat_general	2365000	3540940							sm_modify_pistol_3,sm_dm_dot_4,sm_dm_dot_melee_4				1	0

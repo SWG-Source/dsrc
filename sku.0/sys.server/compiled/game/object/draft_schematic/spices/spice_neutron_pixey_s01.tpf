@@ -1,0 +1,61 @@
+@base object/draft_schematic/food/base_food_schematic.iff
+@class draft_schematic_object_template 7
+
+craftedObjectTemplate = "object/tangible/food/spice/spice_neutron_pixey_01.iff"
+slots = [
+    [
+        optional = false,
+        name = "craft_food_ingredients_n" "h4b_concentrate_01",
+        options = [
+            [ingredientType = IT_resourceClass, ingredients = [
+                [name = "craft_food_ingredients_n" "h4b_concentrate_01", ingredient = "organic", count = 15]],
+                complexity = 0, skillCommand = "unskilled"]],
+        optionalSkillCommand = "",
+        complexity = 0,
+        appearance = ""
+    ],
+    [
+        optional = false,
+        name = "craft_food_ingredients_n" "neutron_impactor_01",
+        options = [
+            [ingredientType = IT_resourceClass, ingredients = [
+                [name = "craft_food_ingredients_n" "neutron_impactor_01", ingredient = "mineral", count = 15]],
+                complexity = 0, skillCommand = "unskilled"]],
+        optionalSkillCommand = "",
+        complexity = 0,
+        appearance = ""
+    ],
+    [
+        optional = false,
+        name = "craft_food_ingredients_n" "fruit_flavoring",
+        options = [
+            [ingredientType = IT_resourceClass, ingredients = [
+                [name = "craft_food_ingredients_n" "fruit_flavoring", ingredient = "fruit", count = 15]],
+                complexity = 0, skillCommand = "unskilled"]],
+        optionalSkillCommand = "",
+        complexity = 0,
+        appearance = ""
+    ],
+    [
+        optional = false,
+        name = "craft_food_ingredients_n" "additive",
+        options = [
+            [ingredientType = IT_template, ingredients = [
+                [name = "craft_food_ingredients_n" "additive", ingredient = "object/tangible/food/crafted/additive/additive_heavy.iff", count = 1]],
+                complexity = 0, skillCommand = "unskilled"]],
+        optionalSkillCommand = "",
+        complexity = 0,
+        appearance = ""
+    ]
+]
+skillCommands = ["unskilled"]
+manufactureScripts = ["systems.crafting.spice.crafting_smuggler_buff"]
+
+@class intangible_object_template 0
+
+@class object_template 5
+
+complexity = 13
+sharedTemplate = "object/draft_schematic/spices/shared_spice_neutron_pixey_s01.iff"
+volume = 1
+xpPoints = [[type = XP_craftingSpice, level = 0, value = 0]]

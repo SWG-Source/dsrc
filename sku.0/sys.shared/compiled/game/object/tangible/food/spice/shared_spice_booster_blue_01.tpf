@@ -1,0 +1,9 @@
+@base object/tangible/food/spice/shared_spice_base.iff
+@class tangible_object_template 3
+
+@class object_template 5
+
+objectName = "food_name" "spice_booster_blue_01"
+detailedDescription = "food_detail" "spice_booster_blue_01"
+lookAtText = "food_lookat" "booster_blue"
+appearanceFilename = "appearance/eqp_comp_poison_chemical.apt"
