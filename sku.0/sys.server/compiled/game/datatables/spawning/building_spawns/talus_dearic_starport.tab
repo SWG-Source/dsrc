@@ -5,3 +5,5 @@ object/tangible/collection/col_jalopy_crate_06.iff		foyer4	-11.9	0.6	50.8	55
 object/tangible/spawning/spawn_egg.iff		arrivals1	45.9	0.6	45.4	-27	city.interior_3_convo								
 object/tangible/spawning/spawn_egg.iff		foyer4	-3.1	0.6	59.8	-90	theme_park.poi.tatooine.city.npc_mission_create								
 object/tangible/spawning/spawn_egg.iff		foyer4	1.4	0.6	54.7	-90	city.interior_3_convo								
+r4		world	487.30	6	-3028.68	45	city.dearic_plaza_astromech				float:ai.yaw=45
+r2		world	488.35	6	-3029.73	45	city.dearic_plaza_astromech				float:ai.yaw=45
