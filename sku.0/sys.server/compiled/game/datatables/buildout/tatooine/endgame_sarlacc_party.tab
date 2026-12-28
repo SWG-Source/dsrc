@@ -34,3 +34,17 @@ i	i	h	i	f	f	f	f	f	f	f	s	p
 -1015000020	0	object/tangible/furniture/tatooine/frn_tato_chair_cafe_style_02.iff	0	1941.15	20	697.45	0	0	1	0		occupied.limit|0|1|$|
 -1015000021	0	object/tangible/furniture/tatooine/frn_tato_chair_cafe_style_02.iff	0	1942.85	20	694.55	1	0	0	0		occupied.limit|0|1|$|
 -1015000022	0	object/tangible/furniture/tatooine/frn_tato_chair_cafe_style_02.iff	0	1942.85	20	697.45	0	0	1	0		occupied.limit|0|1|$|
+-1016000001	0	object/static/structure/tatooine/tent_house_tatooine_style_01.iff	0	1915	20	681	0	0	1	0		$|
+-1016000002	0	object/static/structure/tatooine/tent_house_tatooine_style_01.iff	0	1930	20	681	0	0	1	0		$|
+-1016000003	0	object/static/structure/tatooine/tent_house_tatooine_style_01.iff	0	1945	20	681	0	0	1	0		$|
+-1016000004	0	object/static/structure/tatooine/jawa/tent_jawa_01_med.iff	0	1921	20	712	0.70710678	0	0.70710678	0		$|
+-1016000005	0	object/static/structure/tatooine/jawa/tent_jawa_01_small.iff	0	1922.5	20	690	1	0	0	0		$|
+-1016000006	0	object/static/structure/tatooine/jawa/tent_jawa_01_small.iff	0	1905.5	20	690	1	0	0	0		$|
+-1016000007	0	object/static/flora/flora_tree_palm_thk.iff	0	1910	20	726	0.97629601	0	0.21643961	0		$|
+-1016000008	0	object/static/flora/flora_tree_palm_thk.iff	0	1909.3	20	733	0.95371695	0	-0.3007058	0		$|
+-1016000009	0	object/static/flora/flora_tree_palm_thk.iff	0	1916	20	742	0.70710678	0	0.70710678	0		$|
+-1016000010	0	object/static/flora/flora_tree_palm_thk.iff	0	1938	20	696	0.95371695	0	0.3007058	0		$|
+-1016000011	0	object/static/flora/flora_tree_palm_thk.iff	0	1946	20	696	0.84339145	0	-0.53729961	0		$|
+-1016000012	0	object/static/flora/flora_tree_palm_sm.iff	0	1908.4	20	728	0.21643961	0	0.97629601	0		$|
+-1016000013	0	object/static/flora/flora_tree_palm_sm.iff	0	1910	20	737.3	0.42261826	0	-0.90630779	0		$|
+-1016000014	0	object/static/flora/flora_tree_palm_sm.iff	0	1925	20	741.8	0.95371695	0	-0.3007058	0		$|
