@@ -1,0 +1,8 @@
+objid	container	server_template_crc	cell_index	px	py	pz	qw	qx	qy	qz	scripts	objvars
+i	i	h	i	f	f	f	f	f	f	f	s	p
+-1090000001	0	object/tangible/ground_spawning/area_spawner.iff	0	804	6	224	0.00000000	0	1.00000000	0	event.endgame.restart_ship	shipKey|4|eow_rebel_transport|shipAltitude|0|345|$|
+-1090000002	0	object/tangible/ground_spawning/area_spawner.iff	0	904	6	564	0.00000000	0	1.00000000	0	event.endgame.restart_ship	shipKey|4|eow_rebel_transport|shipAltitude|0|520|$|
+-1090000003	0	object/tangible/ground_spawning/area_spawner.iff	0	1224	6	284	0.00000000	0	1.00000000	0	event.endgame.restart_ship	shipKey|4|eow_rebel_transport|shipAltitude|0|265|$|
+-1090000004	0	object/tangible/ground_spawning/area_spawner.iff	0	1069	6	29	0.00000000	0	1.00000000	0	event.endgame.restart_ship	shipKey|4|eow_rebel_transport|shipAltitude|0|375|$|
+-1090000005	0	object/tangible/ground_spawning/area_spawner.iff	0	1614	6	454	0.00000000	0	1.00000000	0	event.endgame.restart_ship	shipKey|4|eow_rebel_transport|shipAltitude|0|480|$|
+-1090000006	0	object/tangible/ground_spawning/area_spawner.iff	0	1344	6	124	0.00000000	0	1.00000000	0	event.endgame.restart_ship	shipKey|4|eow_rebel_transport|shipAltitude|0|664|$|

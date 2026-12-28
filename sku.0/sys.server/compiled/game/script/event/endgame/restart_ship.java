@@ -48,6 +48,11 @@ public class restart_ship extends script.base_script
             {
                 // Keep the ID through combat loss. Only a new deployment restores the ship.
                 utils.setScriptVar(self, SHIP, ship);
+                // The GR-75 keeps its closing key, which lacks the normal difficulty suffix.
+                if ("eow_rebel_transport".equals(key))
+                {
+                    setShipDifficulty(ship, "tier3");
+                }
                 // The event chassis has its own arcs but uses the ordinary turret definition.
                 // Ships with inline weapons already have them from shiptype.
                 if (hasObjVar(ship, "endgameTurrets"))
