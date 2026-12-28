@@ -160,6 +160,14 @@ public class loot extends script.base_script
             hasLoot |= addBeastEnzymes(target);
         }
         hasLoot |= addScavengerHuntLoot(target, inv, mobType);
+        // The factory uses the same HK-47 creature without the volcano boss script.
+        if ("som_volcano_final_hk47".equals(mobType)
+                && hasScript(target, "theme_park.dungeon.mustafar_trials.volcano_battlefield.hk_final_boss")
+                && rand(1, 100) <= 10)
+        {
+            obj_id instructions = static_item.createNewItemFunction("item_seven_obi_wan_ghost_costume", inv);
+            hasLoot |= isIdValid(instructions) && exists(instructions);
+        }
         return hasLoot;
     }
 
