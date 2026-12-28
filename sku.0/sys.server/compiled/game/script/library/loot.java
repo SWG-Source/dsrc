@@ -174,6 +174,13 @@ public class loot extends script.base_script
             case "jabba_thug":
                 return "tatooine".equals(getCurrentSceneName())
                         && rollScavengerPart(target, inv, "scavengerHuntTransponderChance", "eow_scavenger_collection_hutt_transponder");
+            case "mand_bunker_blksun_assassin":
+            case "mand_bunker_blksun_henchman":
+            case "mand_bunker_blksun_thug":
+            case "mand_bunker_blksun_guard":
+                location here = getLocation(target);
+                return "yavin4".equals(getCurrentSceneName()) && here != null && !isIdValid(here.cell)
+                        && rollScavengerPart(target, inv, "scavengerHuntScannerChance", "eow_scavenger_collection_blacksun_scanner");
             default:
                 return false;
         }

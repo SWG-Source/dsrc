@@ -2584,6 +2584,7 @@ item_storage_increase_05_03			int:increaseAmount=100
 item_storage_increase_05_04			int:increaseAmount=200								
 col_gulginaw_feather_02_01			string:collection.slotName=col_feather:gulginaw_feather_01								
 eow_scavenger_collection_bag
+eow_scavenger_collection_blacksun_scanner			string:collection.slotName=eow_scavenger_hunt:eow_scavenger_blacksun_scanner
 eow_scavenger_collection_hutt_transponder			string:collection.slotName=eow_scavenger_hunt:eow_scavenger_hutt_transponder
 eow_scavenger_collection_blackscale			string:collection.slotName=eow_scavenger_hunt:eow_scavenger_blackscale
 item_eow_imperial_data_disk_1
