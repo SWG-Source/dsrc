@@ -169,7 +169,37 @@ public class loot extends script.base_script
             hasLoot |= isIdValid(instructions) && exists(instructions);
         }
         hasLoot |= addMustafarFragment(target, inv);
+        hasLoot |= addStrikeLeaderDisk(target, inv);
         return hasLoot;
+    }
+
+    private static final String STRIKE_LEADER_DISK_ROLLED = "loot.strikeLeaderDiskRolled";
+
+    // One roll at death for the whole encounter, independent of the spawn augmentation.
+    // The defeated leader determines the disk family. Normal corpse loot chooses its owner.
+    private static boolean addStrikeLeaderDisk(obj_id target, obj_id inv) throws InterruptedException
+    {
+        if (!hasObjVar(target, gcw.STRIKE_TEAM_LEADER) || getIntObjVar(target, gcw.STRIKE_TEAM_LEADER) != 1
+                || !holiday.isEndgameActive()
+                || hasObjVar(target, "storytellerid") || !isIdValid(inv)
+                || !hasObjVar(target, xp.VAR_TOP_GROUP) || !isIdValid(getObjIdObjVar(target, xp.VAR_TOP_GROUP))
+                || utils.hasScriptVar(target, STRIKE_LEADER_DISK_ROLLED))
+        {
+            return false;
+        }
+        String faction = getStringObjVar(target, gcw.STRIKE_TEAM_FACTION);
+        if (!"imperial".equals(faction) && !"rebel".equals(faction))
+        {
+            return false;
+        }
+        utils.setScriptVar(target, STRIKE_LEADER_DISK_ROLLED, true);
+        if (rand(1, 100) > 5)
+        {
+            return false;
+        }
+        String key = "item_eow_" + faction + "_data_disk_" + rand(1, 5);
+        obj_id disk = static_item.createNewItemFunction(key, inv);
+        return isIdValid(disk) && exists(disk);
     }
 
     private static final String MUSTAFAR_FRAGMENT_ROLLED = "loot.mustafarFragmentRolled";
