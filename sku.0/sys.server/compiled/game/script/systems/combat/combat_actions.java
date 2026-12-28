@@ -8612,6 +8612,22 @@ public class combat_actions extends script.systems.combat.combat_base {
         return combatStandardAction("en_sprint_1", self, self, params) ? SCRIPT_CONTINUE : SCRIPT_OVERRIDE;
     }
 
+    public int en_heal_1(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException {
+        return combatStandardAction("en_heal_1", self, self, params) ? SCRIPT_CONTINUE : SCRIPT_OVERRIDE;
+    }
+
+    public int en_heal_2(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException {
+        return combatStandardAction("en_heal_2", self, self, params) ? SCRIPT_CONTINUE : SCRIPT_OVERRIDE;
+    }
+
+    public int en_heal_3(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException {
+        return combatStandardAction("en_heal_3", self, self, params) ? SCRIPT_CONTINUE : SCRIPT_OVERRIDE;
+    }
+
+    public int en_heal_4(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException {
+        return combatStandardAction("en_heal_4", self, self, params) ? SCRIPT_CONTINUE : SCRIPT_OVERRIDE;
+    }
+
     public int en_action_regen(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException {
         return combatStandardAction("en_action_regen", self, self, params) ? SCRIPT_CONTINUE : SCRIPT_OVERRIDE;
     }

@@ -2377,6 +2377,7 @@ expertise_en_focused_control_1	expertise																					expertise_action_we
 expertise_en_focused_control_2	expertise_en_focused_control_1																					expertise_action_weapon_melee=3				
 expertise_en_focused_control_3	expertise_en_focused_control_2																					expertise_action_weapon_melee=3				
 expertise_en_focused_control_4	expertise_en_focused_control_3																					expertise_action_weapon_melee=3				
+expertise_en_heal_1	expertise																				en_heal_1					
 expertise_en_emotional_prescience_1	expertise																					expertise_glancing_blow_all=4				
 expertise_en_emotional_prescience_2	expertise_en_emotional_prescience_1																					expertise_glancing_blow_all=4				
 expertise_en_emotional_prescience_3	expertise_en_emotional_prescience_2																					expertise_glancing_blow_all=4				
