@@ -10252,6 +10252,11 @@ public class base_player extends script.base_script
         utils.removeScriptVar(self, scriptVarName);
         return SCRIPT_CONTINUE;
     }
+    public int endorShieldComm(obj_id self, dictionary params) throws InterruptedException
+    {
+        script.event.endgame.endor_shield.deliverComm(self, params);
+        return SCRIPT_CONTINUE;
+    }
     public int OnEnterRegion(obj_id self, String planetName, String regionName) throws InterruptedException
     {
         obj_id pvpRegionController = gcw.getPvpRegionControllerIdByName(self, regionName);
