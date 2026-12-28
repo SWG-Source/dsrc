@@ -302,3 +302,4 @@ i	i	h	i	f	f	f	f	f	f	f	s	p
 -1806705013	0	object/static/halloween/item_spider_web1.iff	0	584.85	2.80958	1347.94	0.946042	0	-0.324043	0		$|
 -790937915	0	object/static/particle/pt_halloween_ghost_fog2.iff	0	583.774	4.09143	1417.43	1	0	0	0		$|
 -1078894771	0	object/soundobject/soundobject_halloween_moan.iff	0	596.5	3.68217	1403.65	1	0	0	0		$|
+-180047201	0	object/tangible/ground_spawning/area_spawner.iff	0	692.232	5.41201	1368.350	0.999696	0	-0.0246597	0	systems.storyteller.afflicted_spawner	$|

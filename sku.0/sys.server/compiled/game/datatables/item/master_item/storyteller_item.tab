@@ -1,5 +1,5 @@
-name	template_name	type	cost	max_charges	daily_uses	placement_spacing	objvar	relicLootCatergory	relic_tier	scripts	buildout_radius	allow_interior	allow_roof
-s[unique]	s[none]	"e(prop=0,static_effect=1,immediate_effect=2,combat_npc=3,flavor_npc=4,other=5,costume=6,theater=7)[prop]"	i	i[100]	i[0]	f[2.0]	s[none]	s[no_loot]	i[-1]	s[none]	f	i[0]	i[0]
+name	template_name	type	cost	max_charges	daily_uses	placement_spacing	objvar	relicLootCatergory	relic_tier	scripts	buildout_radius	allow_interior	allow_roof	afflicted_vendor
+s[unique]	s[none]	"e(prop=0,static_effect=1,immediate_effect=2,combat_npc=3,flavor_npc=4,other=5,costume=6,theater=7)[prop]"	i	i[100]	i[0]	f[2.0]	s[none]	s[no_loot]	i[-1]	s[none]	f	i[0]	i[0]	i[0]
 st_th_flat_small_01_01	object/tangible/storyteller/theater/flat_layer_small.iff	theater	-1	1							10		
 st_th_flat_medium_01_01	object/tangible/storyteller/theater/flat_layer_medium.iff	theater	-1	1							25		
 st_th_flat_large_01_01	object/tangible/storyteller/theater/flat_layer_large.iff	theater	-1	1							50		
@@ -1760,3 +1760,24 @@ st_pr_eqp_loveday_ewok_fountain	object/tangible/storyteller/prop/pr_loveday_foun
 st_pr_eqp_loveday_flowers	object/tangible/storyteller/prop/pr_loveday_flowers.iff	prop	-1		0	2.0						0	0
 st_pr_eqp_loveday_bouquet	object/tangible/storyteller/prop/pr_loveday_bouquet.iff	prop	-1		0	2.0						0	0
 eow_scavenger_collection_broken_holoshroud	none	other	250	1				no_loot	-1			0	0
+st_pr_eqp_wookiee_gravestone_s01	object/tangible/storyteller/prop/pr_eqp_wookiee_gravestone_s01.iff	prop	1200	1										1
+st_pr_eqp_wookiee_gravestone_s02	object/tangible/storyteller/prop/pr_eqp_wookiee_gravestone_s02.iff	prop	1200	1										1
+st_pr_eqp_wookiee_gravestone_s03	object/tangible/storyteller/prop/pr_eqp_wookiee_gravestone_s03.iff	prop	1200	1										1
+st_pr_humanoid_bone_pile	object/tangible/storyteller/prop/pr_humanoid_bone_pile.iff	prop	950	1										1
+st_pr_cave_egg_sac_cluster	object/tangible/storyteller/prop/pr_cave_egg_sac_cluster.iff	prop	950	1										1
+st_pr_all_lair_webweaver	object/tangible/storyteller/prop/pr_all_lair_webweaver.iff	prop	950	1										1
+st_pr_item_wookiee_stick	object/tangible/storyteller/prop/pr_item_wookiee_stick.iff	prop	950	1										1
+st_pr_kashyyyk_cave_plant	object/tangible/storyteller/prop/pr_kashyyyk_cave_plant.iff	prop	950	1										1
+st_pr_item_sitholantern1	object/tangible/storyteller/prop/pr_item_sitholantern1.iff	prop	950	1										1
+st_pr_item_sitholantern2	object/tangible/storyteller/prop/pr_item_sitholantern2.iff	prop	950	1										1
+st_pr_item_sitholantern3	object/tangible/storyteller/prop/pr_item_sitholantern3.iff	prop	950	1										1
+st_pr_item_sitholantern4	object/tangible/storyteller/prop/pr_item_sitholantern4.iff	prop	950	1										1
+st_pr_item_sitholantern5	object/tangible/storyteller/prop/pr_item_sitholantern5.iff	prop	950	1										1
+st_pr_item_burning_man	object/tangible/storyteller/prop/pr_item_burning_man.iff	prop	950	1										1
+st_pr_item_burning_man_huge	object/tangible/storyteller/prop/pr_item_burning_man_huge.iff	prop	950	1										1
+st_pr_cave_mushroom_cluster	object/tangible/storyteller/prop/pr_cave_mushroom_cluster.iff	prop	950	1										1
+st_cn_outbreak_afflicted	storyteller_outbreak_afflicted	combat_npc	250	1										1
+st_cn_outbreak_deathtrooper	storyteller_outbreak_deathtrooper	combat_npc	250	1										1
+st_fn_costumed_celebrant	storyteller_costumed_celebrant	flavor_npc	250	1										1
+st_pe_ghost_fog	appearance/pt_moon_ghost_s04.prt	static_effect	6000	1										1
+st_pe_ghost_fog2	appearance/pt_moon_ghost_s06.prt	static_effect	6000	1										1

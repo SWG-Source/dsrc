@@ -28,7 +28,7 @@ public class storyteller_vendor extends script.base_script
     }
     public int handlSpecialName(obj_id self, dictionary params) throws InterruptedException
     {
-        if (rand(0, 5) == 1)
+        if (!storyteller.isAfflictedStoryteller(self) && rand(0, 5) == 1)
         {
             setName(self, "Pex (an elite storyteller vendor)");
         }
@@ -74,6 +74,11 @@ public class storyteller_vendor extends script.base_script
         int idx = sui.getListboxSelectedRow(params);
         String scriptvar_path = "storytellerVendor." + player;
         String oldPidVar = scriptvar_path + ".pid";
+        boolean afflicted = storyteller.isAfflictedStoryteller(self);
+        if (afflicted && (!utils.hasScriptVar(self, oldPidVar) || params.getInt("pageId") != utils.getIntScriptVar(self, oldPidVar)))
+        {
+            return SCRIPT_CONTINUE;
+        }
         if (utils.hasScriptVar(self, oldPidVar))
         {
             utils.removeScriptVar(self, oldPidVar);
@@ -82,7 +87,11 @@ public class storyteller_vendor extends script.base_script
         {
             return SCRIPT_CONTINUE;
         }
-        int tokenType = idx;
+        int tokenType = afflicted ? storyteller.getAfflictedTokenType(idx) : idx;
+        if (tokenType < 0)
+        {
+            return SCRIPT_CONTINUE;
+        }
         storyteller.displayStorytellerTokenPurchaseSUI(player, tokenType, self);
         return SCRIPT_CONTINUE;
     }

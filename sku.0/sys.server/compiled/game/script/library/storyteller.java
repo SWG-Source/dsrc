@@ -163,11 +163,30 @@ public class storyteller extends script.base_script
         destroyObject(token);
         return theater;
     }
+    // The Afflicted vendor has its own inventory. The organizer still uses halloween_vendor.
+    public static boolean isAfflictedStoryteller(obj_id vendor) throws InterruptedException
+    {
+        return "object/mobile/dressed_zombie_storyteller.iff".equals(getTemplateName(vendor));
+    }
+    public static boolean isAfflictedStorytellerActive()
+    {
+        return holiday.isMoonFestivalActive(2010) || holiday.isMoonFestivalActive(2011);
+    }
+    private static boolean isAfflictedToken(String name) throws InterruptedException
+    {
+        if (name == null || !name.startsWith("st_"))
+        {
+            return false;
+        }
+        int row = dataTableSearchColumnForString(name, "name", STORYTELLER_DATATABLE);
+        return row >= 0 && dataTableGetInt(STORYTELLER_DATATABLE, row, "afflicted_vendor") == 1;
+    }
     // GU18.0: use the festival's actual stock, independent of the year the player bought the token.
     public static boolean isMoonFestivalToken(String tokenName) throws InterruptedException
     {
         return tokenName != null && tokenName.startsWith("st_")
-                && dataTableSearchColumnForString(tokenName, "item", MOON_FESTIVAL_VENDOR_DATATABLE) >= 0;
+                && (dataTableSearchColumnForString(tokenName, "item", MOON_FESTIVAL_VENDOR_DATATABLE) >= 0
+                    || isAfflictedToken(tokenName));
     }
     public static String getMoonFestivalVendorLabel(String tokenName) throws InterruptedException
     {
@@ -292,7 +311,7 @@ public class storyteller extends script.base_script
     public static obj_id createNpcAtLocation(obj_id token, obj_id player, location createLoc, float yaw) throws InterruptedException
     {
         obj_id npc = null;
-        if (canDeployStorytellerToken(player, createLoc, token))
+        if (!isEventTokenOutOfSeason(player, getStaticItemName(token)) && canDeployStorytellerToken(player, createLoc, token))
         {
             String toCreate = storyteller.getNpcTemplate(token);
             npc = create.object(toCreate, createLoc);
@@ -1305,6 +1324,12 @@ public class storyteller extends script.base_script
         }
         return true;
     }
+    private static final int[] AFFLICTED_TYPES = { PROP, STATIC_EFFECT, COMBAT_NPC, FLAVOR_NPC };
+
+    public static int getAfflictedTokenType(int index)
+    {
+        return index >= 0 && index < AFFLICTED_TYPES.length ? AFFLICTED_TYPES[index] : -1;
+    }
     public static boolean displayAvailableStorytellerTokenTypes(obj_id player, obj_id storytellerVendor) throws InterruptedException
     {
         if (getDistance(storytellerVendor, player) > 10.0f)
@@ -1313,7 +1338,21 @@ public class storyteller extends script.base_script
         }
         String title = utils.packStringId(new string_id("storyteller", "token_purchase_type_title"));
         String prompt = utils.packStringId(new string_id("storyteller", "token_purchase_type_prompt"));
-        int pid = sui.listbox(storytellerVendor, player, prompt, sui.OK_CANCEL, title, getTokenTypeNamesArray(), "msgStorytellerTokenTypeSelected");
+        String[] types = getTokenTypeNamesArray();
+        if (isAfflictedStoryteller(storytellerVendor))
+        {
+            if (!isAfflictedStorytellerActive())
+            {
+                return false;
+            }
+            String[] available = new String[AFFLICTED_TYPES.length];
+            for (int i = 0; i < available.length; ++i)
+            {
+                available[i] = types[AFFLICTED_TYPES[i]];
+            }
+            types = available;
+        }
+        int pid = sui.listbox(storytellerVendor, player, prompt, sui.OK_CANCEL, title, types, "msgStorytellerTokenTypeSelected");
         if (pid > -1)
         {
             String scriptvar_path = "storytellerVendor." + player;
@@ -1359,6 +1398,11 @@ public class storyteller extends script.base_script
         {
             return false;
         }
+        boolean afflicted = isAfflictedStoryteller(storytellerVendor);
+        if (afflicted && !isAfflictedStorytellerActive())
+        {
+            return false;
+        }
         String scriptvar_path = "storytellerVendor." + player;
         if (utils.hasScriptVar(storytellerVendor, scriptvar_path + ".pid"))
         {
@@ -1378,7 +1422,7 @@ public class storyteller extends script.base_script
             if (row != null && !row.isEmpty())
             {
                 int row_tokenType = row.getInt("type");
-                if (row_tokenType == tokenType)
+                if (row_tokenType == tokenType && afflicted == (row.getInt("afflicted_vendor") == 1))
                 {
                     String token_reference = row.getString("name");
                     int cost = row.getInt("cost");
@@ -1407,6 +1451,10 @@ public class storyteller extends script.base_script
             sui.listboxUseOtherButton(pid, "Back");
             sui.showSUIPage(pid);
             utils.setScriptVar(storytellerVendor, scriptvar_path + ".pid", pid);
+            if (afflicted)
+            {
+                utils.setScriptVar(storytellerVendor, scriptvar_path + ".festivalYear", holiday.getMoonFestivalYear());
+            }
             utils.setBatchScriptVar(storytellerVendor, scriptvar_path + ".tokenReferences", alphabetizedTokenReferences);
             utils.setBatchScriptVar(storytellerVendor, scriptvar_path + ".tokens", alphabetizedTokens);
             utils.setScriptVar(storytellerVendor, scriptvar_path + ".tokenType", tokenType);
@@ -1534,6 +1582,15 @@ public class storyteller extends script.base_script
         utils.removeBatchScriptVar(storytellerVendor, scriptvar_path + ".tokenReferences");
         utils.removeBatchScriptVar(storytellerVendor, scriptvar_path + ".tokens");
         utils.removeScriptVar(storytellerVendor, scriptvar_path + ".tokenType");
+        if (isAfflictedStoryteller(storytellerVendor))
+        {
+            String year = utils.getStringScriptVar(storytellerVendor, scriptvar_path + ".festivalYear");
+            utils.removeScriptVar(storytellerVendor, scriptvar_path + ".festivalYear");
+            if (year == null || !year.equals(holiday.getMoonFestivalYear()) || !isAfflictedStorytellerActive())
+            {
+                return;
+            }
+        }
         if (tokenReferences == null || tokenReferences.length == 0)
         {
             LOG("LOG_CHANNEL", "storyteller::storytellerTokenPurchased -- the token reference list is null.");
@@ -1654,6 +1711,17 @@ public class storyteller extends script.base_script
     }
     public static void givePurchasedToken(obj_id storytellerVendor, obj_id player, String tokenReference, String tokenName, int cost, int numCharges) throws InterruptedException
     {
+        boolean afflicted = isAfflictedStoryteller(storytellerVendor);
+        if (afflicted != isAfflictedToken(tokenReference))
+        {
+            return;
+        }
+        // Recheck the actual seller, event and price before granting a single festival token.
+        if (afflicted && (!isAfflictedStorytellerActive() || getDistance(storytellerVendor, player) > 10.0f
+                || numCharges != 0 || cost <= 0 || cost != dataTableGetInt(STORYTELLER_DATATABLE, tokenReference, "cost")))
+        {
+            return;
+        }
         boolean huntPart = DEFECTIVE_HOLOSHROUD.equals(tokenReference);
         if (huntPart && (!holiday.isEndgameActive() || cost <= 0 || numCharges != 0))
         {
@@ -1677,7 +1745,7 @@ public class storyteller extends script.base_script
                 sendSystemMessage(player, faction_perk.SID_INVENTORY_FULL);
                 return;
             }
-            if (!huntPart)
+            if (!huntPart && !afflicted)
             {
                 utils.moneyOutMetric(player, "STORYTELLER_TOKENS", cost);
                 money.requestPayment(player, storytellerVendor, cost, "pass_fail", null, true);
@@ -1691,8 +1759,8 @@ public class storyteller extends script.base_script
                 CustomerServiceLog("storyteller", "(" + player + ")" + getName(player) + "'s purchase of " + tokenReference + " has failed!");
                 return;
             }
-            // Only request payment for the single collectible after successful creation.
-            if (huntPart)
+            // Request payment for single-item offers only after successful creation.
+            if (huntPart || afflicted)
             {
                 if (!money.requestPayment(player, storytellerVendor, cost, "pass_fail", null, true))
                 {

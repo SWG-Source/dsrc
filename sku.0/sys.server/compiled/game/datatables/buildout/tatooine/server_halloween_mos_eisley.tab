@@ -362,3 +362,4 @@ i	i	h	i	f	f	f	f	f	f	f	s	p
 -2002566291	0	object/static/halloween/item_sitholantern5.iff	0	1218.47	5.76022	1285.64	0.656218	0	0.754571	0		$|
 -503608639	0	object/static/halloween/item_sitholantern5.iff	0	1222.97	5.76277	1291.46	0.0607581	0	0.998152	0		$|
 -2036912334	0	object/static/halloween/item_sitholantern2.iff	0	1161.89	8.16817	1280.64	-0.597834	0	0.80162	0		$|
+-180047202	0	object/tangible/ground_spawning/area_spawner.iff	0	1473.080	4	1340.150	0.976655	0	-0.214815	0	systems.storyteller.afflicted_spawner	$|

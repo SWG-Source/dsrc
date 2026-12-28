@@ -129,6 +129,10 @@ public class effect_token extends script.base_script
     }
     public boolean playEffectOnTarget(obj_id token, obj_id target, obj_id player) throws InterruptedException
     {
+        if (storyteller.isEventTokenOutOfSeason(player, getStaticItemName(token)))
+        {
+            return false;
+        }
         if (isTargetMyStorytellerObject(player, target))
         {
             setObjVar(target, storyteller.EFFECT_TOKEN_NAME, getStaticItemName(token));
