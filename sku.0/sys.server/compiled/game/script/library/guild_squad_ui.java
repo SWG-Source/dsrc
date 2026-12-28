@@ -23,7 +23,7 @@ public class guild_squad_ui extends script.base_script
         return member;
     }
 
-    public static void refreshMembership(obj_id player) throws InterruptedException
+    public static void refreshMembership(obj_id player, dictionary change) throws InterruptedException
     {
         dictionary state = utils.getDictionaryScriptVar(player, STATE);
         boolean cached = utils.hasScriptVar(player, MENU_GUILD);
@@ -34,11 +34,15 @@ public class guild_squad_ui extends script.base_script
             guildId = 0;
         if (state != null && state.getInt("guildId") != guildId)
             clear(player);
-        // A pairing toggle also sends this refresh to the other members.
-        // Only replace a displayed page when the replicated settings have advanced.
-        else if (state != null && state.containsKey("pageId") &&
-            guild_squad_pvp.hasNewerSettings(guildId, state.getInt("revision")))
-            open(player);
+        else if (state != null && state.containsKey("pageId"))
+        {
+            // A toggle notice can arrive before the local replica. Only the master supplies the new page.
+            int revision = state.getInt("revision");
+            boolean newer = change != null && change.getInt("squadGuildId") == guildId &&
+                change.getInt("squadRevision") > revision;
+            if (newer || guild_squad_pvp.hasNewerSettings(guildId, revision))
+                open(player);
+        }
         if (!cached || utils.getIntScriptVar(player, MENU_GUILD) == guildId)
             return;
         utils.removeScriptVar(player, MENU_GUILD);

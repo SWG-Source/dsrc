@@ -39,7 +39,7 @@ public class player_guild extends script.base_script
     {
         guild_space_pvp.refresh(self);
         // The native guild also sends this callback on membership changes.
-        guild_squad_ui.refreshMembership(self);
+        guild_squad_ui.refreshMembership(self, params);
         return SCRIPT_CONTINUE;
     }
     public int OnInitialize(obj_id self) throws InterruptedException

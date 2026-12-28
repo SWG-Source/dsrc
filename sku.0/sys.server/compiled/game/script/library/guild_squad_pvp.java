@@ -195,8 +195,13 @@ public class guild_squad_pvp extends script.base_script
                 // Allow the replicated master update to reach the member's process first.
                 obj_id[] members = guildGetMemberIdsWithPermissions(guildId, guild.GUILD_PERMISSION_MEMBER);
                 if (members != null)
+                {
+                    dictionary change = new dictionary();
+                    change.put("squadGuildId", guildId);
+                    change.put("squadRevision", state[REVISION]);
                     for (obj_id member : members)
-                        messageTo(member, "refreshSpaceGuildPvp", null, 1, false);
+                        messageTo(member, "refreshSpaceGuildPvp", change, 1, false);
+                }
             }
         }
         snapshot(reply, state);
