@@ -237,6 +237,7 @@ public class terminal_guild extends script.terminal.base.base_terminal
         mi.addSubMenu(guildWarListMenu, menu_info_types.SERVER_MENU12, SID_GUILD_WAR_LIST_ACTIVE);
         mi.addSubMenu(guildWarListMenu, menu_info_types.SERVER_MENU13, SID_GUILD_WAR_LIST_INACTIVE);
         final int guildId = getGuildId(player);
+        boolean squadMenu = isOwnGuildRemote(self, player) && guild_squad_ui.rememberMenu(player, guildId);
         if (guildId == 0)
         {
             return super.OnObjectMenuRequest(self, player, mi);
@@ -250,7 +251,7 @@ public class terminal_guild extends script.terminal.base.base_terminal
             mi.addSubMenu(guildManagementMenu, menu_info_types.SERVER_MENU16, SID_GUILD_RANK_LIST);
             mi.addSubMenu(guildManagementMenu, menu_info_types.SERVER_MENU17, SID_GUILD_RANK_SUMMARY);
             mi.addSubMenu(guildManagementMenu, menu_info_types.SERVER_MENU18, SID_GUILD_PERMISSION_LIST);
-            if (isOwnGuildRemote(self, player) && guild_squad_pvp.isMember(guildId, player))
+            if (squadMenu)
             {
                 mi.addSubMenu(guildManagementMenu, menu_info_types.SERVER_MENU26, SID_GUILD_SQUAD_PVP);
             }

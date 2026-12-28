@@ -10,9 +10,40 @@ public class guild_squad_ui extends script.base_script
     private static final String TITLE = "@guild:menu_squad_pvp";
     private static final String HANDLER = "onGuildSquadPvpResponse";
     private static final String STATE = "guildSquadPvpUi";
+    private static final String MENU_GUILD = "guildSquadPvpMenuGuild";
     // Same order as the matchup bits in guild_squad_pvp.
     private static final String[] PAIRS = { "A vs B", "A vs C", "A vs D", "B vs C", "B vs D", "C vs D" };
     private static final string_id NO_PERMISSION = new string_id("guild", "guild_no_permission_operation");
+
+    // Only a previously requested association device menu can have a stale client entry.
+    public static boolean rememberMenu(obj_id player, int guildId) throws InterruptedException
+    {
+        boolean member = guild_squad_pvp.isMember(guildId, player);
+        utils.setScriptVar(player, MENU_GUILD, member ? guildId : 0);
+        return member;
+    }
+
+    public static void refreshMembership(obj_id player) throws InterruptedException
+    {
+        dictionary state = utils.getDictionaryScriptVar(player, STATE);
+        boolean cached = utils.hasScriptVar(player, MENU_GUILD);
+        if (state == null && !cached)
+            return;
+        int guildId = getGuildId(player);
+        if (!guild_squad_pvp.isMember(guildId, player))
+            guildId = 0;
+        if (state != null && state.getInt("guildId") != guildId)
+            clear(player);
+        if (!cached || utils.getIntScriptVar(player, MENU_GUILD) == guildId)
+            return;
+        utils.removeScriptVar(player, MENU_GUILD);
+        obj_id pad = utils.getPlayerDatapad(player);
+        obj_id[] items = isIdValid(pad) ? getContents(pad) : null;
+        if (items != null)
+            for (obj_id item : items)
+                if (isIdValid(item) && guild.STR_GUILD_REMOTE_DEVICE.equals(getTemplateName(item)))
+                    sendDirtyObjectMenuNotification(item);
+    }
 
     public static void clear(obj_id player) throws InterruptedException
     {
