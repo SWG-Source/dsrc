@@ -695,6 +695,7 @@ public class station_naboo extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_199");
                     }
+                    responses = tier7_duty.offer(player, npc, c_stringFile, responses);
                     utils.setScriptVar(player, "conversation.station_naboo.branchId", 58);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -1111,6 +1112,7 @@ public class station_naboo extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_199");
                     }
+                    responses = tier7_duty.offer(player, npc, c_stringFile, responses);
                     utils.setScriptVar(player, "conversation.station_naboo.branchId", 58);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -2461,6 +2463,12 @@ public class station_naboo extends script.base_script
     }
     public int station_naboo_handleBranch58(obj_id player, obj_id npc, string_id response) throws InterruptedException
     {
+        if (tier7_duty.accept(player, npc, c_stringFile, response))
+        {
+            utils.removeScriptVar(player, "conversation.station_naboo.branchId");
+            npcEndConversation(player);
+            return SCRIPT_CONTINUE;
+        }
         if (response.equals("s_160"))
         {
             if (station_naboo_condition__defaultCondition(player, npc))

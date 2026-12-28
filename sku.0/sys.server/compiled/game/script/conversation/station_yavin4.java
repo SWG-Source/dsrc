@@ -2070,6 +2070,7 @@ public class station_yavin4 extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_290");
                     }
+                    responses = tier7_duty.offer(player, npc, c_stringFile, responses);
                     utils.setScriptVar(player, "conversation.station_yavin4.branchId", 114);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -3089,6 +3090,7 @@ public class station_yavin4 extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_290");
                     }
+                    responses = tier7_duty.offer(player, npc, c_stringFile, responses);
                     utils.setScriptVar(player, "conversation.station_yavin4.branchId", 114);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -4152,6 +4154,7 @@ public class station_yavin4 extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_290");
                     }
+                    responses = tier7_duty.offer(player, npc, c_stringFile, responses);
                     utils.setScriptVar(player, "conversation.station_yavin4.branchId", 114);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -5133,6 +5136,7 @@ public class station_yavin4 extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_290");
                     }
+                    responses = tier7_duty.offer(player, npc, c_stringFile, responses);
                     utils.setScriptVar(player, "conversation.station_yavin4.branchId", 114);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -6113,6 +6117,7 @@ public class station_yavin4 extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_290");
                     }
+                    responses = tier7_duty.offer(player, npc, c_stringFile, responses);
                     utils.setScriptVar(player, "conversation.station_yavin4.branchId", 114);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -7093,6 +7098,7 @@ public class station_yavin4 extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_290");
                     }
+                    responses = tier7_duty.offer(player, npc, c_stringFile, responses);
                     utils.setScriptVar(player, "conversation.station_yavin4.branchId", 114);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -8073,6 +8079,7 @@ public class station_yavin4 extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_290");
                     }
+                    responses = tier7_duty.offer(player, npc, c_stringFile, responses);
                     utils.setScriptVar(player, "conversation.station_yavin4.branchId", 114);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -8908,6 +8915,7 @@ public class station_yavin4 extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_290");
                     }
+                    responses = tier7_duty.offer(player, npc, c_stringFile, responses);
                     utils.setScriptVar(player, "conversation.station_yavin4.branchId", 114);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -9742,6 +9750,7 @@ public class station_yavin4 extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_290");
                     }
+                    responses = tier7_duty.offer(player, npc, c_stringFile, responses);
                     utils.setScriptVar(player, "conversation.station_yavin4.branchId", 114);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -10576,6 +10585,7 @@ public class station_yavin4 extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_290");
                     }
+                    responses = tier7_duty.offer(player, npc, c_stringFile, responses);
                     utils.setScriptVar(player, "conversation.station_yavin4.branchId", 114);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -11411,6 +11421,7 @@ public class station_yavin4 extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_290");
                     }
+                    responses = tier7_duty.offer(player, npc, c_stringFile, responses);
                     utils.setScriptVar(player, "conversation.station_yavin4.branchId", 114);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -12284,6 +12295,7 @@ public class station_yavin4 extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_290");
                     }
+                    responses = tier7_duty.offer(player, npc, c_stringFile, responses);
                     utils.setScriptVar(player, "conversation.station_yavin4.branchId", 114);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -13119,6 +13131,7 @@ public class station_yavin4 extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_290");
                     }
+                    responses = tier7_duty.offer(player, npc, c_stringFile, responses);
                     utils.setScriptVar(player, "conversation.station_yavin4.branchId", 114);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -14159,6 +14172,7 @@ public class station_yavin4 extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_290");
                     }
+                    responses = tier7_duty.offer(player, npc, c_stringFile, responses);
                     utils.setScriptVar(player, "conversation.station_yavin4.branchId", 114);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -14994,6 +15008,7 @@ public class station_yavin4 extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_290");
                     }
+                    responses = tier7_duty.offer(player, npc, c_stringFile, responses);
                     utils.setScriptVar(player, "conversation.station_yavin4.branchId", 114);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -15829,6 +15844,7 @@ public class station_yavin4 extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_290");
                     }
+                    responses = tier7_duty.offer(player, npc, c_stringFile, responses);
                     utils.setScriptVar(player, "conversation.station_yavin4.branchId", 114);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -16664,6 +16680,7 @@ public class station_yavin4 extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_290");
                     }
+                    responses = tier7_duty.offer(player, npc, c_stringFile, responses);
                     utils.setScriptVar(player, "conversation.station_yavin4.branchId", 114);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -17499,6 +17516,7 @@ public class station_yavin4 extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_290");
                     }
+                    responses = tier7_duty.offer(player, npc, c_stringFile, responses);
                     utils.setScriptVar(player, "conversation.station_yavin4.branchId", 114);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -18163,6 +18181,7 @@ public class station_yavin4 extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_290");
                     }
+                    responses = tier7_duty.offer(player, npc, c_stringFile, responses);
                     utils.setScriptVar(player, "conversation.station_yavin4.branchId", 114);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -19556,6 +19575,7 @@ public class station_yavin4 extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_290");
                     }
+                    responses = tier7_duty.offer(player, npc, c_stringFile, responses);
                     utils.setScriptVar(player, "conversation.station_yavin4.branchId", 114);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -20401,6 +20421,7 @@ public class station_yavin4 extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_290");
                     }
+                    responses = tier7_duty.offer(player, npc, c_stringFile, responses);
                     utils.setScriptVar(player, "conversation.station_yavin4.branchId", 114);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -21321,6 +21342,7 @@ public class station_yavin4 extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_290");
                     }
+                    responses = tier7_duty.offer(player, npc, c_stringFile, responses);
                     utils.setScriptVar(player, "conversation.station_yavin4.branchId", 114);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -22181,6 +22203,7 @@ public class station_yavin4 extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_290");
                     }
+                    responses = tier7_duty.offer(player, npc, c_stringFile, responses);
                     utils.setScriptVar(player, "conversation.station_yavin4.branchId", 114);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -23123,6 +23146,7 @@ public class station_yavin4 extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_290");
                     }
+                    responses = tier7_duty.offer(player, npc, c_stringFile, responses);
                     utils.setScriptVar(player, "conversation.station_yavin4.branchId", 114);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -23146,6 +23170,12 @@ public class station_yavin4 extends script.base_script
     }
     public int station_yavin4_handleBranch114(obj_id player, obj_id npc, string_id response) throws InterruptedException
     {
+        if (tier7_duty.accept(player, npc, c_stringFile, response))
+        {
+            utils.removeScriptVar(player, "conversation.station_yavin4.branchId");
+            npcEndConversation(player);
+            return SCRIPT_CONTINUE;
+        }
         if (response.equals("s_270"))
         {
             if (station_yavin4_condition__defaultCondition(player, npc))

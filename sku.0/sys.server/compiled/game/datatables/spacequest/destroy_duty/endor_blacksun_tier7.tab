@@ -1,0 +1,5 @@
+questZone	wavesPerRound	roundsPerLevel	levelsPerDuty	shipTypes	shipType1	shipType2	shipType3	shipType4	shipType5	shipType6	shipType7	shipType8	bossType	numResponses	reward	_DESIGNER NOTES_	questSeries
+s	i	i	i	i	s	s	s	s	s	s	s	s	s	i	i	s	s
+space_endor	3	3	5	5	kihraxz_tier7	ixiyen_s02_tier7	rihkxyrk_tier7	kimogilla_s01_tier7	yt1300_tier7				ace_neutral	5	550		
+					ixiyen_s02_tier7	rihkxyrk_tier7	kimogilla_s01_tier7	yt1300_tier7	kihraxz_tier7								
+					rihkxyrk_tier7	kimogilla_s01_tier7	yt1300_tier7	kihraxz_tier7	ixiyen_s02_tier7								

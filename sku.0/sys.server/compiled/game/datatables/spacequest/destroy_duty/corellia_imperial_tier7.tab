@@ -1,0 +1,5 @@
+questZone	wavesPerRound	roundsPerLevel	levelsPerDuty	shipTypes	shipType1	shipType2	shipType3	shipType4	shipType5	shipType6	shipType7	shipType8	bossType	numResponses	reward	_DESIGNER NOTES_	questSeries
+s	i	i	i	i	s	s	s	s	s	s	s	s	s	i	i	s	s
+space_corellia	3	3	5	5	xwing_tier7	awing_tier7	ywing_tier7	bwing_tier7	z95_tier7				ace_rebel	5	550		
+					awing_tier7	ywing_tier7	bwing_tier7	z95_tier7	xwing_tier7								
+					ywing_tier7	bwing_tier7	z95_tier7	xwing_tier7	awing_tier7								

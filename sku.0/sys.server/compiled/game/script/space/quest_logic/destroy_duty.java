@@ -55,6 +55,10 @@ public class destroy_duty extends script.base_script
             String[] ships = dataTableGetStringColumn(qTable, "shipType" + (i + 1));
             space_quest.cleanArray(self, "shipType" + (i + 1), ships);
         }
+        if (questName.endsWith("_tier7"))
+        {
+            setObjVar(self, "numResponses", questInfo.getInt("numResponses"));
+        }
         setObjVar(self, "reward", questInfo.getInt("reward"));
         setObjVar(self, "wavesPerRound", questInfo.getInt("wavesPerRound"));
         setObjVar(self, "roundsPerLevel", questInfo.getInt("roundsPerLevel"));
@@ -206,7 +210,8 @@ public class destroy_duty extends script.base_script
         transform tloc = getTransformObjVar(self, "strans");
         int squad = ship_ai.squadCreateSquadId();
         obj_id targets[] = null;
-        if (hasObjVar(self, "currentBossLevel") && !dutyMission(getStringObjVar(self, "bossType")))
+        boolean tierSeven = questName.endsWith("_tier7");
+        if (hasObjVar(self, "currentBossLevel") && !tierSeven && !dutyMission(getStringObjVar(self, "bossType")))
         {
             string_id bossInc = new string_id("spacequest/" + questType + "/" + questName, "boss_detected");
             space_quest.sendQuestMessage(player, bossInc);
@@ -247,7 +252,7 @@ public class destroy_duty extends script.base_script
             }
             setObjVar(self, "targets", targets);
         }
-        else if (hasObjVar(self, "currentBossLevel") && dutyMission(getStringObjVar(self, "bossType")))
+        else if (hasObjVar(self, "currentBossLevel") && (tierSeven || dutyMission(getStringObjVar(self, "bossType"))))
         {
             string_id bossInc = new string_id("spacequest/" + questType + "/" + questName, "boss_detected");
             space_quest.sendQuestMessage(player, bossInc);
@@ -266,12 +271,21 @@ public class destroy_duty extends script.base_script
                 vector vj = ((gloc.getLocalFrameJ_p()).normalize()).multiply(rand(-150.0f, 150.0f));
                 vector vd = vi.add(vj);
                 gloc = gloc.move_p(vd);
-                String shipString = bossType;
-                if (i != 0)
+                obj_id newship;
+                if (tierSeven && i == 0)
                 {
-                    shipString = ships[0][ship];
+                    newship = tier7_duty.createAce(bossType, gloc);
                 }
-                obj_id newship = space_create.createShipHyperspace(shipString, gloc);
+                else
+                {
+                    // Tier seven escorts use consecutive columns of the final ordinary round.
+                    String shipString = i == 0 ? bossType : ships[tierSeven ? i - 1 : 0][ship];
+                    newship = space_create.createShipHyperspace(shipString, gloc);
+                }
+                if (tierSeven && (!isIdValid(newship) || !isGameObjectTypeOf(getGameObjectType(newship), GOT_ship)))
+                {
+                    return abortIncompleteWave(self, player, targets);
+                }
                 ship_ai.unitSetLeashDistance(newship, 16000);
                 if (basecount > 3)
                 {
@@ -287,7 +301,7 @@ public class destroy_duty extends script.base_script
                 dict.put("player", space_transition.getContainingShip(player));
                 dict.put("newship", newship);
                 messageTo(self, "attackPlayerShip", dict, 4.0f, false);
-                attachScript(newship, "space.quest_logic.destroyduty_boss");
+                attachScript(newship, tierSeven && i > 0 ? "space.quest_logic.destroyduty_ship" : "space.quest_logic.destroyduty_boss");
                 setObjVar(newship, "quest", self);
                 setObjVar(newship, "player", player);
             }
@@ -337,6 +351,10 @@ public class destroy_duty extends script.base_script
                 }
                 obj_id newship = space_create.createShipHyperspace(ships[j][ship], gloc);
                 if(!isValidId(newship) || !isGameObjectTypeOf(getGameObjectType(newship),GOT_ship)) {
+                    if (tierSeven)
+                    {
+                        return abortIncompleteWave(self, player, targets);
+                    }
                     LOG("DESIGNER_FATAL","QUEST: spacequest/" + questType + "/" + questName + " New ship (" + ships[j][ship] + ":" + newship + ") which " + (isGameObjectTypeOf(getGameObjectType(newship),GOT_ship) ? "is" : "is not") + " a ship could not be created.");
                     continue;
                 }
@@ -371,6 +389,22 @@ public class destroy_duty extends script.base_script
         }
         return SCRIPT_CONTINUE;
     }
+    private int abortIncompleteWave(obj_id self, obj_id player, obj_id[] targets) throws InterruptedException
+    {
+        LOG("DESIGNER_FATAL", "Incomplete duty wave in " + getStringObjVar(self, space_quest.QUEST_NAME));
+        removeObjVar(self, "targets");
+        for (obj_id target : targets)
+        {
+            if (isIdValid(target))
+            {
+                space_quest._removeMissionCriticalShip(player, self, target);
+                destroyObjectHyperspace(target);
+            }
+        }
+        clearTargetWaypoint(self);
+        space_quest.setQuestAborted(player, self);
+        return SCRIPT_CONTINUE;
+    }
     public boolean dutyMission(String bossType) throws InterruptedException
     {
         if (bossType.endsWith("_duty_tier1") || bossType.endsWith("_duty_tier2") || bossType.endsWith("_duty_tier3") || bossType.endsWith("_duty_tier4") || bossType.endsWith("_duty_tier5"))
@@ -393,8 +427,21 @@ public class destroy_duty extends script.base_script
         {
             return SCRIPT_CONTINUE;
         }
-        for (obj_id target : targets) {
-            if (deadship == target) {
+        boolean tierSeven = getStringObjVar(self, space_quest.QUEST_NAME).endsWith("_tier7");
+        boolean matched = false;
+        for (int i = 0; i < targets.length; i++) {
+            if (deadship == targets[i]) {
+                matched = true;
+                if (tierSeven)
+                {
+                    // Consume this slot once, even if the kill is reported again before the next wave.
+                    if (!isIdValid(deadship))
+                    {
+                        return SCRIPT_CONTINUE;
+                    }
+                    targets[i] = obj_id.NULL_ID;
+                    setObjVar(self, "targets", targets);
+                }
                 deadships++;
                 setObjVar(self, "deadships", deadships);
                 space_quest._removeMissionCriticalShip(player, self, deadship);
@@ -416,6 +463,10 @@ public class destroy_duty extends script.base_script
                 }
                 break;
             }
+        }
+        if (tierSeven && !matched)
+        {
+            return SCRIPT_CONTINUE;
         }
         int remaining = targets.length - deadships;
         prose_package pp = prose.getPackage(SID_TARGETS_REMAINING, remaining);
@@ -569,6 +620,7 @@ public class destroy_duty extends script.base_script
         obj_id player = getObjIdObjVar(self, space_quest.QUEST_OWNER);
         String questName = getStringObjVar(self, space_quest.QUEST_NAME);
         String questType = getStringObjVar(self, space_quest.QUEST_TYPE);
+        obj_id updateSource = questName.endsWith("_tier7") ? self : player;
         int type = params.getInt("type");
         switch (type)
         {
@@ -578,15 +630,15 @@ public class destroy_duty extends script.base_script
             prose_package pp = prose.getPackage(level, bossTitle);
             space_quest.sendQuestMessage(player, pp);
             play2dNonLoopingMusic(player, space_quest.MUSIC_QUEST_BOSS_COMING);
-            dutyUpdate(player, level);
+            dutyUpdate(updateSource, level);
             break;
             case 2:
             level = new string_id("spacequest/" + questType + "/" + questName, "level_boss_dead");
-            dutyUpdate(player, level);
+            dutyUpdate(updateSource, level);
             break;
             case 3:
             level = new string_id("spacequest/" + questType + "/" + questName, "level_increase");
-            dutyUpdate(player, level);
+            dutyUpdate(updateSource, level);
             break;
             default:
             break;

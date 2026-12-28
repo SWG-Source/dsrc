@@ -156,6 +156,7 @@
 0x0f9f562e	quest/ep3_hunt_sordaan_walluga_bet
 0x0fef0d79	quest/som_jundak_skull
 0x10094fc4	quest/recovery_quest_imperial_fail_02
+0x104ece62	spacequest/destroy_duty/endor_blacksun_tier7
 0x106ad63e	spacequest/patrol/corellia_privateer_1
 0x106df343	quest/crash_site_03_imp_munitions
 0x1091971c	quest/ep3_forest_outcast_assassin_2
@@ -359,6 +360,7 @@
 0x2594f401	spacequest/rescue/naboo_privateer_tier3_2e
 0x25b41ce1	quest/entertainer_imperial_06
 0x25c208ea	quest/som_tanray_hunt_20
+0x25dab3a8	spacequest/destroy_duty/lok_imperial_tier7
 0x25ef3a48	quest/som_kenobi_cursed_shard_1
 0x25f379a6	spacequest/recovery/corellia_imperial_tier3_4
 0x26260887	quest/crash_site_02_imp_structures
@@ -371,6 +373,7 @@
 0x273712e0	spacequest/inspect/corellia_privateer_tier3_2
 0x27432ca1	quest/ep3_forest_kerritamba_epic_2
 0x274e13a7	quest/newbie_mayor_hooligans_droids
+0x275bfaab	spacequest/destroy_duty/dathomir_hidden_dagger_tier7
 0x27622dc8	spacequest/recovery_duty/lok_imperial_ss_2b
 0x277d46a3	spacequest/salvage/corellia_mining_quest_7
 0x27b5bdaa	spacequest/rescue_duty/tatooine_privateer_tier4_1
@@ -451,6 +454,7 @@
 0x2e4b8feb	quest/ep3_rryatt_tressk_kill_lost_rodian_hunters
 0x2e4eeadb	spacequest/escort/naboo_rebel_tier4_1_b
 0x2e713d3b	quest/crash_site_06_imp_domestics
+0x2e77487c	spacequest/destroy_duty/dantooine_rebel_tier7
 0x2ebc457e	spacequest/destroy_duty/tatooine_privateer_8
 0x2ecb4868	quest/legacy_head_runaway3_space
 0x2ed9c1c5	spacequest/destroy_duty/dathomir_hidden_dagger_tier5
@@ -737,6 +741,7 @@
 0x48c7b67b	spacequest/destroy/poi_tatooine_general2_2_a
 0x48dca94b	quest/ep3_trando_tempal_buncho
 0x492149a3	quest/npe_pointer_marksman
+0x49277919	spacequest/destroy_duty/dantooine_void_wing_tier7
 0x492b4875	quest/legacy_naboo_droid_module_2
 0x495516e6	quest/naboo_theed_hugo_rescue
 0x497dc04e	spacequest/destroy/c_sink_reb_space
@@ -889,6 +894,7 @@
 0x56326c6c	quest/c_bounty_hunter_kill_3
 0x5636081b	quest/u16_nym_themepark_repair_sedimentation_tank
 0x564639a1	quest/ep3_hunt_hracca_kkorrwrot_hunt
+0x566189a2	spacequest/destroy_duty/yavin_rebel_tier7
 0x56769acf	spacequest/space_mining_destroy/restuss_rebel_mining_2
 0x56923312	spacequest/destroy_surpriseattack/corellia_privateer_tier4_1c
 0x56963d69	spacequest/assassinate/naboo_rebel_tier3_1
@@ -1187,6 +1193,7 @@
 0x6e482bbb	quest/legacy_button_reb_pt2
 0x6e592f5a	quest/event_gcwcheerleader_cmreb4
 0x6e60c532	quest/ep3_trando_boshaz_zssik_02
+0x6e7e98ce	spacequest/destroy_duty/tatooine_rebel_tier7
 0x6ea1b03d	spacequest/patrol/stn_yavin4_company_smuggler_tier2_4
 0x6eb44524	quest/rtp_luke_02
 0x6ed155c0	quest/tatooine_wald_firstquest
@@ -1311,6 +1318,7 @@
 0x78210340	quest/found_ig88_encounter
 0x783afd22	quest/nova_orion_rank1_02
 0x7852579c	quest/test_gcw_construct
+0x7867644f	spacequest/destroy_duty/tatooine_imperial_tier7
 0x78858e3d	quest/loveday_disillusion_pet_lover
 0x789daf56	spacequest/assassinate/dathomir_station_imp_storyquest_01_b
 0x78ba49aa	quest/npe_pointer_first_pilot
@@ -1342,6 +1350,7 @@
 0x7b0f678d	spacequest/delivery/naboo_privateer_tier4_3a
 0x7b2aebe2	quest/restuss_imperial_st3_destroy_installation_1_commando
 0x7b54f4d0	spacequest/destroy_surpriseattack/ep3_slaver_rhosk_surprise_attack
+0x7b68bc26	spacequest/destroy_duty/naboo_imperial_tier7
 0x7b69da17	quest/event_cantina_bossk_3
 0x7b9f3af2	quest/entertainer_rebel_06
 0x7bdea3b3	spacequest/assassinate/ep3_hunting_banol_destroy_tripps_goods
@@ -1405,6 +1414,7 @@
 0x81af35b6	quest/coronet_murmurs_side_2
 0x81c2c240	quest/dwartii_statue_crafting_counter_reward_quest
 0x81c9e0e2	spacequest/assassinate/rori_station_reb_storyquest_01_e
+0x81cc0221	spacequest/destroy_duty/lok_rebel_tier7
 0x81eb0be1	quest/ep3_myyydril_kallaarac_talkto_2
 0x8205c219	spacequest/recovery/ep3_red_tie_recovery
 0x82077f74	spacequest/assassinate/tatooine_privateer_tier2_2a
@@ -1822,6 +1832,7 @@
 0xac87e973	spacequest/destroy/poi_tatooine_general2_2
 0xac8af435	spacequest/rescue/corellia_station_mission1_1
 0xac9f087b	spacequest/assassinate/naboo_imperial_tier4_4_c
+0xacb0c880	spacequest/destroy_duty/naboo_rebel_tier7
 0xacbae2e9	spacequest/survival/test_survival
 0xacc54f77	spacequest/escort/imperial_ss_5
 0xacce7c4a	spacequest/space_battle/tatooine_privateer_tier3_4_a
@@ -2035,6 +2046,7 @@
 0xbfad31b2	spacequest/assassinate/no_rank5_02_03
 0xbfc68a6e	spacequest/delivery/corellia_privateer_tier3_2_b
 0xbfcda477	quest/npe_job_pointer_han
+0xbfe9ee9a	spacequest/destroy_duty/corellia_imperial_tier7
 0xbfec9f5f	spacequest/destroy/npe_med_main_4
 0xc03e9ea6	quest/tatooine_knives_fencing_reward
 0xc040169e	quest/mtp_map_quest_lok_01
@@ -2125,6 +2137,7 @@
 0xc7576371	quest/lf_safety2
 0xc7591007	quest/loveday_disillusion_mr_hate
 0xc7689e1f	quest/recovery_quest_imperial_06
+0xc773572c	spacequest/destroy_duty/dathomir_imperial_tier7
 0xc7978a1b	quest/crash_site_04_imp_structures
 0xc7ad4805	quest/restuss_rebel_st3_ambush_1
 0xc7b73b77	quest/u16_nym_themepark_mine_boss
@@ -2154,6 +2167,7 @@
 0xca3071f5	spacequest/destroy_duty/dathomir_imperial_tier4
 0xca3f4ec7	spacequest/destroy_duty/yavin_imperial_tier3
 0xca61a1c5	quest/mtp_collection_tracking
+0xca625a2a	spacequest/destroy_duty/dathomir_rebel_tier7
 0xca66bd30	quest/chapter7_give_comlink_reward
 0xca722d32	quest/restuss_imperial_carbine_crafting_1
 0xca9193df	quest/heroic_echo_rebel_generator
@@ -2290,6 +2304,7 @@
 0xd9103374	quest/lf_safety5
 0xd92afd3f	quest/npe_han_comm_marksman
 0xd92fce1a	quest/recovery_quest_imperial_01
+0xd93b381b	spacequest/destroy_duty/yavin_imperial_tier7
 0xd941c47e	quest/ep3_myyydril_yraka_destroyloot_1
 0xd94dc876	quest/wod_sm_repair_alter_03
 0xd9583261	quest/ep3_avatar_security_02
@@ -2523,11 +2538,13 @@
 0xf020118a	quest/coronet_sheelya_commanding_officer
 0xf026de08	quest/outbreak_quest_facility_03
 0xf042eeff	quest/jabba_ephant_mon
+0xf05cbcb3	spacequest/destroy_duty/endor_rebel_tier7
 0xf071a808	quest/som_story_arc_chapter_three_01
 0xf0aa2c71	quest/smuggle_pointer_illicit_3
 0xf0b3a04d	spacequest/assassinate/naboo_typho_assassinate_pilot_one
 0xf0b3a762	quest/tatooine_eisley_returnreimos
 0xf0c4f95d	quest/borvo_acklay_boots_gloves
+0xf0ce2cee	spacequest/destroy_duty/corellia_rebel_tier7
 0xf0df609f	spacequest/destroy_duty/tatooine_imperial_6
 0xf0ea356d	spacequest/patrol/stn_endor_irs_imp_tier3_3c
 0xf0ec20a7	spacequest/assassinate/tatooine_privateer_tier2_1a
@@ -2577,10 +2594,12 @@
 0xf53d33ee	quest/ep3_kachirho_destroyed_camp
 0xf548ea1c	quest/wod_queen_mother_boss_fight
 0xf57d1323	spacequest/destroy/tatooine_imperial_tier3_4
+0xf5868ce8	spacequest/destroy_duty/dantooine_imperial_tier7
 0xf58f532c	quest/test_checker
 0xf5901279	quest/c_story1_3_reb
 0xf5925add	spacequest/patrol/stn_yavin4_company_all_massassi_tier2_3
 0xf59d4ac3	quest/tatooine_jawa_juice
+0xf5db0880	spacequest/destroy_duty/endor_imperial_tier7
 0xf5ddc61a	spacequest/assassinate/naboo_rebel_tier4_3_a
 0xf5e11c96	spacequest/destroy_duty/corellia_station_duty4
 0xf60c23f5	spacequest/assassinate/dath_bh_wanted_list_03_b

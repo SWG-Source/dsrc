@@ -792,6 +792,7 @@ public class station_endor extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_112");
                     }
+                    responses = tier7_duty.offer(player, npc, c_stringFile, responses);
                     utils.setScriptVar(player, "conversation.station_endor.branchId", 38);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -1866,6 +1867,7 @@ public class station_endor extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_112");
                     }
+                    responses = tier7_duty.offer(player, npc, c_stringFile, responses);
                     utils.setScriptVar(player, "conversation.station_endor.branchId", 38);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -2506,6 +2508,7 @@ public class station_endor extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_112");
                     }
+                    responses = tier7_duty.offer(player, npc, c_stringFile, responses);
                     utils.setScriptVar(player, "conversation.station_endor.branchId", 38);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -3146,6 +3149,7 @@ public class station_endor extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_112");
                     }
+                    responses = tier7_duty.offer(player, npc, c_stringFile, responses);
                     utils.setScriptVar(player, "conversation.station_endor.branchId", 38);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -3270,6 +3274,12 @@ public class station_endor extends script.base_script
     }
     public int station_endor_handleBranch38(obj_id player, obj_id npc, string_id response) throws InterruptedException
     {
+        if (tier7_duty.accept(player, npc, c_stringFile, response))
+        {
+            utils.removeScriptVar(player, "conversation.station_endor.branchId");
+            npcEndConversation(player);
+            return SCRIPT_CONTINUE;
+        }
         if (response.equals("s_84"))
         {
             if (station_endor_condition__defaultCondition(player, npc))

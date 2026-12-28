@@ -892,6 +892,7 @@ public class station_dathomir extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_235");
                     }
+                    responses = tier7_duty.offer(player, npc, c_stringFile, responses);
                     utils.setScriptVar(player, "conversation.station_dathomir.branchId", 98);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -1876,6 +1877,7 @@ public class station_dathomir extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_235");
                     }
+                    responses = tier7_duty.offer(player, npc, c_stringFile, responses);
                     utils.setScriptVar(player, "conversation.station_dathomir.branchId", 98);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -2411,6 +2413,7 @@ public class station_dathomir extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_235");
                     }
+                    responses = tier7_duty.offer(player, npc, c_stringFile, responses);
                     utils.setScriptVar(player, "conversation.station_dathomir.branchId", 98);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -4295,6 +4298,7 @@ public class station_dathomir extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_235");
                     }
+                    responses = tier7_duty.offer(player, npc, c_stringFile, responses);
                     utils.setScriptVar(player, "conversation.station_dathomir.branchId", 98);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -6142,6 +6146,7 @@ public class station_dathomir extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_235");
                     }
+                    responses = tier7_duty.offer(player, npc, c_stringFile, responses);
                     utils.setScriptVar(player, "conversation.station_dathomir.branchId", 98);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -6781,6 +6786,7 @@ public class station_dathomir extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_235");
                     }
+                    responses = tier7_duty.offer(player, npc, c_stringFile, responses);
                     utils.setScriptVar(player, "conversation.station_dathomir.branchId", 98);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -7558,6 +7564,7 @@ public class station_dathomir extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_235");
                     }
+                    responses = tier7_duty.offer(player, npc, c_stringFile, responses);
                     utils.setScriptVar(player, "conversation.station_dathomir.branchId", 98);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -8093,6 +8100,7 @@ public class station_dathomir extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_235");
                     }
+                    responses = tier7_duty.offer(player, npc, c_stringFile, responses);
                     utils.setScriptVar(player, "conversation.station_dathomir.branchId", 98);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -8732,6 +8740,7 @@ public class station_dathomir extends script.base_script
                     {
                         responses[responseIndex++] = new string_id(c_stringFile, "s_235");
                     }
+                    responses = tier7_duty.offer(player, npc, c_stringFile, responses);
                     utils.setScriptVar(player, "conversation.station_dathomir.branchId", 98);
                     npcSpeak(player, message);
                     npcSetConversationResponses(player, responses);
@@ -8755,6 +8764,12 @@ public class station_dathomir extends script.base_script
     }
     public int station_dathomir_handleBranch98(obj_id player, obj_id npc, string_id response) throws InterruptedException
     {
+        if (tier7_duty.accept(player, npc, c_stringFile, response))
+        {
+            utils.removeScriptVar(player, "conversation.station_dathomir.branchId");
+            npcEndConversation(player);
+            return SCRIPT_CONTINUE;
+        }
         if (response.equals("s_201"))
         {
             if (station_dathomir_condition__defaultCondition(player, npc))
