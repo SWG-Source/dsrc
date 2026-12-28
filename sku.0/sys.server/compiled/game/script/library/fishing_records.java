@@ -268,7 +268,12 @@ public class fishing_records extends script.base_script
             if (weekly && utils.getIntScriptVar(master, fishing.SCRIPTVAR_ELUSIVE_CAUGHT + i) > end)
                 continue;
             obj_id player = fishing.getElusiveHolder(master, i);
-            if (isIdValid(player) && getPlayerLastLoginTime(player) >= cutoff)
+            if (!isIdValid(player))
+                continue;
+            // A post-cutoff login neither qualifies an expired angler early nor
+            // erases a qualifying login in the 90 days through Thursday.
+            int login = weekly ? getPlayerLastLoginAtWeeklyClose(player, end) : getPlayerLastLoginTime(player);
+            if (login >= cutoff)
             {
                 holders.put(player, holders.getOrDefault(player, 0) + 1);
             }

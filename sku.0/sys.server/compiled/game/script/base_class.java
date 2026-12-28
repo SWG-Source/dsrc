@@ -18225,6 +18225,12 @@ public class base_class
     {
         return _getPlayerLastLoginTime(getLongWithNull(player));
     }
+    // The most recent Thursday 19:00 GMT close, including logins exactly at the cutoff.
+    private static native int _getPlayerLastLoginAtWeeklyClose(long player, int close);
+    public static int getPlayerLastLoginAtWeeklyClose(obj_id player, int close)
+    {
+        return _getPlayerLastLoginAtWeeklyClose(getLongWithNull(player), close);
+    }
     private static native void _setEntranceCharge(long vendor, int entranceCharge);
     public static void setEntranceCharge(obj_id vendor, int entranceCharge)
     {
