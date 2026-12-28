@@ -1,5 +1,6 @@
 package script.theme_park.meatlump;
 
+import script.dictionary;
 import script.library.*;
 import script.menu_info_types;
 import script.obj_id;
@@ -14,8 +15,31 @@ public class mtp_object_for_sale extends script.base_script
     public int OnAttach(obj_id self) throws InterruptedException
     {
         setObjVar(self, township.OBJECT_FOR_SALE_ON_VENDOR, true);
+        if (mtp_vendor.HUNT_ITEM.equals(getStaticItemName(self)))
+        {
+            messageTo(self, "checkHuntPreview", null, 5.0f, false);
+        }
         return SCRIPT_CONTINUE;
     }
+
+    // Remove the preview even when the buyer has left the vendor window open.
+    public int checkHuntPreview(obj_id self, dictionary params) throws InterruptedException
+    {
+        if (mtp_vendor.HUNT_ITEM.equals(getStaticItemName(self))
+                && mtp_vendor.VENDOR_CONTAINER_TEMPLATE.equals(getTemplateName(getContainedBy(self))))
+        {
+            if (holiday.isEndgameActive())
+            {
+                messageTo(self, "checkHuntPreview", null, 5.0f, false);
+            }
+            else
+            {
+                destroyObject(self);
+            }
+        }
+        return SCRIPT_CONTINUE;
+    }
+
     public int OnObjectMenuSelect(obj_id self, obj_id player, int item) throws InterruptedException
     {
         if (item == menu_info_types.ITEM_PUBLIC_CONTAINER_USE1)
@@ -112,6 +136,13 @@ public class mtp_object_for_sale extends script.base_script
         int creditCost = getIntObjVar(self, "item.object_for_sale.cash_cost");
         int resourceCost = spring_fever.resourceCost(self);
         String myName = static_item.getStaticItemName(self);
+        // A cached preview can still receive a request after stop. Static items can overload inventory.
+        if (mtp_vendor.HUNT_ITEM.equals(myName) && (!holiday.isEndgameActive() || resourceCost <= 0
+                || !isIdValid(inventory) || !exists(inventory) || getVolumeFree(inventory) < 1))
+        {
+            sendSystemMessage(player, new string_id("set_bonus", "vendor_cant_purchase"));
+            return;
+        }
         obj_id purchasedItem = static_item.createNewItemFunction(myName, inventory);
         CustomerServiceLog("Heroic-Token: ", "player " + getFirstName(player) + "(" + player + ") purchased item " + myName + "(" + purchasedItem + ")");
         if (!exists(purchasedItem))

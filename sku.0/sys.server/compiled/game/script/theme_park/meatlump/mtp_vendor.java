@@ -2,6 +2,7 @@ package script.theme_park.meatlump;
 
 import script.dictionary;
 import script.library.chat;
+import script.library.holiday;
 import script.library.static_item;
 import script.library.township;
 import script.library.utils;
@@ -19,6 +20,9 @@ public class mtp_vendor extends script.base_script
     public static final String OBJECT_FOR_SALE_CASH_COST = "item.object_for_sale.cash_cost";
     public static final String OBJECT_FOR_SALE_RESOURCE_COST = "item.object_for_sale.resource_cost";
     public static final String VENDOR_CONTAINER_LIST_OBJVAR = "item.vendor.container_list";
+    private static final String TIMES_VENDOR = "mtp_corellia_times_vendor";
+    static final String HUNT_ITEM = "eow_scavenger_collection_meatlump_lump";
+
     public int OnInitialize(obj_id self) throws InterruptedException
     {
         messageTo(self, "handleInitializeVendor", null, 10, false);
@@ -55,26 +59,18 @@ public class mtp_vendor extends script.base_script
         {
             int reqClass = dataTableGetInt(vendorTable, row, "class");
             String item = dataTableGetString(vendorTable, row, "item");
-            int creditCost = dataTableGetInt(vendorTable, row, "cash");
-            int resourceCost = dataTableGetInt(vendorTable, row, "resourceAmount");
+            // The vendor outlives the holiday. Refresh its event preview when the shop opens.
+            if (HUNT_ITEM.equals(item))
+            {
+                continue;
+            }
             if (reqClass > -1 && reqClass < containerList.length)
             {
                 for (int idx = 0; idx < containerList.length; idx++)
                 {
                     if (isIdValid(containerList[idx]) && exists(containerList[idx]) && (reqClass == 0 || reqClass == idx))
                     {
-                        obj_id objectForSale = static_item.createNewItemFunction(item, containerList[idx]);
-                        setObjVar(objectForSale, OBJECT_FOR_SALE_CASH_COST, creditCost);
-                        setObjVar(objectForSale, OBJECT_FOR_SALE_RESOURCE_COST, resourceCost);
-                        String datatableObjectScript = dataTableGetString(vendorTable, row, "script");
-                        if (datatableObjectScript != null && datatableObjectScript.length() > 0)
-                        {
-                            attachScript(objectForSale, datatableObjectScript);
-                        }
-                        else 
-                        {
-                            attachScript(objectForSale, township.MTP_OBJECT_FOR_SALE_SCRIPT);
-                        }
+                        addOffer(containerList[idx], vendorTable, row, item);
                     }
                 }
             }
@@ -83,6 +79,53 @@ public class mtp_vendor extends script.base_script
         chat.chat(self, "I'm open for business");
         return SCRIPT_CONTINUE;
     }
+
+    private void addOffer(obj_id container, String vendorTable, int row, String item) throws InterruptedException
+    {
+        obj_id preview = static_item.createNewItemFunction(item, container);
+        if (!isIdValid(preview) || !exists(preview))
+        {
+            return;
+        }
+        setObjVar(preview, OBJECT_FOR_SALE_CASH_COST, dataTableGetInt(vendorTable, row, "cash"));
+        setObjVar(preview, OBJECT_FOR_SALE_RESOURCE_COST, dataTableGetInt(vendorTable, row, "resourceAmount"));
+        String script = dataTableGetString(vendorTable, row, "script");
+        attachScript(preview, script != null && !script.isEmpty() ? script : township.MTP_OBJECT_FOR_SALE_SCRIPT);
+    }
+
+    private void refreshHuntOffer(obj_id self, obj_id container) throws InterruptedException
+    {
+        if (!TIMES_VENDOR.equals(getStringObjVar(self, VENDOR_TABLE_OBJVAR)))
+        {
+            return;
+        }
+        boolean active = holiday.isEndgameActive();
+        obj_id[] offers = getContents(container);
+        if (offers != null)
+        {
+            for (obj_id offer : offers)
+            {
+                if (isIdValid(offer) && HUNT_ITEM.equals(getStaticItemName(offer)))
+                {
+                    if (!active)
+                    {
+                        destroyObject(offer);
+                    }
+                    return;
+                }
+            }
+        }
+        if (active)
+        {
+            String table = VENDOR_TABLE_DIRECTORY + TIMES_VENDOR + ".iff";
+            int row = dataTableSearchColumnForString(HUNT_ITEM, "item", table);
+            if (row >= 0 && dataTableGetInt(table, row, "resourceAmount") > 0)
+            {
+                addOffer(container, table, row, HUNT_ITEM);
+            }
+        }
+    }
+
     public int showInventorySUI(obj_id self, dictionary params) throws InterruptedException
     {
         obj_id player = params.getObjId("player");
@@ -107,6 +150,7 @@ public class mtp_vendor extends script.base_script
             sendSystemMessage(player, new string_id("set_bonus", "vendor_not_qualified"));
             return SCRIPT_CONTINUE;
         }
+        refreshHuntOffer(self, container);
         queueCommand(player, (1880585606), container, "", COMMAND_PRIORITY_DEFAULT);
         return SCRIPT_CONTINUE;
     }
@@ -120,6 +164,7 @@ public class mtp_vendor extends script.base_script
             sendSystemMessage(player, new string_id("set_bonus", "vendor_not_qualified"));
             return SCRIPT_CONTINUE;
         }
+        refreshHuntOffer(self, container);
         queueCommand(player, (1880585606), container, "", COMMAND_PRIORITY_DEFAULT);
         return SCRIPT_CONTINUE;
     }
