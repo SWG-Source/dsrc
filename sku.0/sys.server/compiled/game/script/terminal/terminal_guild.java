@@ -23,6 +23,7 @@ public class terminal_guild extends script.terminal.base.base_terminal
     public static final string_id SID_GUILD_ENEMIES = new string_id("guild", "menu_enemies");
     public static final string_id SID_GUILD_RANK_LIST = new string_id("guild", "menu_rank_list");
     public static final string_id SID_GUILD_RANK_SUMMARY = new string_id("guild", "menu_rank_summary");
+    public static final string_id SID_GUILD_SQUAD_PVP = new string_id("guild", "menu_squad_pvp");
     public static final string_id SID_GUILD_PERMISSION_LIST = new string_id("guild", "menu_permission_list");
     public static final string_id SID_GUILD_SPONSOR = new string_id("guild", "menu_sponsor");
     public static final string_id SID_GUILD_DISBAND = new string_id("guild", "menu_disband");
@@ -220,6 +221,15 @@ public class terminal_guild extends script.terminal.base.base_terminal
         }
         return SCRIPT_CONTINUE;
     }
+    private boolean isOwnGuildRemote(obj_id self, obj_id player) throws InterruptedException
+    {
+        if (!guild.STR_GUILD_REMOTE_DEVICE.equals(getTemplateName(self)))
+        {
+            return false;
+        }
+        obj_id datapad = utils.getPlayerDatapad(player);
+        return isIdValid(datapad) && getContainedBy(self) == datapad;
+    }
     public int OnObjectMenuRequest(obj_id self, obj_id player, menu_info mi) throws InterruptedException
     {
         int guildsListMenu = mi.addRootMenu(menu_info_types.SERVER_MENU3, SID_GUILDS_LIST);
@@ -240,6 +250,10 @@ public class terminal_guild extends script.terminal.base.base_terminal
             mi.addSubMenu(guildManagementMenu, menu_info_types.SERVER_MENU16, SID_GUILD_RANK_LIST);
             mi.addSubMenu(guildManagementMenu, menu_info_types.SERVER_MENU17, SID_GUILD_RANK_SUMMARY);
             mi.addSubMenu(guildManagementMenu, menu_info_types.SERVER_MENU18, SID_GUILD_PERMISSION_LIST);
+            if (isOwnGuildRemote(self, player) && guild_squad_pvp.isMember(guildId, player))
+            {
+                mi.addSubMenu(guildManagementMenu, menu_info_types.SERVER_MENU26, SID_GUILD_SQUAD_PVP);
+            }
             if (guild.hasGuildPermission(guildId, player, guild.GUILD_PERMISSION_DISBAND))
             {
                 mi.addSubMenu(guildManagementMenu, menu_info_types.SERVER_GUILD_DISBAND, SID_GUILD_DISBAND);
@@ -375,6 +389,14 @@ public class terminal_guild extends script.terminal.base.base_terminal
             return SCRIPT_CONTINUE;
         }
         final obj_id guildLeader = guildGetLeader(guildId);
+        if (item == menu_info_types.SERVER_MENU26)
+        {
+            if (isOwnGuildRemote(self, player))
+            {
+                guild_squad_ui.open(player);
+            }
+            return SCRIPT_CONTINUE;
+        }
         if (item == menu_info_types.SERVER_MENU24)
         {
             guild_recruiting.edit(player, guildId);

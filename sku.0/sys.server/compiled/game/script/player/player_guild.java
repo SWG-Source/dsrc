@@ -3,6 +3,7 @@ package script.player;
 import script.dictionary;
 import script.library.guild;
 import script.library.guild_recruiting;
+import script.library.guild_squad_ui;
 import script.library.player_structure;
 import script.library.sui;
 import script.library.utils;
@@ -49,6 +50,7 @@ public class player_guild extends script.base_script
         utils.removeScriptVar(self, "guild.messagePage");
         utils.removeScriptVar(self, "guild.messageGuild");
         utils.removeScriptVarTree(self, "guildRecruitingPages");
+        guild_squad_ui.clear(self);
         utils.removeScriptVar(self, "guild.loginNotified");
         dictionary params = new dictionary();
         params.put("login", false);
@@ -74,6 +76,21 @@ public class player_guild extends script.base_script
             update.put("text", text.trim());
             messageTo(getMasterGuildObject(), "setGuildMemberMessage", update, 0, false);
         }
+        return SCRIPT_CONTINUE;
+    }
+    public int cmdGuildSquadPvp(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException
+    {
+        guild_squad_ui.open(self);
+        return SCRIPT_CONTINUE;
+    }
+    public int onGuildSquadPvpState(obj_id self, dictionary params) throws InterruptedException
+    {
+        guild_squad_ui.show(self, params);
+        return SCRIPT_CONTINUE;
+    }
+    public int onGuildSquadPvpResponse(obj_id self, dictionary params) throws InterruptedException
+    {
+        guild_squad_ui.respond(self, params);
         return SCRIPT_CONTINUE;
     }
     public int cmdGuildRecruitingInfo(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException

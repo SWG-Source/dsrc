@@ -2,6 +2,7 @@ package script.guild;
 
 import script.dictionary;
 import script.library.guild;
+import script.library.guild_squad_pvp;
 import script.library.guild_recruiting;
 import script.library.objvar_mangle;
 import script.library.utils;
@@ -49,6 +50,7 @@ public class master_guild_object extends script.base_script
         else
         {
             guild_recruiting.snapshotActivity(self);
+            guild_squad_pvp.prune(self);
             // Guild IDs can be reused after a restart.
             obj_var_list messages = getObjVarList(self, guild.MEMBER_MESSAGES);
             if (messages != null)
@@ -61,6 +63,11 @@ public class master_guild_object extends script.base_script
                 }
             }
         }
+        return SCRIPT_CONTINUE;
+    }
+    public int requestGuildSquadPvp(obj_id self, dictionary params) throws InterruptedException
+    {
+        guild_squad_pvp.handle(self, params);
         return SCRIPT_CONTINUE;
     }
     public int setGuildMemberMessage(obj_id self, dictionary params) throws InterruptedException
@@ -84,6 +91,7 @@ public class master_guild_object extends script.base_script
     }
     public int onGuildUpdatePulse(obj_id self, dictionary params) throws InterruptedException
     {
+        guild_squad_pvp.prune(self);
         updateGuilds(self, false);
         updateGuildNameChanges(self, false);
         waypoint_registry.prune(self, false);
