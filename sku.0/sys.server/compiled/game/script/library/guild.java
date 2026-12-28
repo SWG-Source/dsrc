@@ -764,6 +764,10 @@ public class guild extends script.base_script
     }
     public static void war(int guildId, obj_id actor, int enemyId) throws InterruptedException
     {
+        war(guildId, actor, enemyId, guild_war_endings.currentRevision());
+    }
+    public static void war(int guildId, obj_id actor, int enemyId, int revision) throws InterruptedException
+    {
         if (enemyId != 0 && enemyId != guildId)
         {
             if (!hasGuildPermission(guildId, actor, GUILD_PERMISSION_WAR))
@@ -773,7 +777,7 @@ public class guild extends script.base_script
             else 
             {
                 GuildLog(guildId, "war", actor, null, "Declaring war with " + enemyId + "(" + guildGetName(enemyId) + ")");
-                guild_war_endings.request(actor, guildId, enemyId, guild_war_endings.DECLARE, 0);
+                guild_war_endings.request(actor, guildId, enemyId, guild_war_endings.DECLARE, revision);
             }
         }
     }
@@ -782,6 +786,10 @@ public class guild extends script.base_script
         peace(guildId, actor, findGuild(who));
     }
     public static void peace(int guildId, obj_id actor, int enemyId) throws InterruptedException
+    {
+        peace(guildId, actor, enemyId, guild_war_endings.currentRevision());
+    }
+    public static void peace(int guildId, obj_id actor, int enemyId, int revision) throws InterruptedException
     {
         if (enemyId != 0 && enemyId != guildId)
         {
@@ -792,7 +800,7 @@ public class guild extends script.base_script
             else 
             {
                 GuildLog(guildId, "war", actor, null, "Declaring peace with " + enemyId + "(" + guildGetName(enemyId) + ")");
-                guild_war_endings.request(actor, guildId, enemyId, guild_war_endings.WITHDRAW, 0);
+                guild_war_endings.request(actor, guildId, enemyId, guild_war_endings.WITHDRAW, revision);
             }
         }
     }

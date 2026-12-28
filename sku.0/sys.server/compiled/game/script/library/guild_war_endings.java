@@ -82,6 +82,12 @@ public final class guild_war_endings extends script.base_script
         }
     }
 
+    public static int currentRevision()
+    {
+        obj_id master = getMasterGuildObject();
+        return isIdValid(master) ? guild_war_tables.revision(master) : -1;
+    }
+
     public static void request(obj_id actor, int id, int enemy, int action, int revision)
     {
         obj_id master = getMasterGuildObject();
@@ -92,9 +98,9 @@ public final class guild_war_endings extends script.base_script
         params.put("id", id);
         params.put("enemy", enemy);
         params.put("action", action);
-        // Challenge changes have no decision dialog. Bind them when dispatched,
-        // while keeping the earlier revision shown on surrender and truce dialogs.
-        params.put("revision", action == DECLARE || action == WITHDRAW ? guild_war_tables.revision(master) : revision);
+        // A replacement challenge can point in the same direction as the one shown.
+        // Let the master compare the revision from the page with its history.
+        params.put("revision", revision);
         messageTo(master, "requestGuildWarChange", params, 0, false);
     }
 
