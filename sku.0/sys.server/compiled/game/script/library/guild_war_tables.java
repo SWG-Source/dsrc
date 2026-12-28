@@ -4,12 +4,16 @@ import script.dictionary;
 import script.obj_id;
 import script.obj_var_list;
 
+import java.text.ParsePosition;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Date;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -303,10 +307,32 @@ public final class guild_war_tables extends script.base_script
         return table(ACTIVE, rows);
     }
 
+    private static Date localTime(SimpleDateFormat format, String text)
+    {
+        ParsePosition position = new ParsePosition(0);
+        Date result = format.parse(text, position);
+        return position.getIndex() == text.length() ? result : null;
+    }
+
+    // Each archive is already newest first. Compare the two streams by instant
+    // when their local zone labels differ, e.g. 01:15 EST follows 01:45 EDT.
+    private static boolean newer(String nativeTime, String statusTime, SimpleDateFormat format)
+    {
+        if (nativeTime.length() > 20 && statusTime.length() > 20 &&
+                !nativeTime.substring(20).equals(statusTime.substring(20)))
+        {
+            Date nativeInstant = localTime(format, nativeTime);
+            Date statusInstant = localTime(format, statusTime);
+            if (nativeInstant != null && statusInstant != null)
+                return nativeInstant.after(statusInstant);
+        }
+        return nativeTime.compareTo(statusTime) > 0;
+    }
+
     public static dictionary ended(dictionary data)
     {
         List<String[]> nativeRows = rows(data, ENDED.length);
-        List<String[]> combined = new ArrayList<>();
+        List<String[]> statuses = new ArrayList<>();
         obj_id master = getMasterGuildObject();
         int latest = isIdValid(master) ? revision(master) : 0;
         for (int n = latest; n > 0 && latest - n < LIMIT; --n)
@@ -321,10 +347,19 @@ public final class guild_war_tables extends script.base_script
                     nativeRows.remove(i);
                     break;
                 }
+            statuses.add(row);
+        }
+        List<String[]> combined = new ArrayList<>();
+        SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss z", Locale.US);
+        format.setLenient(false);
+        int next = 0;
+        for (String[] row : statuses)
+        {
+            while (next < nativeRows.size() && newer(nativeRows.get(next)[6], row[6], format))
+                combined.add(nativeRows.get(next++));
             combined.add(row);
         }
-        combined.addAll(nativeRows);
-        combined.sort((a,b) -> b[6].compareTo(a[6]));
+        combined.addAll(nativeRows.subList(next, nativeRows.size()));
         return table(ENDED, combined.subList(0, Math.min(combined.size(), LIMIT)));
     }
 }
