@@ -22,6 +22,22 @@ public class waypoint_registry extends script.base_script
     private static final String TRAVEL = "travel";
     private static final int ACTIVATION_DELAY = 60;
 
+    // Numeric IDs can be reused after a restart. Stamp creation only, never
+    // a rename, leadership change or first visit to an existing registry.
+    public static void founded(obj_id master, int id) throws InterruptedException
+    {
+        if (id > 0 && !setObjVar(master, ROOT + "." + id + ".founded", gcw_leaderboard.getCurrentPeriod()))
+            CustomerServiceLog("waypoint_registry", "Cannot record founding period for " + id);
+    }
+
+    static boolean eligibleForGcw(obj_id master, int id, int end) throws InterruptedException
+    {
+        // As in trackMembership, members first contribute in the period
+        // following creation. A preceding score belongs to the old registry.
+        int founded = getIntObjVar(master, ROOT + "." + id + ".founded");
+        return founded <= 0 || founded < gcw_leaderboard.getPeriodForTime(end) - 1;
+    }
+
     private static int registryId(obj_id player, boolean cityList) throws InterruptedException
     {
         if (cityList)

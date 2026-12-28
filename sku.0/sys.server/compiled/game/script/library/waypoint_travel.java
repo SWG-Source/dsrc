@@ -203,7 +203,8 @@ public class waypoint_travel extends script.base_script
         dictionary fish = current(self, FISHING, end);
         if (gcw == null || fish == null)
             return -1;
-        return count(gcw, id) + count(fish, id);
+        int ranked = waypoint_registry.eligibleForGcw(self, id, end) ? count(gcw, id) : 0;
+        return ranked + count(fish, id);
     }
 
     private static int count(dictionary snapshot, int id) throws InterruptedException

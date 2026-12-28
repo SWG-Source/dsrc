@@ -400,6 +400,7 @@ public class guild extends script.base_script
             int guildId = createGuild(guildName, guildAbbrev);
             if (guildId != 0)
             {
+                waypoint_registry.founded(getMasterGuildObject(), guildId);
                 GuildLog(guildId, "create", actor, null, "guildName='" + guildName + "' guildAbbrev='" + guildAbbrev + "'");
                 guildAddCreatorMember(guildId, actor);
                 guildSetLeader(guildId, actor);

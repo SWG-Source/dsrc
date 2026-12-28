@@ -184,6 +184,7 @@ public class city_hall extends script.base_script
         }
         location cityLoc = getLocation(self);
         int new_city_id = createCity(newCityName, self, cityLoc, radius, owner, 0, 0, 0, null, 0, false, null, null, null);
+        waypoint_registry.founded(getMasterCityObject(), new_city_id);
         citySetStructureInfo(new_city_id, self, city.SF_COST_CITY_HALL, true);
         setObjVar(self, "lastUpdateTime", getGameTime());
         setObjVar(self, "currentInterval", 60 * 60 * 24 * 7);
