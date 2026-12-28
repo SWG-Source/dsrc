@@ -261,9 +261,12 @@ public class waypoint_travel extends script.base_script
         float distance = Float.POSITIVE_INFINITY;
         for (String point : points)
         {
-            // Registered ports include player camps only while a shuttle
-            // beacon is active. Factional static-base beacons are separate.
-            if (point == null || point.isEmpty() || point.contains("gcwstaticbase"))
+            // City and camp names can contain the same text as a static
+            // beacon. Exclude the GCW string IDs and their bare keys only.
+            if (point == null || point.isEmpty())
+                continue;
+            String key = point.startsWith("@gcw:") ? point.substring(5) : point;
+            if (key.equals("gcwstaticbaserebel") || key.equals("gcwstaticbaseimperial"))
                 continue;
             location loc = getPlanetTravelPointLocation(target.area, point);
             if (loc == null || isIdValid(loc.cell))
