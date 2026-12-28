@@ -276,9 +276,28 @@ public class fishing_records extends script.base_script
         }
         int[] cities = new int[total], guilds = new int[total];
         int index = 0;
+        Map<obj_id, Integer> mayorCities = null;
         for (obj_id player : holders.keySet())
         {
             int cityId = getCitizenOfCityId(player);
+            // Match the waypoint registry when a mayor has no ordinary citizen row.
+            if (cityId <= 0)
+            {
+                if (mayorCities == null)
+                {
+                    int[] cityIds = getAllCityIds();
+                    if (cityIds == null)
+                        return;
+                    mayorCities = new HashMap<>();
+                    for (int id : cityIds)
+                    {
+                        obj_id mayor = cityGetLeader(id);
+                        if (holders.containsKey(mayor))
+                            mayorCities.putIfAbsent(mayor, id);
+                    }
+                }
+                cityId = mayorCities.getOrDefault(player, 0);
+            }
             for (int i = 0; i < holders.get(player); ++i)
             {
                 cities[index++] = cityId;
