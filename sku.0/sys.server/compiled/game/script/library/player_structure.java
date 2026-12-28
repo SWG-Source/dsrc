@@ -4780,6 +4780,18 @@ public class player_structure extends script.base_script
                         there.x -= 0.45f;
                         x -= 0.45f;
                     }
+                    else if (signType == 1 && signTemplate.equals("object/tangible/sign/player/wod_sm_standing_sign_01.iff")
+                            && (structureTemplate.equals("object/building/player/player_merchant_tent_style_01.iff")
+                            || structureTemplate.equals("object/building/player/player_merchant_tent_style_02.iff")
+                            || structureTemplate.equals("object/building/player/player_merchant_tent_style_03.iff")
+                            || structureTemplate.equals("object/building/player/player_pgc_merchant_tent_s01.iff")))
+                    {
+                        // Keep the standing medallion clear of the canvas. Retain the table height and heading.
+                        x = 3.70f;
+                        z = 3.25f;
+                        there.x = here.x + x;
+                        there.z = here.z + z;
+                    }
                     else if (structureTemplate.startsWith("object/building/player/player_merchant_tent"))
                     {
                         if (!signTemplate.startsWith("object/tangible/tcg/series3/house_sign_tcg_s02") && signTemplate.startsWith("object/tangible/tcg/"))
