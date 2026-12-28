@@ -12,6 +12,7 @@ import script.string_id;
 public class eisley_victory extends script.base_script
 {
     private static final String MEMBERS = "endgame.eisleyVictory";
+    private static final String DISPLAY = "endgame.eisleyDisplay";
     private static final String FORECOURT = "forecourt";
     private static final int SQUAD = 8;
     private static final String[] REBELS = {
@@ -103,9 +104,13 @@ public class eisley_victory extends script.base_script
                 return SCRIPT_CONTINUE;
             }
         }
+        if (!forecourt)
+        {
+            updateDisplay(self, result);
+        }
         // Start the second unit later so one formation can halt while the other marches.
-        nextLeg(self, 0, true, 2);
-        nextLeg(self, SQUAD, false, 8);
+        nextLeg(self, members[0], 0, true, 2);
+        nextLeg(self, members[0], SQUAD, false, 8);
         return SCRIPT_CONTINUE;
     }
 
@@ -150,9 +155,10 @@ public class eisley_victory extends script.base_script
         return actor;
     }
 
-    private void nextLeg(obj_id self, int first, boolean east, float delay) throws InterruptedException
+    private void nextLeg(obj_id self, obj_id leader, int first, boolean east, float delay) throws InterruptedException
     {
         dictionary orders = new dictionary();
+        orders.put("leader", leader);
         orders.put("first", first);
         orders.put("east", east);
         messageTo(self, "march", orders, delay, false);
@@ -164,6 +170,11 @@ public class eisley_victory extends script.base_script
         if (members == null || !holiday.isEndgameRestartStage())
         {
             return clearScene(self);
+        }
+        // A delayed leg from a previous run must not drive a replacement parade.
+        if (!members[0].equals(orders.getObjId("leader")))
+        {
+            return SCRIPT_CONTINUE;
         }
         boolean forecourt = hasObjVar(self, FORECOURT);
         int first = orders.getInt("first");
@@ -179,9 +190,47 @@ public class eisley_victory extends script.base_script
                 pathTo(soldier, target);
             }
         }
+        if (!forecourt && first == 0)
+        {
+            updateDisplay(self, holiday.getEndgameResult());
+        }
         // Both routes leave time for a halt before the reversal.
-        nextLeg(self, first, !east, 15);
+        nextLeg(self, members[0], first, !east, 15);
         return SCRIPT_CONTINUE;
+    }
+
+    // Use the visible faction fireworks as stationary origins. The marker is GM-only.
+    // On each turn of the first squad, send both flights at once to their observers.
+    private void updateDisplay(obj_id self, String result) throws InterruptedException
+    {
+        boolean imperial = "imperial".equals(result) || "neutral".equals(result);
+        if (!imperial && !"rebel".equals(result))
+        {
+            return;
+        }
+        String template = imperial ? "object/static/firework/fx_19.iff" : "object/static/firework/fx_20.iff";
+        String flight = imperial ? holiday.IMPERIAL_FLYBY_PARTICLE_02 : holiday.REBEL_FLYBY_PARTICLE_02;
+        String burst = imperial ? "appearance/pt_fireworks_empday_imp.prt" : "appearance/pt_fireworks_empday_reb.prt";
+        obj_id[] display = utils.getObjIdArrayScriptVar(self, DISPLAY);
+        if (display == null)
+        {
+            display = new obj_id[2];
+        }
+        for (int i = 0; i < display.length; ++i)
+        {
+            obj_id origin = display[i];
+            if (!isIdValid(origin) || !exists(origin))
+            {
+                // The template plays its own initial burst. Wait for the next turn
+                // before addressing effects to its newly created client object.
+                display[i] = create.object(template, station(i * SQUAD, i == 1, false));
+                continue;
+            }
+            stopClientEffectObjByLabel(origin, origin, DISPLAY, false);
+            playClientEffectObj(origin, flight, origin, "", null, DISPLAY);
+            playClientEffectObj(origin, burst, origin, "", null, DISPLAY);
+        }
+        utils.setScriptVar(self, DISPLAY, display);
     }
 
     public int OnUnloadedFromMemory(obj_id self) throws InterruptedException
@@ -196,6 +245,19 @@ public class eisley_victory extends script.base_script
 
     private int clearScene(obj_id self) throws InterruptedException
     {
+        obj_id[] display = utils.getObjIdArrayScriptVar(self, DISPLAY);
+        if (display != null)
+        {
+            utils.removeScriptVar(self, DISPLAY);
+            for (obj_id origin : display)
+            {
+                if (isIdValid(origin) && exists(origin))
+                {
+                    stopClientEffectObjByLabel(origin, origin, DISPLAY, false);
+                    destroyObject(origin);
+                }
+            }
+        }
         obj_id[] members = utils.getObjIdArrayScriptVar(self, MEMBERS);
         if (members != null)
         {
