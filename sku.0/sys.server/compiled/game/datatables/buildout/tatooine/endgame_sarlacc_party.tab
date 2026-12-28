@@ -54,3 +54,6 @@ i	i	h	i	f	f	f	f	f	f	f	s	p
 -1012000004	0	object/tangible/instrument/nalargon.iff	0	1976.3	20	720.7	0.57214587	0	-0.82015188	0		$|
 -1143000001	0	object/static/creature/tatooine_bantha_saddle.iff	0	1949	20	731	0	0	1	0		$|
 -1143000002	0	object/static/creature/tatooine_bantha_saddle.iff	0	1944.5	20	730	0	0	1	0		$|
+-1014000001	0	object/tangible/ground_spawning/area_spawner.iff	0	1976.3	20	720.7	0.57214587	0	-0.82015188	0	event.endgame.party_guest	guest|4|max_rebo|$|
+-1014000002	0	object/tangible/ground_spawning/area_spawner.iff	0	1973.6	20	719	0.5983246	0	-0.80125381	0	event.endgame.party_guest	guest|4|sy_snootles|$|
+-1014000003	0	object/tangible/furniture/decorative/microphone_s01.iff	0	1973.12	20	718.86	0.5983246	0	-0.80125381	0		$|

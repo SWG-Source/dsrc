@@ -48,14 +48,15 @@ public class party_guest extends script.base_script
             }
             guest = create.object(name, here);
         }
-        else if ("oola".equals(name) || "droopy_mccool".equals(name))
-        {
-            guest = create.staticObject(name, here);
-        }
-        else
+        else if ("jabba_the_hutt".equals(name) || "bib_fortuna".equals(name))
         {
             // The regular Jabba and Bib creature rows attach palace or city conversations.
             guest = create.staticObject("object/mobile/" + name + ".iff", here);
+        }
+        else
+        {
+            // Performers use their named profiles without the throne-room respawn scripts.
+            guest = create.staticObject(name, here);
         }
         if (isIdValid(guest))
         {
@@ -74,6 +75,14 @@ public class party_guest extends script.base_script
             else if ("oola".equals(name))
             {
                 setAnimationMood(guest, "themepark_oola");
+            }
+            else if ("sy_snootles".equals(name))
+            {
+                setAnimationMood(guest, "themepark_sy_snootles");
+            }
+            else if ("max_rebo".equals(name))
+            {
+                setAnimationMood(guest, "themepark_music_3");
             }
             else if ("droopy_mccool".equals(name))
             {
