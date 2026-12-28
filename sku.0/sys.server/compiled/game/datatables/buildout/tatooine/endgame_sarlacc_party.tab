@@ -1,0 +1,14 @@
+objid	container	server_template_crc	cell_index	px	py	pz	qw	qx	qy	qz	scripts	objvars
+i	i	h	i	f	f	f	f	f	f	f	s	p
+-468000001	0	object/static/item/eqp_camping_pavilion_s1.iff	0	1950.5	20	711	0.70710678	0	0.70710678	0		$|
+-468000002	0	object/static/item/eqp_camping_pavilion_s1.iff	0	1976.5	20	694	1	0	0	0		$|
+-468000003	0	object/static/item/eqp_camping_pavilion_s1.iff	0	1976.5	20	721	1	0	0	0		$|
+-468000004	0	object/static/item/eqp_camping_pavilion_s1.iff	0	1960	20	730.5	1	0	0	0		$|
+-468000005	0	object/tangible/saga_system/rewards/jabba_fancyrug.iff	0	1950.5	20	711	1	0	0	0		$|
+-468000006	0	object/tangible/ground_spawning/area_spawner.iff	0	1950.5	20	711	0.82412619	0	0.56640624	0	event.endgame.party_guest	guest|4|jabba_the_hutt|$|
+-468000007	0	object/tangible/ground_spawning/area_spawner.iff	0	1976.5	20	694	0.8571673	0	-0.51503807	0	event.endgame.party_guest	guest|4|bib_fortuna|$|
+-468000008	0	object/tangible/ground_spawning/area_spawner.iff	0	1960	20	730.5	0.13052619	0	-0.99144486	0	event.endgame.party_guest	guest|4|eow_boba_fett_combat|$|
+-468000009	0	object/tangible/storyteller/prop/pr_tiki_torch.iff	0	1955.2	20	708.4	1	0	0	0		$|
+-468000010	0	object/tangible/storyteller/prop/pr_tiki_torch.iff	0	1955.2	20	713.6	1	0	0	0		$|
+-468000011	0	object/tangible/storyteller/prop/pr_tiki_torch.iff	0	1972.7	20	696.5	1	0	0	0		$|
+-468000012	0	object/tangible/storyteller/prop/pr_tiki_torch.iff	0	1972.7	20	691.5	1	0	0	0		$|
