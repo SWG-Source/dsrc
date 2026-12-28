@@ -14,6 +14,8 @@ public class event_perk extends script.base_script
     public static final string_id STEALTHED = new string_id(HALLOWEEN, "stealthed");
     public static final string_id TEN_COINS = new string_id(HALLOWEEN, "ten_coins");
     public static final string_id FIVE_COINS = new string_id(HALLOWEEN, "five_coins");
+    private static final string_id TWELVE_COINS = new string_id(HALLOWEEN, "twelve_coins");
+    private static final string_id SIX_COINS = new string_id(HALLOWEEN, "six_coins");
     public static final string_id STATIC_NPC = new string_id(HALLOWEEN, "static_npc");
     public static final string_id REACHED_LIMIT = new string_id(HALLOWEEN, "reached_limit");
     public static final string_id ZOZ = new string_id(HALLOWEEN, "zozpheratu");
@@ -194,39 +196,44 @@ public class event_perk extends script.base_script
     }
     public static void giveTreat(obj_id player, int quality) throws InterruptedException
     {
+        giveTreat(player, quality, false);
+    }
+    public static void giveProjectorTreat(obj_id player, int quality) throws InterruptedException
+    {
+        // A configured or still-running Moon Festival replay keeps its original rewards.
+        boolean spookyHand = holiday.isEndgameActive() && buff.hasBuff(player, "scary_halloween_hand")
+                && holiday.getMoonFestivalYear() == null && !holiday.isUniverseEventRunning("halloween");
+        giveTreat(player, quality, spookyHand);
+    }
+    private static void giveTreat(obj_id player, int quality, boolean spookyHand) throws InterruptedException
+    {
         obj_id pInv = utils.getInventoryContainer(player);
         obj_id halloweenCoins = utils.getStaticItemInInventory(player, "item_event_halloween_coin");
-        if (quality == 2)
+        if (quality == 1 || quality == 2)
         {
+            int amount;
+            string_id message;
+            if (quality == 2)
+            {
+                amount = spookyHand ? 12 : COIN_AMOUNT_HIGH;
+                message = spookyHand ? TWELVE_COINS : TEN_COINS;
+            }
+            else
+            {
+                amount = spookyHand ? 6 : COIN_AMOUNT_LOW;
+                message = spookyHand ? SIX_COINS : FIVE_COINS;
+            }
             if (isIdValid(halloweenCoins))
             {
-                int currentCoins = getCount(halloweenCoins);
-                setCount(halloweenCoins, currentCoins + COIN_AMOUNT_HIGH);
-                increaseDailyCoinCounter(player);
+                setCount(halloweenCoins, getCount(halloweenCoins) + amount);
             }
-            else 
+            else
             {
-                obj_id coins = static_item.createNewItemFunction("item_event_halloween_coin", pInv, COIN_AMOUNT_HIGH);
-                increaseDailyCoinCounter(player);
+                static_item.createNewItemFunction("item_event_halloween_coin", pInv, amount);
             }
+            increaseDailyCoinCounter(player);
             playerLaugh(player);
-            sendSystemMessage(player, TEN_COINS);
-        }
-        if (quality == 1)
-        {
-            if (isIdValid(halloweenCoins))
-            {
-                int currentCoins = getCount(halloweenCoins);
-                setCount(halloweenCoins, currentCoins + COIN_AMOUNT_LOW);
-                increaseDailyCoinCounter(player);
-            }
-            else 
-            {
-                obj_id coins = static_item.createNewItemFunction("item_event_halloween_coin", pInv, COIN_AMOUNT_LOW);
-                increaseDailyCoinCounter(player);
-            }
-            playerLaugh(player);
-            sendSystemMessage(player, FIVE_COINS);
+            sendSystemMessage(player, message);
         }
         if (!hasObjVar(player, event_perk.COUNTER_RESTARTTIME))
         {

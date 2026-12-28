@@ -330,14 +330,14 @@ public class trick_device extends script.base_script
             if (scariestChance == trick)
             {
                 chat.chat(target, player, chat.CHAT_SCREAM, new string_id(HALLOWEEN, "super_scared_" + scareDialogue), chat.ChatFlag_targetOnly);
-                event_perk.giveTreat(player, 2);
+                event_perk.giveProjectorTreat(player, 2);
                 doAnimationAction(target, "cover_eyes");
             }
             else if (scareChance < 51)
             {
                 doAnimationAction(target, "scared");
                 chat.chat(target, player, chat.CHAT_STUTTER, new string_id(HALLOWEEN, "scared_" + scareDialogue), chat.ChatFlag_targetOnly);
-                event_perk.giveTreat(player, 1);
+                event_perk.giveProjectorTreat(player, 1);
             }
             else
             {
