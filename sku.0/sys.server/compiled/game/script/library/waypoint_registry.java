@@ -426,6 +426,11 @@ public class waypoint_registry extends script.base_script
         }
         if (!COPY.equals(action) && !TRAVEL.equals(action) && !manage)
             return;
+        if (TRAVEL.equals(action) && !waypoint_travel.canDepart(player, getWorldLocation(player)))
+        {
+            sendSystemMessageTestingOnly(player, waypoint_travel.TRAVEL_UNAVAILABLE);
+            return;
+        }
         dictionary request = new dictionary();
         request.put("actor", player);
         request.put("registry", id);

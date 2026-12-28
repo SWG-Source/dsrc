@@ -285,15 +285,22 @@ public class waypoint_travel extends script.base_script
         return best;
     }
 
-    // Run on the player immediately before travel, never on the registry master.
+    static final String TRAVEL_UNAVAILABLE = "You cannot use this travel point right now.";
+
+    // Check on the player both when choosing travel and when the master replies.
+    static boolean canDepart(obj_id player, location origin) throws InterruptedException
+    {
+        return allowed(origin) && !combat.isInCombat(player) && !isDead(player) &&
+                !isIncapacitated(player) && !isIdValid(getMountId(player)) &&
+                getState(player, STATE_RIDING_MOUNT) <= 0 && !isIdValid(space_transition.getContainingShip(player));
+    }
+
     public static void travelTo(obj_id player, location target) throws InterruptedException
     {
         location origin = getWorldLocation(player);
-        if (!allowed(origin) || !allowed(target) || combat.isInCombat(player) ||
-                isDead(player) || isIncapacitated(player) || isIdValid(getMountId(player)) ||
-                getState(player, STATE_RIDING_MOUNT) > 0 || isIdValid(space_transition.getContainingShip(player)))
+        if (!allowed(target) || !canDepart(player, origin))
         {
-            sendSystemMessageTestingOnly(player, "You cannot use this travel point right now.");
+            sendSystemMessageTestingOnly(player, TRAVEL_UNAVAILABLE);
             return;
         }
         if (travel.isTravelBlocked(player, false))
