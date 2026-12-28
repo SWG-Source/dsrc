@@ -816,10 +816,12 @@ public class gcw_leaderboard extends script.base_script
         boolean guild = params.getBoolean("guild");
         int id = params.getInt("id");
         obj_id leader = guild ? guildGetLeader(id) : cityGetLeader(id);
-        if (!isIdValid(leader) || !leader.equals(player))
+        // A newly founded group can reuse the winning ID before this message arrives.
+        int period = params.getInt("period");
+        if (!isIdValid(leader) || !leader.equals(player) || !canNotifyGroup(guild, id, period))
         {
             return;
         }
-        grantWarAccess(player, params.getBoolean("imperial"), params.getInt("period"));
+        grantWarAccess(player, params.getBoolean("imperial"), period);
     }
 }
