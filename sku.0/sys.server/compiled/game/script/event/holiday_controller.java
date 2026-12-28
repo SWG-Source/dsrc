@@ -172,6 +172,7 @@ public class holiday_controller extends script.base_script
                 {
                     startHolidayEvent(speaker, holiday.ENDGAME_EVENT, endgameRunning, endgame);
                     beginEndgameReplay();
+                    syncEndgameLayout(self, null);
                 }
                 else
                 {
@@ -193,6 +194,7 @@ public class holiday_controller extends script.base_script
                 {
                     startHolidayEventForReals(speaker, holiday.ENDGAME_EVENT, endgameRunning);
                     beginEndgameReplay();
+                    syncEndgameLayout(self, null);
                 }
                 return SCRIPT_OVERRIDE;
             case "endgameStopForReals":
@@ -463,6 +465,17 @@ public class holiday_controller extends script.base_script
         }
         return SCRIPT_CONTINUE;
     }
+    // The planet's event list is transient. A resumed stage can outlive it and a
+    // forwarded start can lag the controller. Reconcile without restarting a replay.
+    public int syncEndgameLayout(obj_id self, dictionary params) throws InterruptedException
+    {
+        boolean settled = holiday.syncEndgameRestartLayout();
+        if ((!settled || holiday.isEndgameEnabled()) && !hasMessageTo(self, "syncEndgameLayout"))
+        {
+            messageTo(self, "syncEndgameLayout", null, 5.0f, false);
+        }
+        return SCRIPT_CONTINUE;
+    }
     public int endgameServerStart(obj_id self, dictionary params) throws InterruptedException
     {
         String endgameString = getCurrentUniverseWideEvents();
@@ -488,6 +501,6 @@ public class holiday_controller extends script.base_script
             }
             beginEndgameReplay();
         }
-        return SCRIPT_CONTINUE;
+        return syncEndgameLayout(self, null);
     }
 }

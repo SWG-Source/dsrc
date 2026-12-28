@@ -2331,6 +2331,27 @@ public class holiday extends script.base_script
         return isEndgameActive() && getEndgameStage() == ENDGAME_STAGE_RESTART;
     }
 
+    // A derived load key for uncached server buildouts. It has no switch, independent
+    // stage or client cache. Only the existing replay and restart stage can request it.
+    private static final String ENDGAME_RESTART_LAYOUT = "eow_restart_layout";
+
+    // Return true only when the observed list already matches. A forwarded request
+    // can succeed before the authority has published the updated list.
+    public static boolean syncEndgameRestartLayout()
+    {
+        boolean wanted = isEndgameRestartStage();
+        boolean loaded = isUniverseEventRunning(ENDGAME_RESTART_LAYOUT);
+        if (wanted && !loaded)
+        {
+            startUniverseWideEvent(ENDGAME_RESTART_LAYOUT);
+        }
+        else if (!wanted && loaded)
+        {
+            stopUniverseWideEvent(ENDGAME_RESTART_LAYOUT);
+        }
+        return wanted == loaded;
+    }
+
     public static obj_id getEndgameStateObject()
     {
         return getPlanetByName("tatooine");
@@ -2367,12 +2388,16 @@ public class holiday extends script.base_script
             return false;
         }
         setObjVar(state, ENDGAME_STAGE_OBJVAR, ENDGAME_STAGE_RESTART);
+        syncEndgameRestartLayout();
         return true;
     }
 
     // Removes every endgame.* objvar so the next start is a fresh replay.
     public static void clearEndgameState() throws InterruptedException
     {
+        // Also cancel a forwarded start that has not reached our event list yet.
+        // Removing an absent key is a no-op on the authoritative planet.
+        stopUniverseWideEvent(ENDGAME_RESTART_LAYOUT);
         obj_id state = getEndgameStateObject();
         if (isIdValid(state))
         {
