@@ -98,6 +98,12 @@ public class player_guild extends script.base_script
         guild_squad_ui.open(self);
         return SCRIPT_CONTINUE;
     }
+    public int refreshGuildSquadSettings(obj_id self, dictionary params) throws InterruptedException
+    {
+        if (params != null && params.getInt("squadGuildId") == getGuildId(self))
+            guild_squad_ui.refreshMembership(self, params);
+        return SCRIPT_CONTINUE;
+    }
     public int refreshGuildSquadAccess(obj_id self, dictionary params) throws InterruptedException
     {
         guild_squad_ui.refreshAccess(self, params);

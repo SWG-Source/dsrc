@@ -219,18 +219,23 @@ public class guild_squad_pvp extends script.base_script
             ++state[REVISION];
             if (!setObjVar(master, ROOT + "." + guildId, state))
                 return INVALID;
-            if (action == ENABLE || action == DISABLE)
+            // Tracking and reset writes also invalidate other members' open pages.
+            // Only a pairing toggle changes combat eligibility.
+            boolean toggle = action == ENABLE || action == DISABLE;
+            obj_id[] members = guildGetMemberIdsWithPermissions(guildId, guild.GUILD_PERMISSION_MEMBER);
+            if (members != null)
             {
-                // Ship eligibility needs the committed mask even if the notification beats replication.
-                obj_id[] members = guildGetMemberIdsWithPermissions(guildId, guild.GUILD_PERMISSION_MEMBER);
-                if (members != null)
-                {
-                    dictionary change = new dictionary();
-                    change.put("squadGuildId", guildId);
-                    change.put("squadRevision", state[REVISION]);
+                dictionary change = new dictionary();
+                change.put("squadGuildId", guildId);
+                change.put("squadRevision", state[REVISION]);
+                if (toggle)
                     change.put("squadPairs", state[ENABLED]);
-                    for (obj_id member : members)
+                for (obj_id member : members)
+                {
+                    if (toggle)
                         messageTo(member, "refreshSpaceGuildPvp", change, 1, false);
+                    else if (member != player) // The editor receives the snapshot below.
+                        messageTo(member, "refreshGuildSquadSettings", change, 1, false);
                 }
             }
         }
