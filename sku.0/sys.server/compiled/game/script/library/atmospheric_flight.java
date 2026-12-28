@@ -409,6 +409,52 @@ public class atmospheric_flight extends script.base_script
         return isGroundShipOpponent(target, ship);
     }
 
+    public static boolean canGroundMissileHitPlayer(obj_id ship, obj_id pilot, obj_id target) throws InterruptedException
+    {
+        // The native shot checks range from its fixed blast point. Ship gun range
+        // and speed requirements do not apply to a missile already in flight.
+        return isPvpEnabled() && isIdValid(ship) && exists(ship) && isAtmosphericShip(ship) &&
+                space_utils.isPlayerControlledShip(ship) && isIdValid(pilot) && getPilotId(ship) == pilot &&
+                isIdValid(target) && exists(target) && pilot != target && isPlayer(target) &&
+                !isDead(target) && !isIncapacitated(target) && !isInvulnerable(target) &&
+                battlefield.getBattlefield(target) == null && isGroundShipOpponent(target, ship);
+    }
+
+    public static float getGroundMissileLaunchDamage(obj_id ship, int weaponIndex, int missileType) throws InterruptedException
+    {
+        if ((missileType != 12 && missileType != 13) || weaponIndex < 0 ||
+                weaponIndex > ship_chassis_slot_type.SCST_weapon_last - ship_chassis_slot_type.SCST_weapon_0)
+        {
+            return 0.0f;
+        }
+        int slot = ship_chassis_slot_type.SCST_weapon_0 + weaponIndex;
+        if (!isShipSlotInstalled(ship, slot) || getShipWeaponAmmoType(ship, slot) != missileType)
+        {
+            return 0.0f;
+        }
+        // Roll once at launch using the fired weapon and its active overload.
+        float efficiency = getShipComponentEfficiencyGeneral(ship, slot);
+        float minimum = getShipWeaponDamageMinimum(ship, slot) * efficiency;
+        float maximum = getShipWeaponDamageMaximum(ship, slot) * efficiency;
+        if (!(maximum > 0.0f && minimum >= 0.0f && minimum <= maximum))
+        {
+            return 0.0f;
+        }
+        float modifier = getEnhancedSkillStatisticModifierUncapped(ship, "ship_weapon_damage") / 100.0f;
+        return rand(minimum, maximum) * (1.0f + modifier);
+    }
+
+    public static int getGroundMissileImpactDamage(float distance, float launchDamage, float vsArmor)
+    {
+        if (!(distance >= 0.0f && distance < 32.0f && launchDamage > 0.0f && vsArmor > 0.0f))
+        {
+            return 0;
+        }
+        // The existing ship PvP reduction applies once. Only guns get the gun bonus.
+        float damage = launchDamage * vsArmor * 0.5f * ((32.0f - distance) / 32.0f);
+        return Float.isFinite(damage) ? Math.round(damage) : 0;
+    }
+
     public static int getShipGunDamageAgainstGroundPlayer(obj_id ship, int weaponIndex) throws InterruptedException
     {
         int weaponSlot = weaponIndex + ship_chassis_slot_type.SCST_weapon_0;

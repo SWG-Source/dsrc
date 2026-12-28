@@ -5011,10 +5011,44 @@ public class base_player extends script.base_script
         }
         return SCRIPT_CONTINUE;
     }
+    // Synchronous server queries from ProjectileManager. Leave outputs at zero on rejection.
+    public int checkGroundMissileEnemy(obj_id self, obj_id ship, obj_id pilot, obj_id target, modifiable_int eligible) throws InterruptedException
+    {
+        eligible.set(atmospheric_flight.canGroundMissileHitPlayer(ship, pilot, target) ? 1 : 0);
+        return SCRIPT_CONTINUE;
+    }
+
+    public int captureGroundMissileDamage(obj_id self, obj_id ship, int weaponIndex, int missileType, modifiable_float damage) throws InterruptedException
+    {
+        damage.set(atmospheric_flight.getGroundMissileLaunchDamage(ship, weaponIndex, missileType));
+        return SCRIPT_CONTINUE;
+    }
+
     public int OnShipWasHit(obj_id self, obj_id attackingShip, int weaponIndex, boolean isMissile, int missileType, int targetedComponent, boolean fromPlayerAutoTurret, float hitLocationX_o, float hitLocationY_o, float hitLocationZ_o) throws InterruptedException
     {
         if (isMissile)
         {
+            if ((missileType == 12 || missileType == 13) && !fromPlayerAutoTurret &&
+                    targetedComponent == ship_chassis_slot_type.SCST_num_types && isIdValid(attackingShip) && exists(attackingShip))
+            {
+                // Dedicated spacebombs carry distance, launch damage and Vs. Armor in
+                // the three unused missile collision fields. Never run the gun path.
+                int damage = atmospheric_flight.getGroundMissileImpactDamage(hitLocationX_o, hitLocationY_o, hitLocationZ_o);
+                obj_id pilot = getPilotId(attackingShip);
+                if (damage > 0 && atmospheric_flight.canGroundMissileHitPlayer(attackingShip, pilot, self))
+                {
+                    hit_result hit = atmospheric_flight.getGroundPlayerGunHit(self, damage);
+                    if (hit.damage > 0 && doDamage(attackingShip, self, hit))
+                    {
+                        if (atmospheric_flight.isBountyOpponent(self, atmospheric_flight.getPvpOwner(attackingShip)))
+                        {
+                            pvpAttackPerformed(attackingShip, self);
+                        }
+                        startCombat(pilot, self);
+                        startCombat(self, pilot);
+                    }
+                }
+            }
             return SCRIPT_CONTINUE;
         }
         obj_id shooter = atmospheric_flight.getAirToGroundShooter(attackingShip, weaponIndex, fromPlayerAutoTurret);
