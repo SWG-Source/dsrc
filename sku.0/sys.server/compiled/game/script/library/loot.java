@@ -171,6 +171,9 @@ public class loot extends script.base_script
             case "ep3_slaver_blackscale_enforcer":
                 return "kashyyyk_rryatt_trail".equals(getCurrentSceneName())
                         && rollScavengerPart(target, inv, "scavengerHuntBlackscaleChance", "eow_scavenger_collection_blackscale");
+            case "jabba_thug":
+                return "tatooine".equals(getCurrentSceneName())
+                        && rollScavengerPart(target, inv, "scavengerHuntTransponderChance", "eow_scavenger_collection_hutt_transponder");
             default:
                 return false;
         }
