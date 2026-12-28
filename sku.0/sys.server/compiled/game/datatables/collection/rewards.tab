@@ -555,3 +555,20 @@ wod_ns_fish_col			bdg_wod_ns_fishing
 wod_ns_herb_col					item_wod_herb_reward_jar												A seed jar NS
 eow_scavenger_hunt					eow_scavenger_collection_bag												A bag of scavenged parts.
 wod_herb_col					item_wod_smc_herb_reward_jar												A seed jar SMC
+fish_record_type_blackfish			bdg_fish_record_type_blackfish														Badge
+fish_record_type_blowfish			bdg_fish_record_type_blowfish														Badge
+fish_record_type_bluefish			bdg_fish_record_type_bluefish														Badge
+fish_record_type_faa			bdg_fish_record_type_faa														Badge
+fish_record_type_laa			bdg_fish_record_type_laa														Badge
+fish_record_type_ray			bdg_fish_record_type_ray														Badge
+fish_record_type_striped			bdg_fish_record_type_striped														Badge
+fish_record_planet_corellia			bdg_fish_record_planet_corellia														Badge
+fish_record_planet_dantooine			bdg_fish_record_planet_dantooine														Badge
+fish_record_planet_dathomir			bdg_fish_record_planet_dathomir														Badge
+fish_record_planet_endor			bdg_fish_record_planet_endor														Badge
+fish_record_planet_lok			bdg_fish_record_planet_lok														Badge
+fish_record_planet_naboo			bdg_fish_record_planet_naboo														Badge
+fish_record_planet_rori			bdg_fish_record_planet_rori														Badge
+fish_record_planet_talus			bdg_fish_record_planet_talus														Badge
+fish_record_planet_tatooine			bdg_fish_record_planet_tatooine														Badge
+fish_record_planet_yavin4			bdg_fish_record_planet_yavin4														Badge

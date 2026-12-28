@@ -1397,9 +1397,62 @@ public class minigame extends script.base_script
             modifyCollectionSlotValue(target, "fishing_total_by_type_" + pair, 1);
             modifyCollectionSlotValue(target, "fishing_total_by_planet_" + pair, 1);
             fishing_records.submit(target, fish, pair);
+            if (isGiganticFish(pair, fishing.getFishLength(fish)))
+            {
+                creditGiganticFish(target, pair);
+            }
         }
         return fish;
     }
+
+    // GU18.5 uses the stored length in metres, independent of record ownership.
+    // Both callers restrict the pair to the 70 ordinary species and planet combinations.
+    public static boolean isGiganticFish(String pair, float length)
+    {
+        int separator = pair == null ? -1 : pair.indexOf('_');
+        if (separator <= 0 || !Float.isFinite(length))
+        {
+            return false;
+        }
+        switch (pair.substring(0, separator))
+        {
+            case "blackfish": return length >= 1.08f;
+            case "blowfish": return length >= 0.36f;
+            case "bluefish": return length >= 0.72f;
+            case "faa": return length >= 0.72f;
+            case "laa": return length >= 0.98f;
+            case "ray": return length >= 0.85f;
+            case "striped": return length >= 0.95f;
+            default: return false;
+        }
+    }
+
+    private static void creditGiganticFish(obj_id player, String pair) throws InterruptedException
+    {
+        // Completing these slots triggers the normal collection rewards and server firsts.
+        String byType = "fish_record_type_" + pair;
+        String byPlanet = "fish_record_planet_" + pair;
+        if (!hasCompletedCollectionSlot(player, byType))
+        {
+            modifyCollectionSlotValue(player, byType, 1);
+        }
+        if (!hasCompletedCollectionSlot(player, byPlanet))
+        {
+            modifyCollectionSlotValue(player, byPlanet, 1);
+        }
+        badge.grantBadge(player, "bdg_fishing_record_fish_" + pair);
+
+        // Repeat catches still count toward the lifetime total.
+        if (modifyCollectionSlotValue(player, "fish_record_total", 1))
+        {
+            long total = getCollectionSlotValue(player, "fish_record_total");
+            if (total == 1 || (total >= 5 && total <= 100 && total % 5 == 0))
+            {
+                badge.grantBadge(player, "bdg_fishing_record_accumulation_" + total);
+            }
+        }
+    }
+
     public static dictionary getFishData(obj_id target, location castLoc) throws InterruptedException
     {
         if (!isIdValid(target))

@@ -114,6 +114,15 @@ public class fish extends script.base_script
                 {
                     return SCRIPT_CONTINUE;
                 }
+                if (minigame.isGiganticFish(type, length) && fishing.isElusiveFishTypeEligible(self))
+                {
+                    names[line] = "length_genetics";
+                    attribs[line++] = "Gigantic";
+                    if (line >= names.length)
+                    {
+                        return SCRIPT_CONTINUE;
+                    }
+                }
             }
             location loc = getLocationObjVar(self, minigame.VAR_FISH_LOCATION);
             if (loc != null)
