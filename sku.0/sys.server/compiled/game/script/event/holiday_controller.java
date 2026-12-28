@@ -10,6 +10,14 @@ public class holiday_controller extends script.base_script
     public holiday_controller()
     {
     }
+    private static final String ENDGAME_START_GENERATION = "endgameStartGeneration";
+
+    private void scheduleEndgameStart(obj_id self, float delay) throws InterruptedException
+    {
+        dictionary params = new dictionary();
+        params.put(ENDGAME_START_GENERATION, utils.getIntScriptVar(self, ENDGAME_START_GENERATION));
+        messageTo(self, "endgameServerStart", params, delay, false);
+    }
     public int OnInitialize(obj_id self) throws InterruptedException
     {
         CustomerServiceLog("holidayEvent", "holiday_controller.OnInitialize planet initialized, holiday controller called.");
@@ -17,7 +25,7 @@ public class holiday_controller extends script.base_script
         messageTo(self, "lifedayServerStart", null, 610.0f, false);
         messageTo(self, "lovedayServerStart", null, 615.0f, false);
         messageTo(self, "empiredayServerStart", null, holiday.EMPIRE_DAY_EVENT_START_DELAY, false);
-        messageTo(self, "endgameServerStart", null, holiday.ENDGAME_EVENT_START_DELAY, false);
+        scheduleEndgameStart(self, holiday.ENDGAME_EVENT_START_DELAY);
         return SCRIPT_CONTINUE;
     }
     public int OnAttach(obj_id self) throws InterruptedException
@@ -26,7 +34,7 @@ public class holiday_controller extends script.base_script
         messageTo(self, "lifedayServerStart", null, 730.0f, false);
         messageTo(self, "lovedayServerStart", null, 735.0f, false);
         messageTo(self, "empiredayServerStart", null, (holiday.EMPIRE_DAY_EVENT_START_DELAY + 100), false);
-        messageTo(self, "endgameServerStart", null, (holiday.ENDGAME_EVENT_START_DELAY + 100), false);
+        scheduleEndgameStart(self, holiday.ENDGAME_EVENT_START_DELAY + 100);
         return SCRIPT_CONTINUE;
     }
     public int OnGetAttributes(obj_id self, obj_id player, String[] names, String[] attribs) throws InterruptedException
@@ -182,7 +190,7 @@ public class holiday_controller extends script.base_script
             case "endgameStop":
                 if (!holiday.isEndgameEnabled())
                 {
-                    stopEndgameEvent(speaker);
+                    stopEndgameEvent(self, speaker);
                 }
                 else
                 {
@@ -198,7 +206,7 @@ public class holiday_controller extends script.base_script
                 }
                 return SCRIPT_OVERRIDE;
             case "endgameStopForReals":
-                stopEndgameEvent(speaker);
+                stopEndgameEvent(self, speaker);
                 return SCRIPT_OVERRIDE;
             case "endgameRestartStage":
                 startEndgameRestartStage(speaker);
@@ -307,8 +315,13 @@ public class holiday_controller extends script.base_script
         return true;
     }
     // Stopping the endgame holiday also clears its stage, so a replay starts again at the score freeze.
-    private void stopEndgameEvent(obj_id speaker) throws InterruptedException
+    private void stopEndgameEvent(obj_id self, obj_id speaker) throws InterruptedException
     {
+        // An owner stop supersedes startup callbacks already queued by initialize or attach.
+        if (isIdValid(speaker))
+        {
+            utils.setScriptVar(self, ENDGAME_START_GENERATION, utils.getIntScriptVar(self, ENDGAME_START_GENERATION) + 1);
+        }
         holiday.clearEndgameState();
         if (!stopHolidayUniverseEvent(speaker, holiday.ENDGAME_EVENT))
         {
@@ -482,13 +495,17 @@ public class holiday_controller extends script.base_script
     }
     public int endgameServerStart(obj_id self, dictionary params) throws InterruptedException
     {
+        if (params != null && params.getInt(ENDGAME_START_GENERATION) != utils.getIntScriptVar(self, ENDGAME_START_GENERATION))
+        {
+            return SCRIPT_CONTINUE;
+        }
         String endgameString = getCurrentUniverseWideEvents();
         boolean running = holiday.isUniverseEventRunning(holiday.ENDGAME_EVENT);
         CustomerServiceLog("holidayEvent", "holiday_controller.endgameServerStart endgameString: " + endgameString + " endgameRunning: " + getConfigSetting("GameServer", "endgame"));
         if (!holiday.isEndgameEnabled())
         {
             // Absent or false: endgame content stays inactive, and a previously started replay is stopped.
-            stopEndgameEvent(null);
+            stopEndgameEvent(self, null);
         }
         else
         {
