@@ -3,7 +3,7 @@
 
 @class ship_object_template 1
 
-shipType = "imperial_lancer"
+shipType = "eow_imperial_lancer"
 
 @class tangible_object_template 0
 
