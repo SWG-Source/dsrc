@@ -14,6 +14,11 @@ public class city_convo extends script.base_script
     public static final String npcTable = "datatables/poi/city/convo_npc.iff";
     public int OnInitialize(obj_id self) throws InterruptedException
     {
+        if (hasObjVar(self, "theedScientistPartners"))
+        {
+            populateTheedPair(self);
+            return SCRIPT_CONTINUE;
+        }
         beginSpawning(self);
         messageTo(self, "handleChatting", null, 10, false);
         messageTo(self, "checkForScripts", null, 10, false);
@@ -41,7 +46,73 @@ public class city_convo extends script.base_script
     }
     public int handleGuyKilled(obj_id self, dictionary params) throws InterruptedException
     {
+        if (hasObjVar(self, "theedScientistPartners"))
+        {
+            obj_id lost = params.getObjId("object");
+            if (lost == getObjIdObjVar(self, "guy1"))
+            {
+                removeObjVar(self, "guy1");
+            }
+            else if (lost == getObjIdObjVar(self, "guy2"))
+            {
+                removeObjVar(self, "guy2");
+            }
+            else
+            {
+                return SCRIPT_CONTINUE;
+            }
+            populateTheedPair(self);
+            return SCRIPT_CONTINUE;
+        }
         spawnGuy(self, getStringObjVar(self, "name"));
+        return SCRIPT_CONTINUE;
+    }
+    private void populateTheedPair(obj_id self) throws InterruptedException
+    {
+        obj_id scientist = getObjIdObjVar(self, "guy1");
+        obj_id partner = getObjIdObjVar(self, "guy2");
+        if (!isIdValid(scientist) || !exists(scientist))
+        {
+            scientist = create.themeParkObject("scientist", 0.0f, 0.0f, "handleGuyKilled", 0);
+            if (!isIdValid(scientist))
+            {
+                return;
+            }
+            setObjVar(self, "guy1", scientist);
+            setCreatureStatic(scientist, true);
+        }
+        if (!isIdValid(partner) || !exists(partner))
+        {
+            String[] cast = getStringArrayObjVar(self, "theedScientistPartners");
+            // One choice per spawn, with the civilian weights from Naboo's ambient roster.
+            String role = cast[rand(0, cast.length - 1)];
+            partner = create.themeParkObject(role, 0.84f, -0.71f, "handleGuyKilled", 0);
+            if (!isIdValid(partner))
+            {
+                return;
+            }
+            setObjVar(self, "guy2", partner);
+            setCreatureStatic(partner, true);
+        }
+        faceTo(scientist, partner);
+        faceTo(partner, scientist);
+        setAnimationMood(scientist, "conversation");
+        setAnimationMood(partner, "conversation");
+    }
+    public int OnDestroy(obj_id self) throws InterruptedException
+    {
+        if (hasObjVar(self, "theedScientistPartners"))
+        {
+            for (String key : new String[]{"guy1", "guy2"})
+            {
+                obj_id actor = getObjIdObjVar(self, key);
+                removeObjVar(self, key);
+                if (isIdValid(actor) && exists(actor))
+                {
+                    destroyObject(actor);
+                }
+            }
+        }
         return SCRIPT_CONTINUE;
     }
     public void spawnGuy(obj_id baseObject, String name) throws InterruptedException
