@@ -236,6 +236,11 @@ public class fishing_records extends script.base_script
     // Use the guild roster because the holders need not be online on this server.
     public static void refreshTravel(obj_id master) throws InterruptedException
     {
+        refreshTravel(master, 0);
+    }
+
+    public static void refreshTravel(obj_id master, int weeklyEnd) throws InterruptedException
+    {
         utils.removeScriptVar(master, TRAVEL_SNAPSHOT);
         int now = getCalendarTime();
         dictionary entries = records(master);
@@ -250,6 +255,11 @@ public class fishing_records extends script.base_script
             }
         }
         // Each ELUSIVE list appearance is a permanent point while its angler keeps logging in.
+        // Queued updates can arrive late. Use the latest elapsed Thursday for ELUSIVE
+        // eligibility, but keep restart and manual samples relative to the current time.
+        int end = fishing_leaderboard.lastBoundary(now);
+        if (weeklyEnd > 0 && weeklyEnd <= end)
+            cutoff = end - 90 * 86400;
         int appearances = getIntObjVar(master, fishing.OBJVAR_ELUSIVE_FISH_LEADERBOARD_COUNT_TOTAL);
         for (int i = 0; i < appearances; ++i)
         {
@@ -314,7 +324,7 @@ public class fishing_records extends script.base_script
                 !setObjVar(master, "fishing.travel.guild", guilds))
             return;
         dictionary snapshot = new dictionary();
-        snapshot.put("end", fishing_leaderboard.lastBoundary(now));
+        snapshot.put("end", end);
         snapshot.put("count", total);
         utils.setScriptVar(master, TRAVEL_SNAPSHOT, snapshot);
     }

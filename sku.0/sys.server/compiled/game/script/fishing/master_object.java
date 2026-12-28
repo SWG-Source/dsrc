@@ -129,17 +129,28 @@ public class master_object extends script.base_script {
     public int refreshFishingTravel(obj_id self, dictionary params) throws InterruptedException {
         if (!self.isAuthoritative())
             return SCRIPT_CONTINUE;
+        int weeklyEnd = params != null && params.containsKey("weeklyEnd") ? params.getInt("weeklyEnd") : 0;
+        // A startup scan can span the boundary before its next timer is set.
+        if (weeklyEnd <= 0)
+            weeklyEnd = fishing_leaderboard.lastBoundary(getCalendarTime()) + fishing_leaderboard.WEEK;
         // The two roster services can register after this controller.
         if (isIdValid(getMasterGuildObject()) && isIdValid(getMasterCityObject()))
-            fishing_records.refreshTravel(self);
+            fishing_records.refreshTravel(self, weeklyEnd);
         int now = getCalendarTime();
         int end = fishing_leaderboard.lastBoundary(now);
         dictionary ready = utils.getDictionaryScriptVar(self, fishing_records.TRAVEL_SNAPSHOT);
-        int next = end + fishing_leaderboard.WEEK - now;
-        if (ready == null || ready.getInt("end") != end)
+        int nextEnd = end + fishing_leaderboard.WEEK;
+        int next = nextEnd - now;
+        if (ready == null || ready.getInt("end") != end) {
             next = Math.min(next, 10);
-        if (!hasMessageTo(self, "refreshFishingTravel"))
-            messageTo(self, "refreshFishingTravel", null, next, false);
+            // A failed weekly sample still belongs to the same Thursday on retry.
+            nextEnd = weeklyEnd;
+        }
+        if (!hasMessageTo(self, "refreshFishingTravel")) {
+            dictionary timer = new dictionary();
+            timer.put("weeklyEnd", nextEnd);
+            messageTo(self, "refreshFishingTravel", timer, next, false);
+        }
         return SCRIPT_CONTINUE;
     }
 
