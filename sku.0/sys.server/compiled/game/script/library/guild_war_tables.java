@@ -13,6 +13,7 @@ public final class guild_war_tables extends script.base_script
 {
     private static final String NATIVE = "guildWarsEnded.";
     private static final String ADDED = "guildWarStatus.";
+    private static final String RECENT_PAIR = "guildWarRecentPair.";
     private static final String SERIAL = ADDED + "revision";
     private static final int LIMIT = 100; // Same history depth as GuildInterface.
     private static final String[] ACTIVE = {"Name - Guild A", "Abbrev - Guild A", "Kill Count - Guild A",
@@ -48,7 +49,7 @@ public final class guild_war_tables extends script.base_script
                 getCalendarTimeStringLocal_YYYYMMDDHHMMSS(getCalendarTime()), reason};
     }
 
-    public static void remember(obj_id master, String[] row, int previously) throws InterruptedException
+    public static void remember(obj_id master, int a, int b, String[] row, int previously) throws InterruptedException
     {
         // The native code stores only wars with kills and omits guilds deleted during disband.
         // If it supplied a timestamp, use that exact value to match its row, even at a second boundary.
@@ -66,6 +67,25 @@ public final class guild_war_tables extends script.base_script
         int next = revision(master) + 1;
         if (next <= 0 || !setObjVar(master, ADDED + (next % LIMIT), row) || !setObjVar(master, SERIAL, next))
             LOG("guildWar", "Could not persist a war status for " + row[0] + " and " + row[3]);
+        else
+            utils.setLocalVar(master, RECENT_PAIR + (next % LIMIT), new int[]{next, Math.min(a, b), Math.max(a, b)});
+    }
+
+    // The history counter advances for every guild. Keep an open decision valid
+    // across other wars, but reject rematches and gaps after a restart or wrap.
+    public static boolean sameWar(obj_id master, int a, int b, int shown) throws InterruptedException
+    {
+        int latest = revision(master);
+        if (shown < 0 || shown > latest || latest - shown > LIMIT)
+            return false;
+        for (int n = latest; n > shown; --n)
+        {
+            int[] pair = utils.getIntArrayLocalVar(master, RECENT_PAIR + (n % LIMIT));
+            if (pair == null || pair.length != 3 || pair[0] != n ||
+                    (pair[1] == Math.min(a, b) && pair[2] == Math.max(a, b)))
+                return false;
+        }
+        return true;
     }
 
     private static List<String[]> rows(dictionary original, int size)

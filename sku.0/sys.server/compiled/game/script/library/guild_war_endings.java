@@ -129,7 +129,7 @@ public final class guild_war_endings extends script.base_script
             return;
         }
         if (!mutual || !(params.get("revision") instanceof Integer) ||
-                params.getInt("revision") != guild_war_tables.revision(self))
+                !guild_war_tables.sameWar(self, id, enemy, params.getInt("revision")))
             return;
         int[] pending = offer(self, id, enemy);
         if (action == OFFER && pending == null)
@@ -165,7 +165,7 @@ public final class guild_war_endings extends script.base_script
         // One removal ends mutual hostility. The native enemy cache is rebuilt on the next update.
         // Removing the reverse edge in the same frame duplicates history and can restore old counts.
         guildRemoveEnemy(a, b);
-        guild_war_tables.remember(self, row, index);
+        guild_war_tables.remember(self, a, b, row, index);
         if (notice != null)
             notifyGuilds(a, b, notice);
         removeObjVar(self, key(OFFERS, a, b));
@@ -206,7 +206,7 @@ public final class guild_war_endings extends script.base_script
         {
             if (!active(id, enemy) || hasObjVar(master, key(CLOSING, id, enemy)))
                 continue;
-            guild_war_tables.remember(master, guild_war_tables.snapshot(id, enemy, guildGetName(id) + " disbanded"),
+            guild_war_tables.remember(master, id, enemy, guild_war_tables.snapshot(id, enemy, guildGetName(id) + " disbanded"),
                     guild_war_tables.nativeIndex(master));
             notifyGuilds(id, enemy, guildGetName(id) + " disbanded, ending its war with " + guildGetName(enemy) + ".");
             removeObjVar(master, key(OFFERS, id, enemy));
