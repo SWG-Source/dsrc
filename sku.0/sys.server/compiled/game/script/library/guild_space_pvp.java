@@ -1,5 +1,6 @@
 package script.library;
 
+import script.dictionary;
 import script.obj_id;
 
 /** Character state shared by the mixed and ship PvP checks. */
@@ -12,6 +13,11 @@ public final class guild_space_pvp extends script.base_script
 
     public static void refresh(obj_id player) throws InterruptedException
     {
+        refresh(player, null);
+    }
+
+    public static void refresh(obj_id player, dictionary change) throws InterruptedException
+    {
         if (!isIdValid(player) || !player.isAuthoritative() || !isPlayer(player))
             return;
         int id = getGuildId(player);
@@ -19,9 +25,12 @@ public final class guild_space_pvp extends script.base_script
         if (hasObjVar(player, ID))
             removeObjVar(player, ID);
         if (!guild_squad_pvp.isMember(id, player))
+        {
+            utils.removeScriptVar(player, guild_squad_pvp.PENDING_SPACE_PAIRS);
             return;
+        }
         int squads = guild_squad_pvp.squadMask(id, player);
-        int pairs = guild_squad_pvp.enabledPairs(id);
+        int pairs = guild_squad_pvp.spacePairs(player, id, change);
         if ((hasObjVar(player, WAR_READY) || setObjVar(player, WAR_READY, 0)) &&
             (hasObjVar(player, SQUAD_READY) || setObjVar(player, SQUAD_READY, 0)) &&
             setObjVar(player, ROOT + "warEnabled", guild.isSpaceWarEnabled(id, player) ? 1 : 0) &&

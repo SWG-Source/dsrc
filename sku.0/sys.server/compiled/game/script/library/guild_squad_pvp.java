@@ -97,6 +97,33 @@ public class guild_squad_pvp extends script.base_script
         return state == null ? 0 : state[ENABLED];
     }
 
+    // Retain only the newest master toggle while the member's local guild record catches up.
+    static final String PENDING_SPACE_PAIRS = "guildPendingSpacePairs";
+
+    static int spacePairs(obj_id player, int guildId, dictionary change) throws InterruptedException
+    {
+        obj_id master = getMasterGuildObject();
+        int[] state = isIdValid(master) ? read(master, guildId) : null;
+        if (state == null)
+            return 0;
+        dictionary pending = utils.getDictionaryScriptVar(player, PENDING_SPACE_PAIRS);
+        if (pending != null && (pending.getInt("squadGuildId") != guildId ||
+            pending.getInt("squadRevision") <= state[REVISION]))
+        {
+            utils.removeScriptVar(player, PENDING_SPACE_PAIRS);
+            pending = null;
+        }
+        if (change != null && change.getInt("squadGuildId") == guildId &&
+            change.getInt("squadRevision") > (pending == null ? state[REVISION] : pending.getInt("squadRevision")) &&
+            change.get("squadPairs") instanceof Integer && change.getInt("squadPairs") >= 0 &&
+            change.getInt("squadPairs") < (1 << PAIRS))
+        {
+            pending = change;
+            utils.setScriptVar(player, PENDING_SPACE_PAIRS, pending);
+        }
+        return pending == null ? state[ENABLED] : pending.getInt("squadPairs");
+    }
+
     public static boolean hasNewerSettings(int guildId, int revision)
     {
         obj_id master = getMasterGuildObject();
@@ -192,13 +219,14 @@ public class guild_squad_pvp extends script.base_script
                 return INVALID;
             if (action == ENABLE || action == DISABLE)
             {
-                // Allow the replicated master update to reach the member's process first.
+                // Ship eligibility needs the committed mask even if the notification beats replication.
                 obj_id[] members = guildGetMemberIdsWithPermissions(guildId, guild.GUILD_PERMISSION_MEMBER);
                 if (members != null)
                 {
                     dictionary change = new dictionary();
                     change.put("squadGuildId", guildId);
                     change.put("squadRevision", state[REVISION]);
+                    change.put("squadPairs", state[ENABLED]);
                     for (obj_id member : members)
                         messageTo(member, "refreshSpaceGuildPvp", change, 1, false);
                 }

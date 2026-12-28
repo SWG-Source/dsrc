@@ -37,7 +37,7 @@ public class player_guild extends script.base_script
     public static final string_id SID_GUILD_NOTIFY_TOO_SOON = new string_id("spam", "guild_notify_too_soon");
     public int refreshSpaceGuildPvp(obj_id self, dictionary params) throws InterruptedException
     {
-        guild_space_pvp.refresh(self);
+        guild_space_pvp.refresh(self, params);
         // The native guild also sends this callback on membership changes.
         guild_squad_ui.refreshMembership(self, params);
         return SCRIPT_CONTINUE;
