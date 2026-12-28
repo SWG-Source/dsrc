@@ -105,6 +105,11 @@ public class waypoint_travel extends script.base_script
     // Non-persistent messages and script vars force a fresh sample on restart.
     public static void refresh(obj_id self, boolean cityList) throws InterruptedException
     {
+        refresh(self, cityList, null);
+    }
+
+    public static void refresh(obj_id self, boolean cityList, dictionary timer) throws InterruptedException
+    {
         if (!self.isAuthoritative())
             return;
         int now = getCalendarTime();
@@ -123,14 +128,25 @@ public class waypoint_travel extends script.base_script
                 messageTo(source, "requestWaypointTravel", request, 0, false);
             }
         }
+        dictionary retry = null;
         if (needFishing && registry(self, cityList))
         {
             obj_id source = fishing.getMasterFishingObject();
-            if (isIdValid(source) && utils.setScriptVar(self, PENDING, now))
+            // A retry must not invalidate a valid response still in flight.
+            // A fresh refresh, a new provider or a new week starts a new request.
+            int pending = utils.getIntScriptVar(self, PENDING);
+            boolean repeat = timer != null && pending > 0 && timer.getInt("requestId") == pending &&
+                    timer.getInt("end") == end && timer.getObjId("source") == source;
+            if (isIdValid(source) && (repeat || utils.setScriptVar(self, PENDING, now)))
             {
+                int requestId = repeat ? pending : now;
+                retry = new dictionary();
+                retry.put("requestId", requestId);
+                retry.put("end", end);
+                retry.put("source", source);
                 dictionary request = new dictionary();
                 request.put("requester", self);
-                request.put("requestId", now);
+                request.put("requestId", requestId);
                 request.put("cityList", cityList);
                 request.put("end", end);
                 messageTo(source, "requestFishingTravel", request, 0, false);
@@ -139,7 +155,7 @@ public class waypoint_travel extends script.base_script
         if (needGcw || needFishing)
             delay = Math.min(delay, 10);
         if (!hasMessageTo(self, REFRESH))
-            messageTo(self, REFRESH, null, delay, false);
+            messageTo(self, REFRESH, retry, delay, false);
     }
 
     public static void receive(obj_id self, boolean cityList, dictionary result) throws InterruptedException

@@ -43,7 +43,7 @@ public class master_city_object extends script.base_script
     }
     public int refreshWaypointTravel(obj_id self, dictionary params) throws InterruptedException
     {
-        waypoint_travel.refresh(self, true);
+        waypoint_travel.refresh(self, true, params);
         return SCRIPT_CONTINUE;
     }
     public int receiveWaypointTravel(obj_id self, dictionary params) throws InterruptedException

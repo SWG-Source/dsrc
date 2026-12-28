@@ -59,7 +59,7 @@ public class master_guild_object extends script.base_script
     }
     public int refreshWaypointTravel(obj_id self, dictionary params) throws InterruptedException
     {
-        waypoint_travel.refresh(self, false);
+        waypoint_travel.refresh(self, false, params);
         return SCRIPT_CONTINUE;
     }
     public int receiveWaypointTravel(obj_id self, dictionary params) throws InterruptedException
