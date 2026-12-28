@@ -309,6 +309,10 @@ public final class guild_war_tables extends script.base_script
 
     private static Date localTime(SimpleDateFormat format, String text)
     {
+        // libc %Z can give a whole-hour offset (+11, -03). Java's z
+        // pattern expects numeric offsets to include minutes (+1100).
+        if (text.length() == 23 && (text.charAt(20) == '+' || text.charAt(20) == '-'))
+            text += "00";
         ParsePosition position = new ParsePosition(0);
         Date result = format.parse(text, position);
         return position.getIndex() == text.length() ? result : null;
