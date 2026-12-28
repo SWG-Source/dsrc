@@ -12,6 +12,7 @@ public class storyteller extends script.base_script
     }
     public static final String STORYTELLER_DATATABLE = "datatables/item/master_item/storyteller_item.iff";
     public static final String STATIC_ITEM_DATATABLE = "datatables/item/master_item/master_item.iff";
+    private static final String DEFECTIVE_HOLOSHROUD = "eow_scavenger_collection_broken_holoshroud";
     public static final String THEATER_MODE = "theater_mode";
     public static final String EFFECT_TOKEN_NAME = "storytellerEffectName";
     public static final String EFFECT_ACTIVE_OBJVAR = "storytellerPersistedEffectActive";
@@ -107,7 +108,9 @@ public class storyteller extends script.base_script
     }
     public static boolean isAnyStorytellerItem(obj_id token) throws InterruptedException
     {
-        return (dataTableGetInt(STORYTELLER_DATATABLE, getStaticItemName(token), "type") != -1);
+        // The vendor also sells a hunt collectible. Theater cleanup must leave it alone.
+        String name = getStaticItemName(token);
+        return !DEFECTIVE_HOLOSHROUD.equals(name) && dataTableGetInt(STORYTELLER_DATATABLE, name, "type") != -1;
     }
     public static String getEffectName(String st_effect_name) throws InterruptedException
     {
@@ -1379,7 +1382,7 @@ public class storyteller extends script.base_script
                 {
                     String token_reference = row.getString("name");
                     int cost = row.getInt("cost");
-                    if (cost > 0)
+                    if (cost > 0 && (!DEFECTIVE_HOLOSHROUD.equals(token_reference) || holiday.isEndgameActive()))
                     {
                         tokenReferences = utils.addElement(tokenReferences, token_reference);
                     }
@@ -1519,7 +1522,9 @@ public class storyteller extends script.base_script
             return;
         }
         String scriptvar_path = "storytellerVendor." + player;
-        if (!utils.hasScriptVar(storytellerVendor, scriptvar_path + ".pid"))
+        // A refreshed list can have different row numbers after the holiday changes.
+        if (!utils.hasScriptVar(storytellerVendor, scriptvar_path + ".pid")
+                || params.getInt("pageId") != utils.getIntScriptVar(storytellerVendor, scriptvar_path + ".pid"))
         {
             return;
         }
@@ -1649,6 +1654,11 @@ public class storyteller extends script.base_script
     }
     public static void givePurchasedToken(obj_id storytellerVendor, obj_id player, String tokenReference, String tokenName, int cost, int numCharges) throws InterruptedException
     {
+        boolean huntPart = DEFECTIVE_HOLOSHROUD.equals(tokenReference);
+        if (huntPart && (!holiday.isEndgameActive() || cost <= 0 || numCharges != 0))
+        {
+            return;
+        }
         obj_id inv = getObjectInSlot(player, "inventory");
         if (!isIdValid(inv))
         {
@@ -1667,8 +1677,11 @@ public class storyteller extends script.base_script
                 sendSystemMessage(player, faction_perk.SID_INVENTORY_FULL);
                 return;
             }
-            utils.moneyOutMetric(player, "STORYTELLER_TOKENS", cost);
-            money.requestPayment(player, storytellerVendor, cost, "pass_fail", null, true);
+            if (!huntPart)
+            {
+                utils.moneyOutMetric(player, "STORYTELLER_TOKENS", cost);
+                money.requestPayment(player, storytellerVendor, cost, "pass_fail", null, true);
+            }
             CustomerServiceLog("storyteller", "(" + player + ")" + getName(player) + " is attempting to purchase item: " + tokenReference);
             CustomerServiceLog("storyteller", "(" + player + ")" + getName(player) + "'s purchase cost: " + cost);
             obj_id item = static_item.createNewItemFunction(tokenReference, inv);
@@ -1677,6 +1690,16 @@ public class storyteller extends script.base_script
                 LOG("LOG_CHANNEL", "storyteller::storytellerTokenPurchased --  unable to create " + tokenReference + " for " + storytellerVendor);
                 CustomerServiceLog("storyteller", "(" + player + ")" + getName(player) + "'s purchase of " + tokenReference + " has failed!");
                 return;
+            }
+            // Only request payment for the single collectible after successful creation.
+            if (huntPart)
+            {
+                if (!money.requestPayment(player, storytellerVendor, cost, "pass_fail", null, true))
+                {
+                    destroyObject(item);
+                    return;
+                }
+                utils.moneyOutMetric(player, "STORYTELLER_TOKENS", cost);
             }
             if (numCharges > 0)
             {

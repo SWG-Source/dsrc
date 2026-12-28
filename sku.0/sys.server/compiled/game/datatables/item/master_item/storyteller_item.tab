@@ -1759,3 +1759,4 @@ st_pr_eqp_loveday_card_07	object/tangible/storyteller/prop/pr_loveday_card_07.if
 st_pr_eqp_loveday_ewok_fountain	object/tangible/storyteller/prop/pr_loveday_fountain.iff	prop	-1		0	2.0						0	0
 st_pr_eqp_loveday_flowers	object/tangible/storyteller/prop/pr_loveday_flowers.iff	prop	-1		0	2.0						0	0
 st_pr_eqp_loveday_bouquet	object/tangible/storyteller/prop/pr_loveday_bouquet.iff	prop	-1		0	2.0						0	0
+eow_scavenger_collection_broken_holoshroud	none	other	250	1				no_loot	-1			0	0
