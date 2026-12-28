@@ -78,7 +78,7 @@ public class angler extends script.base_script
 
     public int handleFishingLeaderboardWin(obj_id self, dictionary params) throws InterruptedException
     {
-        fishing_leaderboard.creditFirstPlace(self, params);
+        fishing_leaderboard.creditWinner(self, params);
         return SCRIPT_CONTINUE;
     }
 

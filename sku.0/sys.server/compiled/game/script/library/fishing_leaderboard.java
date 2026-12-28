@@ -2,6 +2,8 @@ package script.library;
 
 import script.dictionary;
 import script.obj_id;
+import script.prose_package;
+import script.string_id;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -290,7 +292,6 @@ public class fishing_leaderboard extends script.base_script
         {
             if (isTracking(master))
             {
-                awardFirstPlace(master, end);
                 closePeriod(master, end);
             }
             removeObjVar(master, ROOT + PLAYER);
@@ -303,6 +304,67 @@ public class fishing_leaderboard extends script.base_script
             snapshotEligibility(master);
         }
         return getIntObjVar(master, END) - now;
+    }
+
+    // Use the same ordered board and winning count as the weekly awards. Mail
+    // goes to the winner or group leader, independently of member badge credit.
+    private static void sendWinnerMail(String board, int end, String[] ids, String[] names, float[] scores, int winnerCount) throws InterruptedException
+    {
+        if (winnerCount <= 0 || winnerCount > ids.length || ids.length != names.length || ids.length != scores.length)
+        {
+            return;
+        }
+        double[] metres = new double[winnerCount];
+        for (int i = 0; i < winnerCount; ++i)
+        {
+            metres[i] = scores[i];
+        }
+        String standings = leaderboard_notice.standings(names, metres, winnerCount, true);
+        String periodEnd = leaderboard_notice.periodEnd(end);
+        string_id subject = new string_id("fishing", "mnu_fishing_leaderboard");
+        for (int i = 0; i < winnerCount; ++i)
+        {
+            obj_id recipient = winnerRecipient(board, ids[i], end);
+            if (!isIdValid(recipient))
+            {
+                continue;
+            }
+            prose_package body = new prose_package();
+            body.stringId = new string_id("fishing", "fishing_leaderboard_winner_mail");
+            body.actor.set(names[i]);
+            body.other.set(periodEnd);
+            body.target.set(standings);
+
+            // As for GCW, use a verified current chat name for long offline mail.
+            // The name shown on the closed board is not a delivery address.
+            String firstName = getPlayerName(recipient);
+            if (firstName != null && recipient.equals(getPlayerIdFromFirstName(firstName)))
+            {
+                utils.sendMail(subject, body, firstName, "system");
+            }
+            else
+            {
+                utils.sendMail(subject, body, recipient, "system");
+            }
+        }
+    }
+
+    private static obj_id winnerRecipient(String board, String id, int end) throws InterruptedException
+    {
+        if (PLAYER.equals(board))
+        {
+            return utils.stringToObjId(id);
+        }
+        boolean isGuild = GUILD.equals(board);
+        int group = utils.stringToInt(id);
+        obj_id registry = isGuild ? getMasterGuildObject() : getMasterCityObject();
+        // An overdue board may refer to a group ID that has since been reused.
+        if (group <= 0 || !isIdValid(registry) || !waypoint_registry.eligibleForGcw(registry, group, end)
+                || (!isGuild && cityGetCreationTime(group) >= end - WEEK))
+        {
+            return null;
+        }
+        return isGuild ? guildGetLeader(group) : cityGetLeader(group);
     }
 
     // Keep the final standings of the two previous periods. Names are fixed as they were at the end.
@@ -327,57 +389,73 @@ public class fishing_leaderboard extends script.base_script
                 scores[i] = getScore(master, board, ids[i]);
             }
             savePeriod(master, PREVIOUS + "1." + board, ids, names, scores);
+            int winners = winnerCount(board, scores);
+            awardWinners(master, board, end, ids, scores, winners);
+            sendWinnerMail(board, end, ids, names, scores, winners);
         }
     }
 
-    /**
-     * Credit first place on each board. A winning guild or city credits each member or citizen
-     * who was eligible and caught a non-collection fish that period. Equal top scores all count.
-     * Other places wait for the size of the winners list, which the notes do not give.
-     */
-    private static void awardFirstPlace(obj_id master, int end) throws InterruptedException
+    private static int qualifyingPlaces(String board)
     {
-        for (String board : BOARDS)
+        return PLAYER.equals(board) ? 5 : 3;
+    }
+
+    // Scores are in display order. Extend the last qualifying entry through
+    // every equal score, without counting distinct scores as separate places.
+    static int winnerCount(String board, float[] scores)
+    {
+        int count = Math.min(qualifyingPlaces(board), scores.length);
+        while (count < scores.length && scores[count] == scores[count - 1])
         {
-            String[] ids = getStandings(master, board);
-            if (ids.length == 0)
+            ++count;
+        }
+        return count;
+    }
+
+    private static void awardWinners(obj_id master, String board, int end, String[] ids, float[] scores, int winners) throws InterruptedException
+    {
+        int place = 1;
+        for (int i = 0; i < winners; ++i)
+        {
+            // Ties share the first position occupied by their score, including
+            // first place and any entries extending past the final rank slot.
+            if (i > 0 && scores[i] != scores[i - 1])
+            {
+                place = i + 1;
+            }
+            obj_id[] recipients = PLAYER.equals(board)
+                    ? new obj_id[] {utils.stringToObjId(ids[i])}
+                    : objvar_mangle.getMangledObjIdArrayObjVar(master, ROOT + board + "." + ids[i] + ".credit");
+            if (recipients == null)
             {
                 continue;
             }
-            float top = getScore(master, board, ids[0]);
-            for (String id : ids)
+            dictionary award = new dictionary();
+            award.put("board", board);
+            award.put("end", end);
+            award.put("galaxy", getClusterName());
+            award.put("place", place);
+            for (obj_id recipient : recipients)
             {
-                if (getScore(master, board, id) < top)
+                if (isIdValid(recipient))
                 {
-                    break;
-                }
-                obj_id[] recipients = board.equals(PLAYER)
-                        ? new obj_id[] {utils.stringToObjId(id)}
-                        : objvar_mangle.getMangledObjIdArrayObjVar(master, ROOT + board + "." + id + ".credit");
-                if (recipients == null)
-                {
-                    continue;
-                }
-                dictionary award = new dictionary();
-                award.put("board", board);
-                award.put("end", end);
-                award.put("galaxy", getClusterName());
-                for (obj_id recipient : recipients)
-                {
-                    if (isIdValid(recipient))
-                    {
-                        messageTo(recipient, "handleFishingLeaderboardWin", award, 0, true);
-                    }
+                    messageTo(recipient, "handleFishingLeaderboardWin", award, 0, true);
                 }
             }
         }
     }
 
-    // Runs on the angler. Hobbies counters and badges for a first place on one board.
-    public static void creditFirstPlace(obj_id player, dictionary award) throws InterruptedException
+    // Runs on the angler. Previously queued messages only represented first place.
+    public static void creditWinner(obj_id player, dictionary award) throws InterruptedException
     {
         String board = award.getString("board");
         int end = award.getInt("end");
+        int place = award.containsKey("place") ? award.getInt("place") : 1;
+        if ((!PLAYER.equals(board) && !GUILD.equals(board) && !CITY.equals(board)) ||
+                place < 1 || place > qualifyingPlaces(board))
+        {
+            return;
+        }
         String once = "fishing.lb_award." + board;
         if (!getClusterName().equals(award.getString("galaxy")) || getIntObjVar(player, once) >= end)
         {
@@ -390,8 +468,8 @@ public class fishing_leaderboard extends script.base_script
             return;
         }
         setObjVar(player, once, end);
-        modifyCollectionSlotValue(player, counter + "_rank1", 1);
-        if (!badge.hasBadge(player, badgeName + "_rank1"))
+        modifyCollectionSlotValue(player, counter + "_rank" + place, 1);
+        if (place == 1 && !badge.hasBadge(player, badgeName + "_rank1"))
         {
             badge.grantBadge(player, badgeName + "_rank1");
         }
