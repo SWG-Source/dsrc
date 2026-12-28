@@ -1757,19 +1757,31 @@ public class permanent_structure extends script.base_script
                     obj_id city_mayor = cityGetLeader(city_id);
                     if (!city.hasMayorProtectionFlag(owner, city_id))
                     {
-                        int loginTime = getPlayerLastLoginTime(owner);
-                        if ((curTime - loginTime) > cityGetInactivePackupInactiveTimeSeconds())
+                        final int inactiveSeconds = curTime - getPlayerLastLoginTime(owner);
+                        final int inactiveLimit = cityGetInactivePackupInactiveTimeSeconds();
+                        final boolean pastWarning = inactiveSeconds > (60 * 24 * 60 * 60);
+                        if (inactiveSeconds > inactiveLimit)
                         {
                             if (!player_structure.isCityAbandoned(self))
                             {
                                 player_structure.setCityAbandoned(self);
                                 player_structure.updateCityAbandonedFactoryName(self);
-                                LOG("sissynoid", "City Pack Up System - Structure(" + self + ") Owner(" + owner + ") has been offline for more than 90 Days.  Setting House to be Packed Up!");
-                                CustomerServiceLog("city_house_packup", "City Pack Up System - Structure(" + self + ") Owner(" + owner + ") has been offline for more than 90 Days.  Setting House to be Packed Up!");
+                                LOG("sissynoid", "City Pack Up System - Structure(" + self + ") Owner(" + owner + ") has been offline for more than " + inactiveLimit + " seconds.  Setting House to be Packed Up!");
+                                CustomerServiceLog("city_house_packup", "City Pack Up System - Structure(" + self + ") Owner(" + owner + ") has been offline for more than " + inactiveLimit + " seconds.  Setting House to be Packed Up!");
                                 return SCRIPT_CONTINUE;
                             }
                         }
-                        if ((curTime - loginTime) > (60 * 24 * 60 * 60))
+                        // Clear a saved violation before the warning path can return.
+                        // A previously marked structure still qualifies at the exact cutoff.
+                        else if (inactiveSeconds < inactiveLimit && player_structure.isCityAbandoned(self))
+                        {
+                            player_structure.removeCityAbandoned(self);
+                            if (!pastWarning && hasObjVar(self, "city_packup.inactive_citizen_mail_sent"))
+                            {
+                                removeObjVar(self, "city_packup.inactive_citizen_mail_sent");
+                            }
+                        }
+                        if (pastWarning)
                         {
                             if (!city.isCitizenOfCity(owner, city_id) || hasObjVar(self, "city_packup.inactive_citizen_mail_sent"))
                             {
@@ -1781,14 +1793,6 @@ public class permanent_structure extends script.base_script
                                 LOG("sissynoid", "City Pack Up System - Structure(" + self + ") Owner(" + owner + ") has been offline for more than 60 Days.  Sending Mayor In-Game Mail");
                                 CustomerServiceLog("city_house_packup", "City Pack Up System - Structure(" + self + ") Owner(" + owner + ") has been offline for more than 60 Days.  Sending Mayor In-Game Mail");
                                 return SCRIPT_CONTINUE;
-                            }
-                        }
-                        if (player_structure.isCityAbandoned(self))
-                        {
-                            player_structure.removeCityAbandoned(self);
-                            if (hasObjVar(self, "city_packup.inactive_citizen_mail_sent"))
-                            {
-                                removeObjVar(self, "city_packup.inactive_citizen_mail_sent");
                             }
                         }
                     }
