@@ -8,6 +8,7 @@ import script.library.player_structure;
 import script.library.sui;
 import script.library.utils;
 import script.obj_id;
+import script.library.guild_war_endings;
 import script.prose_package;
 import script.string_id;
 
@@ -499,6 +500,7 @@ public class player_guild extends script.base_script
         }
         if (guild.hasGuildPermission(guildId, self, guild.GUILD_PERMISSION_DISBAND))
         {
+            utils.setScriptVar(self, "guild.disbandGuildId", guildId);
             int pid = sui.msgbox(self, self, guild.STR_GUILD_DISBAND_PROMPT, sui.YES_NO, guild.STR_GUILD_DISBAND_TITLE, sui.MSG_NORMAL, "onGuildDisbandResponse");
             guild.setWindowPid(self, pid);
         }
@@ -1699,15 +1701,22 @@ public class player_guild extends script.base_script
         }
         return SCRIPT_CONTINUE;
     }
+    public int onGuildWarDecision(obj_id self, dictionary params) throws InterruptedException
+    {
+        guild_war_endings.respond(self, params);
+        return SCRIPT_CONTINUE;
+    }
     public int onGuildEnemiesResponse(obj_id self, dictionary params) throws InterruptedException
     {
         obj_id player = params.getObjId("player");
-        if (!guild.hasWindowPid(player))
+        int shownGuild = utils.getIntScriptVar(self, "guild.enemyGuildId");
+        if (!currentGuildPage(self, params, shownGuild))
         {
             return SCRIPT_CONTINUE;
         }
         int[] enemyIds = utils.getIntArrayScriptVar(player, "guildEnemyIds");
         utils.removeScriptVar(player, "guildEnemyIds");
+        utils.removeScriptVar(self, "guild.enemyGuildId");
         if (sui.getIntButtonPressed(params) == sui.BP_OK)
         {
             int guildId = getGuildId(player);
@@ -1716,16 +1725,23 @@ public class player_guild extends script.base_script
                 int row = sui.getListboxSelectedRow(params);
                 if (row == 0)
                 {
+                    utils.setScriptVar(self, "guild.enemyGuildId", guildId);
                     int pid = sui.inputbox(self, player, guild.STR_GUILD_WAR_ENEMY_NAME_PROMPT, sui.OK_CANCEL, guild.STR_GUILD_WAR_ENEMY_NAME_TITLE, sui.INPUT_NORMAL, null, "onGuildWarEnemyNameResponse");
                     guild.setWindowPid(player, pid);
                 }
                 else 
                 {
-                    if (row > 0 && row <= enemyIds.length)
+                    if (enemyIds != null && row > 0 && row <= enemyIds.length)
                     {
                         int enemyId = enemyIds[row - 1];
                         if (guild.hasDeclaredWarAgainst(guildId, enemyId))
                         {
+                            if (guild.hasDeclaredWarAgainst(enemyId, guildId))
+                            {
+                                guild.removeWindowPid(player);
+                                guild_war_endings.choose(player, guildId, enemyId);
+                                return SCRIPT_CONTINUE;
+                            }
                             guild.peace(guildId, player, enemyId);
                         }
                         else 
@@ -1746,10 +1762,12 @@ public class player_guild extends script.base_script
     public int onGuildWarEnemyNameResponse(obj_id self, dictionary params) throws InterruptedException
     {
         obj_id player = params.getObjId("player");
-        if (!guild.hasWindowPid(player))
+        int shownGuild = utils.getIntScriptVar(self, "guild.enemyGuildId");
+        if (!currentGuildPage(self, params, shownGuild))
         {
             return SCRIPT_CONTINUE;
         }
+        utils.removeScriptVar(self, "guild.enemyGuildId");
         if (sui.getIntButtonPressed(params) == sui.BP_OK)
         {
             int guildId = getGuildId(player);
@@ -1776,6 +1794,7 @@ public class player_guild extends script.base_script
         int guildId = getGuildId(player);
         int[] enemyIds = guild.getEnemyIds(guildId);
         utils.setScriptVar(player, "guildEnemyIds", enemyIds);
+        utils.setScriptVar(player, "guild.enemyGuildId", guildId);
         String[] enemies = guild.getEnemyNamesAndAbbrevs(guildId);
         int numEnemies = 0;
         if (enemies != null)
@@ -1976,15 +1995,13 @@ public class player_guild extends script.base_script
     }
     public int onGuildDisbandResponse(obj_id self, dictionary params) throws InterruptedException
     {
-        if (!guild.hasWindowPid(self))
-        {
+        int guildId = utils.getIntScriptVar(self, "guild.disbandGuildId");
+        if (!currentGuildPage(self, params, guildId))
             return SCRIPT_CONTINUE;
-        }
-        obj_id player = params.getObjId("player");
-        int guildId = getGuildId(player);
+        utils.removeScriptVar(self, "guild.disbandGuildId");
         if (sui.getIntButtonPressed(params) == sui.BP_OK)
         {
-            guild.disband(guildId, player);
+            guild.disband(guildId, self);
         }
         guild.removeWindowPid(self);
         return SCRIPT_CONTINUE;

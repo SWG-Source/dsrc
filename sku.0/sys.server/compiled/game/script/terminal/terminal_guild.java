@@ -449,6 +449,7 @@ public class terminal_guild extends script.terminal.base.base_terminal
                 forceCloseSUIPage(pid);
                 guild.removeWindowPid(player);
             }
+            utils.setScriptVar(player, "guild.disbandGuildId", guildId);
             int pid = sui.msgbox(player, player, guild.STR_GUILD_DISBAND_PROMPT, sui.YES_NO, guild.STR_GUILD_DISBAND_TITLE, sui.MSG_NORMAL, "onGuildDisbandResponse");
             guild.setWindowPid(player, pid);
         }

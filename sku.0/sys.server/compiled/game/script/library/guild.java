@@ -447,6 +447,7 @@ public class guild extends script.base_script
     }
     public static void disbandForNotEnoughMembers(int guildId) throws InterruptedException
     {
+        guild_war_endings.beforeDisband(guildId);
         GuildLog(guildId, "disbandForNotEnoughMembers", null, null, "");
         mailToGuild(guildId, GUILD_MAIL_DISBAND_SUBJECT, GUILD_MAIL_DISBAND_NOT_ENOUGH_MEMBERS_TEXT);
         disbandGuild(guildId);
@@ -457,12 +458,15 @@ public class guild extends script.base_script
         {
             sendSystemMessage(actor, SID_GUILD_GENERIC_FAIL_NO_PERMISSION);
         }
-        else 
+        else if (isIdValid(getMasterGuildObject()) && getMasterGuildObject().isAuthoritative())
         {
+            guild_war_endings.beforeDisband(guildId);
             GuildLog(guildId, "disband", actor, null, "");
-            mailToGuild(guildId, GUILD_MAIL_DISBAND_SUBJECT, GUILD_MAIL_DISBAND_TEXT, getName(actor));
+            mailToGuild(guildId, GUILD_MAIL_DISBAND_SUBJECT, GUILD_MAIL_DISBAND_TEXT, resolveMemberName(guildId, actor));
             disbandGuild(guildId);
         }
+        else
+            guild_war_endings.request(actor, guildId, 0, guild_war_endings.DISBAND, 0);
     }
     public static void sponsor(int guildId, obj_id actor, String who) throws InterruptedException
     {
@@ -766,7 +770,7 @@ public class guild extends script.base_script
             else 
             {
                 GuildLog(guildId, "war", actor, null, "Declaring war with " + enemyId + "(" + guildGetName(enemyId) + ")");
-                guildSetEnemy(guildId, enemyId);
+                guild_war_endings.request(actor, guildId, enemyId, guild_war_endings.DECLARE, 0);
             }
         }
     }
@@ -785,7 +789,7 @@ public class guild extends script.base_script
             else 
             {
                 GuildLog(guildId, "war", actor, null, "Declaring peace with " + enemyId + "(" + guildGetName(enemyId) + ")");
-                guildRemoveEnemy(guildId, enemyId);
+                guild_war_endings.request(actor, guildId, enemyId, guild_war_endings.WITHDRAW, 0);
             }
         }
     }
@@ -2194,7 +2198,7 @@ public class guild extends script.base_script
             forceCloseSUIPage(existingPid);
         }
         int newPid = -1;
-        dictionary dict = getMasterGuildWarTableDictionary();
+        dictionary dict = guild_war_tables.active(getMasterGuildWarTableDictionary());
         if (dict != null)
         {
             String[] columnHeader = dict.getStringArray("column");
@@ -2254,7 +2258,7 @@ public class guild extends script.base_script
             forceCloseSUIPage(existingPid);
         }
         int newPid = -1;
-        dictionary dict = getInactiveGuildWarTableDictionary();
+        dictionary dict = guild_war_tables.ended(getInactiveGuildWarTableDictionary());
         if (dict != null)
         {
             String[] columnHeader = dict.getStringArray("column");

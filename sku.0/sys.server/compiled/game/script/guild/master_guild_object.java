@@ -7,6 +7,7 @@ import script.library.guild_recruiting;
 import script.library.objvar_mangle;
 import script.library.utils;
 import script.library.waypoint_registry;
+import script.library.guild_war_endings;
 import script.obj_var_list;
 import script.obj_id;
 
@@ -31,6 +32,25 @@ public class master_guild_object extends script.base_script
         waypoint_registry.prune(self, false);
         return SCRIPT_CONTINUE;
     }
+    public int initializeGuildWars(obj_id self, dictionary params) throws InterruptedException
+    {
+        if (!isIdValid(getMasterGuildObject()))
+            messageTo(self, "initializeGuildWars", null, 1, false);
+        else
+            guild_war_endings.startup(self);
+        return SCRIPT_CONTINUE;
+    }
+    public int requestGuildWarChange(obj_id self, dictionary params) throws InterruptedException
+    {
+        guild_war_endings.handle(self, params);
+        return SCRIPT_CONTINUE;
+    }
+    public int finishGuildWarCleanup(obj_id self, dictionary params) throws InterruptedException
+    {
+        if (params != null)
+            guild_war_endings.cleanup(self, params.getInt("id"), params.getInt("enemy"));
+        return SCRIPT_CONTINUE;
+    }
     public int requestWaypointRegistry(obj_id self, dictionary params) throws InterruptedException
     {
         waypoint_registry.handle(self, false, params);
@@ -41,6 +61,7 @@ public class master_guild_object extends script.base_script
         messageTo(self, "pruneWaypointRegistries", null, 0, false);
         messageTo(self, "onGuildUpdatePulse", null, getGuildProcessInterval(), false);
         messageTo(self, "snapshotRecruitingActivity", null, 0, false);
+        messageTo(self, "initializeGuildWars", null, 0, false);
         return SCRIPT_CONTINUE;
     }
     public int snapshotRecruitingActivity(obj_id self, dictionary params) throws InterruptedException
