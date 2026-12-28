@@ -95,7 +95,7 @@ class_smuggler_phase4_02	class_smuggler_phase4	oneByFour	0	0	0	0	100	0		class_sm
 class_smuggler_phase4_03	class_smuggler_phase4_02	oneByFour	0	0	0	0	100	0		class_smuggler_phase4_02		combat_general	1772600	2664480							sm_del_dm_cc_5				1	0
 class_smuggler_phase4_04	class_smuggler_phase4_03	oneByFour	0	0	0	0	100	0		class_smuggler_phase4_03		combat_general	2049600	3074500							sm_sh_3,sm_dm_7,sm_dm_melee_7				1	0
 class_smuggler_phase4_05	class_smuggler_phase4_04	oneByFour	0	0	0	0	100	0		class_smuggler_phase4_04		combat_general	2365000	3540940							sm_modify_pistol_3,sm_dm_dot_4,sm_dm_dot_melee_4				1	0
-class_smuggler_phase4_master	class_smuggler_phase4	oneByFour	0	1	0	0	100	0		class_smuggler_phase4_05		combat_general	2723800	3540940							sm_del_dm_cc_6,sm_ae_dm_6,sm_ae_dm_melee_6,sm_disarm_trap_1,sm_buff_invis_ally_1	cybernetic_psychosis_resistance=2			1	0
+class_smuggler_phase4_master	class_smuggler_phase4	oneByFour	0	1	0	0	100	0		class_smuggler_phase4_05		combat_general	2723800	3540940							sm_del_dm_cc_6,sm_ae_dm_6,sm_ae_dm_melee_6,sm_disarm_trap_1,sm_buff_invis_ally_1	cybernetic_psychosis_resistance=2	craftSmugglerSpiceNewD		1	0
 class_commando_phase1	class	oneByFour	0	0	1	0	0	0						0											1	0
 class_commando_phase1_novice	class_commando_phase1	oneByFour	0	0	0	0	100	0				combat_general	100	4810							co_dm_1,co_empowered_attack	slope_move=25,cybernetic_psychosis_resistance=2			1	0
 class_commando_phase1_02	class_commando_phase1	oneByFour	0	0	0	0	100	0		class_commando_phase1_novice		combat_general	3700	16120							co_del_ae_cc_1_1				1	0

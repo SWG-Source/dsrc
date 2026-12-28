@@ -1,0 +1,27 @@
+@base object/draft_schematic/food/shared_base_food_schematic.iff
+@class draft_schematic_object_template 2
+
+attributes = [
+    [name = "crafting" "complexity", experiment = "" "", value = 13..13],
+    [name = "crafting" "xp", experiment = "" "", value = 240..240],
+    [name = "crafting" "hitPoints", experiment = "crafting" "exp_nutrition", value = 1000..1000]
+]
+slots = [
+    [name = "craft_food_ingredients_n" "wheat", hardpoint = ""],
+    [name = "craft_food_ingredients_n" "milk", hardpoint = ""],
+    [name = "craft_food_ingredients_n" "dough", hardpoint = ""],
+    [name = "craft_food_ingredients_n" "additive", hardpoint = ""]
+]
+craftedSharedTemplate = "object/tangible/food/spice/shared_spice_kliknik_boost_01.iff"
+
+@class intangible_object_template 0
+
+@class object_template 5
+
+snapToTerrain = false
+containerType = CT_none
+tintPalette = ""
+slotDescriptorFilename = ""
+arrangementDescriptorFilename = "abstract/slot/arrangement/arrangement_datapad.iff"
+portalLayoutFilename = ""
+clientDataFile = ""

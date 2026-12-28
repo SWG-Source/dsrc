@@ -1356,6 +1356,7 @@ craftSmugglerSpiceC	object/draft_schematic/spices/spice_thruster_head.iff
 craftSmugglerSpiceD	object/draft_schematic/spices/spice_booster_blue.iff
 craftSmugglerSpiceD	object/draft_schematic/spices/spice_muon_gold.iff
 craftSmugglerSpiceD	object/draft_schematic/spices/spice_neutron_pixey.iff
+craftSmugglerSpiceNewD	object/draft_schematic/spices/spice_kliknik_boost_s01.iff
 craftWookieItems	object/draft_schematic/weapon/appearance/weapon_appearance_rifle_bowcaster.iff
 craftWookieItems	object/draft_schematic/weapon/appearance/weapon_appearance_bowcaster_recon.iff
 craftWookieItems	object/draft_schematic/weapon/appearance/weapon_appearance_bowcaster_assault.iff
