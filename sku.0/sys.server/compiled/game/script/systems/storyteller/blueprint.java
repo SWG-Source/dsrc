@@ -323,7 +323,7 @@ public class blueprint extends script.base_script
                 location atLoc = storyteller.getBlueprintObjectLocation(objectData, targetLoc);
                 float yaw = storyteller.getBlueprintItemYaw(objectData);
                 if (targetYaw != 0) {
-                    atLoc = storyteller.rotateLocationXZ(targetLoc, atLoc, targetYaw);
+                    atLoc = storyteller.rotateSavedBlueprintDataXZ(targetLoc, atLoc, targetYaw);
                     yaw -= (0 - targetYaw);
                 }
                 if (!storyteller.isBlueprintTokenLoaded(objectData)) {
