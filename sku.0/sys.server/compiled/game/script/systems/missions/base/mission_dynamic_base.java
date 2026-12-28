@@ -3025,7 +3025,13 @@ public class mission_dynamic_base extends script.systems.missions.base.mission_b
         setObjVar(objMission, "intState", missions.STATE_MISSION_COMPLETE);
         messageTo(objMission, "surveyIncomplete", dctParams, 0, true);
     }
-    public obj_id createDancerMission(obj_id objMissionData, obj_id objCreator, int intDifficulty, String strFaction) throws InterruptedException
+    private int getEntertainerMissionReward(int entertainerLevel) throws InterruptedException
+    {
+        // NPC missions pass zero and retain the level-one base reward.
+        int baseReward = 1200 + 50 * (Math.max(1, entertainerLevel) - 1);
+        return baseReward + rand(-100, 100);
+    }
+    public obj_id createDancerMission(obj_id objMissionData, obj_id objCreator, int entertainerLevel, String strFaction) throws InterruptedException
     {
         setMissionRootScriptName(objMissionData, "systems.missions.dynamic.mission_entertainer");
         setMissionType(objMissionData, "dancer");
@@ -3040,7 +3046,7 @@ public class mission_dynamic_base extends script.systems.missions.base.mission_b
             return null;
         }
         int intTime = 600;
-        int intReward = (intTime * 2) + rand(-100, 100);
+        int intReward = getEntertainerMissionReward(entertainerLevel);
         obj_id groupObject = getGroupObject(objCreator);
         if (isIdValid(groupObject))
         {
@@ -3058,7 +3064,7 @@ public class mission_dynamic_base extends script.systems.missions.base.mission_b
         setupContextualizationStrings(objMissionData, 1, objCreator, strFaction);
         return objMissionData;
     }
-    public obj_id createMusicianMission(obj_id objMissionData, obj_id objCreator, int intDifficulty, String strFaction) throws InterruptedException
+    public obj_id createMusicianMission(obj_id objMissionData, obj_id objCreator, int entertainerLevel, String strFaction) throws InterruptedException
     {
         setMissionRootScriptName(objMissionData, "systems.missions.dynamic.mission_entertainer");
         setMissionType(objMissionData, "musician");
@@ -3073,7 +3079,7 @@ public class mission_dynamic_base extends script.systems.missions.base.mission_b
             setObjVar(objMissionData, "originalGroupSize", getPCGroupSize(groupObject));
         }
         int intTime = 600;
-        int intReward = (intTime * 2) + rand(-100, 100);
+        int intReward = getEntertainerMissionReward(entertainerLevel);
         setObjVar(objMissionData, "intTime", intTime);
         locTest = getMissionLocation(objCreator);
         String strPlanet = locTest.area;

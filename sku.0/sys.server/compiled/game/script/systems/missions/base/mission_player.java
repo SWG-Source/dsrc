@@ -225,11 +225,12 @@ public class mission_player extends script.systems.missions.base.mission_player_
         }
         else if (hasObjVar(objMissionTerminal, "intEntertainer"))
         {
+            final int entertainerLevel = utils.isProfession(objPlayer, utils.ENTERTAINER) ? getLevel(objPlayer) : 1;
             for (int intI = 0; intI < objMissionData.length; intI = intI + 2)
             {
                 cleanMissionObject(objMissionData[intI]);
                 cleanMissionObject(objMissionData[intI + 1]);
-                obj_id objTest = createDancerMission(objMissionData[intI], objMissionTerminal, 0, strFaction);
+                obj_id objTest = createDancerMission(objMissionData[intI], objMissionTerminal, entertainerLevel, strFaction);
                 if (objTest == null)
                 {
                     setMissionStatus(objMissionData[intI], 0);
@@ -242,7 +243,7 @@ public class mission_player extends script.systems.missions.base.mission_player_
                         setObjVar(objTest, "hq", objHq);
                     }
                 }
-                objTest = createMusicianMission(objMissionData[intI + 1], objMissionTerminal, 0, strFaction);
+                objTest = createMusicianMission(objMissionData[intI + 1], objMissionTerminal, entertainerLevel, strFaction);
                 if (objTest == null)
                 {
                     setMissionStatus(objMissionData[intI + 1], 0);
