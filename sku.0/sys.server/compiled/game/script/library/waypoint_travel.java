@@ -1,6 +1,7 @@
 package script.library;
 
 import script.dictionary;
+import script.location;
 import script.obj_id;
 
 import java.util.ArrayList;
@@ -145,5 +146,105 @@ public class waypoint_travel extends script.base_script
                 if (recipient == id)
                     ++points;
         return points;
+    }
+
+    public static boolean allowed(location loc)
+    {
+        if (loc == null || loc.area == null || !Float.isFinite(loc.x) ||
+                !Float.isFinite(loc.y) || !Float.isFinite(loc.z))
+            return false;
+        switch (loc.area)
+        {
+            case "yavin4": case "tatooine": case "talus": case "rori": case "naboo":
+            case "lok": case "kashyyyk_dead_forest": case "kashyyyk_main":
+            case "kashyyyk_hunting": case "endor": case "dathomir": case "dantooine": case "corellia":
+                return true;
+            case "mustafar":
+                // GroupPickupPoint.cpp uses integer world coordinates and the
+                // public Mustafar rectangle from areas_mustafar.tab.
+                int x = (int)loc.x, z = (int)loc.z;
+                return x >= -6880 && x <= 1120 && z >= -1024 && z <= 6976;
+            default:
+                return false;
+        }
+    }
+
+    // Use the same guarded entrances as group pickup in CommandCppFuncs.cpp.
+    // An offworld traveler cannot bypass Kashyyyk's subzone access requirements.
+    static location arrivalZone(location origin, location target)
+    {
+        if (!origin.area.equals(target.area))
+        {
+            if ("kashyyyk_hunting".equals(target.area))
+                return new location(190, 20, -430, "kashyyyk_main");
+            if ("kashyyyk_dead_forest".equals(target.area))
+                return new location(-745, 18, 256, "kashyyyk_main");
+        }
+        return target;
+    }
+
+    static String nearest(obj_id player, location target) throws InterruptedException
+    {
+        String[] points = getPlanetTravelPoints(target.area);
+        if (points == null)
+            return null;
+        String best = null;
+        float distance = Float.POSITIVE_INFINITY;
+        for (String point : points)
+        {
+            // Registered ports include player camps only while a shuttle
+            // beacon is active. Factional static-base beacons are separate.
+            if (point == null || point.isEmpty() || point.contains("gcwstaticbase"))
+                continue;
+            location loc = getPlanetTravelPointLocation(target.area, point);
+            if (loc == null || isIdValid(loc.cell))
+                continue;
+            loc.area = target.area;
+            if (!allowed(loc))
+                continue;
+            float x = loc.x - target.x, y = loc.y - target.y, z = loc.z - target.z;
+            float d = x * x + y * y + z * z;
+            if (d < distance && !city.isCityBanned(player, getCityAtLocation(loc, 0)))
+            {
+                best = point;
+                distance = d;
+            }
+        }
+        return best;
+    }
+
+    // Run on the player immediately before travel, never on the registry master.
+    public static void travelTo(obj_id player, location target) throws InterruptedException
+    {
+        location origin = getWorldLocation(player);
+        if (!allowed(origin) || !allowed(target) || combat.isInCombat(player) ||
+                isDead(player) || isIncapacitated(player) || isIdValid(getMountId(player)) ||
+                getState(player, STATE_RIDING_MOUNT) > 0 || isIdValid(space_transition.getContainingShip(player)))
+        {
+            sendSystemMessageTestingOnly(player, "You cannot use this travel point right now.");
+            return;
+        }
+        if (travel.isTravelBlocked(player, false))
+            return;
+        if (callable.hasAnyCallable(player))
+        {
+            sendSystemMessage(player, new script.string_id("beast", "beast_cant_travel"));
+            return;
+        }
+        if ("mustafar".equals(target.area) && !features.hasMustafarExpansionRetail(player))
+        {
+            sendSystemMessage(player, travel.SID_MUSTAFAR_UNAUTHORIZED);
+            return;
+        }
+        if (target.area.startsWith("kashyyyk_") && !features.hasEpisode3Expansion(player))
+        {
+            sendSystemMessage(player, travel.SID_KASHYYYK_UNAUTHORIZED);
+            return;
+        }
+        location destination = arrivalZone(origin, target);
+        String port = nearest(player, destination);
+        // Free pickup uses no ticket, bank debit or paid-travel completion event.
+        if (port == null || !travel.movePlayerToDestination(player, destination.area, port, true))
+            sendSystemMessageTestingOnly(player, "No usable shuttle or starport was found near this travel point.");
     }
 }
