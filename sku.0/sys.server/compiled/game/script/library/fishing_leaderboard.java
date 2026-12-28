@@ -135,8 +135,64 @@ public class fishing_leaderboard extends script.base_script
                 newAnglers[i] = anglers[j++];
             }
         }
-        setObjVar(master, key + ".len", newLengths);
+        if (!setObjVar(master, key + ".len", newLengths))
+        {
+            // Keep the old lengths and anglers paired for the next rank comparison.
+            return;
+        }
         setObjVar(master, key + ".who", newAnglers);
+        float previous = total(lengths);
+        if (total(newLengths) > previous)
+        {
+            announceChanges(master, board, id, previous);
+        }
+    }
+
+    private static void announceChanges(obj_id master, String board, String id, float previous) throws InterruptedException
+    {
+        // Read in entry order so equal scores keep the same order as getStandings.
+        String[] ids = objvar_mangle.getMangledStringArrayObjVar(master, ROOT + board + LIST);
+        if (ids == null)
+        {
+            return;
+        }
+        double[] scores = new double[ids.length];
+        for (int i = 0; i < ids.length; ++i)
+        {
+            scores[i] = getScore(master, board, ids[i]);
+        }
+        for (leaderboard_notice change : leaderboard_notice.changes(ids, scores, id, previous))
+        {
+            if (PLAYER.equals(board))
+            {
+                change.send(utils.stringToObjId(change.id), "[Fishing Leaderboard] You", 0, 0);
+                continue;
+            }
+            boolean isGuild = GUILD.equals(board);
+            int group = utils.stringToInt(change.id);
+            obj_id registry = isGuild ? getMasterGuildObject() : getMasterCityObject();
+            // Fishing and GCW share the Thursday boundary. A reused ID must not
+            // send the previous group's rank to a newly founded guild or city.
+            if (!isIdValid(registry) || !waypoint_registry.eligibleForGcw(registry, group, getIntObjVar(master, END))
+                    || (!isGuild && cityGetCreationTime(group) >= getIntObjVar(master, START)))
+            {
+                continue;
+            }
+            obj_id[] members = isGuild ? guildGetMemberIds(group) : cityGetCitizenIds(group);
+            if (members == null)
+            {
+                continue;
+            }
+            // The chat audience is the current roster, including non-contributors.
+            String subject = isGuild ? "[Fishing Leaderboard] Your guild" : "[Fishing Leaderboard] Your city";
+            for (obj_id member : members)
+            {
+                if (isIdValid(member) && (!isGuild || guildGetMemberPermissions(group, member) != guild.GUILD_PERMISSIONS_NONE))
+                {
+                    change.send(member, subject, isGuild ? group : 0, isGuild ? 0 : group);
+                }
+            }
+        }
     }
 
     private static void addMember(obj_id master, String listName, String id) throws InterruptedException
