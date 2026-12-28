@@ -110,15 +110,76 @@ public class gcw_turret extends script.base_script
         return SCRIPT_CONTINUE;
     }
 
+    private static boolean isGunTarget(obj_id self) throws InterruptedException
+    {
+        return self.isAuthoritative() && !hasScript(self, hq.SCRIPT_DEFENSE_OBJECT) && invasion_turret_combat.active(self);
+    }
+
+    private static void enableGunTarget(obj_id self) throws InterruptedException
+    {
+        // ProjectileManager uses this marker for selected turrets without a collision extent.
+        if (isGunTarget(self) && !hasCondition(self, atmospheric_base_turret.CONDITION_ATMOSPHERIC_HQ_TURRET))
+        {
+            setCondition(self, atmospheric_base_turret.CONDITION_ATMOSPHERIC_HQ_TURRET);
+            // Installation templates normally stream out at 256 m.
+            updateNetworkTriggerVolume(self, atmospheric_target_practice.VISIBILITY_RANGE);
+        }
+    }
+
+    public int OnAddedToWorld(obj_id self) throws InterruptedException
+    {
+        enableGunTarget(self);
+        return SCRIPT_CONTINUE;
+    }
+
+    // GU21.3 uses the ship's effective faction, including helpers, even for a neutral ground pilot.
+    public int OnShipWasHit(obj_id self, obj_id ship, int weaponIndex, boolean isMissile, int missileType,
+        int targetedComponent, boolean fromPlayerAutoTurret, float x, float y, float z) throws InterruptedException
+    {
+        if (isMissile || !isGunTarget(self) || invasion_turret_combat.targetRange(self, ship) < 0)
+        {
+            return SCRIPT_CONTINUE;
+        }
+        obj_id shooter = atmospheric_flight.getAirToGroundShooter(ship, weaponIndex, fromPlayerAutoTurret);
+        int slot = ship_chassis_slot_type.SCST_weapon_0 + weaponIndex;
+        if (!isIdValid(shooter) || !exists(shooter) || !isShipSlotInstalled(ship, slot) || isShipComponentDisabled(ship, slot))
+        {
+            return SCRIPT_CONTINUE;
+        }
+        int weapon = getShipComponentCrc(ship, slot);
+        if (getShipComponentDescriptorWeaponIsMissile(weapon) || getShipComponentDescriptorWeaponIsCountermeasure(weapon))
+        {
+            return SCRIPT_CONTINUE;
+        }
+        int damage = atmospheric_flight.getShipGunDamageAgainstGroundObject(ship, slot);
+        int before = getHitpoints(self);
+        if (damage > 0 && setHitpoints(self, Math.max(0, before - damage)))
+        {
+            int after = getHitpoints(self);
+            if (after < before)
+            {
+                atmospheric_combat_feedback.reportGroundImpact(shooter, ship, self, before - after);
+            }
+            if (after == 0)
+            {
+                clearCondition(self, atmospheric_base_turret.CONDITION_ATMOSPHERIC_HQ_TURRET);
+                advanced_turret.explodeTurret(self, shooter);
+            }
+        }
+        return SCRIPT_CONTINUE;
+    }
+
     public int OnInitialize(obj_id self) throws InterruptedException
     {
         scheduleScan(self);
+        enableGunTarget(self);
         return SCRIPT_CONTINUE;
     }
 
     public int OnAttach(obj_id self) throws InterruptedException
     {
         scheduleScan(self);
+        enableGunTarget(self);
         setObjVar(self, gcw.GCW_TOOL_TEMPLATE_OBJVAR, "object/tangible/gcw/crafting_quest/gcw_turret_tool.iff");
         setObjVar(self, "questCallBack", 1);
         dictionary params = new dictionary();
