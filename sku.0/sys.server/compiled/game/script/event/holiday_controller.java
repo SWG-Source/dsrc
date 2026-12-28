@@ -310,7 +310,11 @@ public class holiday_controller extends script.base_script
     private void stopEndgameEvent(obj_id speaker) throws InterruptedException
     {
         holiday.clearEndgameState();
-        stopHolidayUniverseEvent(speaker, holiday.ENDGAME_EVENT);
+        if (!stopHolidayUniverseEvent(speaker, holiday.ENDGAME_EVENT))
+        {
+            // A forwarded start may still be in flight. The planet ignores an absent event.
+            stopUniverseWideEvent(holiday.ENDGAME_EVENT);
+        }
     }
     // A new replay begins at the score-freeze stage. A replay already in progress, including one resumed
     // after a restart, keeps its stage. Called right after starting the universe event, which may reach the
