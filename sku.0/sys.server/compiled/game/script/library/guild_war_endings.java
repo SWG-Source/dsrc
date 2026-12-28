@@ -92,7 +92,9 @@ public final class guild_war_endings extends script.base_script
         params.put("id", id);
         params.put("enemy", enemy);
         params.put("action", action);
-        params.put("revision", revision);
+        // Challenge changes have no decision dialog. Bind them when dispatched,
+        // while keeping the earlier revision shown on surrender and truce dialogs.
+        params.put("revision", action == DECLARE || action == WITHDRAW ? guild_war_tables.revision(master) : revision);
         messageTo(master, "requestGuildWarChange", params, 0, false);
     }
 
@@ -115,6 +117,10 @@ public final class guild_war_endings extends script.base_script
         }
         if (enemy <= 0 || enemy == id || !guildExists(enemy) || hasObjVar(self, key(CLOSING, id, enemy)))
             return;
+        // A delayed challenge or withdrawal must not reopen or alter a later war.
+        if (!(params.get("revision") instanceof Integer) ||
+                !guild_war_tables.sameWar(self, id, enemy, params.getInt("revision")))
+            return;
         boolean declared = guild.hasDeclaredWarAgainst(id, enemy);
         boolean mutual = declared && guild.hasDeclaredWarAgainst(enemy, id);
         if (action == DECLARE && !declared)
@@ -128,8 +134,7 @@ public final class guild_war_endings extends script.base_script
             guildRemoveEnemy(id, enemy);
             return;
         }
-        if (!mutual || !(params.get("revision") instanceof Integer) ||
-                !guild_war_tables.sameWar(self, id, enemy, params.getInt("revision")))
+        if (!mutual)
             return;
         int[] pending = offer(self, id, enemy);
         if (action == OFFER && pending == null)

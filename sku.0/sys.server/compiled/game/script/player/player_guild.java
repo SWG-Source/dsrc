@@ -1727,12 +1727,17 @@ public class player_guild extends script.base_script
             return SCRIPT_CONTINUE;
         }
         int[] enemyIds = utils.getIntArrayScriptVar(player, "guildEnemyIds");
+        int[] shownOutgoing = utils.getIntArrayScriptVar(player, "guild.enemyOutgoing");
+        int[] shownIncoming = utils.getIntArrayScriptVar(player, "guild.enemyIncoming");
         utils.removeScriptVar(player, "guildEnemyIds");
+        utils.removeScriptVar(player, "guild.enemyOutgoing");
+        utils.removeScriptVar(player, "guild.enemyIncoming");
         utils.removeScriptVar(self, "guild.enemyGuildId");
         if (sui.getIntButtonPressed(params) == sui.BP_OK)
         {
             int guildId = getGuildId(player);
-            if (guild.hasGuildPermission(guildId, player, guild.GUILD_PERMISSION_WAR))
+            if (shownOutgoing != null && shownIncoming != null &&
+                guild.hasGuildPermission(guildId, player, guild.GUILD_PERMISSION_WAR))
             {
                 int row = sui.getListboxSelectedRow(params);
                 if (row == 0)
@@ -1746,9 +1751,18 @@ public class player_guild extends script.base_script
                     if (enemyIds != null && row > 0 && row <= enemyIds.length)
                     {
                         int enemyId = enemyIds[row - 1];
-                        if (guild.hasDeclaredWarAgainst(guildId, enemyId))
+                        // A stale mutual-war row must never turn into a new challenge or withdrawal.
+                        boolean outgoing = guild.hasDeclaredWarAgainst(guildId, enemyId);
+                        boolean incoming = guild.hasDeclaredWarAgainst(enemyId, guildId);
+                        if (outgoing != (guild.findIntTableOffset(shownOutgoing, enemyId) >= 0) ||
+                            incoming != (guild.findIntTableOffset(shownIncoming, enemyId) >= 0))
                         {
-                            if (guild.hasDeclaredWarAgainst(enemyId, guildId))
+                            guild.showGuildEnemies(player);
+                            return SCRIPT_CONTINUE;
+                        }
+                        if (outgoing)
+                        {
+                            if (incoming)
                             {
                                 guild.removeWindowPid(player);
                                 guild_war_endings.choose(player, guildId, enemyId);
@@ -1824,6 +1838,15 @@ public class player_guild extends script.base_script
         if (warPerms)
         {
             options[index++] = guild.STR_GUILD_ADD_ENEMY;
+            int[] outgoing = guildGetEnemies(guildId);
+            int[] incoming = getGuildsAtWarWith(guildId);
+            utils.setScriptVar(player, "guild.enemyOutgoing", outgoing == null ? new int[0] : outgoing);
+            utils.setScriptVar(player, "guild.enemyIncoming", incoming == null ? new int[0] : incoming);
+        }
+        else
+        {
+            utils.removeScriptVar(player, "guild.enemyOutgoing");
+            utils.removeScriptVar(player, "guild.enemyIncoming");
         }
         for (int i = 0; i < numEnemies; ++i)
         {
