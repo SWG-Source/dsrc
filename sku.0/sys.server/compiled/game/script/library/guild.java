@@ -421,11 +421,13 @@ public class guild extends script.base_script
             if (findObjIdTableOffset(memberIds, oldLeader) != -1)
             {
                 guildSetMemberPermissionAndAllegiance(guildId, oldLeader, ((guildGetMemberPermissions(guildId, oldLeader) & (~GUILD_PERMISSIONS_ALL_ADMINISTRATIVE)) | GUILD_PERMISSION_MEMBER) & (~GUILD_PERMISSION_ELECTION_CANDIDATE), null);
+                guild_squad_ui.rankChanged(oldLeader, guildId, false);
             }
             guildSetLeader(guildId, newLeader);
             if (findObjIdTableOffset(memberIds, newLeader) != -1)
             {
                 guildSetMemberPermissionAndAllegiance(guildId, newLeader, (guildGetMemberPermissions(guildId, newLeader) | GUILD_PERMISSIONS_ALL_ADMINISTRATIVE) & (~GUILD_PERMISSION_ELECTION_CANDIDATE), null);
+                guild_squad_ui.rankChanged(newLeader, guildId, true);
             }
             obj_id oldLeaderPDA = getGuildRemoteDevice(oldLeader);
             obj_id newLeaderPDA = getGuildRemoteDevice(newLeader);
@@ -811,7 +813,10 @@ public class guild extends script.base_script
             if (isIdValid(memberId))
             {
                 GuildLog(guildId, "togglePermission", actor, memberId, "bit " + permBit);
-                guildSetMemberPermission(guildId, memberId, guildGetMemberPermissions(guildId, memberId) ^ permBit);
+                int permissions = guildGetMemberPermissions(guildId, memberId) ^ permBit;
+                guildSetMemberPermission(guildId, memberId, permissions);
+                if ((permBit & GUILD_PERMISSION_RANK) != 0)
+                    guild_squad_ui.rankChanged(memberId, guildId, (permissions & GUILD_PERMISSION_RANK) != 0);
             }
         }
     }

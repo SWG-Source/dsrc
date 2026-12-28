@@ -45,6 +45,35 @@ public class guild_squad_ui extends script.base_script
                     sendDirtyObjectMenuNotification(item);
     }
 
+    // Set Rank changes do not change a member's squad ranks or trigger the roster callback.
+    public static void rankChanged(obj_id player, int guildId, boolean expected) throws InterruptedException
+    {
+        dictionary params = new dictionary();
+        params.put("guildId", guildId);
+        params.put("expected", expected);
+        params.put("attempt", 0);
+        messageTo(player, "refreshGuildSquadAccess", params, 1, false);
+    }
+
+    public static void refreshAccess(obj_id player, dictionary params) throws InterruptedException
+    {
+        dictionary state = utils.getDictionaryScriptVar(player, STATE);
+        if (state == null || params == null)
+            return;
+        int guildId = state.getInt("guildId");
+        if (guildId != params.getInt("guildId") || guildId != getGuildId(player) || !guild_squad_pvp.isMember(guildId, player))
+            return;
+        // As with guild war permissions, allow the roster to replicate before redrawing.
+        boolean edit = guild_squad_pvp.canEdit(guildId, player);
+        if (edit != params.getBoolean("expected") && params.getInt("attempt") < 10)
+        {
+            params.put("attempt", params.getInt("attempt") + 1);
+            messageTo(player, "refreshGuildSquadAccess", params, 1, false);
+        }
+        else if (state.containsKey("pageId") && state.getBoolean("edit") != edit)
+            open(player);
+    }
+
     public static void clear(obj_id player) throws InterruptedException
     {
         dictionary state = utils.getDictionaryScriptVar(player, STATE);
