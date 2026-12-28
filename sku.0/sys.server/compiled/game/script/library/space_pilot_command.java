@@ -452,6 +452,7 @@ public class space_pilot_command extends script.base_script
                         else 
                         {
                             space_combat.setDeathFlags(self);
+                            guild_space_pvp.recordShipKill(objAttacker, self);
                             if (launcher && isPlayer(objAttacker) && atmospheric_flight.isAtmosphericShip(self))
                             {
                                 atmospheric_flight.onGroundMissileKill(objAttacker, self);

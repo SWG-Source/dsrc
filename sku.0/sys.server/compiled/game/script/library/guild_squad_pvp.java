@@ -183,6 +183,14 @@ public class guild_squad_pvp extends script.base_script
             ++state[REVISION];
             if (!setObjVar(master, ROOT + "." + guildId, state))
                 return INVALID;
+            if (action == ENABLE || action == DISABLE)
+            {
+                // Allow the replicated master update to reach the member's process first.
+                obj_id[] members = guildGetMemberIdsWithPermissions(guildId, guild.GUILD_PERMISSION_MEMBER);
+                if (members != null)
+                    for (obj_id member : members)
+                        messageTo(member, "refreshSpaceGuildPvp", null, 1, false);
+            }
         }
         snapshot(reply, state);
         return OK;

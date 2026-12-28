@@ -2,6 +2,7 @@ package script.player;
 
 import script.dictionary;
 import script.library.guild;
+import script.library.guild_space_pvp;
 import script.library.guild_recruiting;
 import script.library.guild_squad_ui;
 import script.library.player_structure;
@@ -34,8 +35,19 @@ public class player_guild extends script.base_script
     public static final string_id SID_GUILD_NOTIFICATION_ON = new string_id("spam", "guild_notification_on");
     public static final string_id SID_GUILD_NOTIFICATION_OFF = new string_id("spam", "guild_notification_off");
     public static final string_id SID_GUILD_NOTIFY_TOO_SOON = new string_id("spam", "guild_notify_too_soon");
+    public int refreshSpaceGuildPvp(obj_id self, dictionary params) throws InterruptedException
+    {
+        guild_space_pvp.refresh(self);
+        return SCRIPT_CONTINUE;
+    }
+    public int OnInitialize(obj_id self) throws InterruptedException
+    {
+        guild_space_pvp.refresh(self);
+        return SCRIPT_CONTINUE;
+    }
     public int OnLogin(obj_id self) throws InterruptedException
     {
+        guild_space_pvp.refresh(self);
         if (utils.hasScriptVar(self, "guild.loginNotified"))
         {
             return SCRIPT_CONTINUE;

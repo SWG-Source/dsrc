@@ -362,6 +362,7 @@ public class combat_ship extends script.base_script
                         {
                             space_combat.setDeathFlags(self);
                             // Resolve the lethal hit once, before notifying individual officers. Ejection also sends notifications.
+                            guild_space_pvp.recordShipKill(objAttacker, self);
                             resolveSpaceBounty(objAttacker, self);
                             space_combat.sendDestructionNotification(self, objAttacker);
                             float fltIntensity = rand(0, 1.0f);
@@ -395,6 +396,9 @@ public class combat_ship extends script.base_script
     }
     public int killSpacePlayer(obj_id self, dictionary params) throws InterruptedException
     {
+        // An accepted ejection already started its minute before destruction.
+        if (params == null || !params.containsKey("guildEjected"))
+            guild_space_pvp.onRecovery(atmospheric_flight.getGuildPvpParticipant(self));
         Vector objPlayers = space_transition.getContainedPlayers(self, null);
         if (objPlayers != null)
         {
@@ -564,6 +568,8 @@ public class combat_ship extends script.base_script
             return SCRIPT_CONTINUE;
         }
         utils.removeLocalVar(self, "space.pendingEjection");
+        guild_space_pvp.onRecovery(atmospheric_flight.getGuildPvpParticipant(self));
+        params.put("guildEjected", true);
         utils.setLocalVar(self, "intEjecting", 1);
         return megaDamage(self, params);
     }
@@ -595,7 +601,7 @@ public class combat_ship extends script.base_script
                         space_combat.sendDestructionNotification(self, objAttacker);
                         float fltIntensity = rand(0, 1.0f);
                         handleShipDestruction(self, fltIntensity);
-                        messageTo(self, "killSpacePlayer", null, space_combat.SPACE_DEATH_DELAY, true);
+                        messageTo(self, "killSpacePlayer", params.containsKey("guildEjected") ? params : null, space_combat.SPACE_DEATH_DELAY, true);
                         space_combat.doDeathCleanup(self);
                     }
                 }
@@ -632,7 +638,7 @@ public class combat_ship extends script.base_script
             space_utils.notifyObject(objDefenderPilot, "playerShipDestroyed", dctParams);
             float fltIntensity = rand(0, 1.0f);
             handleShipDestruction(self, fltIntensity);
-            messageTo(self, "killSpacePlayer", null, space_combat.SPACE_DEATH_DELAY, true);
+            messageTo(self, "killSpacePlayer", params.containsKey("guildEjected") ? params : null, space_combat.SPACE_DEATH_DELAY, true);
             space_combat.doDeathCleanup(self);
             CustomerServiceLog("space_death", "%TU " + self + " Has been killed by " + objAttacker, getOwner(objAttacker));
             if (space_battlefield.isInBattlefield(self))
