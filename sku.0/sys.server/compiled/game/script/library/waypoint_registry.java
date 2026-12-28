@@ -168,7 +168,7 @@ public class waypoint_registry extends script.base_script
         if (order == null)
             order = new int[0];
         String action = request.getString("action");
-        int end = TRAVEL.equals(action) ? waypoint_travel.boundary() : 0;
+        int end = LIST.equals(action) || TRAVEL.equals(action) ? waypoint_travel.boundary() : 0;
         int limit = waypoint_travel.allowance(self, id);
         if (limit < 0 && !hasMessageTo(self, waypoint_travel.REFRESH))
             waypoint_travel.refresh(self, cityList);
@@ -185,6 +185,11 @@ public class waypoint_registry extends script.base_script
         reply.put("action", action);
         if (LIST.equals(action))
         {
+            // Keep stored designations until both award sources have answered.
+            // Pending points are not available for use in the current list.
+            if (limit < 0)
+                state = new int[] {state[0]};
+            reply.put("end", end);
             reply.put("limit", limit);
             reply.put("travel", state);
             if (order.length > 0)
@@ -308,11 +313,11 @@ public class waypoint_registry extends script.base_script
             sendSystemMessageTestingOnly(player, reply.getString("error"));
             return;
         }
+        if ((LIST.equals(action) || TRAVEL.equals(action)) && expired(player, reply))
+            return;
         if (TRAVEL.equals(action))
         {
-            if (reply.getInt("end") != waypoint_travel.boundary())
-                sendSystemMessageTestingOnly(player, "Travel privileges have changed. Reopen the registry.");
-            else if (player.isAuthoritative() && isPlayerConnected(player))
+            if (player.isAuthoritative() && isPlayerConnected(player))
                 waypoint_travel.travelTo(player, reply.getLocation("location"));
             return;
         }
@@ -371,6 +376,15 @@ public class waypoint_registry extends script.base_script
         sendSystemMessageProse(player, prose.getPackage(sid, group, name, cityList ? "" : guildGetAbbrev(id)));
     }
 
+    // List replies and open option pages can outlive Thursday's award period.
+    private static boolean expired(obj_id player, dictionary state) throws InterruptedException
+    {
+        if (state.getInt("end") == waypoint_travel.boundary())
+            return false;
+        sendSystemMessageTestingOnly(player, "Travel privileges have changed. Reopen the registry.");
+        return true;
+    }
+
     public static void select(obj_id player, dictionary params) throws InterruptedException
     {
         String key = PAGES + "." + params.getInt("pageId");
@@ -393,6 +407,8 @@ public class waypoint_registry extends script.base_script
             if (button != sui.BP_OK || row < 0 || row >= actions.length)
                 return;
             action = actions[row];
+            if (!COPY.equals(action) && expired(player, state))
+                return;
             serial = state.getInt("serial");
         }
         else
@@ -404,6 +420,8 @@ public class waypoint_registry extends script.base_script
             boolean enabled = active(state.getIntArray("travel"), serial);
             if (button == sui.BP_OK && state.getBoolean("options") && (manage || enabled))
             {
+                if (expired(player, state))
+                    return;
                 String[] choices = enabled ? new String[] {COPY, TRAVEL, DEACTIVATE} : new String[] {COPY, ACTIVATE};
                 String[] labels = enabled ? new String[] {"Download", "Travel for free", "Deactivate travel point"} :
                         new String[] {"Download", "Activate travel point"};
