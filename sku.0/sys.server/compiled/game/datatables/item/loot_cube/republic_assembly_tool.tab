@@ -402,3 +402,5 @@ object/tangible/loot/mustafar/cube_loot/cube_loot_1a.iff	object/tangible/loot/mu
 object/tangible/loot/mustafar/cube_loot/cube_loot_1a.iff	object/tangible/loot/mustafar/cube_loot/cube_loot_1d.iff	object/tangible/loot/mustafar/cube_loot/cube_loot_1s.iff	item_tow_poison_abs_02_01			LEVEL 03 ITEM
 object/tangible/loot/mustafar/cube_loot/cube_loot_1a.iff	object/tangible/loot/mustafar/cube_loot/cube_loot_1b.iff	object/tangible/loot/mustafar/cube_loot/cube_loot_1d.iff	item_tow_cube_melee_def_02_01			LEVEL 03 ITEM
 object/tangible/loot/mustafar/cube_loot/cube_loot_0a.iff	object/tangible/loot/mustafar/cube_loot/cube_loot_0b.iff	object/tangible/loot/mustafar/cube_loot/cube_loot_0c.iff	item_tow_cube_health_02_07			LEVEL 00 ITEM
+object/tangible/loot/mustafar/cube_loot/cube_loot_imp1.iff	object/tangible/loot/mustafar/cube_loot/cube_loot_imp2.iff	object/tangible/loot/mustafar/cube_loot/cube_loot_imp3.iff	item_eow_imperial_chugon_disk_4			GU21.6
+object/tangible/loot/mustafar/cube_loot/cube_loot_reb1.iff	object/tangible/loot/mustafar/cube_loot/cube_loot_reb2.iff	object/tangible/loot/mustafar/cube_loot/cube_loot_reb3.iff	item_eow_rebel_chugon_disk_4			GU21.6

@@ -1,9 +1,12 @@
 package script.item.loot_cube;
 
 import script.*;
+import script.library.holiday;
 import script.library.prose;
 import script.library.static_item;
 import script.library.utils;
+
+import java.util.HashSet;
 
 public class republic_assembly_tool extends script.base_script
 {
@@ -148,6 +151,41 @@ public class republic_assembly_tool extends script.base_script
             debugServerConsoleMsg(null, "@@@@@@@@@@@@@@@@@@@@ " + message);
         }
     }
+    // The collection describes finding the opposing faction's disk.
+    private String getFashionedDiskSlot(String item)
+    {
+        if ("item_eow_imperial_chugon_disk_4".equals(item))
+        {
+            return "eow_chugon_cube_rebel_disk";
+        }
+        if ("item_eow_rebel_chugon_disk_4".equals(item))
+        {
+            return "eow_chugon_cube_imperial_disk";
+        }
+        return null;
+    }
+    private boolean hasDiskComponents(obj_id cube, dictionary recipe) throws InterruptedException
+    {
+        // The usual sum of template CRCs is only a candidate match.
+        obj_id[] parts = getContents(cube);
+        if (parts == null || parts.length != 3)
+        {
+            return false;
+        }
+        HashSet<String> required = new HashSet<>();
+        for (int i = 1; i <= 3; i++)
+        {
+            required.add(recipe.getString("item" + i));
+        }
+        for (obj_id part : parts)
+        {
+            if (!required.remove(getTemplateName(part)))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
     public obj_id activateAssemblyTool(obj_id assemblyTool, obj_id objPlayer) throws InterruptedException
     {
         debugLogging("activateAssemblyTool", "entered");
@@ -172,6 +210,12 @@ public class republic_assembly_tool extends script.base_script
                 debugLogging("activateAssemblyTool", "Found a match ");
                 dictionary correctRow = dataTableGetRow(ITEM_COMBINATION_TABLE, i);
                 String finalObject = correctRow.getString("finalTemplate");
+                String diskSlot = getFashionedDiskSlot(finalObject);
+                if (diskSlot != null && (!holiday.isEndgameActive() || !static_item.isStaticItem(finalObject)
+                        || !hasDiskComponents(assemblyTool, correctRow)))
+                {
+                    return null;
+                }
                 String finalScript = correctRow.getString("finalScript");
                 String finalName = correctRow.getString("finalName");
                 if (finalObject.endsWith(".iff"))
@@ -223,6 +267,10 @@ public class republic_assembly_tool extends script.base_script
                     {
                         obj_id pInv = utils.getInventoryContainer(objPlayer);
                         putInOverloaded(generatedItem, pInv);
+                    }
+                    if (diskSlot != null && !hasCompletedCollectionSlot(objPlayer, diskSlot))
+                    {
+                        modifyCollectionSlotValue(objPlayer, diskSlot, 1);
                     }
                 }
             }
