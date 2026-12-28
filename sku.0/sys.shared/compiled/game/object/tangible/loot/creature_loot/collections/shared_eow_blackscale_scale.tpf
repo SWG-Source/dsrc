@@ -8,3 +8,4 @@
 objectName = "static_item_n" "eow_scavenger_collection_blackscale"
 detailedDescription = "static_item_d" "eow_scavenger_collection_blackscale"
 appearanceFilename = "appearance/con_gen_organic_hide_scaly.apt"
+clientDataFile = "clientdata/index/client_shared_index_1_23.cdf"
