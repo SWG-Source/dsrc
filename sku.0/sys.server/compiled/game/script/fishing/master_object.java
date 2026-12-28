@@ -43,7 +43,8 @@ public class master_object extends script.base_script {
         if (!hasMessageTo(self, "refreshFishingTravel")) {
             refreshFishingTravel(self, null);
         }
-        if(!hasObjVar(self, OBJVAR_CONTROLLER_SETUP_TIME)) {
+        if ((!hasObjVar(self, OBJVAR_CONTROLLER_SETUP_TIME) || !isIdValid(fishing.getMasterFishingObject()))
+                && !hasMessageTo(self, "handleSetupMasterFishingObject")) {
             messageTo(self, "handleSetupMasterFishingObject", null, 20f, true);
         }
         // Close any period that ended while the server was down, then wait for the next Thursday 19:00 GMT.
@@ -55,13 +56,24 @@ public class master_object extends script.base_script {
 
     /**
      * handleSetupMasterFishingObject
-     * Handles all required setup for the Fishing Object, intended to only be called on a fresh server once
+     * Restore the planet reference at startup. Initialize catch counters only on a fresh master.
      */
     public int handleSetupMasterFishingObject(obj_id self, dictionary params) throws InterruptedException {
+        if (!self.isAuthoritative())
+            return SCRIPT_CONTINUE;
+        // A restored master can retain every catch while the planet reference is missing.
+        obj_id planet = getPlanetByName("tatooine");
+        obj_id registered = isIdValid(planet) ? getObjIdObjVar(planet, fishing.OBJVAR_PLANET_OBJECT_REFERENCE) : null;
+        if (isIdValid(registered) && !self.equals(registered))
+            return SCRIPT_CONTINUE;
+        if (!isIdValid(planet) || (!isIdValid(registered) && !setObjVar(planet, fishing.OBJVAR_PLANET_OBJECT_REFERENCE, self))) {
+            if (!hasMessageTo(self, "handleSetupMasterFishingObject"))
+                messageTo(self, "handleSetupMasterFishingObject", null, 1, false);
+            return SCRIPT_CONTINUE;
+        }
         if (hasObjVar(self, fishing.OBJVAR_ELUSIVE_FISH_COUNT_TABLE_MADE)) {
             return SCRIPT_CONTINUE;
         }
-        setObjVar(getPlanetByName("tatooine"), fishing.OBJVAR_PLANET_OBJECT_REFERENCE, self);
         setObjVar(self, OBJVAR_CONTROLLER_SETUP_TIME, getCalendarTime());
         String[] elusiveFishTable = dataTableGetStringColumn(fishing.ELUSIVE_FISH_TABLE, "fish");
         for (String fish : elusiveFishTable) {

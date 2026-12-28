@@ -20,20 +20,29 @@ public class controller extends script.base_script {
 
     public int OnInitialize(obj_id self) throws InterruptedException {
         setName(self, "Fishing Controller");
+        return checkFishingMaster(self, null);
+    }
+
+    public int checkFishingMaster(obj_id self, dictionary params) throws InterruptedException {
+        if (!self.isAuthoritative())
+            return SCRIPT_CONTINUE;
         location selfLoc = getLocation(self);
-        obj_id objects[] = getObjectsInRange(selfLoc, 0.1f);
-        boolean exists = false;
-        if (objects != null || objects.length > 0)
-        {
+        obj_id[] objects = getObjectsInRange(selfLoc, 0.1f);
+        // A failed scan is not an empty scene. Retry before creating a persistent master.
+        boolean complete = objects != null;
+        if (objects != null) {
             for (obj_id object : objects) {
-                if ((getTemplateName(object)).equals(CONTROLLER)) {
-                    exists = true;
-                }
+                String template = getTemplateName(object);
+                if (CONTROLLER.equals(template))
+                    return SCRIPT_CONTINUE;
+                if (template == null)
+                    complete = false;
             }
         }
-        if (!exists)
-        {
+        if (complete) {
             createMasterObject(self);
+        } else if (!hasMessageTo(self, "checkFishingMaster")) {
+            messageTo(self, "checkFishingMaster", null, 1, false);
         }
         return SCRIPT_CONTINUE;
     }
