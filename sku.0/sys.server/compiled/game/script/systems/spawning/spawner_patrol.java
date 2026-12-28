@@ -259,7 +259,8 @@ public class spawner_patrol extends script.base_script
             {
                 destroyObject(objLocationObject);
             }
-            obj_id objMob = create.object(strId, locLocation);
+            int level = hasObjVar(self, "intPatrolLevel") ? getIntObjVar(self, "intPatrolLevel") : -1;
+            obj_id objMob = create.object(strId, locLocation, level);
             if (!isIdValid(objMob))
             {
                 setName(self, "BAD MOB OF TYPE " + strId);
