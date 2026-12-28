@@ -1020,7 +1020,9 @@ public class space_combat extends script.base_script
                 if (isLootContainerFull(objAttacker, objContainer))
                 {
                     string_id strSpam = new string_id("space/space_loot", "no_more_credits");
-                    space_utils.sendSystemMessageShip(objAttacker, strSpam, true, true, true, true);
+                    // Without an interior the credits go to the pilot's own inventory, so only the pilot is told.
+                    boolean sharedBox = space_utils.isShipWithInterior(objAttacker);
+                    space_utils.sendSystemMessageShip(objAttacker, strSpam, true, sharedBox, sharedBox, sharedBox);
                 }
             }
         }
@@ -4550,8 +4552,10 @@ public class space_combat extends script.base_script
         CustomerServiceLog("space_loot", "Failed to create " + lootItem + " in " + objContainer + " contained by " + objAttacker, getOwner(objAttacker));
         if (isLootContainerFull(objAttacker, objContainer))
         {
-            String message = space_utils.isShipWithInterior(objAttacker) ? "loot_box_full" : "no_more_loot";
-            space_utils.sendSystemMessageShip(objAttacker, new string_id("space/space_loot", message), true, true, true, true);
+            // Without an interior the item goes to the pilot's own inventory, so only the pilot is told.
+            boolean sharedBox = space_utils.isShipWithInterior(objAttacker);
+            String message = sharedBox ? "loot_box_full" : "no_more_loot";
+            space_utils.sendSystemMessageShip(objAttacker, new string_id("space/space_loot", message), true, sharedBox, sharedBox, sharedBox);
         }
         return false;
     }
