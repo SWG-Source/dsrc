@@ -174,6 +174,13 @@ public class master_object extends script.base_script {
             int count = ready.getInt("count");
             if ((ids == null ? 0 : ids.length) != count)
                 return SCRIPT_CONTINUE;
+            // Keep weekly winners separate from the repeatable record and ELUSIVE points.
+            int[] winners = fishing_leaderboard.travelWinners(self, cityList, end);
+            if (winners == null)
+                return SCRIPT_CONTINUE;
+            result.put("winnerCount", winners.length);
+            if (winners.length > 0)
+                result.put("winners", winners);
             result.put("source", self);
             result.put("requester", target);
             result.put("requestId", params.getInt("requestId"));

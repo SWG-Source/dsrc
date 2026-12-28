@@ -412,6 +412,38 @@ public class fishing_leaderboard extends script.base_script
         return count;
     }
 
+    // Only the latest closed week grants travel. A request can beat the close
+    // timer on Thursday or at startup. Let the registry retry an incomplete week.
+    public static int[] travelWinners(obj_id master, boolean cityList, int end) throws InterruptedException
+    {
+        if (isTracking(master) && getIntObjVar(master, END) <= end)
+        {
+            return null;
+        }
+        if (getIntObjVar(master, PREVIOUS + "1.end") != end)
+        {
+            return new int[0];
+        }
+        String board = cityList ? CITY : GUILD;
+        String key = PREVIOUS + "1." + board;
+        String[] ids = objvar_mangle.getMangledStringArrayObjVar(master, key + ".ids");
+        float[] scores = objvar_mangle.getMangledFloatArrayObjVar(master, key + ".scores");
+        if (ids == null && scores == null && !hasObjVar(master, key))
+        {
+            return new int[0];
+        }
+        if (ids == null || scores == null || ids.length != scores.length)
+        {
+            return null;
+        }
+        int[] winners = new int[winnerCount(board, scores)];
+        for (int i = 0; i < winners.length; ++i)
+        {
+            winners[i] = utils.stringToInt(ids[i]);
+        }
+        return winners;
+    }
+
     private static void awardWinners(obj_id master, String board, int end, String[] ids, float[] scores, int winners) throws InterruptedException
     {
         int place = 1;

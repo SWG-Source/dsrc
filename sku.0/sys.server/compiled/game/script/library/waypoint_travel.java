@@ -175,10 +175,12 @@ public class waypoint_travel extends script.base_script
                 !isIdValid(result.getObjId("source")) || result.getObjId("source") != fishing.getMasterFishingObject() ||
                 result.getInt("end") != end || result.getInt("requestId") <= 0 ||
                 result.getInt("requestId") != utils.getIntScriptVar(self, PENDING) ||
-                !result.containsKey("count") || current(self, FISHING, end) != null)
+                !result.containsKey("count") || !result.containsKey("winnerCount") || current(self, FISHING, end) != null)
             return;
         int[] ids = result.getIntArray("awards");
-        if ((ids == null ? 0 : ids.length) != result.getInt("count"))
+        int[] winners = result.getIntArray("winners");
+        if ((ids == null ? 0 : ids.length) != result.getInt("count") ||
+                (winners == null ? 0 : winners.length) != result.getInt("winnerCount"))
             return;
         if (utils.setScriptVar(self, FISHING, result))
         {
@@ -203,8 +205,22 @@ public class waypoint_travel extends script.base_script
         dictionary fish = current(self, FISHING, end);
         if (gcw == null || fish == null)
             return -1;
-        int ranked = waypoint_registry.eligibleForGcw(self, id, end) ? count(gcw, id) : 0;
-        return ranked + count(fish, id);
+        int points = count(fish, id);
+        // A reused registry ID cannot inherit either leaderboard's points.
+        // Record and ELUSIVE points already reflect the sampled roster.
+        if (id <= 0 || !waypoint_registry.eligibleForGcw(self, id, end))
+            return points;
+        points += count(gcw, id);
+        int[] winners = fish.getIntArray("winners");
+        if (winners != null)
+        {
+            for (int winner : winners)
+            {
+                if (winner == id && (!fish.getBoolean("cityList") || cityGetCreationTime(id) < end - fishing_leaderboard.WEEK))
+                    return points + 1;
+            }
+        }
+        return points;
     }
 
     private static int count(dictionary snapshot, int id) throws InterruptedException
