@@ -81,7 +81,8 @@ public class restart_actor extends script.base_script
     private int removeActor(obj_id self) throws InterruptedException
     {
         obj_id actor = utils.getObjIdScriptVar(self, ACTOR);
-        if (isIdValid(actor) && exists(actor))
+        // exists only checks this server. destroyObject also reaches an actor that moved to another server.
+        if (isIdValid(actor))
         {
             destroyObject(actor);
         }
