@@ -3587,8 +3587,10 @@ public class utils extends script.base_script
         {
             return false;
         }
+        obj_id augmentation = hasScriptVar(target, gcw.STRIKE_TEAM_AUGMENTATION)
+                ? getObjIdScriptVar(target, gcw.STRIKE_TEAM_AUGMENTATION) : null;
         for (obj_id content : contents) {
-            if (!utils.hasScriptVar(content, "storytellerLoot")) {
+            if (!content.equals(augmentation) && !utils.hasScriptVar(content, "storytellerLoot")) {
                 destroyObject(content);
             }
         }

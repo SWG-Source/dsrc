@@ -3119,7 +3119,8 @@ public class gcw extends script.base_script
     // GU-21.2-014: this roll is separate from any disk roll, so changing it cannot change the Data Disk chance (SWG-788).
     public static final String STRIKE_TEAM_AUGMENTATION_TABLE = "datatables/loot/loot_items/crafting_loot/weapon_components.iff";
     public static final String STRIKE_TEAM_AUGMENTATION_MATCH = "_slot_one_";
-    public static final int STRIKE_TEAM_LEADER_LOOT_CHANCE = 25;      // gcwStrikeTeamLeaderLootChance: percent; OWNER DECISION, the notes give no rate
+    public static final int STRIKE_TEAM_LEADER_LOOT_CHANCE = 25;      // gcwStrikeTeamLeaderLootChance: approved percentage
+    public static final String STRIKE_TEAM_AUGMENTATION = STRIKE_TEAM_OBJVAR + ".augmentation";
     // GU-21.2-015: a strike team member that is still alive and out of combat 30 minutes after landing leaves.
     public static final int STRIKE_TEAM_LIFETIME = 1800;
     public static final int STRIKE_TEAM_DESPAWN_RECHECK = 30;         // seconds between checks while still in combat; not in the notes
@@ -3238,7 +3239,13 @@ public class gcw extends script.base_script
         {
             return null;
         }
-        return loot.createLootItem(inventory, (String)augmentations.get(rand(0, augmentations.size() - 1)), level);
+        obj_id augmentation = loot.createLootItem(inventory, (String)augmentations.get(rand(0, augmentations.size() - 1)), level);
+        if (isIdValid(augmentation))
+        {
+            // Keep the exact spawn award through AI inventory cleanup, without rerolling at death.
+            utils.setScriptVar(inventory, STRIKE_TEAM_AUGMENTATION, augmentation);
+        }
+        return augmentation;
     }
     public static String getStrikeTeamFaction(String missionFaction) throws InterruptedException
     {
