@@ -347,13 +347,26 @@ public class gcw_leaderboard extends script.base_script
         {
             String[] ids = getIds(master, SLOT_CURRENT, board);
             double[] scores = Arrays.stream(getScores(master, SLOT_CURRENT, board, ids)).asDoubleStream().toArray();
+            int period = isPlayerBoard(board) ? 0 : getIntObjVar(master, OBJVAR_PERIOD);
             for (leaderboard_notice change : leaderboard_notice.changes(ids, scores, id, previous))
             {
-                announcePosition(board, change);
+                announcePosition(board, period, change);
             }
         }
     }
-    private static void announcePosition(int board, leaderboard_notice change) throws InterruptedException
+    // The same numeric ID can belong to a different guild or city after a restart.
+    // Compare with the scored period, even when closing several weeks late.
+    private static boolean canNotifyGroup(boolean guild, int id, int period) throws InterruptedException
+    {
+        obj_id registry = guild ? getMasterGuildObject() : getMasterCityObject();
+        if (!isIdValid(registry))
+            return false;
+        // A new city can already have a mayor before its registry stamp arrives.
+        if (!guild && cityGetCreationTime(id) >= getPeriodEndTime(period - 1))
+            return false;
+        return waypoint_registry.eligibleForGcw(registry, id, getPeriodEndTime(period));
+    }
+    private static void announcePosition(int board, int period, leaderboard_notice change) throws InterruptedException
     {
         // Personal messages with this exact prefix route to CT_gcw in the client.
         String subject = "[GCW Leaderboard] " + (isImperialBoard(board) ? "Imperial" : "Rebel");
@@ -364,6 +377,8 @@ public class gcw_leaderboard extends script.base_script
         }
         int group = utils.stringToInt(change.id);
         boolean isGuild = isGuildBoard(board);
+        if (!canNotifyGroup(isGuild, group, period))
+            return;
         obj_id[] members = isGuild ? guildGetMemberIds(group) : cityGetCitizenIds(group);
         if (members == null)
         {
@@ -703,7 +718,8 @@ public class gcw_leaderboard extends script.base_script
                 int id = Integer.parseInt(ids[i]);
                 obj_id leader = guild ? guildGetLeader(id) : cityGetLeader(id);
                 sendLeaderAccess(leader, isImperialBoard(board), guild, id, period);
-                sendWinnerMail(leader, guild ? names[i] : "City " + names[i], isImperialBoard(board), period, standings);
+                if (canNotifyGroup(guild, id, period))
+                    sendWinnerMail(leader, guild ? names[i] : "City " + names[i], isImperialBoard(board), period, standings);
                 obj_id[] members = guild ? guildGetMemberIds(id) : cityGetCitizenIds(id);
                 CustomerServiceLog("gcw_leaderboard", "Period " + period + " " + factionName(isImperialBoard(board)) + (guild ? " guild " : " city ") + "winner place " + (i + 1) + ": " + id);
                 if (members == null)
