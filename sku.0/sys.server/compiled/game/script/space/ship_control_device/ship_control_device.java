@@ -112,6 +112,10 @@ public class ship_control_device extends script.base_script
         if (isIdValid(pilotedShip))
         {
             mi.addRootMenu(menu_info_types.SERVER_MENU6, new string_id("space/space_interaction", "land_ship"));
+            if (atmospheric_flight.canEjectFighter(player, pilotedShip))
+            {
+                mi.addRootMenu(menu_info_types.SERVER_MENU7, new string_id("cmd_n", "eject"));
+            }
         }
         return SCRIPT_CONTINUE;
     }
@@ -302,6 +306,14 @@ public class ship_control_device extends script.base_script
         if (item == menu_info_types.SERVER_MENU6)
         {
             if (atmospheric_flight.land(player, atmospheric_flight.getActiveShipForControlDevice(player, self)))
+            {
+                sendDirtyObjectMenuNotification(self);
+            }
+            return SCRIPT_CONTINUE;
+        }
+        if (item == menu_info_types.SERVER_MENU7)
+        {
+            if (atmospheric_flight.ejectFighter(player, atmospheric_flight.getActiveShipForControlDevice(player, self)))
             {
                 sendDirtyObjectMenuNotification(self);
             }

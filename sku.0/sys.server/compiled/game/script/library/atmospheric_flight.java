@@ -1218,6 +1218,33 @@ public class atmospheric_flight extends script.base_script
         }
     }
 
+    private static boolean isSingleSeatFighter(obj_id ship) throws InterruptedException
+    {
+        // Check the chassis template even when a multi-seat fighter has no turret installed.
+        return getGameObjectType(ship) == GOT_ship_fighter && !space_utils.isShipWithInterior(ship) &&
+                dataTableSearchColumnForString(getTemplateName(ship), space_transition.COLUMN_TEMPLATE,
+                        space_transition.DATATABLE_SHIP_START_LOCATIONS) < 0 && space_utils.getGunnersInShip(ship).isEmpty();
+    }
+
+    public static boolean canEjectFighter(obj_id player, obj_id ship) throws InterruptedException
+    {
+        return !isSpaceScene() && isAtmosphericShip(ship) && getOwner(ship) == player && getPilotId(ship) == player &&
+                !hasObjVar(ship, OBJVAR_DESTRUCTION_PENDING) && !hasObjVar(ship, OBJVAR_SPACE_TRANSITION_PENDING) &&
+                !space_combat.hasDeathFlags(ship) && getShipCurrentChassisHitPoints(ship) > 0 && isSingleSeatFighter(ship);
+    }
+
+    public static boolean ejectFighter(obj_id player, obj_id ship) throws InterruptedException
+    {
+        if (!canEjectFighter(player, ship))
+        {
+            return false;
+        }
+        guild_space_pvp.onRecovery(player);
+        space_combat.strikeBomberCleanup(player);
+        // The immediate packing path already projects the current X/Z onto terrain and cancels a landing.
+        return landImmediately(player, ship);
+    }
+
     public static void markDestructionRecovery(obj_id ship) throws InterruptedException
     {
         if (isSpaceScene() || !isAtmosphericShip(ship))
@@ -1268,6 +1295,38 @@ public class atmospheric_flight extends script.base_script
             crashLocation.cell = null;
             crashLocation.y = getHeightAtLocation(crashLocation.x, crashLocation.z);
             setObjVar(ship, OBJVAR_DESTRUCTION_GROUND_LOCATION, crashLocation);
+        }
+
+        if (isSingleSeatFighter(ship) && isIdValid(pilot) && getObjIdObjVar(ship, OBJVAR_DESTRUCTION_PILOT) == pilot)
+        {
+            dictionary center = cloninglib.getNearestCloningCenter(pilot, crashLocation);
+            recoverDestroyedShip(ship, pilot, crashLocation, "SINGLE_SEAT", true);
+            if (center != null)
+            {
+                location facility = center.getLocation("facilityLoc");
+                location spawn = center.getLocation("spawnLoc");
+                if (spawn != null && !isIdValid(spawn.cell))
+                {
+                    facility = spawn;
+                }
+                pclib.sendToAnyLocation(pilot, facility, spawn);
+            }
+            else
+            {
+                // A missing registry must not send the pilot into space or leave them in the wreck.
+                map_location marker = planetary_map.findClosestLocation(crashLocation, "cloningfacility", "");
+                if (marker != null)
+                {
+                    location ground = new location(marker.getX(), 0, marker.getY(), crashLocation.area);
+                    ground.y = getHeightAtLocation(ground.x, ground.z);
+                    pclib.sendToAnyLocation(pilot, ground, null);
+                }
+                else
+                {
+                    CustomerServiceLog("atmospheric_flight", "NO_CLONING_CENTER|PILOT:" + pilot + "|LOCATION:" + crashLocation);
+                }
+            }
+            return true;
         }
 
         String destinationScene = getMatchingSpaceScene(crashLocation.area);
@@ -1325,6 +1384,11 @@ public class atmospheric_flight extends script.base_script
 
     private static void emergencyDestructionRecovery(obj_id ship, obj_id pilot, location crashLocation, String reason) throws InterruptedException
     {
+        recoverDestroyedShip(ship, pilot, crashLocation, reason, false);
+    }
+
+    private static void recoverDestroyedShip(obj_id ship, obj_id pilot, location crashLocation, String reason, boolean singleSeat) throws InterruptedException
+    {
         obj_id owner = getOwner(ship);
 
         Vector players = space_utils.getPlayersInShip(ship);
@@ -1334,7 +1398,10 @@ public class atmospheric_flight extends script.base_script
             {
                 obj_id containedPlayer = (obj_id)playerEntry;
                 groundquests.sendSignal(containedPlayer, "smugglerEnemyIncap");
-                sendSystemMessage(containedPlayer, new string_id("space/space_interaction", "your_ship_esploded"));
+                if (!singleSeat)
+                {
+                    sendSystemMessage(containedPlayer, new string_id("space/space_interaction", "your_ship_esploded"));
+                }
                 CustomerServiceLog("space_death", "Wounding " + containedPlayer + " because atmospheric ship " + ship + " exploded", containedPlayer);
                 healing.healClone(containedPlayer, false);
             }
@@ -1382,7 +1449,13 @@ public class atmospheric_flight extends script.base_script
 
         setLocation(ship, crashLocation);
         removeObjVar(ship, OBJVAR_ACTIVE);
-        CustomerServiceLog("atmospheric_flight", "DESTROYED_FIGHTER_EMERGENCY_RECOVERY|OWNER:" + owner + "|SHIP:" + ship + "|LOCATION:" + crashLocation + "|REASON:" + reason);
+        if (singleSeat)
+        {
+            utils.removeScriptVar(ship, LANDING_DEADLINE);
+            cancelPendingDeclaration(ship);
+        }
+        CustomerServiceLog("atmospheric_flight", (singleSeat ? "DESTROYED_FIGHTER_RECOVERY" : "DESTROYED_FIGHTER_EMERGENCY_RECOVERY") +
+                "|OWNER:" + owner + "|SHIP:" + ship + "|LOCATION:" + crashLocation + "|REASON:" + reason);
         space_transition.packShip(ship);
     }
 

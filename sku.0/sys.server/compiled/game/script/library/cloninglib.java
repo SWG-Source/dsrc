@@ -331,11 +331,21 @@ public class cloninglib extends script.base_script
     }
     public static Vector getAvailableCloningFacilities(obj_id player) throws InterruptedException
     {
+        return getAvailableCloningFacilities(player, null);
+    }
+    // Automatic fighter recovery uses the impact point, without bind priority or temporary camps.
+    public static dictionary getNearestCloningCenter(obj_id player, location origin) throws InterruptedException
+    {
+        Vector centers = getAvailableCloningFacilities(player, origin);
+        return centers == null || centers.isEmpty() ? null : (dictionary)centers.get(0);
+    }
+    private static Vector getAvailableCloningFacilities(obj_id player, location origin) throws InterruptedException
+    {
         if (!isIdValid(player) || !isPlayer(player))
         {
             return null;
         }
-        location playerLoc = pclib.getEffectiveDeathLocation(player);
+        location playerLoc = origin == null ? pclib.getEffectiveDeathLocation(player) : origin;
         String planetName = playerLoc.area;
         if (planetName == null)
         {
@@ -349,7 +359,7 @@ public class cloninglib extends script.base_script
         float x = playerLoc.x;
         float z = playerLoc.z;
         obj_id container = getTopMostContainer(player);
-        location worldLoc = getWorldLocation(container);
+        location worldLoc = origin == null ? getWorldLocation(container) : origin;
         String area = getBuildoutAreaName(worldLoc.x, worldLoc.z);
         if (area == null)
         {
@@ -420,12 +430,18 @@ public class cloninglib extends script.base_script
             {
                 continue;
             }
-            float dist = getDistance(worldLoc, ((location)locList.get(i)));
+            location facility = (location)locList.get(i);
+            if (origin != null && (facility == null || !planetName.equals(facility.area) ||
+                    (Integer)cloneTypeList.get(i) == CLONE_TYPE_CAMP || (Integer)cloneTypeList.get(i) == CLONE_TYPE_PRIVATE_INSTANCE))
+            {
+                continue;
+            }
+            float dist = origin == null ? getDistance(worldLoc, facility) : utils.getDistance2D(origin, facility);
             if (dist == -1)
             {
                 dist = Float.MAX_VALUE;
             }
-            if (((obj_id)idList.get(i)) == registeredFacility)
+            if (origin == null && ((obj_id)idList.get(i)) == registeredFacility)
             {
                 dist = -1;
             }
