@@ -10513,7 +10513,10 @@ public class base_player extends script.base_script
         else 
         {
             region exitedRegion = getRegion(planetName, regionName);
-            if (exitedRegion != null && exitedRegion.getPvPType() == regions.PVP_REGION_TYPE_ADVANCED)
+            // Occupied shutdown sends the exit after the Endor region has left the registry.
+            boolean closedEndorFort = exitedRegion == null && "endor".equals(planetName)
+                    && holiday.ENDGAME_ENDOR_PVP.equals(regionName);
+            if (closedEndorFort || (exitedRegion != null && exitedRegion.getPvPType() == regions.PVP_REGION_TYPE_ADVANCED))
             {
                 sendSystemMessage(self, new string_id("gcw", "pvp_advanced_region_exited"));
                 if (utils.hasScriptVar(self, factions.IN_ADHOC_PVP_AREA))

@@ -2334,6 +2334,30 @@ public class holiday extends script.base_script
     // A derived load key for uncached server buildouts. It has no switch, independent
     // stage or client cache. Only the existing replay and restart stage can request it.
     private static final String ENDGAME_RESTART_LAYOUT = "eow_restart_layout";
+    public static final String ENDGAME_ENDOR_PVP = "eow_endor_fort_pvp";
+
+    // Dynamic regions persist across restarts. Reconcile one named circle even
+    // when no fort objects are loaded. The universe authority may answer later.
+    public static boolean syncEndgameEndorPvp()
+    {
+        return syncEndgameEndorPvp(isEndgameRestartStage());
+    }
+
+    private static boolean syncEndgameEndorPvp(boolean active)
+    {
+        region area = getRegion("endor", ENDGAME_ENDOR_PVP);
+        if (active && area == null)
+        {
+            createCircleRegion(new location(660.879f, 0, -4633.47f, "endor"), 512.0f, ENDGAME_ENDOR_PVP,
+                    regions.PVP_REGION_TYPE_ADVANCED, regions.BUILD_TRUE, regions.MUNI_FALSE,
+                    regions.GEO_FICTIONAL, 0, 0, regions.SPAWN_FALSE, regions.MISSION_NONE, false, true);
+        }
+        else if (!active && area != null && area.getPvPType() == regions.PVP_REGION_TYPE_ADVANCED)
+        {
+            deleteRegion(area);
+        }
+        return active == (area != null);
+    }
 
     // Return true only when the observed list already matches. A forwarded request
     // can succeed before the authority has published the updated list.
@@ -2349,7 +2373,7 @@ public class holiday extends script.base_script
         {
             stopUniverseWideEvent(ENDGAME_RESTART_LAYOUT);
         }
-        return wanted == loaded;
+        return syncEndgameEndorPvp(wanted) && wanted == loaded;
     }
 
     public static obj_id getEndgameStateObject()
@@ -2403,6 +2427,7 @@ public class holiday extends script.base_script
         {
             removeObjVar(state, ENDGAME_OBJVAR);
         }
+        syncEndgameEndorPvp(false);
     }
 
     // The score freeze. A new replay records the galaxy result once under endgame.result on the Tatooine planet

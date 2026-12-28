@@ -15,6 +15,11 @@ public class holiday_controller extends script.base_script
 
     private void scheduleEndgameStart(obj_id self, float delay) throws InterruptedException
     {
+        // Reconcile a saved circle before the delayed holiday startup.
+        if (!holiday.syncEndgameEndorPvp() && !hasMessageTo(self, "syncEndgameLayout"))
+        {
+            messageTo(self, "syncEndgameLayout", null, 5.0f, false);
+        }
         dictionary params = new dictionary();
         params.put(ENDGAME_START_GENERATION, utils.getIntScriptVar(self, ENDGAME_START_GENERATION));
         messageTo(self, "endgameServerStart", params, delay, false);
