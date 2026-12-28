@@ -4,6 +4,7 @@ import script.dictionary;
 import script.library.fishing;
 import script.library.fishing_leaderboard;
 import script.library.fishing_records;
+import script.library.utils;
 import script.obj_id;
 
 public class master_object extends script.base_script {
@@ -114,16 +115,53 @@ public class master_object extends script.base_script {
     }
 
     public int refreshFishingTravel(obj_id self, dictionary params) throws InterruptedException {
-        fishing_records.refreshTravel(self);
-        // Epoch zero was Thursday 00:00 GMT. Do not use the server's local time zone.
-        int week = 7 * 86400;
-        int next = week - (getCalendarTime() - 19 * 3600) % week;
-        messageTo(self, "refreshFishingTravel", null, next, false);
+        if (!self.isAuthoritative())
+            return SCRIPT_CONTINUE;
+        // The two roster services can register after this controller.
+        if (isIdValid(getMasterGuildObject()) && isIdValid(getMasterCityObject()))
+            fishing_records.refreshTravel(self);
+        int now = getCalendarTime();
+        int end = fishing_leaderboard.lastBoundary(now);
+        dictionary ready = utils.getDictionaryScriptVar(self, fishing_records.TRAVEL_SNAPSHOT);
+        int next = end + fishing_leaderboard.WEEK - now;
+        if (ready == null || ready.getInt("end") != end)
+            next = Math.min(next, 10);
+        if (!hasMessageTo(self, "refreshFishingTravel"))
+            messageTo(self, "refreshFishingTravel", null, next, false);
         return SCRIPT_CONTINUE;
     }
 
     public int requestFishingTravel(obj_id self, dictionary params) throws InterruptedException {
         dictionary result = new dictionary();
+        // Supply one complete local registry snapshot, preserving repeated IDs.
+        // Existing individual point queries keep their original two-count reply.
+        if (params.containsKey("requestId")) {
+            obj_id target = params.getObjId("requester");
+            boolean cityList = params.getBoolean("cityList");
+            if (!self.isAuthoritative() || self != fishing.getMasterFishingObject() ||
+                    !params.containsKey("cityList") || !isIdValid(target) ||
+                    target != (cityList ? getMasterCityObject() : getMasterGuildObject()))
+                return SCRIPT_CONTINUE;
+            dictionary ready = utils.getDictionaryScriptVar(self, fishing_records.TRAVEL_SNAPSHOT);
+            int end = fishing_leaderboard.lastBoundary(getCalendarTime());
+            if (ready == null || ready.getInt("end") != end || params.getInt("end") != end ||
+                    !ready.containsKey("count"))
+                return SCRIPT_CONTINUE;
+            int[] ids = getIntArrayObjVar(self, cityList ? "fishing.travel.city" : "fishing.travel.guild");
+            int count = ready.getInt("count");
+            if ((ids == null ? 0 : ids.length) != count)
+                return SCRIPT_CONTINUE;
+            result.put("source", self);
+            result.put("requester", target);
+            result.put("requestId", params.getInt("requestId"));
+            result.put("cityList", cityList);
+            result.put("end", end);
+            result.put("count", count);
+            if (count > 0)
+                result.put("awards", ids);
+            messageTo(target, "handleFishingTravelPoints", result, 0, false);
+            return SCRIPT_CONTINUE;
+        }
         result.put("guildPoints", fishing_records.points(self, "guild", params.getInt("guildId")));
         result.put("cityPoints", fishing_records.points(self, "city", params.getInt("cityId")));
         messageTo(params.getObjId("requester"), "handleFishingTravelPoints", result, 0, false);

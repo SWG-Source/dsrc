@@ -67,6 +67,11 @@ public class master_guild_object extends script.base_script
         waypoint_travel.receive(self, false, params);
         return SCRIPT_CONTINUE;
     }
+    public int handleFishingTravelPoints(obj_id self, dictionary params) throws InterruptedException
+    {
+        waypoint_travel.receiveFishing(self, false, params);
+        return SCRIPT_CONTINUE;
+    }
     public int OnInitialize(obj_id self) throws InterruptedException
     {
         messageTo(self, "pruneWaypointRegistries", null, 0, false);

@@ -6,11 +6,13 @@ import script.obj_id;
 
 import java.util.ArrayList;
 
-// Read the standings on the GCW master and send a separate, current-week
-// snapshot to each registry. The three objects may run on different servers.
+// Join two current-week snapshots on each registry master. The GCW and
+// fishing objects may run on different servers and initialize in either order.
 public class waypoint_travel extends script.base_script
 {
     private static final String SNAPSHOT = "waypointTravel.awards";
+    private static final String FISHING = "waypointTravel.fishing";
+    private static final String PENDING = "waypointTravel.fishingRequest";
     private static final String CONTROL = "waypointTravel.imperial";
     private static final String CONTROL_END = "waypointTravel.controlEnd";
     public static final String REFRESH = "refreshWaypointTravel";
@@ -107,7 +109,10 @@ public class waypoint_travel extends script.base_script
             return;
         int now = getCalendarTime();
         int delay = gcw_leaderboard.getPeriodEndTime(gcw_leaderboard.getPeriodForTime(now)) - now;
-        if (allowance(self, 0) < 0)
+        int end = boundary();
+        boolean needGcw = current(self, SNAPSHOT, end) == null;
+        boolean needFishing = current(self, FISHING, end) == null;
+        if (needGcw)
         {
             obj_id source = gcw_leaderboard.getMaster();
             if (registry(self, cityList) && isIdValid(source))
@@ -117,8 +122,22 @@ public class waypoint_travel extends script.base_script
                 request.put("cityList", cityList);
                 messageTo(source, "requestWaypointTravel", request, 0, false);
             }
-            delay = Math.min(delay, 10);
         }
+        if (needFishing && registry(self, cityList))
+        {
+            obj_id source = fishing.getMasterFishingObject();
+            if (isIdValid(source) && utils.setScriptVar(self, PENDING, now))
+            {
+                dictionary request = new dictionary();
+                request.put("requester", self);
+                request.put("requestId", now);
+                request.put("cityList", cityList);
+                request.put("end", end);
+                messageTo(source, "requestFishingTravel", request, 0, false);
+            }
+        }
+        if (needGcw || needFishing)
+            delay = Math.min(delay, 10);
         if (!hasMessageTo(self, REFRESH))
             messageTo(self, REFRESH, null, delay, false);
     }
@@ -128,17 +147,51 @@ public class waypoint_travel extends script.base_script
         if (!self.isAuthoritative() || !registry(self, cityList) ||
                 result.getBoolean("cityList") != cityList || result.getInt("end") != boundary())
             return;
-        if (utils.setScriptVar(self, SNAPSHOT, result))
+        if (utils.setScriptVar(self, SNAPSHOT, result) && current(self, FISHING, result.getInt("end")) != null)
             waypoint_registry.reconcile(self);
     }
 
-    // -1 means unknown. Do not spend an expired grant or prune a list against
-    // an incomplete snapshot. A complete but empty list really is zero.
+    public static void receiveFishing(obj_id self, boolean cityList, dictionary result) throws InterruptedException
+    {
+        int end = boundary();
+        if (!self.isAuthoritative() || !registry(self, cityList) || result.getObjId("requester") != self ||
+                !result.containsKey("cityList") || result.getBoolean("cityList") != cityList ||
+                !isIdValid(result.getObjId("source")) || result.getObjId("source") != fishing.getMasterFishingObject() ||
+                result.getInt("end") != end || result.getInt("requestId") <= 0 ||
+                result.getInt("requestId") != utils.getIntScriptVar(self, PENDING) ||
+                !result.containsKey("count") || current(self, FISHING, end) != null)
+            return;
+        int[] ids = result.getIntArray("awards");
+        if ((ids == null ? 0 : ids.length) != result.getInt("count"))
+            return;
+        if (utils.setScriptVar(self, FISHING, result))
+        {
+            utils.removeScriptVar(self, PENDING);
+            if (current(self, SNAPSHOT, end) != null)
+                waypoint_registry.reconcile(self);
+        }
+    }
+
+    private static dictionary current(obj_id self, String key, int end) throws InterruptedException
+    {
+        dictionary snapshot = utils.getDictionaryScriptVar(self, key);
+        return snapshot != null && snapshot.getInt("end") == end ? snapshot : null;
+    }
+
+    // Wait for both complete sources before pruning. A verified empty list
+    // really contributes zero, even if it previously held active points.
     public static int allowance(obj_id self, int id) throws InterruptedException
     {
-        dictionary snapshot = utils.getDictionaryScriptVar(self, SNAPSHOT);
-        if (snapshot == null || snapshot.getInt("end") != boundary())
+        int end = boundary();
+        dictionary gcw = current(self, SNAPSHOT, end);
+        dictionary fish = current(self, FISHING, end);
+        if (gcw == null || fish == null)
             return -1;
+        return count(gcw, id) + count(fish, id);
+    }
+
+    private static int count(dictionary snapshot, int id) throws InterruptedException
+    {
         int[] awards = snapshot.getIntArray("awards");
         int points = 0;
         if (id > 0 && awards != null)

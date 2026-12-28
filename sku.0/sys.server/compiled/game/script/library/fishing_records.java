@@ -228,13 +228,19 @@ public class fishing_records extends script.base_script
         return best;
     }
 
+    // Volatile readiness distinguishes a confirmed empty snapshot from old
+    // object variables left on disk while the fishing controller starts up.
+    public static final String TRAVEL_SNAPSHOT = "fishing.travelSnapshot";
+
     // Snapshot the record and ELUSIVE contributions for the guild/city travel registry.
     // Use the guild roster because the holders need not be online on this server.
     public static void refreshTravel(obj_id master) throws InterruptedException
     {
+        utils.removeScriptVar(master, TRAVEL_SNAPSHOT);
+        int now = getCalendarTime();
         dictionary entries = records(master);
         Map<obj_id, Integer> holders = new HashMap<>();
-        int cutoff = getCalendarTime() - 90 * 86400;
+        int cutoff = now - 90 * 86400;
         for (String key : leaders(entries).values())
         {
             obj_id player = obj_id.getObjId(Long.parseLong(entries.getStringArray(key)[HOLDER]));
@@ -270,7 +276,9 @@ public class fishing_records extends script.base_script
         }
         index = 0;
         int[] ids = getAllGuildIds();
-        if (ids != null)
+        if (ids == null)
+            return;
+        if (!holders.isEmpty())
         {
             for (int id : ids)
             {
@@ -280,9 +288,7 @@ public class fishing_records extends script.base_script
                 }
                 obj_id[] members = guildGetMemberIds(id);
                 if (members == null)
-                {
-                    continue;
-                }
+                    return;
                 for (obj_id member : members)
                 {
                     if (holders.containsKey(member) && guildGetMemberPermissions(id, member) != guild.GUILD_PERMISSIONS_NONE)
@@ -301,10 +307,16 @@ public class fishing_records extends script.base_script
         {
             removeObjVar(master, "fishing.travel.city");
             removeObjVar(master, "fishing.travel.guild");
-            return;
+            if (hasObjVar(master, "fishing.travel.city") || hasObjVar(master, "fishing.travel.guild"))
+                return;
         }
-        setObjVar(master, "fishing.travel.city", cities);
-        setObjVar(master, "fishing.travel.guild", guilds);
+        else if (!setObjVar(master, "fishing.travel.city", cities) ||
+                !setObjVar(master, "fishing.travel.guild", guilds))
+            return;
+        dictionary snapshot = new dictionary();
+        snapshot.put("end", fishing_leaderboard.lastBoundary(now));
+        snapshot.put("count", total);
+        utils.setScriptVar(master, TRAVEL_SNAPSHOT, snapshot);
     }
 
     public static int points(obj_id master, String group, int id) throws InterruptedException
