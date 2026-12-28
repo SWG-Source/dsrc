@@ -13,6 +13,7 @@ import script.string_id;
 public class outpost_victory extends script.base_script
 {
     private static final String SCENE = "endgame.outpostVictory";
+    private static final String STANDING_FLYOVER = "standingFlyover";
     private static final int SQUAD = 8;
     private static final int TROOPS = 2 * SQUAD;
     private static final String[] REBELS = {
@@ -50,11 +51,12 @@ public class outpost_victory extends script.base_script
         }
 
         // Use the Eisley parade uniforms and weapons without spawning combat or quest NPCs.
+        boolean standing = hasObjVar(self, STANDING_FLYOVER);
         obj_id[] scene = new obj_id[TROOPS + 2];
         for (int i = 0; i < TROOPS; ++i)
         {
             String model = imperial ? "dressed_stormtrooper_m" : REBELS[i % REBELS.length];
-            obj_id soldier = create.object("object/mobile/" + model + ".iff", station(self, i, i >= SQUAD));
+            obj_id soldier = create.object("object/mobile/" + model + ".iff", station(self, i, i >= SQUAD, standing));
             scene[i] = soldier;
             if (isIdValid(soldier))
             {
@@ -62,8 +64,11 @@ public class outpost_victory extends script.base_script
                 setName(soldier, new string_id("mob/creature_names", imperial ? "eow_stormtrooper" : "rebel_troop_city_eow_01"));
                 setInvulnerable(soldier, true);
                 ai_lib.setDefaultCalmBehavior(soldier, ai_lib.BEHAVIOR_SENTINEL);
-                setYaw(soldier, getYaw(self) + (i < SQUAD ? 0 : 180));
-                setBaseWalkSpeed(soldier, 1.8f);
+                setYaw(soldier, getYaw(self) + (standing || i < SQUAD ? 0 : 180));
+                if (!standing)
+                {
+                    setBaseWalkSpeed(soldier, 1.8f);
+                }
                 String weapon = imperial ? "carbine_e11" : "carbine_dh17";
                 createObject("object/weapon/ranged/carbine/" + weapon + ".iff", soldier, "hold_r");
             }
@@ -71,8 +76,8 @@ public class outpost_victory extends script.base_script
         // Science Outpost has two visible ground rockets. Neither requires a player launcher.
         String origin = hasObjVar(self, "groundRockets") ? firework.TEMPLATE_SHOW_LAUNCHER :
                 (imperial ? "object/static/firework/fx_19.iff" : "object/static/firework/fx_20.iff");
-        scene[TROOPS] = create.object(origin, ground(self, -7, -2.65f));
-        scene[TROOPS + 1] = create.object(origin, ground(self, -7, 2.65f));
+        scene[TROOPS] = create.object(origin, standing ? ground(self, -4.5f, -4) : ground(self, -7, -2.65f));
+        scene[TROOPS + 1] = create.object(origin, standing ? ground(self, 4.5f, -4) : ground(self, -7, 2.65f));
         utils.setScriptVar(self, SCENE, scene);
         for (obj_id member : scene)
         {
@@ -85,7 +90,10 @@ public class outpost_victory extends script.base_script
         }
         // Stagger the two files as at Eisley. One can halt while the other passes.
         nextTurn(self, scene[0], 0, true, result, 2);
-        nextTurn(self, scene[0], SQUAD, false, result, 8);
+        if (!standing)
+        {
+            nextTurn(self, scene[0], SQUAD, false, result, 8);
+        }
         return SCRIPT_CONTINUE;
     }
 
@@ -99,9 +107,15 @@ public class outpost_victory extends script.base_script
         return new location(x, getHeightAtLocation(x, z), z, center.area);
     }
 
-    private location station(obj_id self, int index, boolean forward) throws InterruptedException
+    private location station(obj_id self, int index, boolean forward, boolean standing) throws InterruptedException
     {
         int slot = index % SQUAD;
+        if (standing)
+        {
+            // Use the tighter Eisley forecourt spacing to clear the angled starport wall.
+            float side = (index < SQUAD ? -8.65f : 8.65f) + (slot % 2 - 0.5f) * 1.30f;
+            return ground(self, side, (slot / 2 - 1.5f) * 1.65f);
+        }
         float across = (index < SQUAD ? -2.65f : 2.65f) + (slot % 2 - 0.5f) * 1.45f;
         float along = (forward ? 10 : -10) + (slot / 2 - 1.5f) * 2.10f;
         return ground(self, across, along);
@@ -131,15 +145,19 @@ public class outpost_victory extends script.base_script
         }
         int first = orders.getInt("first");
         boolean forward = orders.getBoolean("forward");
-        for (int i = first; i < first + SQUAD; ++i)
+        boolean standing = hasObjVar(self, STANDING_FLYOVER);
+        if (!standing)
         {
-            obj_id soldier = scene[i];
-            if (isIdValid(soldier) && exists(soldier))
+            for (int i = first; i < first + SQUAD; ++i)
             {
-                location target = station(self, i, forward);
-                setHomeLocation(soldier, target);
-                setMovementWalk(soldier);
-                pathTo(soldier, target);
+                obj_id soldier = scene[i];
+                if (isIdValid(soldier) && exists(soldier))
+                {
+                    location target = station(self, i, forward, false);
+                    setHomeLocation(soldier, target);
+                    setMovementWalk(soldier);
+                    pathTo(soldier, target);
+                }
             }
         }
         if (first == 0)
@@ -151,6 +169,11 @@ public class outpost_victory extends script.base_script
                 if (isIdValid(origin) && exists(origin))
                 {
                     stopClientEffectObjByLabel(origin, origin, SCENE, false);
+                    if (standing)
+                    {
+                        String flight = "rebel".equals(result) ? holiday.REBEL_FLYBY_PARTICLE_02 : holiday.IMPERIAL_FLYBY_PARTICLE_02;
+                        playClientEffectObj(origin, flight, origin, "", null, SCENE);
+                    }
                     playClientEffectObj(origin, burst, origin, "", null, SCENE);
                 }
             }
