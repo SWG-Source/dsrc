@@ -31,6 +31,7 @@ public class fishing extends script.base_script {
     public static final String OBJVAR_ELUSIVE_FISH_LEADERBOARD_COUNT_TOTAL = "elusive_fish.leaderboard_total";
     public static final String OBJVAR_ELUSIVE_FISH_LEADERBOARD_TREE = "elusive_fish.leaderboard.e_";
     public static final String OBJVAR_ELUSIVE_FISH_LEADERBOARD_HOLDER = "elusive_fish.leaderboard_holder.e_";
+    public static final String SCRIPTVAR_ELUSIVE_CAUGHT = "elusive_fish.caught.e_";
     public static final String OBJVAR_ELUSIVE_FISH_COUNT_TABLE_TREE = "elusive_fish.count_table.fish_";
     public static final String OBJVAR_ELUSIVE_FISH_COUNT_TABLE_MADE = "elusive_fish.count_table_made";
     public static final String OBJVAR_ELUSIVE_FISH_COUNT_TOTAL= "elusive_fish.count_rewarded_total";
@@ -189,14 +190,17 @@ public class fishing extends script.base_script {
         }
         if (caught == 0 || utils.checkConfigFlag("Fishing", "elusiveFishShowDuplicatesOnLeaderboard")) {
             int split = pair.indexOf('_');
+            int caughtAt = Integer.parseInt(time);
             String[] entry = { pair.substring(0, split), pair.substring(split + 1), length + "m",
-                    name, place, getCalendarTimeStringGMT(Integer.parseInt(time)) };
+                    name, place, getCalendarTimeStringGMT(caughtAt) };
             int index = getIntObjVar(master, OBJVAR_ELUSIVE_FISH_LEADERBOARD_COUNT_TOTAL);
             setObjVar(master, countKey, caught + 1);
             setObjVar(master, OBJVAR_ELUSIVE_FISH_COUNT_TOTAL, total + 1);
             setObjVar(master, OBJVAR_ELUSIVE_FISH_LEADERBOARD_TREE + index, entry);
             setObjVar(master, OBJVAR_ELUSIVE_FISH_LEADERBOARD_HOLDER + index, player);
             setObjVar(master, OBJVAR_ELUSIVE_FISH_LEADERBOARD_COUNT_TOTAL, index + 1);
+            // Only a pending weekly update needs the raw time. A restart samples every saved entry.
+            utils.setScriptVar(master, SCRIPTVAR_ELUSIVE_CAUGHT + index, caughtAt);
         }
         dictionary award = new dictionary();
         award.put("pair", pair);

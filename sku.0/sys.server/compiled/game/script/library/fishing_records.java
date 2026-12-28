@@ -258,11 +258,15 @@ public class fishing_records extends script.base_script
         // Queued updates can arrive late. Use the latest elapsed Thursday for ELUSIVE
         // eligibility, but keep restart and manual samples relative to the current time.
         int end = fishing_leaderboard.lastBoundary(now);
-        if (weeklyEnd > 0 && weeklyEnd <= end)
+        boolean weekly = weeklyEnd > 0 && weeklyEnd <= end;
+        if (weekly)
             cutoff = end - 90 * 86400;
         int appearances = getIntObjVar(master, fishing.OBJVAR_ELUSIVE_FISH_LEADERBOARD_COUNT_TOTAL);
         for (int i = 0; i < appearances; ++i)
         {
+            // A delayed callback can see catches made after Thursday's cutoff.
+            if (weekly && utils.getIntScriptVar(master, fishing.SCRIPTVAR_ELUSIVE_CAUGHT + i) > end)
+                continue;
             obj_id player = fishing.getElusiveHolder(master, i);
             if (isIdValid(player) && getPlayerLastLoginTime(player) >= cutoff)
             {
