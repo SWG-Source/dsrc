@@ -57,7 +57,7 @@ public class guard_wander extends script.city.base.base_wander
         else 
         {
             LOGC(aiLoggingEnabled(self), "debug_ai", "guard_wander.pathRandom setting patrol points");
-            ai_lib.setPatrolRandomNamedPath(self, patrolPoints);
+            ai_lib.setPatrolRandomNamedPath(self, utils.getStringArrayObjVar(self, "guardPatrolPoints", patrolPoints));
         }
         return SCRIPT_CONTINUE;
     }

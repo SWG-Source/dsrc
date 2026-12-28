@@ -155,12 +155,16 @@ public class guard_spawner extends script.base_script
     {
         String type = getGuardArea(self);
         location me = getLocation(self);
-        String spawn = npcToSpawn(type);
+        String spawn = hasObjVar(self, "guardSpawnType") ? getStringObjVar(self, "guardSpawnType") : npcToSpawn(type);
         obj_id npc = create.object(spawn, me);
         if (!isIdValid(npc))
         {
             logScriptDataError("unable to spawn " + spawn + " + at loc " + me);
             return;
+        }
+        if (hasObjVar(self, "guardPatrolPoints"))
+        {
+            setObjVar(npc, "guardPatrolPoints", getStringArrayObjVar(self, "guardPatrolPoints"));
         }
         attachScript(npc, "city.guard_wander");
         attachScript(npc, "city.city_mob_death_msg");
