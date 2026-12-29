@@ -126,6 +126,9 @@ public class minigame extends script.base_script
     public static final String VAR_FISHING_BAIT_BASE = "fishing.bait";
     public static final String VAR_FISHING_BAIT_STATUS = VAR_FISHING_BAIT_BASE + ".status";
     public static final String VAR_KEEP_STALE_BAIT = "fishing.keepStaleBait";
+    private static final String VAR_GIGANTIC_PROGRESS = "fishing.realSinceGiganticBadge";
+    private static final String GIGANTIC_BADGE = "bdg_fishing_record_fish_";
+    private static final int GIGANTIC_PROGRESS_CAP = 100;
     public static final int BS_NONE = 0;
     public static final int BS_FRESH = 1;
     public static final int BS_SOGGY = 2;
@@ -1397,37 +1400,55 @@ public class minigame extends script.base_script
             modifyCollectionSlotValue(target, "fishing_total_by_type_" + pair, 1);
             modifyCollectionSlotValue(target, "fishing_total_by_planet_" + pair, 1);
             fishing_records.submit(target, fish, pair);
-            if (isGiganticFish(pair, fishing.getFishLength(fish)))
+            // Count this real catch only after rolling its length with the prior count.
+            if (isGiganticFish(pair, fishing.getFishLength(fish)) && creditGiganticFish(target, pair))
             {
-                creditGiganticFish(target, pair);
+                removeObjVar(target, VAR_GIGANTIC_PROGRESS);
+            }
+            else
+            {
+                int prior = giganticProgress(target);
+                if (prior < GIGANTIC_PROGRESS_CAP)
+                {
+                    setObjVar(target, VAR_GIGANTIC_PROGRESS, prior + 1);
+                }
             }
         }
         return fish;
     }
 
     // GU18.5 uses the stored length in metres, independent of record ownership.
-    // Both callers restrict the pair to the 70 ordinary species and planet combinations.
     public static boolean isGiganticFish(String pair, float length)
     {
+        return Float.isFinite(length) && length >= giganticMinimum(pair);
+    }
+
+    private static float giganticMinimum(String pair)
+    {
         int separator = pair == null ? -1 : pair.indexOf('_');
-        if (separator <= 0 || !Float.isFinite(length))
+        if (separator <= 0)
         {
-            return false;
+            return Float.POSITIVE_INFINITY;
         }
         switch (pair.substring(0, separator))
         {
-            case "blackfish": return length >= 1.08f;
-            case "blowfish": return length >= 0.36f;
-            case "bluefish": return length >= 0.72f;
-            case "faa": return length >= 0.72f;
-            case "laa": return length >= 0.98f;
-            case "ray": return length >= 0.85f;
-            case "striped": return length >= 0.95f;
-            default: return false;
+            case "blackfish": return 1.08f;
+            case "blowfish": return 0.36f;
+            case "bluefish": return 0.72f;
+            case "faa": return 0.72f;
+            case "laa": return 0.98f;
+            case "ray": return 0.85f;
+            case "striped": return 0.95f;
+            default: return Float.POSITIVE_INFINITY;
         }
     }
 
-    private static void creditGiganticFish(obj_id player, String pair) throws InterruptedException
+    private static int giganticProgress(obj_id player) throws InterruptedException
+    {
+        return hasObjVar(player, VAR_GIGANTIC_PROGRESS) ? getIntObjVar(player, VAR_GIGANTIC_PROGRESS) : 0;
+    }
+
+    private static boolean creditGiganticFish(obj_id player, String pair) throws InterruptedException
     {
         // Completing these slots triggers the normal collection rewards and server firsts.
         String byType = "fish_record_type_" + pair;
@@ -1440,7 +1461,7 @@ public class minigame extends script.base_script
         {
             modifyCollectionSlotValue(player, byPlanet, 1);
         }
-        badge.grantBadge(player, "bdg_fishing_record_fish_" + pair);
+        boolean newPair = badge.grantBadge(player, GIGANTIC_BADGE + pair);
 
         // Repeat catches still count toward the lifetime total.
         if (modifyCollectionSlotValue(player, "fish_record_total", 1))
@@ -1451,6 +1472,7 @@ public class minigame extends script.base_script
                 badge.grantBadge(player, "bdg_fishing_record_accumulation_" + total);
             }
         }
+        return newPair;
     }
 
     private static int syntheticBaitConversionPercent(obj_id target) throws InterruptedException
@@ -1537,7 +1559,32 @@ public class minigame extends script.base_script
         }
         return dataTableGetRow(fishLootTable, name);
     }
+
+    // For all 70 eligible pairs the first extension needs 60-70% of a spread
+    // to reach Gigantic. Any extension that repeats has already qualified.
+    private static float giganticExtension(obj_id player, String pair, float length, float spread, float extra) throws InterruptedException
+    {
+        float needed = giganticMinimum(pair) - length;
+        if (needed <= 0.0f || needed >= spread || badge.hasBadge(player, GIGANTIC_BADGE + pair))
+        {
+            return extra;
+        }
+        // GU19.17 personal growth and GU19.23 increase (project tuning).
+        int prior = Math.min(giganticProgress(player), GIGANTIC_PROGRESS_CAP);
+        float multiplier = 1.25f * (1.0f + (float)prior / GIGANTIC_PROGRESS_CAP);
+        // Expand the qualifying interval of the same uniform draw. Keep both
+        // sides uniform, with no second chance or forced threshold length.
+        float split = Math.max(0.0f, spread - multiplier * (spread - needed));
+        return extra < split ? extra * (needed / split) : spread - (spread - extra) / multiplier;
+    }
+
     public static float rollFishLength(dictionary params) throws InterruptedException
+    {
+        // NPC record seeding has no angler or badge progression.
+        return rollFishLength(params, null, null);
+    }
+
+    private static float rollFishLength(dictionary params, obj_id player, obj_id fish) throws InterruptedException
     {
         float lengthMin = params.getFloat(COL_LENGTH_MIN);
         float lengthNorm = params.getFloat(COL_LENGTH_NORM);
@@ -1551,13 +1598,17 @@ public class minigame extends script.base_script
             lengthPercentile = (length - lengthMin) / (lengthMax - lengthMin);
             if (lengthPercentile > 0.95f)
             {
-                float dPercentile = 0.0f;
-                do
+                float toAdd = rand(0.0f, dLength);
+                if (player != null && fishing.isElusiveFishTypeEligible(fish))
                 {
-                    float toAdd = rand(0.0f, dLength);
+                    toAdd = giganticExtension(player, params.getString(COL_NAME), length, dLength, toAdd);
+                }
+                length += toAdd;
+                while (toAdd / dLength > 0.95f && length < absoluteLengthMax)
+                {
+                    toAdd = rand(0.0f, dLength);
                     length += toAdd;
-                    dPercentile = toAdd / dLength;
-                } while (dPercentile > 0.95f && length < absoluteLengthMax);
+                }
             }
         }
         if (length > absoluteLengthMax)
@@ -1606,7 +1657,7 @@ public class minigame extends script.base_script
         setObjVar(fish, VAR_FISH_LOCATION, castLoc);
         setObjVar(fish, VAR_FISH_STAMP, getGameTime());
         float lengthNorm = params.getFloat(COL_LENGTH_NORM);
-        float length = rollFishLength(params);
+        float length = rollFishLength(params, player, fish);
         setObjVar(fish, VAR_FISH_LENGTH, length);
         int xp = (int)(90.0f * (length / lengthNorm));
         utils.setScriptVar(fish, "fish_xp", xp);
