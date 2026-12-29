@@ -9,7 +9,7 @@ public class bobber extends script.base_script
 {
     static final int RETRIEVE_SECONDS = 120;
     static final String RETRIEVE_UNTIL = "fishing.retrieveUntil";
-    static final string_id RETRIEVE = new string_id(minigame.STF_FISH, "bobber_menu_retrieve_fish");
+    public static final string_id RETRIEVE = new string_id(minigame.STF_FISH, "bobber_menu_retrieve_fish");
 
     // The marker is a container template. It must stay in the water and never hold player items.
     public int OnOpenedContainer(obj_id self, obj_id who)
