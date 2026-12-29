@@ -10,7 +10,7 @@ import java.util.ArrayList;
 // fishing objects may run on different servers and initialize in either order.
 public class waypoint_travel extends script.base_script
 {
-    private static final String SNAPSHOT = "waypointTravel.awards";
+    private static final String SNAPSHOT = "waypointTravel.gcwBoards";
     private static final String FISHING = "waypointTravel.fishing";
     private static final String PENDING = "waypointTravel.fishingRequest";
     private static final String CONTROL = "waypointTravel.imperial";
@@ -87,11 +87,16 @@ public class waypoint_travel extends script.base_script
         ArrayList<Integer> awards = new ArrayList<>();
         addGcw(self, cityList ? gcw_leaderboard.BOARD_CITY_IMPERIAL : gcw_leaderboard.BOARD_GUILD_IMPERIAL,
                 imperial, end, awards);
+        // Keep each board's original ranks and point multiplicity. Only the
+        // registry authority can read the faction history at the cutoff.
+        int imperialCount = awards.size();
         addGcw(self, cityList ? gcw_leaderboard.BOARD_CITY_REBEL : gcw_leaderboard.BOARD_GUILD_REBEL,
                 100 - imperial, end, awards);
         dictionary result = new dictionary();
         result.put("end", end);
         result.put("cityList", cityList);
+        result.put("imperialCount", imperialCount);
+        result.put("rebelCount", awards.size() - imperialCount);
         if (!awards.isEmpty())
         {
             int[] ids = new int[awards.size()];
@@ -163,6 +168,13 @@ public class waypoint_travel extends script.base_script
         if (!self.isAuthoritative() || !registry(self, cityList) ||
                 result.getBoolean("cityList") != cityList || result.getInt("end") != boundary())
             return;
+        // Never consume a combined (pre-split) award list or a partial reply.
+        int[] awards = result.getIntArray("awards");
+        int size = awards == null ? 0 : awards.length;
+        if (!result.containsKey("imperialCount") || !result.containsKey("rebelCount") ||
+                result.getInt("imperialCount") < 0 || result.getInt("imperialCount") > size ||
+                result.getInt("rebelCount") != size - result.getInt("imperialCount"))
+            return;
         if (utils.setScriptVar(self, SNAPSHOT, result) && current(self, FISHING, result.getInt("end")) != null)
             waypoint_registry.reconcile(self);
     }
@@ -210,7 +222,10 @@ public class waypoint_travel extends script.base_script
         // Record and ELUSIVE points already reflect the sampled roster.
         if (id <= 0 || !waypoint_registry.eligibleForGcw(self, id, end))
             return points;
-        points += count(gcw, id);
+        int ranked = rankedPoints(self, gcw, id, end);
+        if (ranked < 0)
+            return -1;
+        points += ranked;
         int[] winners = fish.getIntArray("winners");
         if (winners != null)
         {
@@ -221,6 +236,50 @@ public class waypoint_travel extends script.base_script
             }
         }
         return points;
+    }
+
+    private static int rankedPoints(obj_id self, dictionary gcw, int id, int end) throws InterruptedException
+    {
+        int[] awards = gcw.getIntArray("awards");
+        if (awards == null)
+            return 0;
+        int split = gcw.getInt("imperialCount");
+        int imperial = 0, rebel = 0;
+        for (int i = 0; i < awards.length; ++i)
+        {
+            if (awards[i] != id)
+                continue;
+            if (i < split)
+                ++imperial;
+            else
+                ++rebel;
+        }
+        if (imperial == 0 && rebel == 0)
+            return 0;
+
+        // WaypointTravel.h records [last change's week boundary, alignment
+        // at that boundary, current alignment] on the authoritative master.
+        int[] saved = getIntArrayObjVar(self, "waypointRegistry." + id + ".gcwFaction");
+        int faction;
+        if (saved != null && saved.length == 3)
+            faction = saved[0] == end ? saved[1] : saved[2];
+        else if (gcw.getBoolean("cityList"))
+        {
+            if (!cityExists(id))
+                return 0;
+            faction = cityGetFaction(id);
+            // On first startup a hall may not yet have restored its alignment.
+            // Defer only this city, so its existing designations are not lost.
+            if (faction == 0 && isIdValid(cityGetCityHall(id)))
+                return -1;
+        }
+        else
+            faction = guildGetCurrentFaction(id);
+        if (faction == gcw_leaderboard.FACTION_HASH_IMPERIAL)
+            return imperial;
+        if (faction == gcw_leaderboard.FACTION_HASH_REBEL)
+            return rebel;
+        return 0;
     }
 
     private static int count(dictionary snapshot, int id) throws InterruptedException
