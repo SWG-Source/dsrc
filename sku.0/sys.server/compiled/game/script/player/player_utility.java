@@ -85,6 +85,35 @@ public class player_utility extends script.base_script
         holiday.sendEndgameResult(self);
         return SCRIPT_CONTINUE;
     }
+    public int receiveEndgameFireworks(obj_id self, dictionary params) throws InterruptedException
+    {
+        String replay = holiday.getEndgameFireworkReplay();
+        final String received = "gift.endgameFireworkReplay";
+        if (replay == null || params == null || !replay.equals(params.getString("replay"))
+                || !self.isAuthoritative() || !isPlayerConnected(self)
+                || replay.equals(getStringObjVar(self, received)))
+        {
+            return SCRIPT_CONTINUE;
+        }
+        // Static item creation can overload an inventory. Leave a failed grant
+        // unmarked so the next login can retry while this replay is still running.
+        obj_id inventory = utils.getInventoryContainer(self);
+        if (!isIdValid(inventory) || !exists(inventory) || getVolumeFree(inventory) < 1)
+        {
+            return SCRIPT_CONTINUE;
+        }
+        obj_id gift = static_item.createNewItemFunction("item_event_firework_show_04_01", inventory);
+        if (isIdValid(gift))
+        {
+            if (!setObjVar(self, received, replay))
+            {
+                destroyObject(gift);
+                return SCRIPT_CONTINUE;
+            }
+            CustomerServiceLog("grantGift", "Endgame " + replay + " Gigantic Firework Package " + gift + " granted to " + self);
+        }
+        return SCRIPT_CONTINUE;
+    }
     public int receiveEndgameImperialWin(obj_id self, dictionary params) throws InterruptedException
     {
         if (!holiday.isEndgameImperialWin(params))

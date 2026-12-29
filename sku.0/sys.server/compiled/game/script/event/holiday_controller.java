@@ -509,6 +509,16 @@ public class holiday_controller extends script.base_script
                 startUniverseWideEvent(holiday.ENDGAME_EVENT);
             }
         }
+        // The universe event can reach the planet after the score is frozen.
+        // Notify the roster once when both are ready, including after recovery.
+        String replay = holiday.getEndgameFireworkReplay();
+        if (replay != null && !replay.equals(utils.getStringScriptVar(self, "endgameFireworkReplay")))
+        {
+            dictionary gift = new dictionary();
+            gift.put("replay", replay);
+            messageTo(holiday.getEndgameStateObject(), "sendEndgameFireworks", gift, 0.0f, false);
+            utils.setScriptVar(self, "endgameFireworkReplay", replay);
+        }
         boolean settled = holiday.syncEndgameRestartLayout();
         if ((!settled || holiday.isEndgameEnabled()) && !hasMessageTo(self, "syncEndgameLayout"))
         {

@@ -309,6 +309,34 @@ public class planet_event_handler extends script.base_script
             players = utils.addElement(players, player);
             utils.setScriptVar(self, holiday.ENDGAME_PLAYERS_SCRIPTVAR, players);
         }
+        // A returning player may already be on the roster but still need the gift.
+        String replay = holiday.getEndgameFireworkReplay();
+        if (isIdValid(player) && replay != null)
+        {
+            dictionary gift = new dictionary();
+            gift.put("replay", replay);
+            messageTo(player, "receiveEndgameFireworks", gift, 0.0f, false);
+        }
+        return SCRIPT_CONTINUE;
+    }
+    public int sendEndgameFireworks(obj_id self, dictionary params) throws InterruptedException
+    {
+        String replay = holiday.getEndgameFireworkReplay();
+        if (replay == null || params == null || !replay.equals(params.getString("replay")))
+        {
+            return SCRIPT_CONTINUE;
+        }
+        Vector players = utils.getResizeableObjIdArrayScriptVar(self, holiday.ENDGAME_PLAYERS_SCRIPTVAR);
+        if (players != null)
+        {
+            for (Object player : players)
+            {
+                if (isPlayerConnected((obj_id) player))
+                {
+                    messageTo((obj_id) player, "receiveEndgameFireworks", params, 0.0f, false);
+                }
+            }
+        }
         return SCRIPT_CONTINUE;
     }
     public int announceEndgameImperialWin(obj_id self, dictionary params) throws InterruptedException

@@ -2515,6 +2515,23 @@ public class holiday extends script.base_script
         messageTo(state, "registerEndgamePlayer", params, 0.0f, false);
     }
 
+    // A restart resumes the same giveaway. A new score freeze has a new replay ID.
+    public static String getEndgameFireworkReplay()
+    {
+        if (!isEndgameActive() || getEndgameStage() == 0 || getEndgameResult() == null)
+        {
+            return null;
+        }
+        obj_id state = getEndgameStateObject();
+        if (hasObjVar(state, ENDGAME_REPLAY_ID_OBJVAR))
+        {
+            return getStringObjVar(state, ENDGAME_REPLAY_ID_OBJVAR);
+        }
+        // As in the Theed replay, an older saved freeze has only its timestamp.
+        return hasObjVar(state, ENDGAME_FREEZE_TIME_OBJVAR)
+                ? "legacy:" + getIntObjVar(state, ENDGAME_FREEZE_TIME_OBJVAR) : null;
+    }
+
     // True while the Imperial result of the score freeze named in params is the recorded one.
     public static boolean isEndgameImperialWin(dictionary params) throws InterruptedException
     {
