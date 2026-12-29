@@ -35,6 +35,10 @@ public class wod_first_sister extends script.base_script
     public void wod_first_sister_action_aggroSister(obj_id player, obj_id npc) throws InterruptedException
     {
         setInvulnerable(npc, false);
+        if (wod_first_sister_condition_talkTaskActive(player, npc))
+        {
+            script.library.wod_combat.armSister(npc);
+        }
         startCombat(npc, player);
         clearCondition(npc, CONDITION_CONVERSABLE);
     }

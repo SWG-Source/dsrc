@@ -25,6 +25,7 @@ public class creature_combat extends script.systems.combat.combat_base
     {
         clog("OnEnteredCombat() ----- unit(" + self + ":" + getName(self) + ")");
         clearCombatActions();
+        wod_combat.enter(self);
         if (!stealth.isDecoy(self))
         {
             aiEquipPrimaryWeapon(self);
@@ -93,6 +94,7 @@ public class creature_combat extends script.systems.combat.combat_base
             return SCRIPT_CONTINUE;
         }
         clog("OnExitedCombat() ----- unit(" + self + ":" + getName(self) + ")");
+        wod_combat.leave(self);
         ai_combat_target.clearTargetList();
         ai_combat_damage.clearAttackerList();
         ai_combat_movement.aiClearMoveMode();
@@ -644,6 +646,10 @@ public class creature_combat extends script.systems.combat.combat_base
         }
         else 
         {
+            if (self.getScriptVars().hasKey(wod_combat.SCHEDULE) && wod_combat.trySpecial(self, target))
+            {
+                return;
+            }
             pendingActionString = aiGetCombatAction(self);
             if (pendingActionString != null)
             {
@@ -1041,6 +1047,11 @@ public class creature_combat extends script.systems.combat.combat_base
             duration += 7;
         }
         return duration;
+    }
+    public int OnDeath(obj_id self, obj_id killer, obj_id corpseId) throws InterruptedException
+    {
+        wod_combat.leave(self);
+        return SCRIPT_CONTINUE;
     }
     public int OnDestroy(obj_id self) throws InterruptedException
     {
