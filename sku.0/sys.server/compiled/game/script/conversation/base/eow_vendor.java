@@ -10,7 +10,7 @@ import script.menu_info;
 import script.obj_id;
 import script.string_id;
 
-public abstract class eow_vendor extends conversation_base
+public class eow_vendor extends conversation_base
 {
     private static final int TOKEN_COUNT = 5;
     private static final String OFFER = "conversation.eowVendor.offer";
@@ -18,6 +18,13 @@ public abstract class eow_vendor extends conversation_base
     private final boolean imperial;
     private final String enemyPlan;
     private final String token;
+
+    // The game loader instantiates each superclass before loading its children.
+    // Only a named faction specialist can start a conversation or exchange plans.
+    public eow_vendor()
+    {
+        this("", false);
+    }
 
     protected eow_vendor(String name, boolean imperial)
     {
@@ -31,6 +38,10 @@ public abstract class eow_vendor extends conversation_base
 
     private boolean active() throws InterruptedException
     {
+        if (scriptName.isEmpty())
+        {
+            return false;
+        }
         int stage = holiday.getEndgameStage();
         return holiday.isEndgameActive() && (stage == holiday.ENDGAME_STAGE_SCORE_FREEZE || stage == holiday.ENDGAME_STAGE_RESTART);
     }
@@ -79,7 +90,7 @@ public abstract class eow_vendor extends conversation_base
 
     public int OnStartNpcConversation(obj_id self, obj_id player) throws InterruptedException
     {
-        if (!isPlayer(player))
+        if (scriptName.isEmpty() || !isPlayer(player))
         {
             return SCRIPT_CONTINUE;
         }
@@ -116,7 +127,7 @@ public abstract class eow_vendor extends conversation_base
 
     public int OnNpcConversationResponse(obj_id self, String conversationId, obj_id player, string_id response) throws InterruptedException
     {
-        if (!scriptName.equals(conversationId) || !isPlayer(player))
+        if (scriptName.isEmpty() || !scriptName.equals(conversationId) || !isPlayer(player))
         {
             return SCRIPT_CONTINUE;
         }
