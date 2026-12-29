@@ -1,5 +1,5 @@
-name	template_name	type	cost	max_charges	daily_uses	placement_spacing	objvar	relicLootCatergory	relic_tier	scripts	buildout_radius	allow_interior	allow_roof	afflicted_vendor	empire_day_year
-s[unique]	s[none]	"e(prop=0,static_effect=1,immediate_effect=2,combat_npc=3,flavor_npc=4,other=5,costume=6,theater=7)[prop]"	i	i[100]	i[0]	f[2.0]	s[none]	s[no_loot]	i[-1]	s[none]	f	i[0]	i[0]	i[0]	i[0]
+name	template_name	type	cost	max_charges	daily_uses	placement_spacing	objvar	relicLootCatergory	relic_tier	scripts	buildout_radius	allow_interior	allow_roof	afflicted_vendor	empire_day_year	loveday_year
+s[unique]	s[none]	"e(prop=0,static_effect=1,immediate_effect=2,combat_npc=3,flavor_npc=4,other=5,costume=6,theater=7)[prop]"	i	i[100]	i[0]	f[2.0]	s[none]	s[no_loot]	i[-1]	s[none]	f	i[0]	i[0]	i[0]	i[0]	i[0]
 st_th_flat_small_01_01	object/tangible/storyteller/theater/flat_layer_small.iff	theater	-1	1							10		
 st_th_flat_medium_01_01	object/tangible/storyteller/theater/flat_layer_medium.iff	theater	-1	1							25		
 st_th_flat_large_01_01	object/tangible/storyteller/theater/flat_layer_large.iff	theater	-1	1							50		
@@ -1743,22 +1743,22 @@ saga_relic_destroy_durni	none	other	-1				string:chronicles.slotName=saga_relic_
 saga_relic_destroy_loot_durni	none	other	-1				string:chronicles.slotName=saga_relic_destroy_multiple_loot:relic_destroy_loot_durni	durni	2
 saga_relic_comm_maximilian_veers	none	other	-1				string:chronicles.slotName=saga_relic_comm_message:relic_comm_maximilian_veers	comm_message	1
 saga_relic_comm_obi_wan_ghost	none	other	-1				string:chronicles.slotName=saga_relic_comm_message:relic_comm_obi_wan_ghost	comm_message	1
-st_fn_loveday_protocol_droid	storyteller_loveday_protocol_droid	flavor_npc	-1		0	2.0						0	0
-st_fn_loveday_ewok_herald	storyteller_loveday_ewok_herald	flavor_npc	-1		0	2.0						0	0
-st_cn_loveday_mister_hate	storyteller_loveday_mister_hate	combat_npc	-1		0	2.0						0	0
-st_fn_loveday_mister_love	storyteller_loveday_mister_love	flavor_npc	-1		0	2.0						0	0
-st_fn_loveday_ewok_chief	storyteller_loveday_ewok_chief	flavor_npc	-1		0	2.0						0	0
-st_fn_loveday_ewok_logray	storyteller_loveday_ewok_logray	flavor_npc	-1		0	2.0						0	0
-st_pr_eqp_loveday_card_01	object/tangible/storyteller/prop/pr_loveday_card_01.iff	prop	-1		0	2.0						0	0
-st_pr_eqp_loveday_card_02	object/tangible/storyteller/prop/pr_loveday_card_02.iff	prop	-1		0	2.0						0	0
-st_pr_eqp_loveday_card_03	object/tangible/storyteller/prop/pr_loveday_card_03.iff	prop	-1		0	2.0						0	0
-st_pr_eqp_loveday_card_04	object/tangible/storyteller/prop/pr_loveday_card_04.iff	prop	-1		0	2.0						0	0
-st_pr_eqp_loveday_card_05	object/tangible/storyteller/prop/pr_loveday_card_05.iff	prop	-1		0	2.0						0	0
-st_pr_eqp_loveday_card_06	object/tangible/storyteller/prop/pr_loveday_card_06.iff	prop	-1		0	2.0						0	0
-st_pr_eqp_loveday_card_07	object/tangible/storyteller/prop/pr_loveday_card_07.iff	prop	-1		0	2.0						0	0
-st_pr_eqp_loveday_ewok_fountain	object/tangible/storyteller/prop/pr_loveday_fountain.iff	prop	-1		0	2.0						0	0
-st_pr_eqp_loveday_flowers	object/tangible/storyteller/prop/pr_loveday_flowers.iff	prop	-1		0	2.0						0	0
-st_pr_eqp_loveday_bouquet	object/tangible/storyteller/prop/pr_loveday_bouquet.iff	prop	-1		0	2.0						0	0
+st_fn_loveday_protocol_droid	storyteller_loveday_protocol_droid	flavor_npc	250	1	0	2.0						0	0			2011
+st_fn_loveday_ewok_herald	storyteller_loveday_ewok_herald	flavor_npc	250	1	0	2.0						0	0			2011
+st_cn_loveday_mister_hate	storyteller_loveday_mister_hate	combat_npc	250	1	0	2.0						0	0			2011
+st_fn_loveday_mister_love	storyteller_loveday_mister_love	flavor_npc	250	1	0	2.0						0	0			2011
+st_fn_loveday_ewok_chief	storyteller_loveday_ewok_chief	flavor_npc	250	1	0	2.0						0	0			2011
+st_fn_loveday_ewok_logray	storyteller_loveday_ewok_logray	flavor_npc	250	1	0	2.0						0	0			2011
+st_pr_eqp_loveday_card_01	object/tangible/storyteller/prop/pr_loveday_card_01.iff	prop	315	1	0	2.0						0	0			2011
+st_pr_eqp_loveday_card_02	object/tangible/storyteller/prop/pr_loveday_card_02.iff	prop	315	1	0	2.0						0	0			2011
+st_pr_eqp_loveday_card_03	object/tangible/storyteller/prop/pr_loveday_card_03.iff	prop	315	1	0	2.0						0	0			2011
+st_pr_eqp_loveday_card_04	object/tangible/storyteller/prop/pr_loveday_card_04.iff	prop	315	1	0	2.0						0	0			2011
+st_pr_eqp_loveday_card_05	object/tangible/storyteller/prop/pr_loveday_card_05.iff	prop	315	1	0	2.0						0	0			2011
+st_pr_eqp_loveday_card_06	object/tangible/storyteller/prop/pr_loveday_card_06.iff	prop	315	1	0	2.0						0	0			2011
+st_pr_eqp_loveday_card_07	object/tangible/storyteller/prop/pr_loveday_card_07.iff	prop	315	1	0	2.0						0	0			2011
+st_pr_eqp_loveday_ewok_fountain	object/tangible/storyteller/prop/pr_loveday_fountain.iff	prop	950	1	0	2.0						0	0			2011
+st_pr_eqp_loveday_flowers	object/tangible/storyteller/prop/pr_loveday_flowers.iff	prop	325	1	0	2.0						0	0			2011
+st_pr_eqp_loveday_bouquet	object/tangible/storyteller/prop/pr_loveday_bouquet.iff	prop	325	1	0	2.0						0	0			2011
 eow_scavenger_collection_broken_holoshroud	none	other	250	1				no_loot	-1			0	0
 st_pr_eqp_wookiee_gravestone_s01	object/tangible/storyteller/prop/pr_eqp_wookiee_gravestone_s01.iff	prop	1200	1										1
 st_pr_eqp_wookiee_gravestone_s02	object/tangible/storyteller/prop/pr_eqp_wookiee_gravestone_s02.iff	prop	1200	1										1
@@ -1794,10 +1794,10 @@ st_pr_eqp_kiosk_rebel	object/tangible/storyteller/prop/pr_eqp_rebel_kiosk.iff	pr
 st_pr_eqp_poster_rebel	object/tangible/storyteller/prop/pr_eqp_rebel_resistance_poster.iff	prop	315												2011
 st_pr_eqp_poster_rebel_defaced	object/tangible/storyteller/prop/pr_eqp_rebel_resistance_poster_defaced.iff	prop	315												2011
 st_pr_eqp_yoda_fountain	object/tangible/storyteller/prop/pr_yoda_fountain.iff	prop	950												2011
-st_pe_loveday_hearts_01	appearance/pt_efol_hearts_03.prt	static_effect	-1
-st_pe_loveday_hearts_02	appearance/pt_efol_hearts_04.prt	static_effect	-1
-st_ie_loveday_hearts_03	appearance/pt_efol_hearts_large_noloop.prt	immediate_effect	-1
-st_pe_loveday_present	appearance/pt_present.prt	static_effect	-1
+st_pe_loveday_hearts_01	appearance/pt_efol_hearts_03.prt	static_effect	6000	1	0											2011
+st_pe_loveday_hearts_02	appearance/pt_efol_hearts_04.prt	static_effect	6000	1	0											2011
+st_ie_loveday_hearts_03	appearance/pt_efol_hearts_large_noloop.prt	immediate_effect	1750	1	0											2011
+st_pe_loveday_present	appearance/pt_present.prt	static_effect	6000	1	0											2011
 saga_relic_comm_chewbacca	none	other	-1				string:chronicles.slotName=saga_relic_comm_message:relic_comm_chewbacca	comm_message	1
 saga_relic_comm_wedge	none	other	-1				string:chronicles.slotName=saga_relic_comm_message:relic_comm_wedge	comm_message	1
 saga_relic_comm_jarjar	none	other	-1				string:chronicles.slotName=saga_relic_comm_message:relic_comm_jarjar	comm_message	1

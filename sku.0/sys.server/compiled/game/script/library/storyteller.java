@@ -1388,11 +1388,13 @@ public class storyteller extends script.base_script
         }
         return _storytellerTokenTypes;
     }
-    // GU19.20 gates sales only. Previously purchased props use normal placement rules.
-    private static boolean isEmpireDayOfferAvailable(dictionary row)
+    // Event years gate sales only. Previously purchased tokens keep their normal placement rules.
+    private static boolean isSeasonalOfferAvailable(dictionary row)
     {
-        int year = row.getInt("empire_day_year");
-        return year == 0 || holiday.isEmpireDayYear(year);
+        int empireDayYear = row.getInt("empire_day_year");
+        int loveDayYear = row.getInt("loveday_year");
+        return (empireDayYear == 0 || holiday.isEmpireDayYear(empireDayYear))
+                && (loveDayYear == 0 || holiday.isLoveDayYear(loveDayYear));
     }
     public static boolean displayStorytellerTokenPurchaseSUI(obj_id player, int tokenType, obj_id storytellerVendor) throws InterruptedException
     {
@@ -1432,7 +1434,7 @@ public class storyteller extends script.base_script
                 {
                     String token_reference = row.getString("name");
                     int cost = row.getInt("cost");
-                    if (cost > 0 && isEmpireDayOfferAvailable(row)
+                    if (cost > 0 && isSeasonalOfferAvailable(row)
                             && (!DEFECTIVE_HOLOSHROUD.equals(token_reference) || holiday.isEndgameActive()))
                     {
                         tokenReferences = utils.addElement(tokenReferences, token_reference);
@@ -1641,7 +1643,7 @@ public class storyteller extends script.base_script
             return;
         }
         dictionary tokenData = dataTableGetRow(STORYTELLER_DATATABLE, tokenIdx);
-        if (!isEmpireDayOfferAvailable(tokenData))
+        if (!isSeasonalOfferAvailable(tokenData))
         {
             return;
         }
@@ -1691,8 +1693,13 @@ public class storyteller extends script.base_script
         int tokenType = utils.getIntScriptVar(storytellerVendor, scriptvar_path + ".tokenType");
         String tokenName = utils.packStringId(new string_id("static_item_n", token_reference));
         dictionary tokenData = dataTableGetRow(STORYTELLER_DATATABLE, token_reference);
+        // Love Day offers are single-use and never issue a quantity prompt.
+        if (tokenData.getInt("loveday_year") > 0)
+        {
+            return;
+        }
         // The event or the vendor page can change while the quantity prompt is open.
-        if (tokenData.getInt("empire_day_year") > 0 && (!isEmpireDayOfferAvailable(tokenData)
+        if (tokenData.getInt("empire_day_year") > 0 && (!isSeasonalOfferAvailable(tokenData)
                 || getDistance(storytellerVendor, player) > 10.0f
                 || !utils.hasScriptVar(storytellerVendor, scriptvar_path + ".pid")
                 || params.getInt("pageId") != utils.getIntScriptVar(storytellerVendor, scriptvar_path + ".pid")))
@@ -1736,7 +1743,13 @@ public class storyteller extends script.base_script
             return;
         }
         // Recheck the actual seller, event and price before granting a single festival token.
-        if (afflicted && (!isAfflictedStorytellerActive() || getDistance(storytellerVendor, player) > 10.0f
+        int loveDayYear = dataTableGetInt(STORYTELLER_DATATABLE, tokenReference, "loveday_year");
+        boolean loveDay = loveDayYear > 0;
+        if ((afflicted && !isAfflictedStorytellerActive()) || (loveDay && !holiday.isLoveDayYear(loveDayYear)))
+        {
+            return;
+        }
+        if ((afflicted || loveDay) && (getDistance(storytellerVendor, player) > 10.0f
                 || numCharges != 0 || cost <= 0 || cost != dataTableGetInt(STORYTELLER_DATATABLE, tokenReference, "cost")))
         {
             return;
@@ -1764,7 +1777,8 @@ public class storyteller extends script.base_script
                 sendSystemMessage(player, faction_perk.SID_INVENTORY_FULL);
                 return;
             }
-            if (!huntPart && !afflicted)
+            boolean singleOffer = huntPart || afflicted || loveDay;
+            if (!singleOffer)
             {
                 utils.moneyOutMetric(player, "STORYTELLER_TOKENS", cost);
                 money.requestPayment(player, storytellerVendor, cost, "pass_fail", null, true);
@@ -1779,18 +1793,19 @@ public class storyteller extends script.base_script
                 return;
             }
             // Request payment for single-item offers only after successful creation.
-            if (huntPart || afflicted)
+            if (singleOffer)
             {
-                if (!money.requestPayment(player, storytellerVendor, cost, "pass_fail", null, true))
+                if ((loveDay && !holiday.isLoveDayYear(loveDayYear))
+                        || !money.requestPayment(player, storytellerVendor, cost, "pass_fail", null, true))
                 {
                     destroyObject(item);
                     return;
                 }
                 utils.moneyOutMetric(player, "STORYTELLER_TOKENS", cost);
             }
-            if (numCharges > 0)
+            if (loveDay || numCharges > 0)
             {
-                setCount(item, numCharges);
+                setCount(item, loveDay ? 1 : numCharges);
             }
             CustomerServiceLog("storyteller", "(" + player + ")" + getName(player) + " has purchased (" + item + ")" + getName(item));
             logBalance("storyteller;" + getGameTime() + ";item;" + tokenReference + ";" + cost);
