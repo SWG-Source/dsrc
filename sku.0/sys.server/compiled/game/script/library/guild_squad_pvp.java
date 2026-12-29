@@ -100,7 +100,7 @@ public class guild_squad_pvp extends script.base_script
     // Retain only the newest master toggle while the member's local guild record catches up.
     static final String PENDING_SPACE_PAIRS = "guildPendingSpacePairs";
 
-    static int spacePairs(obj_id player, int guildId, dictionary change) throws InterruptedException
+    public static int spacePairs(obj_id player, int guildId, dictionary change) throws InterruptedException
     {
         obj_id master = getMasterGuildObject();
         int[] state = isIdValid(master) ? read(master, guildId) : null;
