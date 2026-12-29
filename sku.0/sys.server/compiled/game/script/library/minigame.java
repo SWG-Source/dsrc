@@ -1453,6 +1453,22 @@ public class minigame extends script.base_script
         }
     }
 
+    private static int syntheticBaitConversionPercent(obj_id target) throws InterruptedException
+    {
+        obj_id bait = getBait(utils.getObjIdScriptVar(target, SCRIPTVAR_POLE));
+        if (!isSyntheticBait(bait) || !hasObjVar(bait, VAR_FISHING_BAIT_STATUS))
+        {
+            return 0;
+        }
+        // GU19.17 project tuning for otherwise junk or collection catches.
+        switch (getIntObjVar(bait, VAR_FISHING_BAIT_STATUS))
+        {
+            case BS_FRESH: return 30; // Good
+            case BS_SOGGY: return 20; // Worn
+            case BS_MUSH: return 10; // Shredded
+            default: return 0;
+        }
+    }
     public static dictionary getFishData(obj_id target, location castLoc) throws InterruptedException
     {
         if (!isIdValid(target))
@@ -1487,10 +1503,15 @@ public class minigame extends script.base_script
         {
             name = "fish_generic";
         }
-        if ((tableChance > ROLL_FISH_OR_JUNK || name.startsWith("col_")) && bonus_everything.is2011(target))
+        if (tableChance > ROLL_FISH_OR_JUNK || name.startsWith("col_"))
         {
-            // Convert only non-fish outcomes. Keep duplicate rows as weights and
-            // leave bait, length and the subsequent ELUSIVE roll independent.
+            boolean eventActive = bonus_everything.is2011(target);
+            int baitPercent = syntheticBaitConversionPercent(target);
+            if (!eventActive && baitPercent == 0)
+            {
+                return dataTableGetRow(fishLootTable, name);
+            }
+            // Keep duplicate real-fish rows as species weights for both bonuses.
             String table = "datatables/fishing/fish/" + getCurrentSceneName() + ".iff";
             String[] rows = table.equals(fishLootTable) ? names : dataTableGetStringColumnNoDefaults(table, "generic");
             if (rows != null && rows.length > 0)
@@ -1504,10 +1525,11 @@ public class minigame extends script.base_script
                         real.add(row);
                     }
                 }
-                // Convert a fraction of the remaining outcomes to reach the target chance.
+                // Preserve the event roll, then apply bait only to remaining non-fish.
                 double p = (ROLL_FISH_OR_JUNK / 100.0) * real.size() / rows.length;
-                double boosted = bonus_everything.boostChance(p, "bonusEverythingRealFishMultiplier");
-                if (boosted > p && (boosted >= 1 || Math.random() * (1 - p) < boosted - p))
+                double boosted = eventActive ? bonus_everything.boostChance(p, "bonusEverythingRealFishMultiplier") : p;
+                boolean eventConverted = boosted > p && (boosted >= 1 || Math.random() * (1 - p) < boosted - p);
+                if (!real.isEmpty() && (eventConverted || (baitPercent > 0 && rand(1, 100) <= baitPercent)))
                 {
                     return dataTableGetRow(table, real.get(rand(0, real.size() - 1)));
                 }
