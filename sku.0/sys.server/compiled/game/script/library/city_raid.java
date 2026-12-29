@@ -27,6 +27,27 @@ public class city_raid extends script.base_script
     public static final String DEFENDED_RAID = "eow_neutral_1";
     private static final String CONTRIBUTORS = "cityRaid.contributors";
 
+    // These slots use the contribution and defender rules, never the table's proximity award.
+    public static boolean isRaidAchievement(String badgeName)
+    {
+        return DEFENDED_RAID.equals(badgeName) || "eow_rebel_2".equals(badgeName) || "eow_imperial_2".equals(badgeName);
+    }
+
+    private static boolean isFactionRaid(obj_id controller) throws InterruptedException
+    {
+        if (!hasScript(controller, "event.gcwraids.gcwraid"))
+        {
+            return false;
+        }
+        String table = getStringObjVar(controller, "auto_invasion.invasion_table");
+        if (table == null || table.isEmpty())
+        {
+            return false;
+        }
+        String attacker = dataTableGetString(table, 0, "ATTACKER");
+        return "@faction/faction_names:imperial".equals(attacker) || "@faction/faction_names:rebel".equals(attacker);
+    }
+
     // A roster belongs to one running raid, across all of its waves. Absent
     // means the raid has reset or an invader expired without a confirmed kill.
     public static void beginRaid(obj_id controller) throws InterruptedException
@@ -64,7 +85,7 @@ public class city_raid extends script.base_script
     {
         obj_id[] players = utils.getObjIdArrayScriptVar(controller, CONTRIBUTORS);
         clearRaid(controller);
-        if (players == null)
+        if (players == null || !isFactionRaid(controller))
         {
             return;
         }

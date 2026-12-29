@@ -329,7 +329,7 @@ public class gcwraid extends script.base_script
         }
         int badgeAwarded = getIntObjVar(self, "auto_invasion.badge_awarded");
         String badgeName = getCollectionSlotName(badgeAwarded);
-        if (badgeAwarded > 0 && badgeName != null && !badgeName.isEmpty() && !city_raid.DEFENDED_RAID.equals(badgeName))
+        if (badgeAwarded > 0 && badgeName != null && !badgeName.isEmpty() && !city_raid.isRaidAchievement(badgeName))
         {
             obj_id[] objPlayers = getPlayerCreaturesInRange(self, 255);
             if (objPlayers != null && objPlayers.length > 0)
