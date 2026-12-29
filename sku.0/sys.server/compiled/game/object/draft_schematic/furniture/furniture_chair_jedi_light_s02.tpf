@@ -1,0 +1,32 @@
+@base object/draft_schematic/furniture/furniture_base.iff
+
+@class draft_schematic_object_template 7
+
+craftedObjectTemplate = "object/tangible/furniture/jedi/frn_all_light_chair_s02_hue.iff"
+slots = [
+    [
+        optional = false,
+        name = "craft_furniture_ingredients_n" "frame",
+        options = [
+            [ingredientType = IT_resourceClass, ingredients = [[name = "craft_furniture_ingredients_n" "frame", ingredient = "metal", count = 100]], complexity = 0, skillCommand = "unskilled"] ],
+        optionalSkillCommand = "",
+        complexity = 0,
+        appearance = "" ],
+    [
+        optional = false,
+        name = "craft_furniture_ingredients_n" "seat",
+        options = [
+            [ingredientType = IT_resourceClass, ingredients = [[name = "craft_furniture_ingredients_n" "seat", ingredient = "hide_leathery_yavin4", count = 35]], complexity = 0, skillCommand = "unskilled"] ],
+        optionalSkillCommand = "",
+        complexity = 0,
+        appearance = "" ] ]
+
+skillCommands = [ "unskilled" ]
+manufactureScripts = [ "systems.crafting.furniture.specific_item.furniture_item" ]
+
+@class intangible_object_template 1
+
+@class object_template 8
+
+complexity = 30
+sharedTemplate = "object/draft_schematic/furniture/shared_furniture_chair_jedi_light_s02.iff"
