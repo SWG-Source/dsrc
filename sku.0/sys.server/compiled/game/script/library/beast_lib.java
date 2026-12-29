@@ -1920,20 +1920,10 @@ public class beast_lib extends script.base_script
         {
             return;
         }
-        float happinessAdjustment = (getBCDBeastHappiness(bcd) / 100.0f) + 1.0f;
-        if (happinessAdjustment > 1.5f)
-        {
-            happinessAdjustment = 1.5f;
-        }
-        else if (happinessAdjustment < 0.5f)
-        {
-            happinessAdjustment = 0.5f;
-        }
-        float percentageBonuses = happinessAdjustment;
-        if (buff.hasBuff(beast, "bm_beast_steroid"))
-        {
-            percentageBonuses += 0.01f * utils.getIntScriptVar(beast, "beastBuff.beastXpBonusPercent");
-        }
+        int happiness = Math.max(-50, Math.min(50, getBCDBeastHappiness(bcd)));
+        int supplement = buff.hasBuff(beast, "bm_beast_steroid")
+                ? utils.getIntScriptVar(beast, "beastBuff.beastXpBonusPercent") : 0;
+        float percentageBonuses = happiness / 100.0f + 1.0f + 0.01f * supplement;
         obj_id master = getMaster(beast);
         if (isValidPlayer(master))
         {
@@ -1944,8 +1934,9 @@ public class beast_lib extends script.base_script
             }
             else if (activeKillLevel > 0)
             {
-                // Scale the entire kill award, including the supplement, before rounding.
-                subtotal = subtotal * (100 + ACTIVE_KILL_XP_PERCENT_PER_LEVEL * activeKillLevel) / 100.0f;
+                // Keep whole percentage points exact so a half XP rounds up before server multipliers.
+                int activeBase = 100 + happiness + supplement;
+                subtotal = activeBase * (100 + ACTIVE_KILL_XP_PERCENT_PER_LEVEL * activeKillLevel) / 100.0f;
             }
             int experienceGain = Math.round(subtotal);
             experienceGain += experienceGain * 0.01f * getEnhancedSkillStatisticModifierUncapped(master, "bm_xp_mod_boost");
