@@ -108,7 +108,8 @@ public final class obj_id implements Comparable, Serializable
 						{
 							System.out.println("Removing obj_id " + ((obj_id_reference)ref).getId() + " from factory");
 						}
-						obj_id.m_factory.remove(((obj_id_reference)ref).getId());
+						// A lookup may already have replaced this cleared reference.
+						obj_id.m_factory.remove(((obj_id_reference)ref).getId(), ref);
 					}
 				}
 				catch (InterruptedException err)
@@ -161,25 +162,25 @@ public final class obj_id implements Comparable, Serializable
 			System.out.println("obj_id factory request for id " + id);
 		}
 
-		Object value = m_factory.get(id);
-		if (value == null)
+		synchronized (m_factory)
 		{
+			// The collector can clear an unloaded id before the cleanup thread runs.
+			Object value = m_factory.get(id);
+			if (value instanceof obj_id_reference)
+				value = ((obj_id_reference)value).get();
+			if (value != null)
+				return (obj_id)value;
+
 			if (DEBUG)
 			{
 				System.out.println("obj_id factory creating new id " + id);
 			}
 
 			obj_id newId = new obj_id(id);
-			value = newId;
-			// store the id as a weak reference; if it is later marked loaded, we will replace it with a hard reference
+			// Loading the object later promotes this weak reference to a strong one.
 			m_factory.put(id, new obj_id_reference(newId, m_cleanup.getClearedObjectQueue()));
+			return newId;
 		}
-		else if (value instanceof obj_id_reference)
-		{
-			value = ((obj_id_reference)value).get();
-		}
-
-		return (obj_id)value;
 	} // getObjId
 
 	public dictionary getScriptDictionary()
