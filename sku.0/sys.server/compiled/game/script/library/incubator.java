@@ -963,11 +963,6 @@ public class incubator extends script.base_script
         {
             return false;
         }
-        int randChance = rand(1, 200);
-        if (randChance == 1)
-        {
-            return true;
-        }
         int row = dataTableSearchColumnForString(template, "base_template", DATATABLE_TEMPLATE_MUTATION_COLORS);
         if (row < 0)
         {
