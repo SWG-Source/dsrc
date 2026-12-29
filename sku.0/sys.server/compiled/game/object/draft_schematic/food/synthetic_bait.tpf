@@ -1,0 +1,158 @@
+@base object/draft_schematic/food/base_food_schematic.iff
+@class draft_schematic_object_template 7
+
+itemsPerContainer = 0
+craftedObjectTemplate = "object/tangible/fishing/bait/bait_synthetic.iff"
+// Chum is one component. The server requires and consumes a single stack of 250.
+slots = [
+    [
+        optional = false,
+        name = "craft_item_ingredients_n" "bait_casing",
+        options = [
+            [ingredientType = IT_resourceClass, ingredients = [
+                [name = "craft_item_ingredients_n" "bait_casing", ingredient = "hide", count = 5]],
+                complexity = 0, skillCommand = "unskilled"]],
+        optionalSkillCommand = "",
+        complexity = 0,
+        appearance = "" ],
+    [
+        optional = false,
+        name = "craft_item_ingredients_n" "bait_scent",
+        options = [
+            [ingredientType = IT_resourceClass, ingredients = [
+                [name = "craft_item_ingredients_n" "bait_scent", ingredient = "meat", count = 25]],
+                complexity = 0, skillCommand = "unskilled"]],
+        optionalSkillCommand = "",
+        complexity = 0,
+        appearance = "" ],
+    [
+        optional = false,
+        name = "craft_item_ingredients_n" "bait_glitter",
+        options = [
+            [ingredientType = IT_resourceClass, ingredients = [
+                [name = "craft_item_ingredients_n" "bait_glitter", ingredient = "hide_scaley", count = 15]],
+                complexity = 0, skillCommand = "unskilled"]],
+        optionalSkillCommand = "",
+        complexity = 0,
+        appearance = "" ],
+    [
+        optional = false,
+        name = "craft_item_ingredients_n" "bait_chum",
+        options = [
+            [ingredientType = IT_templateGeneric, ingredients = [
+                [name = "craft_item_ingredients_n" "bait_chum", ingredient = "object/tangible/fishing/bait/bait_chum.iff", count = 1]],
+                complexity = 0, skillCommand = "unskilled"]],
+        optionalSkillCommand = "",
+        complexity = 0,
+        appearance = "" ],
+    [
+        optional = false,
+        name = "craft_item_ingredients_n" "bait_fish_one",
+        options = [
+            [ingredientType = IT_resourceClass, ingredients = [
+                [name = "craft_item_ingredients_n" "bait_fish_one", ingredient = "seafood_fish_corellia", count = 5]],
+                complexity = 0, skillCommand = "unskilled"]],
+        optionalSkillCommand = "",
+        complexity = 0,
+        appearance = "" ],
+    [
+        optional = false,
+        name = "craft_item_ingredients_n" "bait_fish_two",
+        options = [
+            [ingredientType = IT_resourceClass, ingredients = [
+                [name = "craft_item_ingredients_n" "bait_fish_two", ingredient = "seafood_fish_dantooine", count = 5]],
+                complexity = 0, skillCommand = "unskilled"]],
+        optionalSkillCommand = "",
+        complexity = 0,
+        appearance = "" ],
+    [
+        optional = false,
+        name = "craft_item_ingredients_n" "bait_fish_three",
+        options = [
+            [ingredientType = IT_resourceClass, ingredients = [
+                [name = "craft_item_ingredients_n" "bait_fish_three", ingredient = "seafood_fish_dathomir", count = 5]],
+                complexity = 0, skillCommand = "unskilled"]],
+        optionalSkillCommand = "",
+        complexity = 0,
+        appearance = "" ],
+    [
+        optional = false,
+        name = "craft_item_ingredients_n" "bait_fish_four",
+        options = [
+            [ingredientType = IT_resourceClass, ingredients = [
+                [name = "craft_item_ingredients_n" "bait_fish_four", ingredient = "seafood_fish_endor", count = 5]],
+                complexity = 0, skillCommand = "unskilled"]],
+        optionalSkillCommand = "",
+        complexity = 0,
+        appearance = "" ],
+    [
+        optional = false,
+        name = "craft_item_ingredients_n" "bait_fish_five",
+        options = [
+            [ingredientType = IT_resourceClass, ingredients = [
+                [name = "craft_item_ingredients_n" "bait_fish_five", ingredient = "seafood_fish_lok", count = 5]],
+                complexity = 0, skillCommand = "unskilled"]],
+        optionalSkillCommand = "",
+        complexity = 0,
+        appearance = "" ],
+    [
+        optional = false,
+        name = "craft_item_ingredients_n" "bait_fish_six",
+        options = [
+            [ingredientType = IT_resourceClass, ingredients = [
+                [name = "craft_item_ingredients_n" "bait_fish_six", ingredient = "seafood_fish_naboo", count = 5]],
+                complexity = 0, skillCommand = "unskilled"]],
+        optionalSkillCommand = "",
+        complexity = 0,
+        appearance = "" ],
+    [
+        optional = false,
+        name = "craft_item_ingredients_n" "bait_fish_seven",
+        options = [
+            [ingredientType = IT_resourceClass, ingredients = [
+                [name = "craft_item_ingredients_n" "bait_fish_seven", ingredient = "seafood_fish_rori", count = 5]],
+                complexity = 0, skillCommand = "unskilled"]],
+        optionalSkillCommand = "",
+        complexity = 0,
+        appearance = "" ],
+    [
+        optional = false,
+        name = "craft_item_ingredients_n" "bait_fish_eight",
+        options = [
+            [ingredientType = IT_resourceClass, ingredients = [
+                [name = "craft_item_ingredients_n" "bait_fish_eight", ingredient = "seafood_fish_talus", count = 5]],
+                complexity = 0, skillCommand = "unskilled"]],
+        optionalSkillCommand = "",
+        complexity = 0,
+        appearance = "" ],
+    [
+        optional = false,
+        name = "craft_item_ingredients_n" "bait_fish_nine",
+        options = [
+            [ingredientType = IT_resourceClass, ingredients = [
+                [name = "craft_item_ingredients_n" "bait_fish_nine", ingredient = "seafood_fish_tatooine", count = 5]],
+                complexity = 0, skillCommand = "unskilled"]],
+        optionalSkillCommand = "",
+        complexity = 0,
+        appearance = "" ],
+    [
+        optional = false,
+        name = "craft_item_ingredients_n" "bait_fish_ten",
+        options = [
+            [ingredientType = IT_resourceClass, ingredients = [
+                [name = "craft_item_ingredients_n" "bait_fish_ten", ingredient = "seafood_fish_yavin4", count = 5]],
+                complexity = 0, skillCommand = "unskilled"]],
+        optionalSkillCommand = "",
+        complexity = 0,
+        appearance = "" ] ]
+skillCommands = ["unskilled"]
+manufactureScripts = ["systems.crafting.food.crafted_items.crafting_synthetic_bait"]
+
+@class intangible_object_template 0
+
+@class object_template 5
+
+complexity = 30
+sharedTemplate = "object/draft_schematic/food/shared_synthetic_bait.iff"
+volume = 1
+xpPoints = [[type = XP_crafting, level = 0, value = 0]]
