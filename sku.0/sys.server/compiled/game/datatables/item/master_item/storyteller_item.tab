@@ -1798,3 +1798,27 @@ st_pe_loveday_hearts_01	appearance/pt_efol_hearts_03.prt	static_effect	-1
 st_pe_loveday_hearts_02	appearance/pt_efol_hearts_04.prt	static_effect	-1
 st_ie_loveday_hearts_03	appearance/pt_efol_hearts_large_noloop.prt	immediate_effect	-1
 st_pe_loveday_present	appearance/pt_present.prt	static_effect	-1
+saga_relic_comm_chewbacca	none	other	-1				string:chronicles.slotName=saga_relic_comm_message:relic_comm_chewbacca	comm_message	1
+saga_relic_comm_wedge	none	other	-1				string:chronicles.slotName=saga_relic_comm_message:relic_comm_wedge	comm_message	1
+saga_relic_comm_jarjar	none	other	-1				string:chronicles.slotName=saga_relic_comm_message:relic_comm_jarjar	comm_message	1
+saga_relic_comm_watto	none	other	-1				string:chronicles.slotName=saga_relic_comm_message:relic_comm_watto	comm_message	1
+saga_relic_comm_hk47	none	other	-1				string:chronicles.slotName=saga_relic_comm_message:relic_comm_hk47	comm_message	1
+saga_relic_comm_lando	none	other	-1				string:chronicles.slotName=saga_relic_comm_message:relic_comm_lando	comm_message	1
+saga_relic_comm_bossk	none	other	-1				string:chronicles.slotName=saga_relic_comm_message:relic_comm_bossk	comm_message	1
+saga_relic_comm_bibfortuna	none	other	-1				string:chronicles.slotName=saga_relic_comm_message:relic_comm_bibfortuna	comm_message	1
+saga_relic_comm_ackbar	none	other	-1				string:chronicles.slotName=saga_relic_comm_message:relic_comm_ackbar	comm_message	1
+saga_relic_comm_chirpa	none	other	-1				string:chronicles.slotName=saga_relic_comm_message:relic_comm_chirpa	comm_message	1
+saga_relic_comm_figrin	none	other	-1				string:chronicles.slotName=saga_relic_comm_message:relic_comm_figrin	comm_message	1
+saga_relic_comm_nym	none	other	-1				string:chronicles.slotName=saga_relic_comm_message:relic_comm_nym	comm_message	1
+saga_relic_comm_meatlump_king	none	other	-1				string:chronicles.slotName=saga_relic_comm_message:relic_comm_meatlump_king	comm_message	1
+saga_relic_comm_captain_piett	none	other	-1				string:chronicles.slotName=saga_relic_comm_message:relic_comm_captain_piett	comm_message	1
+saga_relic_comm_4lom	none	other	-1				string:chronicles.slotName=saga_relic_comm_message:relic_comm_4lom	comm_message	1
+saga_relic_comm_boss_nass	none	other	-1				string:chronicles.slotName=saga_relic_comm_message:relic_comm_boss_nass	comm_message	1
+saga_relic_comm_lady_valarian	none	other	-1				string:chronicles.slotName=saga_relic_comm_message:relic_comm_lady_valarian	comm_message	1
+saga_relic_comm_mara_jade	none	other	-1				string:chronicles.slotName=saga_relic_comm_message:relic_comm_mara_jade	comm_message	1
+saga_relic_comm_3p0	none	other	-1				string:chronicles.slotName=saga_relic_comm_message:relic_comm_3p0	comm_message	1
+saga_relic_comm_gethzerion	none	other	-1				string:chronicles.slotName=saga_relic_comm_message:relic_comm_gethzerion	comm_message	1
+saga_relic_comm_max_rebo	none	other	-1				string:chronicles.slotName=saga_relic_comm_message:relic_comm_max_rebo	comm_message	1
+saga_relic_comm_sy_snoodles	none	other	-1				string:chronicles.slotName=saga_relic_comm_message:relic_comm_sy_snoodles	comm_message	1
+saga_relic_comm_salacious_crumb	none	other	-1				string:chronicles.slotName=saga_relic_comm_message:relic_comm_salacious_crumb	comm_message	1
+saga_relic_comm_bbp	none	other	-1				string:chronicles.slotName=saga_relic_comm_message:relic_comm_bbp	comm_message	1
