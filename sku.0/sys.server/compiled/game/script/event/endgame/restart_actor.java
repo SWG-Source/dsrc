@@ -54,6 +54,10 @@ public class restart_actor extends script.base_script
             return;
         }
         utils.setScriptVar(self, ACTOR, actor);
+        if (hasObjVar(self, theed_setback.SLOT))
+        {
+            theed_setback.deploy(self, actor);
+        }
         setYaw(actor, getYaw(self));
         if (hasObjVar(self, "patrolX") || hasObjVar(self, "patrolZ"))
         {
@@ -84,6 +88,10 @@ public class restart_actor extends script.base_script
         // exists only checks this server. destroyObject also reaches an actor that moved to another server.
         if (isIdValid(actor))
         {
+            if (hasObjVar(self, theed_setback.SLOT))
+            {
+                theed_setback.withdraw(self, actor);
+            }
             destroyObject(actor);
         }
         utils.removeScriptVar(self, ACTOR);

@@ -10262,6 +10262,11 @@ public class base_player extends script.base_script
         script.event.endgame.theed_arrival.deliver(self, params);
         return SCRIPT_CONTINUE;
     }
+    public int theedSetbackComm(obj_id self, dictionary params) throws InterruptedException
+    {
+        script.event.endgame.theed_setback.deliver(self, params);
+        return SCRIPT_CONTINUE;
+    }
     public int endorShieldComm(obj_id self, dictionary params) throws InterruptedException
     {
         script.event.endgame.endor_shield.deliverComm(self, params);

@@ -295,6 +295,11 @@ public class planet_event_handler extends script.base_script
         script.event.endgame.theed_arrival.accept(self, params);
         return SCRIPT_CONTINUE;
     }
+    public int theedSetbackUpdate(obj_id self, dictionary params) throws InterruptedException
+    {
+        script.event.endgame.theed_setback.update(self, params);
+        return SCRIPT_CONTINUE;
+    }
     public int registerEndgamePlayer(obj_id self, dictionary params) throws InterruptedException
     {
         obj_id player = params.getObjId("player");

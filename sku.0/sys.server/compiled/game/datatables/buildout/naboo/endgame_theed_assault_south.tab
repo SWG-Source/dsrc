@@ -1,4 +1,4 @@
 objid	container	server_template_crc	cell_index	px	py	pz	qw	qx	qy	qz	scripts	objvars
 i	i	h	i	f	f	f	f	f	f	f	s	p
--1044000001	0	object/tangible/ground_spawning/area_spawner.iff	0	1215	6	2042	0.96592583	0	-0.25881905	0	event.endgame.restart_actor	actor|4|gcw_city_rebel_commando_defense|$|
--1044000002	0	object/tangible/ground_spawning/area_spawner.iff	0	1223	6	2037	0.96592583	0	-0.25881905	0	event.endgame.restart_actor	actor|4|gcw_city_rebel_commando_defense|$|
+-1044000001	0	object/tangible/ground_spawning/area_spawner.iff	0	1215	6	2042	0.96592583	0	-0.25881905	0	event.endgame.restart_actor	actor|4|gcw_city_rebel_commando_defense|theedSetbackSlot|0|1|$|
+-1044000002	0	object/tangible/ground_spawning/area_spawner.iff	0	1223	6	2037	0.96592583	0	-0.25881905	0	event.endgame.restart_actor	actor|4|gcw_city_rebel_commando_defense|theedSetbackSlot|0|2|$|
