@@ -6,7 +6,6 @@ import script.library.city_raid;
 import script.library.create;
 import script.library.factions;
 import script.library.gcw;
-import script.library.holiday;
 import script.library.locations;
 import script.location;
 import script.obj_id;
@@ -341,7 +340,7 @@ public class gcwraid extends script.base_script
             }
         }
         // OnInitialize also calls endInvasion, with invasion_active already 0 and the last raid's table still set.
-        if (raidWasActive && holiday.isEndgameActive())
+        if (raidWasActive)
         {
             grantEndgameRaidBadges(self, getStringObjVar(self, "auto_invasion.invasion_table"));
         }
