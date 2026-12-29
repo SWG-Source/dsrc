@@ -1388,6 +1388,12 @@ public class storyteller extends script.base_script
         }
         return _storytellerTokenTypes;
     }
+    // GU19.20 gates sales only. Previously purchased props use normal placement rules.
+    private static boolean isEmpireDayOfferAvailable(dictionary row)
+    {
+        int year = row.getInt("empire_day_year");
+        return year == 0 || holiday.isEmpireDayYear(year);
+    }
     public static boolean displayStorytellerTokenPurchaseSUI(obj_id player, int tokenType, obj_id storytellerVendor) throws InterruptedException
     {
         if (!isIdValid(player) || !isIdValid(storytellerVendor))
@@ -1426,7 +1432,8 @@ public class storyteller extends script.base_script
                 {
                     String token_reference = row.getString("name");
                     int cost = row.getInt("cost");
-                    if (cost > 0 && (!DEFECTIVE_HOLOSHROUD.equals(token_reference) || holiday.isEndgameActive()))
+                    if (cost > 0 && isEmpireDayOfferAvailable(row)
+                            && (!DEFECTIVE_HOLOSHROUD.equals(token_reference) || holiday.isEndgameActive()))
                     {
                         tokenReferences = utils.addElement(tokenReferences, token_reference);
                     }
@@ -1634,6 +1641,10 @@ public class storyteller extends script.base_script
             return;
         }
         dictionary tokenData = dataTableGetRow(STORYTELLER_DATATABLE, tokenIdx);
+        if (!isEmpireDayOfferAvailable(tokenData))
+        {
+            return;
+        }
         int cost = tokenData.getInt("cost");
         String tokenName = utils.packStringId(new string_id("static_item_n", token_reference));
         int maxCharges = tokenData.getInt("max_charges");
@@ -1680,6 +1691,14 @@ public class storyteller extends script.base_script
         int tokenType = utils.getIntScriptVar(storytellerVendor, scriptvar_path + ".tokenType");
         String tokenName = utils.packStringId(new string_id("static_item_n", token_reference));
         dictionary tokenData = dataTableGetRow(STORYTELLER_DATATABLE, token_reference);
+        // The event or the vendor page can change while the quantity prompt is open.
+        if (tokenData.getInt("empire_day_year") > 0 && (!isEmpireDayOfferAvailable(tokenData)
+                || getDistance(storytellerVendor, player) > 10.0f
+                || !utils.hasScriptVar(storytellerVendor, scriptvar_path + ".pid")
+                || params.getInt("pageId") != utils.getIntScriptVar(storytellerVendor, scriptvar_path + ".pid")))
+        {
+            return;
+        }
         int cost = tokenData.getInt("cost");
         int maxCharges = tokenData.getInt("max_charges");
         if (btn == sui.BP_CANCEL)

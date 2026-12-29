@@ -1,5 +1,5 @@
-name	template_name	type	cost	max_charges	daily_uses	placement_spacing	objvar	relicLootCatergory	relic_tier	scripts	buildout_radius	allow_interior	allow_roof	afflicted_vendor
-s[unique]	s[none]	"e(prop=0,static_effect=1,immediate_effect=2,combat_npc=3,flavor_npc=4,other=5,costume=6,theater=7)[prop]"	i	i[100]	i[0]	f[2.0]	s[none]	s[no_loot]	i[-1]	s[none]	f	i[0]	i[0]	i[0]
+name	template_name	type	cost	max_charges	daily_uses	placement_spacing	objvar	relicLootCatergory	relic_tier	scripts	buildout_radius	allow_interior	allow_roof	afflicted_vendor	empire_day_year
+s[unique]	s[none]	"e(prop=0,static_effect=1,immediate_effect=2,combat_npc=3,flavor_npc=4,other=5,costume=6,theater=7)[prop]"	i	i[100]	i[0]	f[2.0]	s[none]	s[no_loot]	i[-1]	s[none]	f	i[0]	i[0]	i[0]	i[0]
 st_th_flat_small_01_01	object/tangible/storyteller/theater/flat_layer_small.iff	theater	-1	1							10		
 st_th_flat_medium_01_01	object/tangible/storyteller/theater/flat_layer_medium.iff	theater	-1	1							25		
 st_th_flat_large_01_01	object/tangible/storyteller/theater/flat_layer_large.iff	theater	-1	1							50		
@@ -1784,3 +1784,13 @@ st_pe_ghost_fog2	appearance/pt_moon_ghost_s06.prt	static_effect	6000	1										
 st_pr_kash_imprv_streetlamp_s01	object/tangible/storyteller/prop/pr_kash_imprv_streetlamp_s01.iff	prop	-1		0							0	1	0
 st_pr_kash_imprv_streetlamp_s02	object/tangible/storyteller/prop/pr_kash_imprv_streetlamp_s02.iff	prop	-1		0							0	1	0
 st_pr_lifeday_tree	object/tangible/holiday/life_day/storyteller_lifeday_tree.iff	prop	-1
+st_pr_eqp_emperor_statue	object/tangible/storyteller/prop/pr_emperor_statue.iff	prop	950												2011
+st_pr_eqp_kiosk_imperial_defaced	object/tangible/storyteller/prop/pr_eqp_imperial_defaced_kiosk.iff	prop	365												2011
+st_pr_eqp_kiosk_imperial	object/tangible/storyteller/prop/pr_eqp_imperial_kiosk.iff	prop	365												2011
+st_pr_eqp_poster_imperial	object/tangible/storyteller/prop/pr_eqp_imperial_recruitment_poster.iff	prop	315												2011
+st_pr_eqp_poster_imperial_defaced	object/tangible/storyteller/prop/pr_eqp_imperial_recruitment_poster_defaced.iff	prop	315												2011
+st_pr_eqp_kiosk_rebel_defaced	object/tangible/storyteller/prop/pr_eqp_rebel_defaced_kiosk.iff	prop	365												2011
+st_pr_eqp_kiosk_rebel	object/tangible/storyteller/prop/pr_eqp_rebel_kiosk.iff	prop	365												2011
+st_pr_eqp_poster_rebel	object/tangible/storyteller/prop/pr_eqp_rebel_resistance_poster.iff	prop	315												2011
+st_pr_eqp_poster_rebel_defaced	object/tangible/storyteller/prop/pr_eqp_rebel_resistance_poster_defaced.iff	prop	315												2011
+st_pr_eqp_yoda_fountain	object/tangible/storyteller/prop/pr_yoda_fountain.iff	prop	950												2011
