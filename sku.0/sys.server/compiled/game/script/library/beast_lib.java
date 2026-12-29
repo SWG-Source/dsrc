@@ -195,6 +195,7 @@ public class beast_lib extends script.base_script
     public static final String OBJVAR_BEAST_HAPPINESS = "beastmood.beastHappiness";
     public static final int PET_HAPPINESS_DEFAULT = 0;
     public static final int PET_HAPPINESS_LOYALTY_BONUS = 5;
+    private static final int ACTIVE_KILL_XP_PERCENT_PER_LEVEL = 3;
     public static final int BEAST_HAPPINESS_MAX = 50;
     public static final int BEAST_HAPPINESS_MIN = -25;
     public static final String PET_LOYALTY_BONUS_SCRIPTVAR = "beastmood.beastLoyaltyBonus";
@@ -1904,6 +1905,10 @@ public class beast_lib extends script.base_script
     }
     public static void incrementBeastExperience(obj_id beast, dictionary params) throws InterruptedException
     {
+        incrementBeastExperience(beast, params, 0);
+    }
+    private static void incrementBeastExperience(obj_id beast, dictionary params, int activeKillLevel) throws InterruptedException
+    {
         if (!isValidBeast(beast))
         {
             return;
@@ -1932,10 +1937,17 @@ public class beast_lib extends script.base_script
         obj_id master = getMaster(beast);
         if (isValidPlayer(master))
         {
-            int experienceGain = Math.round(100 * percentageBonuses);
-            if (params.containsKey("xpAmount")) {
-                experienceGain = Math.round(params.getInt("xpAmount") * percentageBonuses);
+            float subtotal = 100 * percentageBonuses;
+            if (params.containsKey("xpAmount"))
+            {
+                subtotal = params.getInt("xpAmount") * percentageBonuses;
             }
+            else if (activeKillLevel > 0)
+            {
+                // Scale the entire kill award, including the supplement, before rounding.
+                subtotal = subtotal * (100 + ACTIVE_KILL_XP_PERCENT_PER_LEVEL * activeKillLevel) / 100.0f;
+            }
+            int experienceGain = Math.round(subtotal);
             experienceGain += experienceGain * 0.01f * getEnhancedSkillStatisticModifierUncapped(master, "bm_xp_mod_boost");
             int multiplier = utils.stringToInt(getConfigSetting("GameServer", "xpMultiplier"));
             if (multiplier > 1)
@@ -2000,6 +2012,10 @@ public class beast_lib extends script.base_script
     }
     public static void grantBeastExperience(obj_id beast) throws InterruptedException
     {
+        grantBeastExperience(beast, false);
+    }
+    public static void grantBeastExperience(obj_id beast, boolean ownerContributed) throws InterruptedException
+    {
         if (!isValidBeast(beast) || isDead(beast))
         {
             return;
@@ -2013,7 +2029,7 @@ public class beast_lib extends script.base_script
         int level = getBeastLevel(beast);
         if (level < 90)
         {
-            incrementBeastExperience(beast, new dictionary());
+            incrementBeastExperience(beast, new dictionary(), ownerContributed ? level : 0);
         }
         if (canBeastLevelUp(beast))
         {

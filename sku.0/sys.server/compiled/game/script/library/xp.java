@@ -1119,7 +1119,7 @@ public class xp extends script.base_script
                     {
                         if (utils.isObjIdInArray(killList, killer) || utils.isObjIdInArray(killList, beast))
                         {
-                            beast_lib.grantBeastExperience(beast);
+                            beast_lib.grantBeastExperience(beast, dam > 0);
                             params = new dictionary();
                             params.put("targetId", target);
                             beastBCD = beast_lib.getBeastBCD(beast);
