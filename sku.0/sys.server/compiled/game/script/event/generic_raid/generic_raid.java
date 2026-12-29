@@ -15,11 +15,14 @@ public class generic_raid extends script.base_script
     {
     }
     public static final String DATATABLE = "datatables/event/generic_raid/city_data.iff";
+    private boolean raidsEnabled() throws InterruptedException
+    {
+        return "true".equals(getConfigSetting("EventTeam", "genericRaids"));
+    }
     public int OnInitialize(obj_id self) throws InterruptedException
     {
         city_raid.clearRaid(self);
-        String setting = getConfigSetting("EventTeam", "genericRaids");
-        if (setting == null || setting.equals("") || !setting.equals("true"))
+        if (!raidsEnabled())
         {
             return SCRIPT_CONTINUE;
         }
@@ -60,6 +63,10 @@ public class generic_raid extends script.base_script
     }
     public int invasionTimerPing(obj_id self, dictionary params) throws InterruptedException
     {
+        if (!raidsEnabled())
+        {
+            return SCRIPT_CONTINUE;
+        }
         int invasionActive = getIntObjVar(self, "auto_invasion.invasion_active");
         if (invasionActive == 1)
         {
@@ -87,6 +94,15 @@ public class generic_raid extends script.base_script
     }
     public int startInvasion(obj_id self, dictionary params) throws InterruptedException
     {
+        if (!raidsEnabled())
+        {
+            // A queued start reserves the controller one second before the first wave is initialized.
+            if (!hasObjVar(self, "auto_invasion.current_wave") && getIntObjVar(self, "auto_invasion.invasion_active") == 1)
+            {
+                setObjVar(self, "auto_invasion.invasion_active", 0);
+            }
+            return SCRIPT_CONTINUE;
+        }
         if (!hasObjVar(self, "auto_invasion.reference_number"))
         {
             return SCRIPT_CONTINUE;
@@ -293,7 +309,7 @@ public class generic_raid extends script.base_script
             if ((toLower(strText)).startsWith("forcegenericraid"))
             {
                 int invasionActive = getIntObjVar(self, "auto_invasion.invasion_active");
-                if (invasionActive == 0)
+                if (invasionActive == 0 && raidsEnabled())
                 {
                     messageTo(self, "startInvasion", null, 1, false);
                     setObjVar(self, "auto_invasion.invasion_active", 1);
