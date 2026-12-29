@@ -1,0 +1,48 @@
+@base object/draft_schematic/furniture/furniture_base.iff
+
+@class draft_schematic_object_template 7
+
+craftedObjectTemplate = "object/tangible/furniture/jedi/frn_all_banner_light_s01.iff"
+slots = [
+    [
+        optional = false,
+        name = "craft_furniture_ingredients_n" "banner_material",
+        options = [
+            [ingredientType = IT_resourceClass, ingredients = [[name = "craft_furniture_ingredients_n" "banner_material", ingredient = "steel", count = 75]], complexity = 0, skillCommand = "unskilled"] ],
+        optionalSkillCommand = "",
+        complexity = 0,
+        appearance = "" ],
+    [
+        optional = false,
+        name = "craft_furniture_ingredients_n" "banner_material_a",
+        options = [
+            [ingredientType = IT_resourceClass, ingredients = [[name = "craft_furniture_ingredients_n" "banner_material_a", ingredient = "ore_intrusive_corintium", count = 25]], complexity = 0, skillCommand = "unskilled"] ],
+        optionalSkillCommand = "",
+        complexity = 0,
+        appearance = "" ],
+    [
+        optional = false,
+        name = "craft_furniture_ingredients_n" "banner_chem",
+        options = [
+            [ingredientType = IT_resourceClass, ingredients = [[name = "craft_furniture_ingredients_n" "banner_chem", ingredient = "petrochem_inert", count = 30]], complexity = 0, skillCommand = "unskilled"] ],
+        optionalSkillCommand = "",
+        complexity = 0,
+        appearance = "" ],
+    [
+        optional = false,
+        name = "craft_furniture_ingredients_n" "banner_hide",
+        options = [
+            [ingredientType = IT_resourceClass, ingredients = [[name = "craft_furniture_ingredients_n" "banner_hide", ingredient = "hide_leathery_dathomir", count = 100]], complexity = 0, skillCommand = "unskilled"] ],
+        optionalSkillCommand = "",
+        complexity = 0,
+        appearance = "" ] ]
+
+skillCommands = [ "unskilled" ]
+manufactureScripts = [ "systems.crafting.furniture.specific_item.furniture_item" ]
+
+@class intangible_object_template 1
+
+@class object_template 8
+
+complexity = 30
+sharedTemplate = "object/draft_schematic/furniture/shared_furniture_jedi_banner.iff"

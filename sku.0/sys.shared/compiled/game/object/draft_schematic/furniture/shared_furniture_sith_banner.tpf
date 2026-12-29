@@ -1,0 +1,27 @@
+@base object/draft_schematic/base/shared_base_draft_schematic.iff
+
+@class draft_schematic_object_template 3
+
+attributes = [
+    [name = "crafting" "complexity", experiment = "" "", value = 30..30],
+    [name = "crafting" "xp", experiment = "" "", value = 140..140] ]
+
+slots = [
+    [name = "craft_furniture_ingredients_n" "banner_material", hardpoint = ""],
+    [name = "craft_furniture_ingredients_n" "banner_material_a", hardpoint = ""],
+    [name = "craft_furniture_ingredients_n" "banner_chem", hardpoint = ""],
+    [name = "craft_furniture_ingredients_n" "banner_hide", hardpoint = ""] ]
+
+craftedSharedTemplate = "object/tangible/furniture/jedi/shared_frn_all_banner_dark_s01.iff"
+
+@class intangible_object_template 0
+
+@class object_template 10
+
+snapToTerrain = false
+containerType = CT_none
+tintPalette = ""
+slotDescriptorFilename = ""
+arrangementDescriptorFilename = "abstract/slot/arrangement/arrangement_datapad.iff"
+portalLayoutFilename = ""
+clientDataFile = ""
