@@ -17,6 +17,7 @@ public class fishing_records extends script.base_script
     private static final String HOLDERS = "datatables/fishing/fish/record_holders.iff";
     private static final String DIALOG = "utterance/fishing_record";
     private static final String SEQUENCE = "fishing.recordSequence";
+    private static final String ELUSIVE_PROGRESS = "elusive_fish.real_catch_progress";
 
     public static void submit(obj_id angler, obj_id fish, String pair) throws InterruptedException
     {
@@ -37,7 +38,6 @@ public class fishing_records extends script.base_script
         request.put("pair", pair);
         request.put("row", row);
         request.put("fish", fish);
-        request.put("elusive", fishing.rollElusive());
         request.put("galaxy", getClusterName());
         fishing_leaderboard.addCatch(request, angler, fish);
         sendRecord(angler, request);
@@ -84,10 +84,15 @@ public class fishing_records extends script.base_script
     {
         String pair = request.getString("pair");
         String[] row = request.getStringArray("row");
-        if (request.getBoolean("elusive"))
+        // Only real catches reach the master. Use the same serialized order for odds and reservation.
+        int prior = getIntObjVar(master, ELUSIVE_PROGRESS);
+        // Records queued before the update already made their one roll.
+        boolean rolled = request.containsKey("elusive") ? request.getBoolean("elusive") : fishing.rollElusive(prior);
+        boolean claimed = rolled && fishing.claimElusive(master, pair, request.getObjId("fish"), row[NAME],
+                obj_id.getObjId(Long.parseLong(row[HOLDER])), row[LENGTH], row[PLACE], row[TIME]);
+        if (claimed || prior < fishing.ELUSIVE_PROGRESS_CAP)
         {
-            fishing.claimElusive(master, pair, request.getObjId("fish"), row[NAME],
-                    obj_id.getObjId(Long.parseLong(row[HOLDER])), row[LENGTH], row[PLACE], row[TIME]);
+            setObjVar(master, ELUSIVE_PROGRESS, claimed ? 0 : prior + 1);
         }
         if (!hasObjVar(master, BEST + pair))
         {

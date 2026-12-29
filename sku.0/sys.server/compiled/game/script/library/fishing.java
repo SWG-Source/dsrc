@@ -18,14 +18,15 @@ public class fishing extends script.base_script {
 
     [Fishing]
     elusiveFishEnabled=true
-    elusiveFishChance=0.005
+    elusiveFishChance=0.5
     elusiveFishMaxPerGalaxy=70
     elusiveFishOverrideOneTypePerGalaxyLimit=false
     elusiveFishShowDuplicatesOnLeaderboard=false
      */
 
     public static final int ELUSIVE_FISH_MAX_GALAXY = 70;
-    public static final double ELUSIVE_FISH_CHANCE = 0.005d; // 1% chance default
+    public static final double ELUSIVE_FISH_CHANCE = 0.005d; // Raw fallback probability (0.5%)
+    static final int ELUSIVE_PROGRESS_CAP = 500;
     public static final String ELUSIVE_FISH_TABLE = "datatables/fishing/fish/elusive_fish.iff";
     public static final String OBJVAR_ELUSIVE_FISH_PLAYER_CAUGHT_COUNT = "fishing.elusive_fish_caught"; // count also used for guild/city travel point perk
     public static final String OBJVAR_ELUSIVE_FISH_LEADERBOARD_COUNT_TOTAL = "elusive_fish.leaderboard_total";
@@ -168,25 +169,30 @@ public class fishing extends script.base_script {
         return fishTable.contains(fishType);
     }
 
-    // Record submission has already checked the 70 eligible pairs.
-    public static boolean rollElusive() throws InterruptedException {
+    // GU19.17 counts prior real catches across the galaxy. GU19.23 raises that same chance.
+    static double elusiveChance(double base, int priorCatches) {
+        double progress = (double) Math.min(priorCatches, ELUSIVE_PROGRESS_CAP) / ELUSIVE_PROGRESS_CAP;
+        return Math.min(1.0d, base * (1.0d + progress) * 1.25d);
+    }
+
+    public static boolean rollElusive(int priorCatches) throws InterruptedException {
         if (!utils.checkConfigFlag("Fishing", "elusiveFishEnabled")) {
             return false;
         }
         String cfgChance = getConfigSetting("Fishing", "elusiveFishChance");
-        double chance = cfgChance == null ? ELUSIVE_FISH_CHANCE : Double.parseDouble(cfgChance) / 100;
-        return Math.random() <= chance;
+        double base = cfgChance == null ? ELUSIVE_FISH_CHANCE : Double.parseDouble(cfgChance) / 100.0d;
+        return Math.random() < elusiveChance(base, priorCatches);
     }
 
     // Only the persistent master may reserve a catch. Do this before either reward message.
-    public static void claimElusive(obj_id master, String pair, obj_id fish, String name, obj_id player,
+    public static boolean claimElusive(obj_id master, String pair, obj_id fish, String name, obj_id player,
                                     String length, String place, String time) throws InterruptedException {
         String countKey = OBJVAR_ELUSIVE_FISH_COUNT_TABLE_TREE + pair;
         int caught = getIntObjVar(master, countKey);
         int total = getIntObjVar(master, OBJVAR_ELUSIVE_FISH_COUNT_TOTAL);
         if (!utils.checkConfigFlag("Fishing", "elusiveFishOverrideOneTypePerGalaxyLimit")
                 && (caught > 0 || total >= getMaxElusiveFishAllowedInGalaxy())) {
-            return;
+            return false;
         }
         if (caught == 0 || utils.checkConfigFlag("Fishing", "elusiveFishShowDuplicatesOnLeaderboard")) {
             int split = pair.indexOf('_');
@@ -207,6 +213,7 @@ public class fishing extends script.base_script {
         award.put("fish", fish);
         messageTo(fish, "handleElusiveFish", award, 0, true);
         messageTo(player, "handleElusiveCredit", award, 0, true);
+        return true;
     }
 
     // The angler behind a list entry. Entries written before the holder was stored keep only a
