@@ -99,3 +99,8 @@ maul_statue	veteran_new:maul_statue	item_vet_reward_72month_darth_maul	0	0		0
 90month_resource_crate	veteran_new:vet_90month_resource_crate	vet_reward_resource_crate	0	0		0		
 ff11_gathering	veteran_new:ff_gg_painting_2011	item_fan_faire_11_gathering_painting	0	0	0	1	0
 ff11_gcw	veteran_new:ff_painting_2011	item_fan_faire_11_gcw_painting	0	0	0	1	0
+project_s8_gas	veteran_new:tcg8_ionized_tibanna	item_tcg_loot_reward_series8_glowly_sculpture	0	0	0	0	0
+project_s8_lamp	veteran_new:tcg8_cloudcity_lamp	item_tcg_loot_reward_series8_bespin_lamp_off	0	0	0	0	0
+project_s8_table	veteran_new:tcg8_torture_device	item_tcg_loot_reward_series8_torture_table	0	0	0	0	0
+project_s8_shelves	veteran_new:tcg8_cloudcity_shelves	item_tcg_loot_reward_series8_bespin_shelves	0	0	0	0	0
+project_s8_hut	veteran_new:tcg8_yoda_hut	item_tcg_loot_reward_series8_yoda_house_deed	0	0	0	0	0

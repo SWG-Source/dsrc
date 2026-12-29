@@ -50,3 +50,8 @@ itvRoyal	instant_travel_royal_ship			0	33554432	0	0		0	0		0	veteran_new:announce
 fan_gathering_08	fan_gathering_08			0	134217728	0	0		0	0		0	veteran_new:announcement_galactic_gathering_08	veteran_new:choice_description	web.archive.org/web/20090207200717/http://starwarsgalaxies.station.sony.com/content.vm?page=Veteran%20Rewards	2016	12	15	2017	2	1		
 ff11_gathering	ff11_gathering		0	0	0	0	0	0	0	0		0	veteran_new:ff_gg_painting_2011	veteran_new:ff_gg_painting_2011		0	0	0	0	0	0	0
 ff11_gcw	ff11_gcw		0	0	0	0	0	0	0	0		0	veteran_new:ff_painting_2011	veteran_new:ff_painting_2011		0	0	0	0	0	0	0
+project_s8_gas	project_s8_gas		0	0	0	19080201	0	0	0	0		1	veteran_new:tcg8_ionized_tibanna	veteran_new:tcg8_ionized_tibanna		0	0	0	0	0	0	0
+project_s8_lamp	project_s8_lamp		0	0	0	19080202	0	0	0	0		1	veteran_new:tcg8_cloudcity_lamp	veteran_new:tcg8_cloudcity_lamp		0	0	0	0	0	0	0
+project_s8_table	project_s8_table		0	0	0	19080203	0	0	0	0		1	veteran_new:tcg8_torture_device	veteran_new:tcg8_torture_device		0	0	0	0	0	0	0
+project_s8_shelves	project_s8_shelves		0	0	0	19080204	0	0	0	0		1	veteran_new:tcg8_cloudcity_shelves	veteran_new:tcg8_cloudcity_shelves		0	0	0	0	0	0	0
+project_s8_hut	project_s8_hut		0	0	0	19080205	0	0	0	0		1	veteran_new:tcg8_yoda_hut	veteran_new:tcg8_yoda_hut		0	0	0	0	0	0	0
