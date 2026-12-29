@@ -1,0 +1,32 @@
+@base object/draft_schematic/furniture/furniture_base.iff
+
+@class draft_schematic_object_template 7
+
+craftedObjectTemplate = "object/tangible/furniture/decorative/tapestry_pole.iff"
+slots = [
+    [
+        optional = false,
+        name = "craft_furniture_ingredients_n" "tapestry_wood",
+        options = [
+            [ingredientType = IT_resourceClass, ingredients = [[name = "craft_furniture_ingredients_n" "tapestry_wood", ingredient = "wood", count = 150]], complexity = 0, skillCommand = "unskilled"] ],
+        optionalSkillCommand = "",
+        complexity = 0,
+        appearance = "" ],
+    [
+        optional = false,
+        name = "craft_furniture_ingredients_n" "tapestry_support",
+        options = [
+            [ingredientType = IT_resourceClass, ingredients = [[name = "craft_furniture_ingredients_n" "tapestry_support", ingredient = "steel", count = 30]], complexity = 0, skillCommand = "unskilled"] ],
+        optionalSkillCommand = "",
+        complexity = 0,
+        appearance = "" ] ]
+
+skillCommands = [ "unskilled" ]
+manufactureScripts = [ "systems.crafting.furniture.specific_item.furniture_item" ]
+
+@class intangible_object_template 1
+
+@class object_template 8
+
+complexity = 21
+sharedTemplate = "object/draft_schematic/furniture/shared_furniture_tapestry_pole.iff"
