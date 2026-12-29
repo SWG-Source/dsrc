@@ -181,6 +181,19 @@ public class mustafar extends script.base_script
         }
         return obiwan;
     }
+    public static obj_id getObiwanFinalePlayer(obj_id dungeon) throws InterruptedException
+    {
+        if (!isIdValid(dungeon) || !exists(dungeon))
+        {
+            return obj_id.NULL_ID;
+        }
+        obj_id player = utils.getObjIdScriptVar(dungeon, "player");
+        if (!isIdValid(player) || !exists(player) || !isPlayer(player) || !isPlayerConnected(player) || !dungeon.equals(getTopMostContainer(player)))
+        {
+            return obj_id.NULL_ID;
+        }
+        return player;
+    }
     public static void spawnContents(obj_id dungeon, String spawnType, int numberOfCopies) throws InterruptedException
     {
         debugLogging("//***// spawnContents: ", "////>>>> entered. SpawnType requested was: " + spawnType);
@@ -232,8 +245,6 @@ public class mustafar extends script.base_script
                     for (int j = 0; j < numberOfCopies; j++)
                     {
                         obj_id creature = create.object(object, spawnLoc);
-                        String creatureName = ai_lib.getCreatureName(creature);
-                        obj_id[] players = getPlayerCreaturesInRange(creature, 60.0f);
                         if (!isIdValid(creature))
                         {
                             debugLogging("spawnContents: ", "Tried to create invalid creature(" + object + ")");
@@ -243,9 +254,15 @@ public class mustafar extends script.base_script
                         {
                             attachScript(creature, script);
                         }
-                        if (creatureName.startsWith("som_kenobi_finale_minion"))
+                        String creatureName = ai_lib.getCreatureName(creature);
+                        if (creatureName != null && creatureName.startsWith("som_kenobi_finale_minion"))
                         {
-                            addHate(creature, players[i], 1000.0f);
+                            obj_id player = getObiwanFinalePlayer(dungeon);
+                            obj_id[] nearby = getPlayerCreaturesInRange(creature, 60.0f);
+                            if (isIdValid(player) && nearby != null && java.util.Arrays.asList(nearby).contains(player))
+                            {
+                                addHate(creature, player, 1000.0f);
+                            }
                         }
                         utils.setScriptVar(creature, "dungeon", dungeon);
                         debugLogging("spawnContents: ", "Created object(" + object + "/" + creature + ") with script(" + script);

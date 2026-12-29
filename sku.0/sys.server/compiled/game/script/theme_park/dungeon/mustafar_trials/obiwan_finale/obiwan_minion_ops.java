@@ -1,6 +1,7 @@
 package script.theme_park.dungeon.mustafar_trials.obiwan_finale;
 
 import script.dictionary;
+import script.library.mustafar;
 import script.library.utils;
 import script.obj_id;
 
@@ -89,7 +90,11 @@ public class obiwan_minion_ops extends script.base_script
             debugLogging("findTargets", "Contents list was empty, exiting");
             return;
         }
-        obj_id target = utils.getObjIdScriptVar(dungeon, "player");
+        obj_id target = mustafar.getObiwanFinalePlayer(dungeon);
+        if (!isIdValid(target))
+        {
+            return;
+        }
         dictionary params = new dictionary();
         params.put("target", target);
         messageTo(self, "engageTarget", params, 20, false);
@@ -97,15 +102,10 @@ public class obiwan_minion_ops extends script.base_script
     public int engageTarget(obj_id self, dictionary params) throws InterruptedException
     {
         debugLogging("engageTarget", "entered");
-        obj_id target = params.getObjId("target");
-        if (!isIdValid(target))
+        obj_id target = mustafar.getObiwanFinalePlayer(getTopMostContainer(self));
+        if (!isIdValid(target) || params == null || !target.equals(params.getObjId("target")))
         {
-            debugLogging("engageTarget", "target objId isn't valid. Trying alternate method");
-            target = getObjIdObjVar(self, "target");
-            if (!isIdValid(target))
-            {
-                debugLogging("engageTarget", "Still no good target objId. BROKEN.");
-            }
+            return SCRIPT_CONTINUE;
         }
         startCombat(self, target);
         debugLogging("engageTarget", "StartedCombat with target: ." + getName(target));

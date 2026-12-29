@@ -338,7 +338,11 @@ public class obiwan_event_manager extends script.base_script
             return SCRIPT_CONTINUE;
         }
         debugLogging("minionWaveLaunch", "waveNumber is: " + waveNumber);
-        obj_id player = utils.getObjIdScriptVar(self, "player");
+        obj_id player = mustafar.getObiwanFinalePlayer(self);
+        if (!isIdValid(player))
+        {
+            return SCRIPT_CONTINUE;
+        }
         obj_id darkJedi = utils.getObjIdScriptVar(self, "darkJedi");
         faceTo(darkJedi, player);
         string_id strSpam = new string_id(mustafar.STF_OBI_MSGS, "som_dark_jedi_attack_minions_" + waveNumber);
