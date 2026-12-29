@@ -41,10 +41,19 @@ public class rare_loot_chest extends script.base_script {
 
             List<obj_id> items = new ArrayList<>();
             int numberOfItems = rand(1, 2);
+            boolean raidChest = hasObjVar(self, loot.CITY_RAID_CHEST);
             while(items.size() < numberOfItems) {
-                obj_id rareItem = loot.makeRareLootItem(utils.getInventoryContainer(player), "rls/" + loot.CHEST_TYPES[rand(0,rarity)] + "_loot");
+                String table = "rls/" + loot.CHEST_TYPES[rand(0, rarity)] + "_loot";
+                obj_id rareItem = loot.makeRareLootItem(utils.getInventoryContainer(player), table, raidChest);
                 if(rareItem != null) {
                     items.add(rareItem);
+                }
+            }
+
+            if (raidChest && numberOfItems == 1) {
+                obj_id crystal = loot.makeRaidCrystal(self, player, items.get(0));
+                if (isIdValid(crystal)) {
+                    items.add(crystal);
                 }
             }
 

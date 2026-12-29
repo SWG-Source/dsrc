@@ -106,6 +106,23 @@ public class loot extends script.base_script
             "legendary"
     };
     private static final String CHEST_BASE = "rare_loot_chest_quality_";
+    public static final String CITY_RAID_CHEST = "loot.cityRaidChest";
+    private static final String[] RAID_EXCLUSIONS = {
+            "item_publish_gift_27_04_01", "item_monkey_lizard_dna", "item_dug_costume",
+            "object/tangible/veteran_reward/one_year_anniversary/painting_10.iff",
+            "item_painting_zabrak_female", "item_painting_zabrak_male",
+            "object/tangible/wearables/armor/nightsister/armor_nightsister_bicep_r_s01.iff",
+            "object/tangible/painting/bestine_quest_painting.iff"
+    };
+    private static final String RAID_CRYSTAL = "loot.cityRaidCrystal";
+    private static final String[] RAID_CRYSTALS = {
+            "item_color_crystal_02_12", "item_color_crystal_02_13", "item_color_crystal_02_14",
+            "item_color_crystal_02_15", "item_color_crystal_02_16", "item_color_crystal_02_17",
+            "item_color_crystal_02_18", "item_color_crystal_02_20", "item_color_crystal_02_21",
+            "item_color_crystal_02_22", "item_color_crystal_02_23", "item_color_crystal_02_24",
+            "item_color_crystal_02_25", "item_color_crystal_02_26", "item_color_crystal_02_27",
+            "item_color_crystal_02_29", "item_color_crystal_02_30", "item_crystal_tyranus_cunning_01"
+    };
     private static final String RLS_EFFECT = "appearance/pt_rare_chest.prt";
     private static final String RLS_SOUND = "sound/rare_loot_chest.snd";
 
@@ -1473,7 +1490,26 @@ public class loot extends script.base_script
         }
         return items[rand(0, items.length - 1)];
     }
+    private static String selectRaidLegendaryItem(String[] legendary) throws InterruptedException
+    {
+        String[] rare = dataTableGetStringColumnNoDefaults("datatables/loot/loot_items/rls/rare_loot.iff", "strItemType");
+        if (rare == null || rare.length == 0)
+        {
+            return null;
+        }
+        // A single draw gives each Legendary row its original weight. Split only the
+        // eight excluded rows across Rare items (77 outcomes each for the three crystals).
+        int draw = rand(0, legendary.length * rare.length - 1);
+        String item = legendary[draw / rare.length];
+        return utils.getElementPositionInArray(RAID_EXCLUSIONS, item) >= 0 ? rare[draw % rare.length] : item;
+    }
+
     public static obj_id makeRareLootItem(obj_id objContainer, String strTable) throws InterruptedException
+    {
+        return makeRareLootItem(objContainer, strTable, false);
+    }
+
+    public static obj_id makeRareLootItem(obj_id objContainer, String strTable, boolean raidChest) throws InterruptedException
     {
         String strRootItems = "datatables/loot/loot_items/";
         String[] parse = split(strTable, ':');
@@ -1500,7 +1536,19 @@ public class loot extends script.base_script
             String[] strItems = dataTableGetStringColumnNoDefaults(strItemTable, strItemTypeHeader);
             if (strItems != null && strItems.length > 0)
             {
-                String strLootToMake = strItems[rand(0, strItems.length - 1)];
+                String strLootToMake;
+                if (raidChest && "datatables/loot/loot_items/rls/legendary_loot.iff".equals(strItemTable))
+                {
+                    strLootToMake = selectRaidLegendaryItem(strItems);
+                    if (strLootToMake == null)
+                    {
+                        return null;
+                    }
+                }
+                else
+                {
+                    strLootToMake = strItems[rand(0, strItems.length - 1)];
+                }
                 obj_id lootItem = createLootItem(objContainer, strLootToMake, 1);
                 attachScript(lootItem, "systems.loot.rare_item");
                 return lootItem;
@@ -2837,6 +2885,50 @@ public class loot extends script.base_script
         return count == 0 ? null : candidates[rand(0, count - 1)];
     }
 
+    private static boolean isCityRaidInvader(obj_id target) throws InterruptedException
+    {
+        // The same creature templates also spawn outside raids. Check the live wave slot before the corpse goes away.
+        if (!hasObjVar(target, "auto_invasion.mom") || !hasObjVar(target, "auto_invasion.my_number"))
+        {
+            return false;
+        }
+        obj_id controller = getObjIdObjVar(target, "auto_invasion.mom");
+        int number = getIntObjVar(target, "auto_invasion.my_number");
+        if (!isIdValid(controller) || !exists(controller) || number < 1 ||
+                getIntObjVar(controller, "auto_invasion.invasion_active") != 1)
+        {
+            return false;
+        }
+        obj_id tracked = getObjIdObjVar(controller, "auto_invasion.spawn" + number);
+        if (!isIdValid(tracked) || tracked.getValue() != target.getValue())
+        {
+            return false;
+        }
+        return hasScript(controller, "event.gcwraids.gcwraid") ||
+                hasScript(controller, "event.generic_raid.generic_raid");
+    }
+
+    public static obj_id makeRaidCrystal(obj_id chest, obj_id player, obj_id firstItem) throws InterruptedException
+    {
+        if (!hasObjVar(chest, RAID_CRYSTAL))
+        {
+            return null;
+        }
+        String crystal = getStringObjVar(chest, RAID_CRYSTAL);
+        removeObjVar(chest, RAID_CRYSTAL);
+        if (crystal == null || utils.getElementPositionInArray(RAID_CRYSTALS, crystal) < 0 ||
+                crystal.equals(getStaticItemName(firstItem)))
+        {
+            return null;
+        }
+        obj_id item = createLootItem(utils.getInventoryContainer(player), crystal, 1);
+        if (isIdValid(item))
+        {
+            attachScript(item, "systems.loot.rare_item");
+        }
+        return item;
+    }
+
     public static boolean addRareLoot(obj_id target) throws InterruptedException
     {
         if (!Boolean.parseBoolean(getConfigSetting("GameServer", "rlsEnabled")))
@@ -2970,6 +3062,19 @@ public class loot extends script.base_script
             return false;
         }
         utils.setScriptVar(chest, RESERVED_CHEST_PLAYER, player);
+        if (isCityRaidInvader(target))
+        {
+            // Carry the raid filter through transfer and opening, independently of Endgame.
+            setObjVar(chest, CITY_RAID_CHEST, true);
+            // Divide the first 20% of the successful RLS roll into equal crystal intervals.
+            // Only a one-item chest can use the saved Endgame choice.
+            double crystalWindow = 0.20d * Math.min(1.0d, rlsChance);
+            if (rollValue < crystalWindow && holiday.isEndgameActive())
+            {
+                int index = (int) (rollValue / crystalWindow * RAID_CRYSTALS.length);
+                setObjVar(chest, RAID_CRYSTAL, RAID_CRYSTALS[index]);
+            }
+        }
 
         setObjVar(player, "loot.rls.lastChestAwardTime", getGameTime());
         setObjVar(player, "loot.rls.lastLootedChest", chest);
