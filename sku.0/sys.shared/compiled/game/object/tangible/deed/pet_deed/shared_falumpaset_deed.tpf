@@ -14,3 +14,4 @@ detailedDescription = "pet_deed"  "falumpaset"
 lookAtText = ""  ""
 
 appearanceFilename = "appearance/falumpaset_hue.sat"
+gameObjectType = GOT_beastmaster_pet

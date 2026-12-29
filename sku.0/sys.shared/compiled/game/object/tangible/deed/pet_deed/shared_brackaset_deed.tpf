@@ -14,3 +14,4 @@ detailedDescription = "pet_deed"  "brackaset"
 lookAtText = ""  ""
 
 appearanceFilename = "appearance/brackaset_hue.sat"
+gameObjectType = GOT_beastmaster_pet

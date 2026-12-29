@@ -11,4 +11,4 @@ detailedDescription = "" ""
 lookAtText = "monster_lookat"  "blackwing_rancor"
 appearanceFilename = "appearance/mutated_rancor_zombie.sat"
 
-gameObjectType = GOT_misc_item
+gameObjectType = GOT_beastmaster_pet

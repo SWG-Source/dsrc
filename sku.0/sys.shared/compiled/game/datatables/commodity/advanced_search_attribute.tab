@@ -1950,3 +1950,50 @@ ship_component_missilelauncher
 ship_component_countermeasurelauncher
 ship_component_cargo_hold
 ship_component_modification
+beastmaster_misc	@proc/proc:proc_name	enum	@ui_buff:agiconsumable5 @ui_buff:agiconsumable10 @ui_buff:agiconsumable15 @ui_buff:agiconsumable20 @ui_buff:agiconsumable25 @ui_buff:agiconsumable30 @ui_buff:agiconsumable35 @ui_buff:agiconsumable40 @ui_buff:agiconsumable45	@ui_buff:burstrun	@ui_buff:conconsumable5 @ui_buff:conconsumable10 @ui_buff:conconsumable15 @ui_buff:conconsumable20 @ui_buff:conconsumable25 @ui_buff:conconsumable30 @ui_buff:conconsumable35 @ui_buff:conconsumable40 @ui_buff:conconsumable45	@ui_buff:detecthiddenconsumable100	@ui_buff:detecthiddenconsumable20	@ui_buff:detecthiddenconsumable40	@ui_buff:detecthiddenconsumable65	@ui_buff:forcecrystalhealth	@ui_buff:lckconsumable5 @ui_buff:lckconsumable10 @ui_buff:lckconsumable15 @ui_buff:lckconsumable20 @ui_buff:lckconsumable25 @ui_buff:lckconsumable30 @ui_buff:lckconsumable35 @ui_buff:lckconsumable40 @ui_buff:lckconsumable45	@ui_buff:npebugjuice	@ui_buff:npecomboacclongduration	@ui_buff:npehealthbuff	@ui_buff:npemanualacuity	@ui_buff:npemeleeaccuracy	@ui_buff:npemeleespeedlongduration	@ui_buff:nperngaccuracy	@ui_buff:nperngspeedlongduration	@ui_buff:npestaminabuff	@ui_buff:npevisualacuity	@ui_buff:npewilllongduration	@ui_buff:preconsumable5 @ui_buff:preconsumable10 @ui_buff:preconsumable15 @ui_buff:preconsumable20 @ui_buff:preconsumable25 @ui_buff:preconsumable30 @ui_buff:preconsumable35 @ui_buff:preconsumable40 @ui_buff:preconsumable45	@ui_buff:proc_tow_proc_b_3 @ui_buff:towprocb_3	@ui_buff:proc_tow_proc_b_6 @ui_buff:proc_tow_proc_b_7 @ui_buff:towprocb_6 @ui_buff:towprocb_7	@ui_buff:staconsumable5 @ui_buff:staconsumable10 @ui_buff:staconsumable15 @ui_buff:staconsumable20 @ui_buff:staconsumable25 @ui_buff:staconsumable30 @ui_buff:staconsumable35 @ui_buff:staconsumable40 @ui_buff:staconsumable45 @ui_buff:statconsumable25	@ui_buff:strconsumable5 @ui_buff:strconsumable10 @ui_buff:strconsumable15 @ui_buff:strconsumable20 @ui_buff:strconsumable25 @ui_buff:strconsumable30 @ui_buff:strconsumable35 @ui_buff:strconsumable40 @ui_buff:strconsumable45	@ui_buff:towbleedabsorb_1	@ui_buff:towbleedabsorb_2	@ui_buff:towbleedabsorb_3	@ui_buff:towbleedresist_1	@ui_buff:towbleedresist_2	@ui_buff:towbleedresist_3	@ui_buff:towbleedresistabsorb_1	@ui_buff:towbleedresistabsorb_2	@ui_buff:towbleedresistabsorb_3	@ui_buff:towcombods_1	@ui_buff:towcombods_2	@ui_buff:towcombods_3	@ui_buff:towconstitution_1	@ui_buff:towconstitution_2	@ui_buff:towconstitution_3	@ui_buff:towcrystalabimmune	@ui_buff:towcrystaldefenseburst	@ui_buff:towcrystaldotimmunity	@ui_buff:towcrystaloffenseburst	@ui_buff:towcrystaluberds	@ui_buff:towdiseaseabsorb_1	@ui_buff:towdiseaseabsorb_2	@ui_buff:towdiseaseabsorb_3	@ui_buff:towdiseaseresist_1	@ui_buff:towdiseaseresist_2	@ui_buff:towdiseaseresist_3	@ui_buff:towdiseaseresistabsorb_1	@ui_buff:towdiseaseresistabsorb_2	@ui_buff:towdiseaseresistabsorb_3	@ui_buff:towfireabsorb_1	@ui_buff:towfireabsorb_2	@ui_buff:towfireabsorb_3	@ui_buff:towfireresist_1	@ui_buff:towfireresist_2	@ui_buff:towfireresist_3	@ui_buff:towhealth_1	@ui_buff:towhealth_2	@ui_buff:towhealth_3	@ui_buff:towhealthconst_1	@ui_buff:towhealthconst_2	@ui_buff:towhealthconstawill	@ui_buff:towhealthconststamina	@ui_buff:towhealthwillpower_1	@ui_buff:towhealthwillpower_2	@ui_buff:towmeleeacc_1	@ui_buff:towmeleeacc_2	@ui_buff:towmeleeacc_3	@ui_buff:towmeleedef_1	@ui_buff:towmeleedef_2	@ui_buff:towmeleedef_3	@ui_buff:towmeleeds_1	@ui_buff:towmeleeds_2	@ui_buff:towmeleeds_3	@ui_buff:towpoisonresist_1	@ui_buff:towpoisonresist_2	@ui_buff:towpoisonresist_3	@ui_buff:towpoisonresistabsorb_1	@ui_buff:towpoisonresistabsorb_2	@ui_buff:towpoisonresistabsorb_3	@ui_buff:towrngdef_1	@ui_buff:towrngdef_2	@ui_buff:towrngdef_3	@ui_buff:towrngds_1	@ui_buff:towrngds_2	@ui_buff:towrngds_3	@ui_buff:towwillpower_1	@ui_buff:towwillpower_2	@ui_buff:towwillpower_3	@ui_buff:treasure_bonus_combat_critical_hit	@ui_buff:treasure_bonus_combat_strikethrough_chance	@ui_buff:npedefensebuff	@ui_buff:forcecrystalforce	@ui_buff:npehealeff	@ui_buff:npestaminalongduration	@ui_buff:proc_tow_proc_a_1	@ui_buff:proc_tow_proc_a_2	@ui_buff:proc_tow_proc_a_3	@ui_buff:proc_tow_proc_b_1	@ui_buff:proc_tow_proc_b_2	@ui_buff:towcomboacc_1	@ui_buff:towcomboacc_3	@ui_buff:towconststamina_1	@ui_buff:towconststaminawillpower	@ui_buff:towconstwillpower_2	@ui_buff:towfireresistabsorb_1	@ui_buff:towfireresistabsorb_2	@ui_buff:towfireresistabsorb_3	@ui_buff:towhaste_2	@ui_buff:towhealthconstwillpower	@ui_buff:towhealthstamina_1	@ui_buff:towhealthstamina_2	@ui_buff:towhealthstaminawillpower	@ui_buff:towpoisonabsorb_1	@ui_buff:towpoisonabsorb_3	@ui_buff:towprivatedef_1	@ui_buff:towrngacc_1	@ui_buff:towrngacc_3	@ui_buff:towstamina_1	@ui_buff:towstamina_2	@ui_buff:towstamina_3	@ui_buff:towstaminawillpower_1	@ui_buff:towstaminawillpower_2	@ui_buff:trader_assembly_collection_buff	@ui_buff:treasure_bonus_combat_critical_hit_reduction	@ui_buff:treasure_bonus_combat_parry	@ui_buff:treasure_bonus_combat_dodge	@ui_buff:treasure_bonus_heal_health_action	@ui_buff:towpoisonabsorb_2	@ui_buff:tcg_series6_shock_collar
+	@proc/proc:reuse_time	int
+	@spam:reuse_time_counted	int
+	bio_link	enum	@obj_attr_n:bio_link_pending
+	knowlege_type	string	Ability
+	loot_schematic_skill_required	string	Incubation
+	max_beasts	int
+beastmaster_pet	challenge_level	int
+	crafter	string
+	creature_action	int
+	creature_attack	float
+	creature_damage	int
+	creature_health	int
+	creature_mind	int
+	creature_tohit	int
+	dna_comp_ranged_attack	string	No
+	serial_number	string
+	spec_atk_1	enum	@combat_effects:posturedownattack	@combat_effects:knockdownattack	@combat_effects:none	@combat_effects:strongpoison
+	spec_atk_2	enum	@combat_effects:none	@combat_effects:intimidationattack
+	aggression_skill	int
+	armor_bonus	float
+	beast_type	string
+	beastial_resilience_skill	int
+	block_chance_bonus	float
+	block_value_bonus	int
+	bm_creator	string
+	bm_rgb_values	string	117, 99, 69	145, 203, 30	147, 33, 7	160, 189, 197	168, 168, 168	18, 62, 1	180, 167, 150	183, 85, 86	190, 117, 15	191, 43, 43	212, 187, 183	226, 135, 35	240, 196, 91	242, 245, 176	32, 109, 135	33, 57, 95	34, 124, 86	86, 113, 160	96, 4, 5	98, 146, 94
+	bm_template	string
+	critical_hit_bonus	float
+	cunning_skill	int
+	dodge_bonus	float
+	dps_bonus	float
+	evasion_bonus	float
+	evasion_rating_bonus	float
+	glancing_blow_bonus	float
+	health_bonus	float
+	hit_chance_bonus	float
+	holobeast_creator	string
+	holobeast_rare_color	string	Burnt Orange
+	hunters_instinct_skill	int
+	intelligence_skill	int
+	is_mount	string	true
+	parry_bonus	float
+	quality	float
+	strikethrough_bonus	float
+	strikethrough_rating_bonus	float
+	survival_skill	int

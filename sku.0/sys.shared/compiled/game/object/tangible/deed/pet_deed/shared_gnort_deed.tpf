@@ -14,3 +14,4 @@ detailedDescription = "pet_deed"  "gnort"
 lookAtText = ""  ""
 
 appearanceFilename = "appearance/gnort_hue.sat"
+gameObjectType = GOT_beastmaster_pet

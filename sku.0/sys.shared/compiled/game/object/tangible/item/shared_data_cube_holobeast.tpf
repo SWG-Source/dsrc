@@ -14,3 +14,4 @@ detailedDescription = "item_n" "data_cube_d"
 appearanceFilename = "appearance/eqp_data_cube_s01.apt"
 
 clientDataFile = "clientdata/index/client_shared_index_1_24.cdf"
+gameObjectType = GOT_beastmaster_pet

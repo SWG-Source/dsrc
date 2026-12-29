@@ -12,4 +12,4 @@ lookAtText = "monster_lookat"  "reptilian_flyer"
 appearanceFilename = "appearance/reptilian_flyer_hue.sat"
 
 
-gameObjectType = GOT_misc_item
+gameObjectType = GOT_beastmaster_pet

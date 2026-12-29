@@ -14,3 +14,4 @@ detailedDescription = "pet_deed"  "langlatch"
 lookAtText = ""  ""
 
 appearanceFilename = "appearance/langlatch_hue.sat"
+gameObjectType = GOT_beastmaster_pet

@@ -14,3 +14,4 @@ detailedDescription = "pet_deed"  "gurreck"
 lookAtText = ""  ""
 
 appearanceFilename = "appearance/gurreck_hue.sat"
+gameObjectType = GOT_beastmaster_pet

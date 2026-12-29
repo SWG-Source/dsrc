@@ -11,4 +11,4 @@ detailedDescription = "" ""
 lookAtText = "monster_lookat"  "horned_krevol"
 appearanceFilename = "appearance/horned_krevol_hue.sat"
 
-gameObjectType = GOT_misc_item
+gameObjectType = GOT_beastmaster_pet

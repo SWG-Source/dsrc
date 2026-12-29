@@ -11,4 +11,4 @@ detailedDescription = "" ""
 lookAtText = "monster_lookat"  "peko_peko"
 appearanceFilename = "appearance/peko_peko_hue.sat"
 
-gameObjectType = GOT_misc_item
+gameObjectType = GOT_beastmaster_pet

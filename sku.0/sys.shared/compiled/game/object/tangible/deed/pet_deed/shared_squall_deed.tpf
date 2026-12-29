@@ -14,3 +14,4 @@ detailedDescription = "pet_deed"  "squall"
 lookAtText = ""  ""
 
 appearanceFilename = "appearance/squall_hue.sat"
+gameObjectType = GOT_beastmaster_pet

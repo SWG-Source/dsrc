@@ -14,3 +14,4 @@ detailedDescription = "pet_deed"  "kahmurra"
 lookAtText = ""  ""
 
 appearanceFilename = "appearance/murra_hue.sat"
+gameObjectType = GOT_beastmaster_pet

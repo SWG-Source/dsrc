@@ -14,3 +14,4 @@ detailedDescription = "pet_deed"  "dewback"
 lookAtText = ""  ""
 
 appearanceFilename = "appearance/dewback_hue.sat"
+gameObjectType = GOT_beastmaster_pet

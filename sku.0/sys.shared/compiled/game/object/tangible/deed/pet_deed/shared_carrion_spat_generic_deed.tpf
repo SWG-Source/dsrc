@@ -9,3 +9,4 @@ objectName = "static_item_template" "carrion_spat_generic_deed_n"
 detailedDescription = "static_item_template" "carrion_spat_generic_deed_d"
 
 appearanceFilename = "appearance/carrion_spat_hue.sat"
+gameObjectType = GOT_beastmaster_pet

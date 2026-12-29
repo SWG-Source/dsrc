@@ -11,4 +11,4 @@ detailedDescription = "" ""
 lookAtText = "monster_lookat"  "guf_drolg"
 appearanceFilename = "appearance/guf_drolg_hue.sat"
 
-gameObjectType = GOT_misc_item
+gameObjectType = GOT_beastmaster_pet

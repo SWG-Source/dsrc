@@ -14,3 +14,4 @@ detailedDescription = "pet_deed"  "gualama"
 lookAtText = ""  ""
 
 appearanceFilename = "appearance/gualama_hue.sat"
+gameObjectType = GOT_beastmaster_pet

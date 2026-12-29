@@ -11,4 +11,4 @@ detailedDescription = "" ""
 lookAtText = "monster_lookat"  "bane_back"
 appearanceFilename = "appearance/bane_back_spider.sat"
 
-gameObjectType = GOT_misc_item
+gameObjectType = GOT_beastmaster_pet

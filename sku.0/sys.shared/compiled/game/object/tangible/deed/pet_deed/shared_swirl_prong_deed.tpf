@@ -14,3 +14,4 @@ detailedDescription = "pet_deed"  "swirl_prong"
 lookAtText = ""  ""
 
 appearanceFilename = "appearance/swirl_prong_hue.sat"
+gameObjectType = GOT_beastmaster_pet

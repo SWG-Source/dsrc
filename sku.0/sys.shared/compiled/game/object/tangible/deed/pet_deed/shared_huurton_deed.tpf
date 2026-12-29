@@ -14,3 +14,4 @@ detailedDescription = "pet_deed"  "huurton"
 lookAtText = ""  ""
 
 appearanceFilename = "appearance/huurton_hue.sat"
+gameObjectType = GOT_beastmaster_pet

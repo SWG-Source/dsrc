@@ -14,3 +14,4 @@ detailedDescription = "pet_deed"  "verne"
 lookAtText = ""  ""
 
 appearanceFilename = "appearance/verne_hue.sat"
+gameObjectType = GOT_beastmaster_pet

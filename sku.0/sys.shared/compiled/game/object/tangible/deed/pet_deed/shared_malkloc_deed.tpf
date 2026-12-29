@@ -14,3 +14,4 @@ detailedDescription = "pet_deed"  "malkloc"
 lookAtText = ""  ""
 
 appearanceFilename = "appearance/malkloc_hue.sat"
+gameObjectType = GOT_beastmaster_pet

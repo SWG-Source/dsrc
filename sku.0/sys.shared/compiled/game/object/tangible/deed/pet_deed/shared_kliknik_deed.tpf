@@ -14,3 +14,4 @@ detailedDescription = "pet_deed"  "kliknik"
 lookAtText = ""  ""
 
 appearanceFilename = "appearance/kliknik_hue.sat"
+gameObjectType = GOT_beastmaster_pet

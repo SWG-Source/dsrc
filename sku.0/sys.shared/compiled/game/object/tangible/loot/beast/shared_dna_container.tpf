@@ -19,3 +19,4 @@ detailedDescription = "item_n" "dna_container_d"
 appearanceFilename = "appearance/eqp_tool_glow_rod.apt"
 
 portalLayoutFilename = ""
+gameObjectType = GOT_beastmaster_pet

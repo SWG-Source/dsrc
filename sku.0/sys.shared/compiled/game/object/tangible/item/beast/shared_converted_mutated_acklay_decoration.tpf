@@ -11,4 +11,4 @@ lookAtText = "monster_lookat"  "mutant_acklay"
 
 appearanceFilename = "appearance/mutant_acklay.sat"
 
-gameObjectType = GOT_misc_item
+gameObjectType = GOT_beastmaster_pet

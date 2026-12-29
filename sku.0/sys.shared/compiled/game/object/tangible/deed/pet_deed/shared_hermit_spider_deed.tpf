@@ -14,3 +14,4 @@ detailedDescription = "pet_deed"  "hermit_spider"
 lookAtText = ""  ""
 
 appearanceFilename = "appearance/hermit_spider_hue.sat"
+gameObjectType = GOT_beastmaster_pet

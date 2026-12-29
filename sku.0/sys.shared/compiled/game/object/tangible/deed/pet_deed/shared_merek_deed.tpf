@@ -14,3 +14,4 @@ detailedDescription = "pet_deed"  "merek"
 lookAtText = ""  ""
 
 appearanceFilename = "appearance/merek_hue.sat"
+gameObjectType = GOT_beastmaster_pet

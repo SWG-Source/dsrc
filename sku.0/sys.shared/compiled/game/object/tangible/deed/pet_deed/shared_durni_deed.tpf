@@ -14,3 +14,4 @@ detailedDescription = "pet_deed"  "durni"
 lookAtText = ""  ""
 
 appearanceFilename = "appearance/durni_hue.sat"
+gameObjectType = GOT_beastmaster_pet

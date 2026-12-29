@@ -14,3 +14,4 @@ detailedDescription = "pet_deed"  "boar_wolf"
 lookAtText = ""  ""
 
 appearanceFilename = "appearance/boar_wolf_hue.sat"
+gameObjectType = GOT_beastmaster_pet

@@ -12,4 +12,4 @@ lookAtText = "monster_lookat"  "ronto"
 appearanceFilename = "appearance/ronto_hue.sat"
 
 
-gameObjectType = GOT_misc_item
+gameObjectType = GOT_beastmaster_pet

@@ -14,3 +14,4 @@ detailedDescription = "pet_deed"  "graul"
 lookAtText = ""  ""
 
 appearanceFilename = "appearance/graul_hue.sat"
+gameObjectType = GOT_beastmaster_pet

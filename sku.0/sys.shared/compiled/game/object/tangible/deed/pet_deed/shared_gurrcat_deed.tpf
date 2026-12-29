@@ -14,3 +14,4 @@ detailedDescription = "pet_deed"  "gurrcat"
 lookAtText = ""  ""
 
 appearanceFilename = "appearance/tusk_cat_hue.sat"
+gameObjectType = GOT_beastmaster_pet

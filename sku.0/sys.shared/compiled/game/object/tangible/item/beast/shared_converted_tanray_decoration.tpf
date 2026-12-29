@@ -11,4 +11,4 @@ detailedDescription = "" ""
 appearanceFilename = "appearance/tanray_lizard.sat"
 lookAtText = "monster_lookat"  "tanc_mite"
 
-gameObjectType = GOT_misc_item
+gameObjectType = GOT_beastmaster_pet

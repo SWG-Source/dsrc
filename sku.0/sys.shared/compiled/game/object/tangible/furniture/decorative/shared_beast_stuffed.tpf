@@ -11,4 +11,5 @@ objectName = "beast" "beast_stuffed_display"
 detailedDescription = "beast" "beast_stuffed_display"
 
 appearanceFilename = "appearance/frn_hologram_display_base.apt"
+gameObjectType = GOT_beastmaster_pet
 

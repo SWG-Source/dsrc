@@ -14,4 +14,4 @@ detailedDescription = "beast" "beast_dye_d"
 appearanceFilename = "appearance/eqp_medic_stimpack_sm_s1.apt"
 
 portalLayoutFilename = ""
-gameObjectType = GOT_terminal_misc
+gameObjectType = GOT_beastmaster_misc

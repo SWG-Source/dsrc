@@ -9,3 +9,4 @@ objectName = "static_item_template" "chuba_deed_n"
 detailedDescription = "static_item_template" "chuba_deed_d"
 
 appearanceFilename = "appearance/dragon_pearl.apt"
+gameObjectType = GOT_beastmaster_pet

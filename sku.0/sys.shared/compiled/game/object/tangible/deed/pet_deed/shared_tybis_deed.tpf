@@ -14,3 +14,4 @@ detailedDescription = "pet_deed"  "tybis"
 lookAtText = ""  ""
 
 appearanceFilename = "appearance/tybis_hue.sat"
+gameObjectType = GOT_beastmaster_pet

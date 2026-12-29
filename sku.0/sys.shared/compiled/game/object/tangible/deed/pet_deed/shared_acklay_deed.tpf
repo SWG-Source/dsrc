@@ -14,3 +14,4 @@ detailedDescription = "pet_deed"  "acklay"
 lookAtText = ""  ""
 
 appearanceFilename = "appearance/rancor_hue.sat"
+gameObjectType = GOT_beastmaster_pet

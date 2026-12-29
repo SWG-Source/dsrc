@@ -23,4 +23,4 @@ objectName = "static_item_template" "jedi_holocron_generic_n"
 detailedDescription = "static_item_template" "jedi_holocron_generic_d"
 appearanceFilename = "appearance/eqp_beast_holocron_s1.apt"
 
-gameObjectType = GOT_misc_item_usable
+gameObjectType = GOT_beastmaster_misc

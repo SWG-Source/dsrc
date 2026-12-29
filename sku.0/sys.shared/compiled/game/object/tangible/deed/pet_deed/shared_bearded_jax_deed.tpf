@@ -14,3 +14,4 @@ detailedDescription = "pet_deed"  "bearded_jax"
 lookAtText = ""  ""
 
 appearanceFilename = "appearance/bearded_jax_hue.sat"
+gameObjectType = GOT_beastmaster_pet

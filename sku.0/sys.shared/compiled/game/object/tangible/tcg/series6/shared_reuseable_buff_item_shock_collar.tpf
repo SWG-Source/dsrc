@@ -11,4 +11,4 @@ detailedDescription = "static_item_d" "item_tcg_loot_reward_series6_shock_collar
 
 appearanceFilename = "appearance/eqp_shock_collar.apt"
 
-gameObjectType = GOT_misc_item_usable
+gameObjectType = GOT_beastmaster_misc

@@ -10,4 +10,4 @@ detailedDescription = "beast" "bm_egg_d"
 
 appearanceFilename = "appearance/eqp_pet_egg.apt"
 
-gameObjectType = GOT_misc_item
+gameObjectType = GOT_beastmaster_pet

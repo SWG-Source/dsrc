@@ -14,3 +14,4 @@ detailedDescription = "pet_deed"  "gurnaset"
 lookAtText = ""  ""
 
 appearanceFilename = "appearance/gurnaset_hue.sat"
+gameObjectType = GOT_beastmaster_pet

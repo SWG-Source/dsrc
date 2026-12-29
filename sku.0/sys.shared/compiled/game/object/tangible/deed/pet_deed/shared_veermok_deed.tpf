@@ -14,3 +14,4 @@ detailedDescription = "pet_deed"  "veermok"
 lookAtText = ""  ""
 
 appearanceFilename = "appearance/veermok_hue.sat"
+gameObjectType = GOT_beastmaster_pet

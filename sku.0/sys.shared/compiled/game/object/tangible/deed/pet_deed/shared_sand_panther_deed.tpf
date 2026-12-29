@@ -14,3 +14,4 @@ detailedDescription = "pet_deed"  "sand_panther"
 lookAtText = ""  ""
 
 appearanceFilename = "appearance/corellian_sand_panther_hue.sat"
+gameObjectType = GOT_beastmaster_pet

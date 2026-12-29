@@ -10,4 +10,4 @@ detailedDescription = "" ""
 lookAtText = "monster_lookat"  "whisper_bird"
 appearanceFilename = "appearance/whisper_bird_hue.sat"
 
-gameObjectType = GOT_misc_item
+gameObjectType = GOT_beastmaster_pet

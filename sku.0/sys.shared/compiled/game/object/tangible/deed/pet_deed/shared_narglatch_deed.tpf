@@ -14,3 +14,4 @@ detailedDescription = "pet_deed"  "narglatch"
 lookAtText = ""  ""
 
 appearanceFilename = "appearance/narglatch_hue.sat"
+gameObjectType = GOT_beastmaster_pet

@@ -9,3 +9,4 @@ objectName = "static_item_n" "item_pet_mount_lava_flea_01_01"
 detailedDescription = "" "lava_flea_generic_deed"
 
 appearanceFilename = "appearance/lava_flea.sat"
+gameObjectType = GOT_beastmaster_pet

@@ -14,3 +14,4 @@ detailedDescription = "pet_deed"  "woolamander"
 lookAtText = ""  ""
 
 appearanceFilename = "appearance/woolamander_hue.sat"
+gameObjectType = GOT_beastmaster_pet

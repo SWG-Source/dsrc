@@ -10,4 +10,4 @@ detailedDescription = "" ""
 lookAtText = "monster_lookat"  "bolle_bol"
 appearanceFilename = "appearance/bolle_bol_hue.sat"
 
-gameObjectType = GOT_misc_item
+gameObjectType = GOT_beastmaster_pet

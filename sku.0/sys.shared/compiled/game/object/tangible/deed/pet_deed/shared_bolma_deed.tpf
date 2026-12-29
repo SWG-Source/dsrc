@@ -14,3 +14,4 @@ detailedDescription = "pet_deed"  "bolma"
 lookAtText = ""  ""
 
 appearanceFilename = "appearance/bolma_hue.sat"
+gameObjectType = GOT_beastmaster_pet
