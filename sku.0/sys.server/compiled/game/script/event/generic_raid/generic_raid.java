@@ -5,6 +5,7 @@ import script.library.badge;
 import script.library.city_raid;
 import script.library.create;
 import script.library.locations;
+import script.library.utils;
 import script.location;
 import script.obj_id;
 import script.string_id;
@@ -15,14 +16,31 @@ public class generic_raid extends script.base_script
     {
     }
     public static final String DATATABLE = "datatables/event/generic_raid/city_data.iff";
-    private boolean raidsEnabled() throws InterruptedException
+    private static final String NASHAL = "@talus_region_names:nashal";
+    private static final String SMUGGLER = "@endor_region_names:endor_smuggler_outpost";
+
+    private String raidSetting(obj_id self) throws InterruptedException
     {
-        return "true".equals(getConfigSetting("EventTeam", "genericRaids"));
+        String city = locations.getGuardSpawnerRegionName(getLocation(self));
+        if (NASHAL.equals(city))
+        {
+            return "nashalAqualishRaid";
+        }
+        if (SMUGGLER.equals(city))
+        {
+            return "endorEwokRaid";
+        }
+        return "genericRaids";
+    }
+
+    private boolean raidsEnabled(obj_id self) throws InterruptedException
+    {
+        return "true".equals(getConfigSetting("EventTeam", raidSetting(self)));
     }
     public int OnInitialize(obj_id self) throws InterruptedException
     {
         city_raid.clearRaid(self);
-        if (!raidsEnabled())
+        if (!raidsEnabled(self))
         {
             return SCRIPT_CONTINUE;
         }
@@ -63,7 +81,7 @@ public class generic_raid extends script.base_script
     }
     public int invasionTimerPing(obj_id self, dictionary params) throws InterruptedException
     {
-        if (!raidsEnabled())
+        if (!raidsEnabled(self))
         {
             return SCRIPT_CONTINUE;
         }
@@ -75,7 +93,7 @@ public class generic_raid extends script.base_script
         float nextInvasionTime = getFloatObjVar(self, "auto_invasion.next_invasion_time");
         if (getGameTime() > nextInvasionTime && invasionActive == 0)
         {
-            if (rand(0, 100) < 50)
+            if ("genericRaids".equals(raidSetting(self)) && rand(0, 100) < 50)
             {
                 messageTo(self, "startCheerleaderEvent", null, 1, false);
             }
@@ -94,7 +112,7 @@ public class generic_raid extends script.base_script
     }
     public int startInvasion(obj_id self, dictionary params) throws InterruptedException
     {
-        if (!raidsEnabled())
+        if (!raidsEnabled(self))
         {
             // A queued start reserves the controller one second before the first wave is initialized.
             if (!hasObjVar(self, "auto_invasion.current_wave") && getIntObjVar(self, "auto_invasion.invasion_active") == 1)
@@ -178,6 +196,27 @@ public class generic_raid extends script.base_script
         messageTo(self, "startSpawning", null, 1, false);
         return SCRIPT_CONTINUE;
     }
+    // These tables specify the exact number of each template per wave.
+    // A failed creation retries the same numbered slot.
+    private int rosterRow(String table, int wave, int slot) throws InterruptedException
+    {
+        if (wave < 1 || wave > 4 || slot < 1 || slot > 19)
+        {
+            return -1;
+        }
+        String column = "WAVE_" + wave;
+        int rows = dataTableGetNumRows(table);
+        for (int row = 0; row < rows; row++)
+        {
+            slot -= dataTableGetInt(table, row, column);
+            if (slot <= 0)
+            {
+                return row;
+            }
+        }
+        return -1;
+    }
+
     public int startSpawning(obj_id self, dictionary params) throws InterruptedException
     {
         String invasionTable = getStringObjVar(self, "auto_invasion.invasion_table");
@@ -214,10 +253,20 @@ public class generic_raid extends script.base_script
         {
             destOff = getFloatObjVar(self, "auto_invasion.dest_off_" + destIndex);
         }
-        int mobIndex = 0;
+        boolean fixedRoster = "datatables/event/generic_raid/nashal_aqualish.iff".equals(invasionTable)
+            || "datatables/event/generic_raid/endor_ewok.iff".equals(invasionTable);
+        int mobIndex = fixedRoster ? rosterRow(invasionTable, getIntObjVar(self, "auto_invasion.current_wave"), spawnNum) : 0;
+        if (mobIndex < 0)
+        {
+            messageTo(self, "endInvasion", null, 1, false);
+            return SCRIPT_CONTINUE;
+        }
         String spawnType = dataTableGetString(invasionTable, mobIndex, "SPAWN");
         setObjVar(self, "test.spawnType", spawnType);
-        obj_id spawn = create.object(spawnType, spawnLoc);
+        // Keep normal template modifiers when they already yield the requested level.
+        int level = fixedRoster ? dataTableGetInt(invasionTable, mobIndex, "LEVEL") : -1;
+        obj_id spawn = level > 0 && level != create.calcCreatureLevel(spawnType)
+            ? create.object(spawnType, spawnLoc, level) : create.object(spawnType, spawnLoc);
         if (isIdValid(spawn))
         {
             setObjVar(spawn, "auto_invasion.dest_offset", destOff);
@@ -297,8 +346,9 @@ public class generic_raid extends script.base_script
         obj_id[] objPlayers = getPlayerCreaturesInRange(self, 256.0f);
         if (objPlayers != null && objPlayers.length > 0)
         {
+            string_id notice = messageId.startsWith("@") ? utils.unpackString(messageId) : new string_id("auto_invasion", messageId);
             for (obj_id objPlayer : objPlayers) {
-                sendSystemMessage(objPlayer, new string_id("auto_invasion", messageId));
+                sendSystemMessage(objPlayer, notice);
             }
         }
     }
@@ -309,7 +359,7 @@ public class generic_raid extends script.base_script
             if ((toLower(strText)).startsWith("forcegenericraid"))
             {
                 int invasionActive = getIntObjVar(self, "auto_invasion.invasion_active");
-                if (invasionActive == 0 && raidsEnabled())
+                if (invasionActive == 0 && raidsEnabled(self))
                 {
                     messageTo(self, "startInvasion", null, 1, false);
                     setObjVar(self, "auto_invasion.invasion_active", 1);

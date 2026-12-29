@@ -1,0 +1,14 @@
+SPAWN	LEVEL	SCRIPT	NUMWAVES	SYSMESSTART	SYSMESEND	SPAWNDELAY	MAXWAVETIME	TIMEBETWEENWAVES	BADGE	ATTACKER	WAVE_1	WAVE_2	WAVE_3	WAVE_4
+s	i	s	i	s	s	i	i	i	i	s	i	i	i	i
+lost_aqualish_scout	36	event.gcwraids.invader	4	@nashal_raid:start	@nashal_raid:end	5	10	0	0	@faction/faction_names:lost_aqualish	7	0	0	0
+lost_aqualish_lookout	37	event.gcwraids.invader	4	@nashal_raid:start	@nashal_raid:end	5	10	0	0	@faction/faction_names:lost_aqualish	6	0	0	0
+lost_aqualish_outrider	40	event.gcwraids.invader	4	@nashal_raid:start	@nashal_raid:end	5	10	0	0	@faction/faction_names:lost_aqualish	6	0	0	0
+lost_aqualish_soldier	39	event.gcwraids.invader	4	@nashal_raid:start	@nashal_raid:end	5	10	0	0	@faction/faction_names:lost_aqualish	0	7	0	0
+lost_aqualish_warrior	42	event.gcwraids.invader	4	@nashal_raid:start	@nashal_raid:end	5	10	0	0	@faction/faction_names:lost_aqualish	0	6	0	10
+lost_aqualish_marksman	43	event.gcwraids.invader	4	@nashal_raid:start	@nashal_raid:end	5	10	0	0	@faction/faction_names:lost_aqualish	0	6	0	0
+lost_aqualish_commando	43	event.gcwraids.invader	4	@nashal_raid:start	@nashal_raid:end	5	10	0	0	@faction/faction_names:lost_aqualish	0	0	7	5
+lost_aqualish_bomber	43	event.gcwraids.invader	4	@nashal_raid:start	@nashal_raid:end	5	10	0	0	@faction/faction_names:lost_aqualish	0	0	6	0
+lost_aqualish_infiltrator	45	event.gcwraids.invader	4	@nashal_raid:start	@nashal_raid:end	5	10	0	0	@faction/faction_names:lost_aqualish	0	0	6	0
+lost_aqualish_captain	47	event.gcwraids.invader	4	@nashal_raid:start	@nashal_raid:end	5	10	0	0	@faction/faction_names:lost_aqualish	0	0	0	2
+lost_aqualish_marshal	50	event.gcwraids.invader	4	@nashal_raid:start	@nashal_raid:end	5	10	0	0	@faction/faction_names:lost_aqualish	0	0	0	1
+lost_aqualish_warchief	52	event.gcwraids.invader	4	@nashal_raid:start	@nashal_raid:end	5	10	0	0	@faction/faction_names:lost_aqualish	0	0	0	1
