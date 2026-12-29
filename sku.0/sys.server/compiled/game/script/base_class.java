@@ -21238,6 +21238,12 @@ public class base_class
 	 *     column in the SUI table, there will be as many column string array
 	 *     as there are columns in the SUI table (i.e. column.length)
 	*/
+	private static native int _getGcwFactionBaseBonusPercent(long player);
+	public static int getGcwFactionBaseBonusPercent(obj_id player)
+	{
+		return _getGcwFactionBaseBonusPercent(getLongWithNull(player));
+	}
+
 	private static native dictionary _getGcwContributionTrackingTableDictionary(long player);
 	public static dictionary getGcwContributionTrackingTableDictionary(obj_id player)
 	{

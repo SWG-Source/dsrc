@@ -229,6 +229,8 @@ public class terminal_gcw_publish_gift extends script.terminal.base.base_termina
                 utils.removeScriptVar(player, "gcw.gcwPersonalContributionTablePid");
                 forceCloseSUIPage(existingPid);
             }
+            // The player can move without changing the cached contribution history.
+            final String locationBonus = "Friendly base bonus at your location: " + getGcwFactionBaseBonusPercent(player) + "%";
             boolean usingCachedData = true;
             String[] columnHeader = null;
             String[] columnHeaderType = null;
@@ -325,7 +327,13 @@ public class terminal_gcw_publish_gift extends script.terminal.base.base_termina
                         utils.setLocalVar(playerObject, "gcwContributionTrackingColumn" + i, columnData[i]);
                     }
                 }
-                newPid = sui.tableColumnMajor(player, player, sui.OK_ONLY, "@" + SID_MENU_GCW_PERSONAL_CONTRIBUTION.toString(), "onGcwPersonalContributionTableDictionaryResponse", "@gcw:gcw_personal_contribution_sui_table_header", columnHeader, columnHeaderType, columnData, true);
+                String header = getString(new string_id("gcw", "gcw_personal_contribution_sui_table_header"));
+                if (header == null || header.isEmpty())
+                {
+                    header = "These are the GCW regions/categories to which you have contributed over the past 30 days.";
+                }
+                final String prompt = locationBonus + "\n" + header;
+                newPid = sui.tableColumnMajor(player, player, sui.OK_ONLY, "@" + SID_MENU_GCW_PERSONAL_CONTRIBUTION.toString(), "onGcwPersonalContributionTableDictionaryResponse", prompt, columnHeader, columnHeaderType, columnData, true);
             }
             if (newPid > 0)
             {
@@ -333,7 +341,7 @@ public class terminal_gcw_publish_gift extends script.terminal.base.base_termina
             }
             else 
             {
-                sendSystemMessage(player, "You have not contributed to the GCW score for any GCW region/category over the past 30 days.", "");
+                sendSystemMessage(player, "You have not contributed to the GCW score for any GCW region/category over the past 30 days. " + locationBonus, "");
             }
         }
         else if (item == menu_info_types.SERVER_MENU4)
