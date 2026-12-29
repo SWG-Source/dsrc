@@ -12,6 +12,7 @@ import script.systems.gcw.gcw_city_kit_turret;
 public class restart_turret extends script.base_script
 {
     private static final String TURRET = "endgame.restartTurret";
+    private static final String ARRIVAL = "endgame.theedArrival.replay";
 
     // Like restart_actor, the marker loads at freeze and owns one deployment during the battle.
     public int OnInitialize(obj_id self) throws InterruptedException
@@ -52,9 +53,27 @@ public class restart_turret extends script.base_script
             {
                 utils.setScriptVar(self, TURRET, turret);
                 setName(turret, faction + " Turret");
+                if ("Imperial".equals(faction) && theed_battle.inTheed(here))
+                {
+                    String replay = theed_battle.currentReplay();
+                    if (replay != null)
+                    {
+                        utils.setScriptVar(self, ARRIVAL, replay);
+                    }
+                }
             }
         }
+        if (utils.hasScriptVar(self, ARRIVAL))
+        {
+            theed_arrival.watch(self, utils.getStringScriptVar(self, ARRIVAL));
+        }
         messageTo(self, "updateTurret", null, 5, false);
+        return SCRIPT_CONTINUE;
+    }
+
+    public int theedArrivalScan(obj_id self, dictionary params) throws InterruptedException
+    {
+        theed_arrival.scan(self, utils.getStringScriptVar(self, ARRIVAL), params);
         return SCRIPT_CONTINUE;
     }
 
@@ -76,6 +95,7 @@ public class restart_turret extends script.base_script
             destroyObject(turret);
         }
         utils.removeScriptVar(self, TURRET);
+        utils.removeScriptVar(self, ARRIVAL);
         return SCRIPT_CONTINUE;
     }
 }

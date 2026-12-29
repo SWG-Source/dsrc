@@ -2303,6 +2303,7 @@ public class holiday extends script.base_script
     public static final String ENDGAME_EVENT = "endgame";
     public static final String ENDGAME_OBJVAR = "endgame";
     public static final String ENDGAME_STAGE_OBJVAR = "endgame.stage";
+    public static final String ENDGAME_REPLAY_ID_OBJVAR = "endgame.replayId";
     public static final int ENDGAME_STAGE_SCORE_FREEZE = 1;
     public static final int ENDGAME_STAGE_RESTART = 2;
     public static final float ENDGAME_EVENT_START_DELAY = 740.0f;
@@ -2400,6 +2401,8 @@ public class holiday extends script.base_script
         {
             return false;
         }
+        // Retain an identity through recovery, including when two replays start in the same second.
+        setObjVar(state, ENDGAME_REPLAY_ID_OBJVAR, java.util.UUID.randomUUID().toString());
         setObjVar(state, ENDGAME_STAGE_OBJVAR, ENDGAME_STAGE_SCORE_FREEZE);
         return true;
     }

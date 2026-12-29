@@ -10252,6 +10252,16 @@ public class base_player extends script.base_script
         utils.removeScriptVar(self, scriptVarName);
         return SCRIPT_CONTINUE;
     }
+    public int theedArrivalAudience(obj_id self, dictionary params) throws InterruptedException
+    {
+        script.event.endgame.theed_arrival.respond(self, params);
+        return SCRIPT_CONTINUE;
+    }
+    public int theedArrivalComm(obj_id self, dictionary params) throws InterruptedException
+    {
+        script.event.endgame.theed_arrival.deliver(self, params);
+        return SCRIPT_CONTINUE;
+    }
     public int endorShieldComm(obj_id self, dictionary params) throws InterruptedException
     {
         script.event.endgame.endor_shield.deliverComm(self, params);
