@@ -36,7 +36,7 @@ public class player_collection extends script.base_script
     }
     public int creditCompletedCityRaid(obj_id self, dictionary params) throws InterruptedException
     {
-        if (self.isAuthoritative() && holiday.isEndgameActive())
+        if (self.isAuthoritative())
         {
             badge.grantBadge(self, city_raid.DEFENDED_RAID);
         }

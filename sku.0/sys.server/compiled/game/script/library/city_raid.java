@@ -64,7 +64,7 @@ public class city_raid extends script.base_script
     {
         obj_id[] players = utils.getObjIdArrayScriptVar(controller, CONTRIBUTORS);
         clearRaid(controller);
-        if (players == null || !holiday.isEndgameActive())
+        if (players == null)
         {
             return;
         }

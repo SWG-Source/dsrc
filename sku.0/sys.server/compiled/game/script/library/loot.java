@@ -3067,9 +3067,9 @@ public class loot extends script.base_script
             // Carry the raid filter through transfer and opening, independently of Endgame.
             setObjVar(chest, CITY_RAID_CHEST, true);
             // Divide the first 20% of the successful RLS roll into equal crystal intervals.
-            // Only a one-item chest can use the saved Endgame choice.
+            // Only a one-item chest can use the saved crystal choice.
             double crystalWindow = 0.20d * Math.min(1.0d, rlsChance);
-            if (rollValue < crystalWindow && holiday.isEndgameActive())
+            if (rollValue < crystalWindow)
             {
                 int index = (int) (rollValue / crystalWindow * RAID_CRYSTALS.length);
                 setObjVar(chest, RAID_CRYSTAL, RAID_CRYSTALS[index]);
