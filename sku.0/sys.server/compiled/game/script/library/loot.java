@@ -1356,7 +1356,7 @@ public class loot extends script.base_script
         String strTable = getStringObjVar(objCreature, "loot.lootTable");
         int intLevel = getIntObjVar(objCreature, "intCombatDifficulty");
         int intItems = getIntObjVar(objCreature, "loot.numItems");
-        return makeLootInContainer(objContainer, strTable, intItems, intLevel);
+        return makeLootInContainer(objContainer, strTable, intItems, intLevel, objCreature);
     }
     public static boolean setupLootItems(obj_id objCreature, int intItems) throws InterruptedException
     {
@@ -1372,11 +1372,14 @@ public class loot extends script.base_script
     }
     public static boolean makeLootInContainer(obj_id objContainer, String strTable, int intItems, int intLevel) throws InterruptedException
     {
+        return makeLootInContainer(objContainer, strTable, intItems, intLevel, null);
+    }
+    private static boolean makeLootInContainer(obj_id objContainer, String lootTable, int intItems, int intLevel, obj_id corpse) throws InterruptedException
+    {
         boolean boolMadeLoot = false;
         String strRootItems = "datatables/loot/loot_items/";
-        String[] parse = split(strTable, ':');
-        strTable = parse[0];
-        strTable = "datatables/loot/loot_types/" + strTable + ".iff";
+        String[] parse = split(lootTable, ':');
+        String strTable = "datatables/loot/loot_types/" + parse[0] + ".iff";
         String strItemsHeader = "strItems";
         if (parse.length == 2)
         {
@@ -1394,10 +1397,9 @@ public class loot extends script.base_script
         }
         for (int intI = 0; intI < intItems; intI++)
         {
-            String strItemTable = strLootTypes[rand(0, strLootTypes.length - 1)];
-            String[] parseItem = split(strItemTable, ':');
-            strItemTable = parseItem[0];
-            strItemTable = strRootItems + strItemTable + ".iff";
+            String itemPool = strLootTypes[rand(0, strLootTypes.length - 1)];
+            String[] parseItem = split(itemPool, ':');
+            String strItemTable = strRootItems + parseItem[0] + ".iff";
             String strItemTypeHeader = "strItemType";
             if (parseItem.length == 2)
             {
@@ -1407,7 +1409,7 @@ public class loot extends script.base_script
                 String[] strItems = dataTableGetStringColumnNoDefaults(strItemTable, strItemTypeHeader);
                 if (strItems != null && strItems.length > 0)
                 {
-                    String strLootToMake = strItems[rand(0, strItems.length - 1)];
+                    String strLootToMake = selectLootItem(strItems, corpse, lootTable, itemPool);
                     createLootItem(objContainer, strLootToMake, intLevel);
                     boolMadeLoot = true;
                 }
@@ -1421,6 +1423,55 @@ public class loot extends script.base_script
             }
         }
         return boolMadeLoot;
+    }
+    // GU16.6/16.7 rates apply only to ordinary corpse draws that passed loot.numItems.
+    private static String selectLootItem(String[] items, obj_id corpse, String lootTable, String itemPool) throws InterruptedException
+    {
+        if (corpse != null)
+        {
+            // The type draw reaches these pools 1/3 and 1/2 of the time, respectively.
+            if ("npc/geo_bunker:geonosian".equals(lootTable) && "dungeon/geo_bunker:geonosian".equals(itemPool))
+            {
+                String name = ai_lib.getCreatureName(corpse);
+                if ("geonosian_crazed_guard".equals(name) || "geonosian_worker".equals(name))
+                {
+                    return weightedLootItem(items, "object/tangible/loot/loot_schematic/geonosian_tenloss_dxr6_schematic.iff", 3);
+                }
+            }
+            else if ("npc/geo_bunker:geonosian_scientist".equals(lootTable) && "dungeon/geo_bunker:geonosian_scientist".equals(itemPool))
+            {
+                String name = ai_lib.getCreatureName(corpse);
+                if ("geonosian_scientist".equals(name) || "geonosian_tech_assistant".equals(name))
+                {
+                    return weightedLootItem(items, "object/tangible/loot/loot_schematic/geonosian_sonic_blaster_schematic.iff", 3);
+                }
+            }
+            else if ("npc/undead_boss_81_90:cornburr".equals(lootTable) && "specific_npc/undead:undead_boss_cornburr".equals(itemPool)
+                    && "outbreak_afflicted_maintenance_boss".equals(ai_lib.getCreatureName(corpse)))
+            {
+                return weightedLootItem(items, "item_outbreak_cornburr_brain", 10);
+            }
+        }
+        return items[rand(0, items.length - 1)];
+    }
+    private static String weightedLootItem(String[] items, String target, int percent) throws InterruptedException
+    {
+        int others = items.length - 1;
+        for (int i = 0; i < items.length && others > 0; i++)
+        {
+            if (target.equals(items[i]))
+            {
+                // One draw. Reserve whole blocks for the target and keep every other row equally likely.
+                int roll = rand(0, 100 * others - 1);
+                if (roll < percent * others)
+                {
+                    return items[i];
+                }
+                int index = roll % others;
+                return items[index < i ? index : index + 1];
+            }
+        }
+        return items[rand(0, items.length - 1)];
     }
     public static obj_id makeRareLootItem(obj_id objContainer, String strTable) throws InterruptedException
     {
