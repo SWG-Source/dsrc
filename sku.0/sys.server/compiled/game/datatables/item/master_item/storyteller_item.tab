@@ -1783,3 +1783,4 @@ st_pe_ghost_fog	appearance/pt_moon_ghost_s04.prt	static_effect	6000	1										1
 st_pe_ghost_fog2	appearance/pt_moon_ghost_s06.prt	static_effect	6000	1										1
 st_pr_kash_imprv_streetlamp_s01	object/tangible/storyteller/prop/pr_kash_imprv_streetlamp_s01.iff	prop	-1		0							0	1	0
 st_pr_kash_imprv_streetlamp_s02	object/tangible/storyteller/prop/pr_kash_imprv_streetlamp_s02.iff	prop	-1		0							0	1	0
+st_pr_lifeday_tree	object/tangible/holiday/life_day/storyteller_lifeday_tree.iff	prop	-1

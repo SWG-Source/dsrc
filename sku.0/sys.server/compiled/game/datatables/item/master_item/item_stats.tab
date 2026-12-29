@@ -4996,3 +4996,4 @@ item_deco_holo_dode_color
 item_deco_holo_triangle_color
 item_eow_imperial_chugon_disk_4
 item_eow_rebel_chugon_disk_4
+item_schematic_lifeday_figrin_dan_jacket			string:loot_schematic.schematic=object/draft_schematic/clothing/clothing_jacket_lifeday_figrin.iff,int:loot_schematic.uses=5,string:loot_schematic.skill_req=class_domestics_phase2_novice

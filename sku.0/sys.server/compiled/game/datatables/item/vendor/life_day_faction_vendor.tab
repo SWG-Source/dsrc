@@ -21,6 +21,11 @@ item_lifeday_09_lamp_02		30							0	1	1	1	1
 item_lifeday_09_painting		50							0	1	1	1	1
 item_lifeday_costume_lifeday_monkeylizard		15							0	1	1	1	1
 item_costume_kit_holiday		2							0	1	1	1	1
+item_lifeday_bar_01_01		250							0	0	0	1	1
+item_lifeday_bar_shelf_01_01		250							0	0	0	1	1
+item_lifeday_bar_table_01_01		250							0	0	0	1	1
+st_pr_lifeday_tree		25							0	0	0	1	1
+item_schematic_lifeday_figrin_dan_jacket		75							0	0	0	1	1
 item_event_imperial_cookies_01_01	100								0	0	0	1	1	GU22 2011 cross-event imports from Empire Day and Love Day, at the 100 credits observed in Dearic.
 item_event_imperial_chocolate_01_01	100								0	0	0	1	1
 item_event_rebel_decorative_candy_01_01	100								0	0	0	1	1
