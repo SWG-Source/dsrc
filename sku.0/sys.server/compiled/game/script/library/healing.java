@@ -398,6 +398,11 @@ public class healing extends script.base_script
         if (specialLine != null && !specialLine.equals(""))
         {
             expertiseHealingBonus += getEnhancedSkillStatisticModifierUncapped(medic, "expertise_healing_line_" + specialLine);
+            if ("en_heal".equals(specialLine))
+            {
+                // Apply the combined whole-percent bonus before truncating fractional healing.
+                return (int) ((long) toHeal * (100L + (long) expertiseHealingBonus) / 100L);
+            }
         }
         float toHealFloat = toHeal;
         toHealFloat = toHealFloat * (1 + (expertiseHealingBonus / 100));
