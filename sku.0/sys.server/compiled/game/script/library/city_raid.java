@@ -4,6 +4,9 @@ import script.dictionary;
 import script.obj_id;
 import script.string_id;
 
+import java.util.Arrays;
+import java.util.LinkedHashSet;
+
 public class city_raid extends script.base_script
 {
     public static void announceStart(obj_id controller, String cityTable, String raidTable) throws InterruptedException
@@ -19,6 +22,60 @@ public class city_raid extends script.base_script
         String message = localize(attacker) + " raid - " + localize(city) + " (" + planet + ")";
         // The parity client strips this broadcast marker and routes the text to its GCW channel.
         chatSendToRoom(getGameChatCode() + "." + getGalaxyName() + ".system", "[GCW BASE] " + message, null);
+    }
+
+    public static final String DEFENDED_RAID = "eow_neutral_1";
+    private static final String CONTRIBUTORS = "cityRaid.contributors";
+
+    // A roster belongs to one running raid, across all of its waves. Absent
+    // means the raid has reset or an invader expired without a confirmed kill.
+    public static void beginRaid(obj_id controller) throws InterruptedException
+    {
+        utils.setScriptVar(controller, CONTRIBUTORS, new obj_id[0]);
+    }
+
+    public static void clearRaid(obj_id controller) throws InterruptedException
+    {
+        utils.removeScriptVar(controller, CONTRIBUTORS);
+    }
+
+    private static void recordDefeat(obj_id controller, dictionary params) throws InterruptedException
+    {
+        obj_id[] prior = utils.getObjIdArrayScriptVar(controller, CONTRIBUTORS);
+        if (prior == null)
+        {
+            return;
+        }
+        if (!params.getBoolean("defeated"))
+        {
+            clearRaid(controller);
+            return;
+        }
+        obj_id[] players = params.getObjIdArray("contributors");
+        if (players != null && players.length > 0)
+        {
+            LinkedHashSet<obj_id> roster = new LinkedHashSet<>(Arrays.asList(prior));
+            roster.addAll(Arrays.asList(players));
+            utils.setScriptVar(controller, CONTRIBUTORS, roster.toArray(new obj_id[0]));
+        }
+    }
+
+    private static void completeRaid(obj_id controller) throws InterruptedException
+    {
+        obj_id[] players = utils.getObjIdArrayScriptVar(controller, CONTRIBUTORS);
+        clearRaid(controller);
+        if (players == null || !holiday.isEndgameActive())
+        {
+            return;
+        }
+        for (obj_id player : players)
+        {
+            if (isIdValid(player))
+            {
+                // The contributor can be on another game server by the last wave.
+                messageTo(player, "creditCompletedCityRaid", null, 0.0f, false);
+            }
+        }
     }
 
     // Older timers can outlive a cleared wave, even into a later raid with the same wave number.
@@ -42,8 +99,13 @@ public class city_raid extends script.base_script
             return false;
         }
         removeObjVar(controller, slot);
-        if (getIntObjVar(controller, "auto_invasion.invasion_active") != 1 ||
-            getIntObjVar(controller, "auto_invasion.done_spawning") != 1)
+        if (getIntObjVar(controller, "auto_invasion.invasion_active") != 1)
+        {
+            return false;
+        }
+        // A kill can precede the last spawn of this wave.
+        recordDefeat(controller, params);
+        if (getIntObjVar(controller, "auto_invasion.done_spawning") != 1)
         {
             return false;
         }
@@ -56,6 +118,13 @@ public class city_raid extends script.base_script
             }
         }
         utils.removeScriptVar(controller, LAST_SPAWN);
+        // Only the final verified removal can complete the raid. endInvasion
+        // also runs during initialization, administrative stops and errors.
+        int waves = getIntObjVar(controller, "auto_invasion.max_waves");
+        if (waves > 0 && getIntObjVar(controller, "auto_invasion.current_wave") == waves)
+        {
+            completeRaid(controller);
+        }
         return true;
     }
 
@@ -73,6 +142,10 @@ public class city_raid extends script.base_script
         for (int i = 1; i < nextSlot; i++)
         {
             String slot = "auto_invasion.spawn" + i;
+            if (!hasObjVar(controller, slot))
+            {
+                continue;
+            }
             obj_id spawn = getObjIdObjVar(controller, slot);
             if (isIdValid(spawn))
             {
@@ -87,6 +160,8 @@ public class city_raid extends script.base_script
                     continue;
                 }
             }
+            // Failed delivery can advance the wave but cannot prove defeat.
+            clearRaid(controller);
             removeObjVar(controller, slot);
         }
         if (pending)

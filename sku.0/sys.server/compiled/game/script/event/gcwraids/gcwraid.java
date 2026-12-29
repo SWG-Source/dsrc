@@ -20,6 +20,7 @@ public class gcwraid extends script.base_script
     public static final String DATATABLE = "datatables/event/gcwraid/city_data.iff";
     public int OnInitialize(obj_id self) throws InterruptedException
     {
+        city_raid.clearRaid(self);
         if (hasObjVar(self, "event.gcwraids.shuttle"))
         {
             destroyObject(getObjIdObjVar(self, "event.gcwraids.shuttle"));
@@ -191,6 +192,7 @@ public class gcwraid extends script.base_script
         setObjVar(self, "auto_invasion.invasion_table", invasionTable);
         setObjVar(self, "auto_invasion.max_waves", dataTableGetInt(invasionTable, 0, "NUMWAVES"));
         setObjVar(self, "auto_invasion.current_wave", 0);
+        city_raid.beginRaid(self);
         setObjVar(self, "auto_invasion.spawn_number", 1);
         setObjVar(self, "auto_invasion.dest_table", destTable);
         setObjVar(self, "auto_invasion.mob_min_index", mobMin);
@@ -297,6 +299,7 @@ public class gcwraid extends script.base_script
     }
     public int endInvasion(obj_id self, dictionary params) throws InterruptedException
     {
+        city_raid.clearRaid(self);
         boolean raidWasActive = getIntObjVar(self, "auto_invasion.invasion_active") == 1;
         setObjVar(self, "auto_invasion.invasion_active", 0);
         obj_id spawn;
@@ -311,7 +314,7 @@ public class gcwraid extends script.base_script
         }
         int badgeAwarded = getIntObjVar(self, "auto_invasion.badge_awarded");
         String badgeName = getCollectionSlotName(badgeAwarded);
-        if ((badgeAwarded > 0) && (badgeName != null) && (badgeName.length() > 0))
+        if (badgeAwarded > 0 && badgeName != null && !badgeName.isEmpty() && !city_raid.DEFENDED_RAID.equals(badgeName))
         {
             obj_id[] objPlayers = getPlayerCreaturesInRange(self, 255);
             if (objPlayers != null && objPlayers.length > 0)

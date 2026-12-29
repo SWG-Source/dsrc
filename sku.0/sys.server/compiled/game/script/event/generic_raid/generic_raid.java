@@ -17,6 +17,7 @@ public class generic_raid extends script.base_script
     public static final String DATATABLE = "datatables/event/generic_raid/city_data.iff";
     public int OnInitialize(obj_id self) throws InterruptedException
     {
+        city_raid.clearRaid(self);
         String setting = getConfigSetting("EventTeam", "genericRaids");
         if (setting == null || setting.equals("") || !setting.equals("true"))
         {
@@ -129,6 +130,7 @@ public class generic_raid extends script.base_script
         setObjVar(self, "auto_invasion.invasion_table", invasionTable);
         setObjVar(self, "auto_invasion.max_waves", maxWaves);
         setObjVar(self, "auto_invasion.current_wave", 0);
+        city_raid.beginRaid(self);
         setObjVar(self, "auto_invasion.spawn_number", 1);
         setObjVar(self, "auto_invasion.dest_table", destTable);
         messageTo(self, "launchWave", null, 1, false);
@@ -230,6 +232,7 @@ public class generic_raid extends script.base_script
     }
     public int endInvasion(obj_id self, dictionary params) throws InterruptedException
     {
+        city_raid.clearRaid(self);
         setObjVar(self, "auto_invasion.invasion_active", 0);
         obj_id spawn;
         for (int i = 1; i <= 20; i++)
@@ -243,7 +246,7 @@ public class generic_raid extends script.base_script
         }
         int badgeAwarded = getIntObjVar(self, "auto_invasion.badge_awarded");
         String badgeName = getCollectionSlotName(badgeAwarded);
-        if ((badgeAwarded > 0) && (badgeName != null) && (badgeName.length() > 0))
+        if (badgeAwarded > 0 && badgeName != null && !badgeName.isEmpty() && !city_raid.DEFENDED_RAID.equals(badgeName))
         {
             obj_id[] objPlayers = getPlayerCreaturesInRange(self, 255);
             if (objPlayers != null && objPlayers.length > 0)

@@ -34,6 +34,15 @@ public class player_collection extends script.base_script
         }
         return SCRIPT_CONTINUE;
     }
+    public int creditCompletedCityRaid(obj_id self, dictionary params) throws InterruptedException
+    {
+        if (self.isAuthoritative() && holiday.isEndgameActive())
+        {
+            badge.grantBadge(self, city_raid.DEFENDED_RAID);
+        }
+        return SCRIPT_CONTINUE;
+    }
+
     public int creditEmpireDayActivity(obj_id self, dictionary params) throws InterruptedException
     {
         String counter = params.getString("counter");
