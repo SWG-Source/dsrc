@@ -1794,3 +1794,7 @@ st_pr_eqp_kiosk_rebel	object/tangible/storyteller/prop/pr_eqp_rebel_kiosk.iff	pr
 st_pr_eqp_poster_rebel	object/tangible/storyteller/prop/pr_eqp_rebel_resistance_poster.iff	prop	315												2011
 st_pr_eqp_poster_rebel_defaced	object/tangible/storyteller/prop/pr_eqp_rebel_resistance_poster_defaced.iff	prop	315												2011
 st_pr_eqp_yoda_fountain	object/tangible/storyteller/prop/pr_yoda_fountain.iff	prop	950												2011
+st_pe_loveday_hearts_01	appearance/pt_efol_hearts_03.prt	static_effect	-1
+st_pe_loveday_hearts_02	appearance/pt_efol_hearts_04.prt	static_effect	-1
+st_ie_loveday_hearts_03	appearance/pt_efol_hearts_large_noloop.prt	immediate_effect	-1
+st_pe_loveday_present	appearance/pt_present.prt	static_effect	-1
