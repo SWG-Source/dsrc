@@ -17,7 +17,7 @@ public class theed_setback extends script.base_script
     private static final int SIZE = 6;
     private static final int DEPLOY = 1, WITHDRAW = 2, KILLED = 3;
 
-    static void deploy(obj_id marker, obj_id actor) throws InterruptedException
+    public static void deploy(obj_id marker, obj_id actor) throws InterruptedException
     {
         int slot = getIntObjVar(marker, SLOT);
         String replay = theed_battle.currentReplay();
@@ -30,7 +30,7 @@ public class theed_setback extends script.base_script
         report(actor, slot, replay, DEPLOY);
     }
 
-    static void withdraw(obj_id marker, obj_id actor) throws InterruptedException
+    public static void withdraw(obj_id marker, obj_id actor) throws InterruptedException
     {
         String replay = utils.getStringScriptVar(marker, REPLAY);
         utils.removeScriptVar(marker, REPLAY);

@@ -29,7 +29,7 @@ public class theed_battle extends script.base_script
                 ? "legacy:" + getIntObjVar(state, holiday.ENDGAME_FREEZE_TIME_OBJVAR) : null;
     }
 
-    static boolean inTheed(location here)
+    public static boolean inTheed(location here)
     {
         if (here == null || !"naboo".equals(here.area))
         {

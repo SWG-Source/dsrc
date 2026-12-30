@@ -24,7 +24,7 @@ public class theed_arrival extends script.base_script
 
     // A successful Imperial deployment watches for an audience on its normal marker update.
     // Retaining the deployment through combat loss never creates another arrival.
-    static void watch(obj_id marker, String replay) throws InterruptedException
+    public static void watch(obj_id marker, String replay) throws InterruptedException
     {
         if (replay == null || !replay.equals(theed_battle.currentReplay()))
         {
@@ -64,7 +64,7 @@ public class theed_arrival extends script.base_script
         }
     }
 
-    static void scan(obj_id marker, String replay, dictionary params) throws InterruptedException
+    public static void scan(obj_id marker, String replay, dictionary params) throws InterruptedException
     {
         if (current(params) && params.getString("replay").equals(replay) && marker.equals(params.getObjId("marker")))
         {
