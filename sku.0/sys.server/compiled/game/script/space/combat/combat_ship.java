@@ -53,6 +53,11 @@ public class combat_ship extends script.base_script
         {
             return SCRIPT_CONTINUE;
         }
+        if (!outpost_flight.consume(self, attacker, params))
+        {
+            sendSystemMessageTestingOnly(attacker, "Missile contact expired or no longer matches the installed flight profile.");
+            return SCRIPT_CONTINUE;
+        }
         float damage = params.getFloat("damage");
         String failure = atmospheric_flight.getGroundMissileTargetFailure(attacker, self, true);
         if (failure == null && (damage <= 0.0f || Float.isNaN(damage) || Float.isInfinite(damage)))

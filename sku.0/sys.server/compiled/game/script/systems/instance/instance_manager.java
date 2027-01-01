@@ -77,6 +77,13 @@ public class instance_manager extends script.base_script
             messageTo(player, "instanceFailureMessage", dict, 0.0f, false);
             return SCRIPT_CONTINUE;
         }
+        if ((hasScript(self, "outpost.systems.return_watch") || hasObjVar(self, "outpost.systems.returnId")
+            || hasObjVar(self, "outpost.systems.returnPin"))
+            && !outpost_systems_combat.allowInstanceEntry(self, player, team))
+        {
+            sendSystemMessage(player, "Entry unavailable. Check your original party, active lockout, return window and roster space.", null);
+            return SCRIPT_CONTINUE;
+        }
         instance.addToPlayerList(self, player, team);
         params.put("location", getLocation(self));
         params.put("instance_id", self);

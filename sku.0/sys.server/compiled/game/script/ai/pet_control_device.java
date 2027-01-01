@@ -529,6 +529,8 @@ public class pet_control_device extends script.base_script
         {
             return SCRIPT_CONTINUE;
         }
+        if (!outpost_travel.permitMount(player, pet, self, false))
+            return SCRIPT_CONTINUE;
         if (getPosture(player) != POSTURE_UPRIGHT || ai_lib.isInCombat(player) || getPerformanceType(player) != 0)
         {
             destroyCurrentPet(self);

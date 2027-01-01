@@ -147,6 +147,8 @@ public class taming extends script.base_script
                 debugServerConsoleMsg(self, "+++ PLAYER.skill.taming +++ commandHandler mount() +++ disabled vehicle");
                 return SCRIPT_CONTINUE;
             }
+            if (!outpost_travel.permitMount(self, target, null, false))
+                return SCRIPT_CONTINUE;
             queueClear(self);
             if (!mountCreature(self, target))
             {
@@ -200,6 +202,8 @@ public class taming extends script.base_script
         {
             return SCRIPT_CONTINUE;
         }
+        if (!outpost_travel.permitMount(self, mount, null, true))
+            return SCRIPT_CONTINUE;
         queueClear(self);
         if (!mountCreature(self, mount))
         {

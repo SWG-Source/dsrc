@@ -239,11 +239,22 @@ public class atmospheric_missile_launcher extends script.base_script
             sendSystemMessageTestingOnly(player, targetFailure);
             return;
         }
-        utils.setScriptVar(player, WARMUP, self);
         dictionary data = new dictionary();
         data.put("player", player);
         data.put("target", target);
-        messageTo(self, "completeFire", data, WARMUP_SECONDS, false);
+        if (!outpost_flight.arm(self, data))
+        {
+            sendSystemMessageTestingOnly(player, "This launcher's flight profile is unavailable.");
+            return;
+        }
+        utils.setScriptVar(player, WARMUP, self);
+        if (!messageTo(self, "completeFire", data, WARMUP_SECONDS, false))
+        {
+            if (self.equals(utils.getObjIdScriptVar(player, WARMUP)))
+                utils.removeScriptVar(player, WARMUP);
+            sendSystemMessageTestingOnly(player, "Missile launch cancelled before target acquisition.");
+            return;
+        }
         sendSystemMessageTestingOnly(player, "Acquiring atmospheric target...");
     }
 
@@ -251,9 +262,14 @@ public class atmospheric_missile_launcher extends script.base_script
     {
         obj_id player = params == null ? null : params.getObjId("player");
         obj_id target = params == null ? null : params.getObjId("target");
+        boolean ownsWarmup = false;
         if (isIdValid(player))
         {
-            utils.removeScriptVar(player, WARMUP);
+            boolean guarded = outpost_flight.guarded(self, params);
+            if (guarded && utils.hasScriptVar(player, WARMUP))
+                ownsWarmup = self.equals(utils.getObjIdScriptVar(player, WARMUP));
+            if (!guarded || ownsWarmup)
+                utils.removeScriptVar(player, WARMUP);
         }
         String targetFailure = isIdValid(player) ? atmospheric_flight.getGroundMissileTargetFailure(player, target, true) : "The firing player is no longer valid.";
         String launcherFailure = isIdValid(player) ? getLauncherFailure(self, player) : null;
@@ -273,16 +289,21 @@ public class atmospheric_missile_launcher extends script.base_script
             }
             return SCRIPT_CONTINUE;
         }
+        float flightTime = Math.max(0.25f, getDistance(player, target) / 200.0f);
+        dictionary impact = new dictionary();
+        if (!outpost_flight.launch(self, player, target, flightTime, ownsWarmup, params, impact))
+        {
+            sendSystemMessageTestingOnly(player, "Missile launch cancelled: check the installed flight profile and target lock.");
+            return SCRIPT_CONTINUE;
+        }
         int ammo = getAmmo(self) - 1;
         setObjVar(self, AMMO, ammo);
         float refire = Math.max(0.1f, getFloatObjVar(self, REFIRE));
         setObjVar(self, COOLDOWN, getGameTime() + (int)Math.ceil(refire));
         float damage = rand(getFloatObjVar(self, DAMAGE_MIN), getFloatObjVar(self, DAMAGE_MAX)) * OVERLOAD_MULTIPLIER;
         playClientEffectObj(player, "clienteffect/combat_rocket_1_muz_flash.cef", player, "");
-        dictionary impact = new dictionary();
         impact.put("attacker", player);
         impact.put("damage", damage);
-        float flightTime = Math.max(0.25f, getDistance(player, target) / 200.0f);
         if (!createClientProjectileObjectToObject(player,
             "object/weapon/ranged/heavy/shared_atmospheric_missile_launcher.iff",
             self, "muzzle", target, "", 200.0f, flightTime + 1.0f, true, 255, 180, 80, 255))

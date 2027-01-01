@@ -293,6 +293,8 @@ public class ship_control_device extends script.base_script
                 sendSystemMessageTestingOnly(player, "Use the atmospheric group-launch window to launch this POB ship.");
                 return SCRIPT_CONTINUE;
             }
+            if (!outpost_travel.permitLaunch(player, self, ship, null, true))
+                return SCRIPT_CONTINUE;
             if (atmospheric_flight.launch(player, ship))
             {
                 sendDirtyObjectMenuNotification(self);
@@ -332,6 +334,8 @@ public class ship_control_device extends script.base_script
             return SCRIPT_OVERRIDE;
         }
 
+        if (!outpost_travel.permitLaunch(player, self, ship, acceptedPassengers, true))
+            return SCRIPT_OVERRIDE;
         if (atmospheric_flight.launch(player, ship, acceptedPassengers))
         {
             sendDirtyObjectMenuNotification(self);

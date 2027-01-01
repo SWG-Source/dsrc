@@ -26,6 +26,8 @@ public class beast_egg extends script.base_script
     public int OnInitialize(obj_id self) throws InterruptedException
     {
         incubator.setEggHue(self);
+        if (outpost_ledger_incubation.enrolled(self) && outpost_ledger_incubation.mayInitialize(self))
+            messageTo(self, "handleInitializeValues", null, 1, false);
         messageTo(self, "rename_egg", null, 1.0f, false);
         return SCRIPT_CONTINUE;
     }
@@ -35,6 +37,10 @@ public class beast_egg extends script.base_script
         beastType = "egg_" + beast_lib.stripBmFromType(beastType);
         setName(self, new string_id("beast", beastType));
         return SCRIPT_CONTINUE;
+    }
+    public int OnAboutToBeTransferred(obj_id self, obj_id dest, obj_id transferer) throws InterruptedException
+    {
+        return outpost_ledger_incubation.held(self) ? SCRIPT_OVERRIDE : SCRIPT_CONTINUE;
     }
     public int OnObjectMenuRequest(obj_id self, obj_id player, menu_info mi) throws InterruptedException
     {
@@ -50,6 +56,7 @@ public class beast_egg extends script.base_script
             {
                 mi.addRootMenu(menu_info_types.ITEM_USE, SID_EGG_HATCH);
             }
+            if (outpost_ledger_incubation.enrolled(egg)) return SCRIPT_CONTINUE;
             if (incubator.isEggMountType(egg) && hasSkill(player, "expertise_bm_train_mount_1") && !incubator.isEggMountFlagged(egg))
             {
                 mi.addRootMenu(menu_info_types.SERVER_MENU1, SID_MAKE_MOUNT);
@@ -76,6 +83,12 @@ public class beast_egg extends script.base_script
         obj_id egg = self;
         if (utils.isNestedWithinAPlayer(egg))
         {
+            if (outpost_ledger_incubation.enrolled(egg))
+            {
+                if (item == menu_info_types.ITEM_USE && outpost_ledger_incubation.hatch(egg, player))
+                    playClientEffectObj(player, "appearance/pt_egg_crack.prt", player, "");
+                return SCRIPT_OVERRIDE;
+            }
             if (item == menu_info_types.ITEM_USE && !incubator.isEggMountFlagged(egg))
             {
                 if (!beast_lib.isBeastMaster(player))
@@ -251,7 +264,7 @@ public class beast_egg extends script.base_script
     public int handleInitializeValues(obj_id self, dictionary params) throws InterruptedException
     {
         LOG("beast", "beast_egg: handleInitializeValues()");
-        incubator.initializeEgg(self);
+        if (outpost_ledger_incubation.mayInitialize(self)) incubator.initializeEgg(self);
         return SCRIPT_CONTINUE;
     }
     public int handleStampEggAsMount(obj_id self, dictionary params) throws InterruptedException
@@ -263,6 +276,7 @@ public class beast_egg extends script.base_script
         }
         obj_id player = sui.getPlayerId(params);
         obj_id egg = self;
+        if (outpost_ledger_incubation.enrolled(self)) return SCRIPT_OVERRIDE;
         incubator.stampEggAsMount(egg, player);
         return SCRIPT_CONTINUE;
     }
@@ -276,6 +290,7 @@ public class beast_egg extends script.base_script
         obj_id player = sui.getPlayerId(params);
         if (isIdValid(player))
         {
+            if (outpost_ledger_incubation.enrolled(self)) return SCRIPT_OVERRIDE;
             obj_id holopetCube = beast_lib.createHolopetCubeFromEgg(player, self);
             if (isIdValid(holopetCube))
             {

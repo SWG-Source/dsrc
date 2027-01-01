@@ -3746,7 +3746,18 @@ public class combat_actions extends script.systems.combat.combat_base {
     }
 
     public int of_rally_point_off(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException {
-        location eggLoc = combat.getCommandGroundTargetLocation(params);
+        location eggLoc;
+        if (hasObjVar(self, "outpost.personal.ground.of_rally_point_off")) {
+            try {
+                eggLoc = outpost_personal_target.rally(getStringObjVar(self, "outpost.personal.ground.of_rally_point_off"),
+                    self, "of_rally_point_off", params);
+            } catch (RuntimeException unavailable) {
+                sendSystemMessage(self, "Choose a clear rally point on your floor within command range.", "");
+                return SCRIPT_OVERRIDE;
+            }
+        } else {
+            eggLoc = combat.getCommandGroundTargetLocation(params);
+        }
         location myLoc = getLocation(self);
         float distance = getDistance(myLoc, eggLoc);
         obj_id objEgg = createObject("object/tangible/space/content_infrastructure/generic_egg_small.iff", eggLoc);
@@ -3793,7 +3804,18 @@ public class combat_actions extends script.systems.combat.combat_base {
     }
 
     public int of_rally_point_def(obj_id self, obj_id target, String params, float defaultTime) throws InterruptedException {
-        location eggLoc = combat.getCommandGroundTargetLocation(params);
+        location eggLoc;
+        if (hasObjVar(self, "outpost.personal.ground.of_rally_point_def")) {
+            try {
+                eggLoc = outpost_personal_target.rally(getStringObjVar(self, "outpost.personal.ground.of_rally_point_def"),
+                    self, "of_rally_point_def", params);
+            } catch (RuntimeException unavailable) {
+                sendSystemMessage(self, "Choose a clear rally point on your floor within command range.", "");
+                return SCRIPT_OVERRIDE;
+            }
+        } else {
+            eggLoc = combat.getCommandGroundTargetLocation(params);
+        }
         location myLoc = getLocation(self);
         float distance = getDistance(myLoc, eggLoc);
         obj_id objEgg = createObject("object/tangible/space/content_infrastructure/generic_egg_small.iff", eggLoc);

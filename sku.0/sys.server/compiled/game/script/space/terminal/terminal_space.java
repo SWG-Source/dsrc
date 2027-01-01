@@ -84,6 +84,17 @@ public class terminal_space extends script.terminal.base.base_terminal
         {
             return SCRIPT_CONTINUE;
         }
+        if (isIdValid(shipControlDevice))
+        {
+            obj_id approvedHull = space_transition.getShipFromShipControlDevice(shipControlDevice);
+            if (outpost_travel.hasShipBinding(shipControlDevice, approvedHull))
+            {
+                if (membersApprovedByShipOwner == null)
+                    membersApprovedByShipOwner = new obj_id[0];
+                if (!outpost_travel.permitLaunch(player, shipControlDevice, approvedHull, membersApprovedByShipOwner, false))
+                    return SCRIPT_CONTINUE;
+            }
+        }
         if (getState(self, STATE_GLOWING_JEDI) != 0)
         {
             setState(self, STATE_GLOWING_JEDI, false);
@@ -398,6 +409,12 @@ public class terminal_space extends script.terminal.base.base_terminal
         obj_id shipControlDevice = utils.getObjIdLocalVar(player, "objControlDevice");
         LOG("space", "shipControlDevice is " + shipControlDevice);
         obj_id ship = space_transition.getShipFromShipControlDevice(shipControlDevice);
+        if (outpost_travel.hasShipBinding(shipControlDevice, ship))
+        {
+            // This legacy selector does not retain a current boarding offer.
+            sendSystemMessage(player, "Use the current launch panel for this registered ship.", null);
+            return SCRIPT_CONTINUE;
+        }
         if (!space_utils.isShipUsable(ship, player))
         {
             LOG("space", "bnadship");

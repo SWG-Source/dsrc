@@ -1490,6 +1490,19 @@ public class combat_base extends script.base_script
             }
             else if (hitData[i].parry)
             {
+                if (isPlayer(defenderData[i].id) && hasScript(defenderData[i].id, "outpost.personal.guard") &&
+                    hasObjVar(defenderData[i].id, "outpost.personalCounter"))
+                {
+                    try
+                    {
+                        outpost_personal_target.parried(getStringObjVar(defenderData[i].id, "outpost.personalCounter"),
+                            defenderData[i].id, attackerData.id);
+                    }
+                    catch (IllegalArgumentException unavailable)
+                    {
+                        // A declined counter is independent of the stock parry and damage resolution.
+                    }
+                }
                 defenderResults[i].result = COMBAT_RESULT_BLOCK;
                 weapon_data attackerWeapon = getWeaponData(getCurrentWeapon(attackerData.id));
                 weapon_data defenderWeapon = getWeaponData(getCurrentWeapon(defenderData[i].id));

@@ -7400,6 +7400,7 @@ public class base_class
          *      @return True indicates the transfer would be succesful.
     */
     private static native int _canPutInSlot(long item, long container, String slot);
+    public static native boolean outpostFitSingleSlot(long wearer, long item, String slot, int cap);
     public static int canPutInSlot(obj_id item, obj_id container, String slot)
     {
         return _canPutInSlot(getLongWithNull(item), getLongWithNull(container), slot);
@@ -17739,6 +17740,15 @@ public class base_class
      * @param radius The distance around the position that must be empty for the position to be valid
      * @return True if there's nothing within radius of the position
      */
+    // Outpost-only scene queries. Use the checked wrappers in library.outpost_clearance.
+    public static native boolean outpostClearAt(location where, float radius);
+    public static native float[] outpostTerrainPoint(float x, float z, float dryMargin);
+    public static native float outpostTerrainHeight(float x, float z);
+    public static native float outpostGroundHeight(long actor, location where, float tolerance);
+    public static native String[] outpostHabitat(float x, float z, float floraRadius);
+    public static native boolean outpostFlakGuard(long defender, long protectedHull, int weapon, int rangeCm);
+    public static native long[] outpostWingPair(long recipient, long leader, long target, long ticket, int mode, int seconds, int range);
+    public static native boolean outpostCannonStation(long ship, int weapon);
     public static native boolean isValidLocation(location loc, float radius);
     public static boolean isValidLocation(location loc){
         if(loc != null)

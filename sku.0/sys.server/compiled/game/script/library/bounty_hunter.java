@@ -590,7 +590,7 @@ public class bounty_hunter extends script.base_script
             sendSystemMessage(player, strSpam);
             messageTo(objMission, "halfwayNotification", dctParams, 40, true);
             messageTo(objMission, "halfwayNotification", dctParams, 60, true);
-            messageTo(objMission, "findTarget", dctParams, 20, true);
+            outpost_personal_probe.launch(objMission,dctParams,20);
             int intCount = getCount(droid);
             intCount = intCount - 1;
             if (intCount < 0)

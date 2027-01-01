@@ -352,6 +352,12 @@ public class survey_tool_script extends script.base_script
                 surveyCompleteMessageParameters.put("resource_class", resource_class);
                 surveyCompleteMessageParameters.put("efficiency", efficiency);
                 surveyCompleteMessageParameters.put("resource_type_object", resource);
+                if (hasScript(player, "outpost.personal.records"))
+                {
+                    surveyCompleteMessageParameters.put("outpostOrigin", getLocation(player));
+                    surveyCompleteMessageParameters.put("outpostMeasuredAt", getCalendarTime());
+                    surveyCompleteMessageParameters.put("outpostTool", self);
+                }
                 messageTo(player, "surveyComplete", surveyCompleteMessageParameters, 0.0f, false);
             }
             obj_id[] objMissionArray = getMissionObjects(player);

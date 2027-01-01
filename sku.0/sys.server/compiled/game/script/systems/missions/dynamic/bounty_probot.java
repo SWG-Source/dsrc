@@ -2,6 +2,7 @@ package script.systems.missions.dynamic;
 
 import script.dictionary;
 import script.library.utils;
+import script.library.outpost_personal_probe;
 import script.obj_id;
 
 public class bounty_probot extends script.systems.missions.base.mission_dynamic_base
@@ -61,7 +62,7 @@ public class bounty_probot extends script.systems.missions.base.mission_dynamic_
         int intDroidType = getIntObjVar(self, "intDroidType");
         dctParams.put("intDroidType", intDroidType);
         dctParams.put("intTrackType", DROID_FIND_TARGET);
-        messageTo(objMission, "findTarget", dctParams, 10, true);
+        outpost_personal_probe.launch(objMission,dctParams,10);
         utils.sendPostureChange(self, POSTURE_SITTING);
         messageTo(self, "delete_Self", null, 10, true);
         return SCRIPT_CONTINUE;

@@ -31,6 +31,37 @@ public class script_class_loader extends ClassLoader
 	private static Hashtable loaderCache = new Hashtable(2003);		// class name -> class_loader map
 	private static TreeSet defaultLoad;								// names of classes that should be loaded by the default loader
 
+	// Outpost is one compiled release. Its library classes and listeners
+	// share package access, generated nest members and one catalogue.
+	// Cache listener instances and event tables in their usual wrappers.
+	// The shared loader defines the code, never a gameplay object.
+	private static final script_class_loader outpostCode = new script_class_loader();
+
+	private script_class_loader()
+	{
+	}
+
+	private static boolean outpostClass(String name)
+	{
+		return name.startsWith("script.library.outpost_") || name.startsWith("script.outpost.");
+	}
+
+	private Class loadOutpost(String name, boolean resolve) throws ClassNotFoundException
+	{
+		synchronized (getClassLoadingLock(name))
+		{
+			Class cls = findLoadedClass(name);
+			if (cls == null)
+			{
+				byte[] data = loadClassData(name);
+				cls = defineClass(name, data, 0, data.length);
+			}
+			if (resolve)
+				resolveClass(cls);
+			return cls;
+		}
+	}
+
 	/**
 	 * Class constructor.
 	 *
@@ -105,6 +136,11 @@ public class script_class_loader extends ClassLoader
 	 */
 	public static boolean unloadClass(String name)
 	{
+		if (outpostClass(name))
+		{
+			System.err.println("Outpost classes share a catalogue. Restart the game server to update " + name);
+			return false;
+		}
 
 		String flag = base_class.getConfigSetting("GameServer", "scriptListLoadUnload");
 		
@@ -207,6 +243,14 @@ public class script_class_loader extends ClassLoader
 	 */
     protected Class loadClass(String name, boolean resolve) throws ClassNotFoundException
     {
+		if (outpostClass(name))
+		{
+			Class cls = outpostCode.loadOutpost(name, resolve);
+			if (name.equals(myClassName))
+				myClass = cls;
+			return cls;
+		}
+
 		// filter out classes that will be loaded by the default loader
 		int nameLength = name.length();
 		if ((nameLength > 5 && name.startsWith("java.")) ||
@@ -216,7 +260,7 @@ public class script_class_loader extends ClassLoader
 			defaultLoad.contains(name))
 		{
 			Class cls = super.loadClass(name, resolve);
-			if (myClass == null)
+			if (this != outpostCode && myClass == null)
 				myClass = cls;
 			return cls;
 		}
@@ -303,8 +347,14 @@ public class script_class_loader extends ClassLoader
 		{
 			RandomAccessFile file = new RandomAccessFile(fullname, "r");
 			data = new byte[(int)file.length()];
-			file.read(data);
-			file.close();
+			try
+			{
+				file.readFully(data);
+			}
+			finally
+			{
+				file.close();
+			}
 		}
 		catch (FileNotFoundException err)
 		{

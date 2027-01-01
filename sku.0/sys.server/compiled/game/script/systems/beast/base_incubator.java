@@ -189,7 +189,7 @@ public class base_incubator extends script.base_script
             }
             else if (item == menu_info_types.SERVER_MENU6)
             {
-                if (incubator.isIncubationComplete(station, player))
+                if (incubator.isIncubationComplete(station, player) && outpost_personal_incubator.mayCollect(station, player))
                 {
                     obj_id egg = incubator.convertDnaToEgg(station, player);
                     if (isIdNull(egg))
@@ -494,7 +494,7 @@ public class base_incubator extends script.base_script
             String template = getTemplateName(item);
             if (template.equals("object/tangible/item/beast/bm_egg.iff") && hasObjVar(station, incubator.OBJVAR_EGG_CREATED))
             {
-                return SCRIPT_CONTINUE;
+                return outpost_ledger_incubation.release(station, transferer, item) ? SCRIPT_CONTINUE : SCRIPT_OVERRIDE;
             }
             sendSystemMessage(transferer, SID_NO_REMOVE_DNA);
             return SCRIPT_OVERRIDE;
@@ -511,6 +511,8 @@ public class base_incubator extends script.base_script
         String template = getTemplateName(item);
         if (template.equals("object/tangible/item/beast/bm_egg.iff") && hasObjVar(station, incubator.OBJVAR_EGG_CREATED))
         {
+            outpost_ledger_incubation.departed(station, item);
+            outpost_personal_incubator.cleansed(station);
             setObjVar(station, incubator.ACTIVE_SESSION, 1);
             messageTo(station, "refreshCurrentParticle", null, 0, false);
             return SCRIPT_CONTINUE;
@@ -717,6 +719,15 @@ public class base_incubator extends script.base_script
         if (!incubator.hasPowerForSession(station))
         {
             sendSystemMessage(player, incubator.RESOURCE_POWER_NOT_ENOUGH);
+            return SCRIPT_CONTINUE;
+        }
+        obj_id[] enzymes = {slot1Id, slot2Id, slot3Id, slot4Id};
+        if (!outpost_personal_incubator.reserve(station, player, params, sessionNumber, enzymes))
+            return SCRIPT_CONTINUE;
+        long lineage = outpost_ledger_incubation.capture(station, player, enzymes);
+        if (lineage < 0)
+        {
+            outpost_personal_incubator.notStarted(station);
             return SCRIPT_CONTINUE;
         }
         if (isIdValid(slot1Id) && exists(slot1Id))
@@ -1266,8 +1277,12 @@ public class base_incubator extends script.base_script
         {
             incubator.blog("INCUBATOR", "session(" + sessionNumber + ") Something went wrong, we didnt update right.");
         }
-        incubator.setNextSessionTime(station, player);
-        incubator.decrementPowerForSession(station);
+        boolean cooldown = incubator.setNextSessionTime(station, player);
+        boolean powered = incubator.decrementPowerForSession(station);
+        if (lineage > 0)
+            outpost_ledger_incubation.advance(station, player, lineage, updated);
+        outpost_personal_incubator.finished(station, player, sessionNumber, hashTemplate, newCreatureColorIndex,
+            updated && cooldown && powered);
         int currentTime = getGameTime();
         utils.setScriptVar(player, incubator.GUI_SCRIPT_VAR, currentTime);
         incubator.advanceSessionParticle(station);
@@ -1384,7 +1399,8 @@ public class base_incubator extends script.base_script
         dict.put("temperatureGauge", temperatureGauge);
         dict.put("nutrientGauge", nutrientGauge);
         dict.put("newCreatureColorIndex", newCreatureColorIndex);
-        messageTo(terminalId, "handlerIncubatorSessionUpdate", dict, 0, false);
+        if (outpost_personal_incubator.submitted(terminalId, playerId, dict))
+            messageTo(terminalId, "handlerIncubatorSessionUpdate", dict, 0, false);
         return SCRIPT_CONTINUE;
     }
     public int refreshCurrentParticle(obj_id self, dictionary params) throws InterruptedException

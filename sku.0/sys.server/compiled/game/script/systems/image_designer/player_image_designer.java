@@ -1,5 +1,6 @@
 package script.systems.image_designer;
 
+import script.library.outpost_social_salon;
 import script.library.prose;
 import script.library.utils;
 import script.obj_id;
@@ -148,6 +149,19 @@ public class player_image_designer extends script.base_script
                 {
                     closestTerminal = structure;
                 }
+            }
+        }
+        if (!self.equals(design_target) && hasObjVar(self, outpost_social_salon.ROUTE))
+        {
+            try
+            {
+                outpost_social_salon.beginSalon(getStringObjVar(self, outpost_social_salon.ROUTE), self, design_target,
+                    closestTerminal);
+            }
+            catch (IllegalArgumentException | IllegalStateException | ArithmeticException unavailable)
+            {
+                sendSystemMessage(self, "The salon could not open. Stay grouped and nearby and check the active service.", null);
+                return SCRIPT_CONTINUE;
             }
         }
         utils.setScriptVar(design_target, VAR_IMAGE_DESIGN_CONFIRM, design_target);

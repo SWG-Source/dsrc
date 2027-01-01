@@ -607,6 +607,8 @@ public class player_building extends script.base_script
             }
             session.logActivity(self, session.ACTIVITY_DECORATE);
         }
+        outpost_personal_room.NativeEdit outpostEdit = actionSave ? null :
+            outpost_personal_room.beforeNative(self, target, null, false);
         if (actionYaw)
         {
             if (actionRandom)
@@ -699,6 +701,7 @@ public class player_building extends script.base_script
         {
             setQuaternion(target, qw, qx, qy, qz);
         }
+        outpost_personal_room.afterNative(self, target, outpostEdit, false);
         messageTo(target, "furniture_rotated", null, 1.0f, false);
         return SCRIPT_CONTINUE;
     }
@@ -1007,7 +1010,10 @@ public class player_building extends script.base_script
         }
         if (move_loc != null)
         {
-            setLocation(target, move_loc);
+            outpost_personal_room.NativeEdit outpostEdit = outpost_personal_room.beforeNative(self, target,
+                move_loc.cell, direction.equals("FORWARD") || direction.equals("BACK"));
+            boolean outpostMoved = setLocation(target, move_loc);
+            outpost_personal_room.afterNative(self, target, outpostEdit, outpostMoved);
             location new_loc = getLocation(target);
             LOG("LOG_CHANNEL", "new_loc ->" + new_loc);
             dictionary parameters = new dictionary();
@@ -1044,11 +1050,13 @@ public class player_building extends script.base_script
         }
         session.logActivity(self, session.ACTIVITY_DECORATE);
         loc.cell = cell;
+        outpost_personal_room.NativeEdit outpostEdit = outpost_personal_room.beforeNative(self, item, cell, false);
         setLocation(item, loc);
         if (restoreRotation)
         {
             setQuaternion(item, qw, qx, qy, qz);
         }
+        outpost_personal_room.afterNative(self, item, outpostEdit, false);
         dictionary parameters = new dictionary();
         parameters.put("newLoc", loc);
         messageTo(item, "furniture_moved", parameters, 1.0f, false);
@@ -1075,7 +1083,9 @@ public class player_building extends script.base_script
             return SCRIPT_OVERRIDE;
         }
         session.logActivity(self, session.ACTIVITY_DECORATE);
+        outpost_personal_room.NativeEdit outpostEdit = outpost_personal_room.beforeNative(self, item, null, false);
         setQuaternion(item, qw, qx, qy, qz);
+        outpost_personal_room.afterNative(self, item, outpostEdit, false);
         messageTo(item, "furniture_rotated", null, 1.0f, false);
         return SCRIPT_CONTINUE;
     }

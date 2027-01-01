@@ -2,6 +2,7 @@ package script.systems.image_designer;
 
 import script.dictionary;
 import script.library.buff;
+import script.library.outpost_social_salon;
 import script.library.prose;
 import script.library.utils;
 import script.library.xp;
@@ -100,6 +101,50 @@ public class image_designer_response extends script.base_script
         }
         return SCRIPT_CONTINUE;
     }
+    // Called synchronously by the enrolled image-design controller. It supplies
+    // the actual choice owner and server session start without opening another UI.
+    public int outpostSalonChoice(obj_id self, obj_id designerId, obj_id target, obj_id terminalId, int startingTime,
+        int designType, boolean newHairSet, String newHairAsset, String hairCustomizationData, int designerRequiredCredits,
+        int recipientPaidCredits, boolean accepted, String[] morphChangesKeys, float[] morphChangesValues,
+        String[] indexChangesKeys, int[] indexChangesValues, String holoEmote, obj_id actor) throws InterruptedException
+    {
+        try
+        {
+            if (self.equals(designerId) && hasObjVar(self, outpost_social_salon.ROUTE)
+                && outpost_social_salon.observeSalon(getStringObjVar(self, outpost_social_salon.ROUTE), self, target,
+                    terminalId, startingTime, designType, newHairSet, newHairAsset, hairCustomizationData,
+                    designerRequiredCredits, recipientPaidCredits, accepted, morphChangesKeys, morphChangesValues,
+                    indexChangesKeys, indexChangesValues, holoEmote, actor))
+                return 59; // Acknowledge only this direct native call, even if VM errors default to continue.
+        }
+        catch (IllegalArgumentException | IllegalStateException | ArithmeticException unavailable)
+        {
+            // A late offer, mismatched preview or missing pin ends the normal consultation.
+        }
+        String notice = "Consultation ended. Match the exact fee and approve the current design in a fresh session.";
+        sendSystemMessage(self, notice, null);
+        if (isIdValid(target)) sendSystemMessage(target, notice, null);
+        return SCRIPT_OVERRIDE;
+    }
+
+    public int OnDetach(obj_id self) throws InterruptedException
+    {
+        if (utils.hasScriptVar(self, outpost_social_salon.SESSION))
+        {
+            try
+            {
+                if (hasObjVar(self, outpost_social_salon.ROUTE))
+                    outpost_social_salon.endSalon(getStringObjVar(self, outpost_social_salon.ROUTE), self);
+            }
+            catch (IllegalArgumentException | IllegalStateException | ArithmeticException unavailable)
+            {
+                // A replaced pin cannot edit its predecessor's pending quote.
+            }
+            finally { utils.removeScriptVar(self, outpost_social_salon.SESSION); }
+        }
+        return SCRIPT_CONTINUE;
+    }
+
     public int OnImageDesignValidate(obj_id self, obj_id designerId, obj_id target, obj_id terminalId, int startingTime, int designType, boolean newHairSet, String newHairAsset, String hairCustomizationData, int designerRequiredCredits, int recipientPaidCredits, boolean accepted, String[] morphChangesKeys, float[] morphChangesValues, String[] indexChangesKeys, int[] indexChangesValues, String holoEmote) throws InterruptedException
     {
         if (!accepted)
@@ -175,6 +220,31 @@ public class image_designer_response extends script.base_script
                 utils.removeScriptVar(target, VAR_IMAGE_DESIGN_CONFIRM);
             }
             detachScript(self, SCRIPT_IMAGE_DESIGNER_RESPONSE);
+            return SCRIPT_CONTINUE;
+        }
+        if (!self.equals(target) && (hasObjVar(self, outpost_social_salon.ROUTE)
+            || utils.hasScriptVar(self, outpost_social_salon.SESSION)))
+        {
+            boolean authorized = false;
+            try
+            {
+                authorized = self.equals(designerId) && accepted && hasObjVar(self, outpost_social_salon.ROUTE)
+                    && outpost_social_salon.finalizeSalon(getStringObjVar(self, outpost_social_salon.ROUTE),
+                        self, target, terminalId, startingTime, designType, newHairSet, newHairAsset,
+                        hairCustomizationData, designerRequiredCredits, recipientPaidCredits, accepted,
+                        morphChangesKeys, morphChangesValues, indexChangesKeys, indexChangesValues, holoEmote);
+            }
+            catch (IllegalArgumentException | IllegalStateException | ArithmeticException unavailable)
+            {
+                // Passing false to the native method cancels both participants.
+            }
+            // The native completion event installs the holo emote. Spend action
+            // only after successful application. Never retry a consumed approval.
+            if (imagedesignValidated(designerId, target, terminalId, startingTime, designType, newHairSet,
+                newHairAsset, hairCustomizationData, designerRequiredCredits, recipientPaidCredits, authorized,
+                morphChangesKeys, morphChangesValues, indexChangesKeys, indexChangesValues, holoEmote)
+                && authorized)
+                drainAttributes(self, cost, 0);
             return SCRIPT_CONTINUE;
         }
         drainAttributes(self, cost, 0);

@@ -1316,6 +1316,13 @@ public class pgc_quests extends script.base_script
                     setObjVar(questHolocron, pgc_quests.PCG_QUEST_COMPLETED_TIME, currentTime);
                     String timeToCompleteQuest = utils.formatTimeVerbose(currentTime - getIntObjVar(questHolocron, pgc_quests.PCG_QUEST_ACTIVATED_TIME));
                     pgc_quests.logQuest(player, questHolocron, "Quest completed after " + timeToCompleteQuest + ".");
+                    if (hasObjVar(questHolocron, outpost_social_disclosure.TRACKED))
+                    {
+                        // A local receipt never changes quest settlement, rewards or the native rating.
+                        try { outpost_social_disclosure.finished(player, questHolocron, currentTime); }
+                        catch (RuntimeException unavailable) { /* a retained completion can be presented at the board */ }
+                        finally { removeObjVar(questHolocron, outpost_social_disclosure.TRACKED); }
+                    }
                     destroyObject(questControlDevice);
                 }
             }
@@ -1608,6 +1615,8 @@ public class pgc_quests extends script.base_script
             int currentTime = getCalendarTime();
             timeToCompleteQuest = utils.formatTimeVerbose(currentTime - getIntObjVar(questHolocron, pgc_quests.PCG_QUEST_ACTIVATED_TIME));
             removeObjVar(questHolocron, pgc_quests.PCG_QUEST_ACTIVATED_TIME);
+            if (hasObjVar(questHolocron, outpost_social_disclosure.TRACKED))
+                removeObjVar(questHolocron, outpost_social_disclosure.TRACKED);
         }
         if (clearQuestHolocron(questControlDevice, player))
         {

@@ -606,6 +606,9 @@ public class incubator extends script.base_script
         {
             if (!hasActiveUser(station))
             {
+                obj_id previous = getActiveIncubator(player);
+                if (isIdValid(previous) && !station.equals(previous) && exists(previous) &&
+                    !outpost_ledger_incubation.mayCleanse(previous)) return false;
                 setObjVar(station, ACTIVE_INCUBATOR, player);
                 setObjVar(player, ACTIVE_INCUBATOR, station);
                 return true;
@@ -810,6 +813,8 @@ public class incubator extends script.base_script
     {
         if (isIdValid(player) && isIdValid(station))
         {
+            if (!outpost_ledger_incubation.mayCleanse(station)) return false;
+            if (hasObjVar(station, "outpost.personalBatch") && !outpost_personal_incubator.mayCleanse(station)) return false;
             obj_id stationOwner = getIncubatorActiveUser(station);
             if (validateActiveUser(station, player))
             {
@@ -862,16 +867,19 @@ public class incubator extends script.base_script
     {
         if (isIdValid(station))
         {
+            if (!outpost_ledger_incubation.mayCleanse(station)) return false;
+            if (hasObjVar(station, "outpost.personalBatch") && !outpost_personal_incubator.mayCleanse(station)) return false;
             removeObjVar(station, BASE_INCUBATOR_OBJVAR);
             obj_id[] stationContents = utils.getContents(station, false);
             if (stationContents != null && stationContents.length > 0)
             {
-                destroyObject(stationContents[0]);
+                if (!destroyObject(stationContents[0]) && hasObjVar(station, "outpost.personalBatch")) return false;
             }
             if (utils.isInHouseCellSpace(station))
             {
                 messageTo(station, "refreshCurrentParticle", null, 0, false);
             }
+            if (hasObjVar(station, "outpost.personalBatch")) outpost_personal_incubator.cleansed(station);
             return true;
         }
         return false;
@@ -1464,6 +1472,13 @@ public class incubator extends script.base_script
         int stationPowerAmount = getStationPowerAmount(station);
         int tempGaugeSliderPos = getTemperatureGaugePosition(station, session);
         int nutGaugeSliderPos = getNutrientGaugePosition(station, session);
+        if (hasObjVar(station, "outpost.personalBatch"))
+        {
+            int[] confirmed = outpost_personal_incubator.resume(station, player, session);
+            if (confirmed == null) return false;
+            tempGaugeSliderPos = confirmed[0];
+            nutGaugeSliderPos = confirmed[1];
+        }
         int initialCreatureColorIndex = getCreatureHueIndex(station, session);
         String template = "";
         int hashTemplate = 0;
@@ -1577,6 +1592,11 @@ public class incubator extends script.base_script
             return obj_id.NULL_ID;
         }
         obj_id[] stationContents = utils.getContents(station, false);
+        if (outpost_ledger_incubation.selected(station) && (stationContents == null || stationContents.length == 0))
+        {
+            sendSystemMessage(player, "The original sample is unavailable. Leave this station intact for review.", null);
+            return obj_id.NULL_ID;
+        }
         if (stationContents.length > 1)
         {
             return obj_id.NULL_ID;
@@ -1606,14 +1626,18 @@ public class incubator extends script.base_script
             sendSystemMessageProse(player, pp);
             return obj_id.NULL_ID;
         }
+        if (!outpost_ledger_incubation.convert(station, player, dnaCore)) return obj_id.NULL_ID;
         boolean dnaDestroyed = destroyObject(dnaCore);
         if (dnaDestroyed)
         {
             obj_id egg = createObject("object/tangible/item/beast/bm_egg.iff", station, "");
             if (!isIdValid(egg) || isIdNull(egg))
             {
+                if (outpost_ledger_incubation.selected(station))
+                    sendSystemMessage(player, "The sample was consumed but the egg was not confirmed. Leave this station intact for review.", null);
                 return obj_id.NULL_ID;
             }
+            if (!outpost_ledger_incubation.created(station, player, egg)) return obj_id.NULL_ID;
             setObjVar(station, ACTIVE_SESSION, 5);
             messageTo(station, "refreshCurrentParticle", null, 1, false);
             CustomerServiceLog("BeastEggCreated: ", "Player " + getPlayerName(player) + "(" + player + ") has finished incubation and created an egg (" + egg + ").");
@@ -1621,6 +1645,7 @@ public class incubator extends script.base_script
         }
         else 
         {
+            outpost_ledger_incubation.refused(station, player, dnaCore);
             return obj_id.NULL_ID;
         }
     }

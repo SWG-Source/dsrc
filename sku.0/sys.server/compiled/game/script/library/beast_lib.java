@@ -1434,6 +1434,7 @@ public class beast_lib extends script.base_script
         obj_id beastControlDevice = createObject(INTANGIBLE_TEMPLATE_PREFIX + intangibleTemplateName, datapad, "");
         if (!isIdValid(beastControlDevice))
         {
+            if (outpost_ledger_incubation.enrolled(egg)) return null;
             beastControlDevice = createObject(pet_lib.PET_CTRL_DEVICE_TEMPLATE, datapad, "");
             if (!isIdValid(beastControlDevice))
             {

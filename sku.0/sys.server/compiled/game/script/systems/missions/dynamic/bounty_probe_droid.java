@@ -5,6 +5,7 @@ import script.library.bounty_hunter;
 import script.library.groundquests;
 import script.library.regions;
 import script.library.utils;
+import script.library.outpost_personal_probe;
 
 public class bounty_probe_droid extends script.systems.missions.base.mission_dynamic_base
 {
@@ -160,7 +161,7 @@ public class bounty_probe_droid extends script.systems.missions.base.mission_dyn
                 messageTo(objSeeker, "takeOff", null, 5, true);
                 messageTo(objMission, "halfwayNotification", dctParams, 40, true);
                 messageTo(objMission, "halfwayNotification", dctParams, 60, true);
-                messageTo(objMission, "findTarget", dctParams, 10, true);
+                outpost_personal_probe.launch(objMission,dctParams,10);
                 int intCount = getCount(self);
                 intCount = intCount - 1;
                 if (intCount < 0)

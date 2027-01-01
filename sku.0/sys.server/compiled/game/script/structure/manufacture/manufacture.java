@@ -29,6 +29,12 @@ public class manufacture extends script.base_script
     public static final string_id SID_NO_VALID_SCHEMATIC = new string_id("manf_station", "no_valid_schematic");
     public static final String HANDLER_UPDATE_SCHEMATIC = "handleUpdateSchematic";
     public static final String OBJVAR_SCHEMATICS = "crafting.schematics";
+    // Enrollment reserves the schematic slot and activation for the queue.
+    // Hopper access and the ordinary ingredient display keep their stock checks.
+    private static boolean factoryQueue(obj_id station)
+    {
+        return hasObjVar(station, "outpost.social.factory.entry");
+    }
     public int OnInitialize(obj_id self) throws InterruptedException
     {
         removeObjVar(self, OBJVAR_SCHEMATICS);
@@ -68,8 +74,10 @@ public class manufacture extends script.base_script
         }
         mnu = mi.addRootMenu(menu_info_types.SERVER_ITEM_OPTIONS, SID_FACTORY_OPTIONS);
         int id;
+        boolean reserved = factoryQueue(self);
         if (isHarvesterActive(self))
         {
+            if (reserved) return SCRIPT_CONTINUE;
             id = mi.addSubMenu(mnu, menu_info_types.ITEM_DEACTIVATE, SID_DEACTIVATE);
             if (id != 0 && !canAccess)
             {
@@ -81,10 +89,13 @@ public class manufacture extends script.base_script
             String stationSchematic = getManufactureStationSchematic(self);
             if (stationSchematic != null)
             {
-                id = mi.addSubMenu(mnu, menu_info_types.ITEM_ACTIVATE, SID_ACTIVATE);
-                if (id != 0 && !canAccess)
+                if (!reserved)
                 {
-                    (mi.getMenuItemById(id)).setEnabled(false);
+                    id = mi.addSubMenu(mnu, menu_info_types.ITEM_ACTIVATE, SID_ACTIVATE);
+                    if (id != 0 && !canAccess)
+                    {
+                        (mi.getMenuItemById(id)).setEnabled(false);
+                    }
                 }
                 id = mi.addSubMenu(mnu, menu_info_types.SERVER_HARVEST_CORPSE, SID_INGREDIENTS);
                 if (id != 0 && !canAccess)
@@ -92,7 +103,7 @@ public class manufacture extends script.base_script
                     (mi.getMenuItemById(id)).setEnabled(false);
                 }
             }
-            if (stationSchematic != null || hasValidManufactureSchematicsForStation(player, self))
+            if (!reserved && (stationSchematic != null || hasValidManufactureSchematicsForStation(player, self)))
             {
                 id = mi.addSubMenu(mnu, menu_info_types.SERVER_MANF_STATION_SCHEMATIC, SID_SCHEMATIC);
                 if (id != 0 && !canAccess)
@@ -100,7 +111,7 @@ public class manufacture extends script.base_script
                     (mi.getMenuItemById(id)).setEnabled(false);
                 }
             }
-            else 
+            else if (!reserved)
             {
                 sendSystemMessage(player, SID_NO_VALID_SCHEMATIC);
             }
@@ -133,6 +144,9 @@ public class manufacture extends script.base_script
         {
             return SCRIPT_CONTINUE;
         }
+        if (factoryQueue(self) && (item == menu_info_types.ITEM_ACTIVATE || item == menu_info_types.ITEM_DEACTIVATE
+            || item == menu_info_types.SERVER_MANF_STATION_SCHEMATIC))
+            return SCRIPT_CONTINUE;
         if (item == menu_info_types.SERVER_HARVEST_CORPSE)
         {
             if (getManufactureStationSchematic(self) != null)
@@ -265,6 +279,7 @@ public class manufacture extends script.base_script
     }
     public int handleUpdateSchematic(obj_id self, dictionary params) throws InterruptedException
     {
+        if (factoryQueue(self)) return SCRIPT_CONTINUE;
         String[] schematicIds = getStringArrayObjVar(self, OBJVAR_SCHEMATICS);
         removeObjVar(self, OBJVAR_SCHEMATICS);
         if ((params == null) || (params.isEmpty()))
@@ -339,6 +354,7 @@ public class manufacture extends script.base_script
     }
     public boolean removeSchematicFromStation(obj_id station, obj_id player) throws InterruptedException
     {
+        if (factoryQueue(station)) return false;
         prose_package pp = null;
         String schematicName = getManufactureStationSchematic(station);
         boolean transferred = transferManufactureSchematicToPlayer(station, player);
